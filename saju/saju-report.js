@@ -94,6 +94,7 @@
   }
   function elName(e) { return EN[e] + '(' + e + ')'; }
   function josaRo(w) { return josa(w, 'i_ga') === '이' ? '으로' : '로'; }
+  function periodTheme(g) { return C.TEN_GOD_YEAR[g][0].replace(/해$/, '10년'); }
   function strengthWord(label) {
     if (label.indexOf('신강') === 0) return '힘이 센 편';
     if (label.indexOf('신약') === 0) return '힘이 약한 편';
@@ -846,22 +847,22 @@
     /* ── 6장 ───────────────────────────────────────────────── */
     ch = ['## 6장. 10년 운과 앞으로 3년 달력'];
     ch.push(
-      '**지금 10년 운 ' + cur.ganji + '의 주제는 한 문장입니다. ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '입니다.** ' +
+      '**지금 10년 운 ' + cur.ganji + '의 주제는 한 문장입니다. ' + periodTheme(findGroup(cur.stemTenGod)) + '입니다.** ' +
       '위쪽 글자 ' + cur.stemTenGod + josa(cur.stemTenGod, 'eun_neun') + ' ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.stemTenGod)].mean, 'eul_reul') + ' 뜻하고, ' +
       '아래쪽 글자 ' + cur.branchTenGod + josa(cur.branchTenGod, 'eun_neun') + ' ' +
       C.TEN_GOD[findGroup(cur.branchTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.branchTenGod)].mean, 'eul_reul') + ' 뜻합니다. 이 두 힘이 ' + cur.startAge + '세부터 ' + cur.endAge + '세까지 같이 옵니다.');
     ch.push(
-      '**이 10년의 기회는 ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.stemTenGod)].mean, 'i_ga') + ' 살아나는 자리입니다.** ' +
+      '**이 10년의 기회는 ' + periodTheme(findGroup(cur.stemTenGod)) + '에 있습니다.** ' +
       '그래서 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2], 'i_ga') + ' 잘 풀립니다. ' +
       '비용도 같은 자리에서 나옵니다. ' + C.DAEUN_COST[findGroup(cur.stemTenGod)] + ' ' +
       '기회와 비용이 같은 글자에서 나오는 게 10년 운의 성질입니다.');
     ch.push(
-      '**다음 10년 ' + n1.ganji + '(' + n1.startAge + '~' + n1.endAge + '세)은 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][0] + '입니다.** ' +
-      C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 이 구간엔 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2], 'eul_reul') + ' 준비해 두세요. ' +
+      '**다음 10년 ' + n1.ganji + '(' + n1.startAge + '~' + n1.endAge + '세)은 ' + periodTheme(findGroup(n1.stemTenGod)) + '입니다.** ' +
+      C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 아래쪽으로는 ' + periodTheme(findGroup(n1.branchTenGod)) + '도 같이 옵니다. 이 구간엔 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2], 'eul_reul') + ' 준비해 두세요. ' +
       '10년 운은 시작될 때 준비가 되어 있는 사람에게만 기회로 옵니다.');
     ch.push(
-      '**그다음 10년 ' + n2.ganji + '(' + n2.startAge + '~' + n2.endAge + '세)은 ' + C.TEN_GOD_YEAR[findGroup(n2.stemTenGod)][0] + '입니다.** ' +
-      C.TEN_GOD[findGroup(n2.branchTenGod)].mean + '의 결이 아래쪽으로 들어옵니다. ' +
+      '**그다음 10년 ' + n2.ganji + '(' + n2.startAge + '~' + n2.endAge + '세)은 ' + periodTheme(findGroup(n2.stemTenGod)) + '입니다.** ' +
+      '아래쪽에는 ' + periodTheme(findGroup(n2.branchTenGod)) + '이 들어옵니다. ' +
       '이 시기는 새로 벌이기보다, 지금 만든 걸 오래 가게 만드는 구간입니다. 그 준비는 지금 시작합니다.');
     ch.push(
       '**전성기는 ' + peak.startAge + '~' + peak.endAge + '세입니다.** 근거는 둘입니다. 하나, 이 구간이 필요한 기운 ' + elName(yong.primary) + '의 힘을 받는 운과 겹칩니다. ' +

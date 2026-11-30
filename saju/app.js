@@ -189,7 +189,7 @@
       if (btn) { btn.disabled = true; btn.textContent = '리포트를 쓰고 있습니다…'; }
       setTimeout(function () {
         try {
-          var rep = window.SajuReport.buildMarkdown(S.calc, S.summary, S.reportId, 'local-structured-v3-web');
+          var rep = window.SajuReport.buildMarkdown(S.calc, S.summary, S.reportId, 'local-structured-v4-web');
           S.report = rep;
           renderReport(rep);
         } catch (e) {
