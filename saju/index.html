@@ -85,22 +85,36 @@ body{
 .form{display:grid;gap:12px}
 .row{display:grid;gap:10px}
 @media(min-width:640px){ .row.two{grid-template-columns:1fr 1fr} }
-.field{display:grid;gap:6px}
+/* 좁은 화면에서는 한 칸이 한 줄 전체를 차지한다(생년월일 칸이 줄어들지 않게) */
+@media(max-width:639.98px){ .row.two > .field{grid-column:1 / -1} }
+.field{display:grid;gap:6px;min-width:0}
 .field label{font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.01em}
+/* 모든 입력칸을 같은 상자(높이 52px · 가로 100%)로 맞춘다.
+   iOS Safari는 input[type=date]를 네이티브 축소 상자로 그려 높이·폭을 무시하므로
+   appearance:none + 고정 높이 + display:block + box-sizing 을 명시한다. */
 .field input[type=text],.field input[type=date],.field input[type=time],.field input[type=email],.field select{
-  width:100%;appearance:none;background:rgba(255,255,255,.045);border:1px solid var(--line2);
-  border-radius:11px;padding:12px 12px;color:var(--ink);font-size:15px;font-family:inherit;
-  min-width:0;
+  display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.045);
+  border:1px solid var(--line2);border-radius:11px;padding:0 16px;color:var(--ink);
+  font-family:inherit;font-size:16px;line-height:1.4;height:52px;min-height:52px;
 }
+.field input[type=date],.field input[type=time]{
+  color-scheme:dark;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  height:52px;min-height:52px;padding:0 14px;font-size:16px;line-height:1.4;
+  -webkit-appearance:none;appearance:none;
+}
+.field input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+.field input[type=date]::-webkit-datetime-edit{display:block;padding:0;line-height:1.4;min-height:1.4em}
+.field input[type=date]::-webkit-calendar-picker-indicator{opacity:.85;padding:0;margin-left:auto}
 .field input:focus,.field select:focus{outline:2px solid rgba(230,194,122,.6);outline-offset:1px;border-color:var(--line)}
-.field input[type=date],.field input[type=time]{color-scheme:dark}
 .check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);cursor:pointer}
 .check input{width:16px;height:16px;accent-color:var(--gold)}
 .seg{display:flex;gap:8px}
 .seg label{flex:1;position:relative}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{
-  display:block;text-align:center;padding:11px 8px;border-radius:11px;border:1px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;
+  padding:11px 8px;border-radius:11px;border:1px solid var(--line2);
   background:rgba(255,255,255,.04);font-size:13px;color:var(--sub);font-weight:700;cursor:pointer
 }
 .seg input:checked + span{border-color:rgba(230,194,122,.6);color:var(--gold-l);background:linear-gradient(140deg,rgba(230,194,122,.16),rgba(157,132,245,.14))}
@@ -302,7 +316,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
 .field .unit{font-weight:600;color:var(--muted);font-size:10.5px}
 .field select{
   background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);
-  background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;
+  background-position:calc(100% - 18px) 23px,calc(100% - 13px) 23px;
   background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px;
 }
 .field select option{background:#151029;color:var(--ink)}
@@ -463,6 +477,55 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
 .pay-plan span{font-size:13px;color:var(--gold-l);font-weight:800;white-space:nowrap}
 .compat-report th:first-child,.compat-report td:first-child{width:26%}
 
+/* ══ 첫 화면 모드 탭 · 무료 궁합 맛보기 (2026-12-01) ════ */
+/* 궁합 모드에서만 내 정보 칸에 "내 "를 붙인다 */
+.me-b{display:none;font-weight:700;color:var(--gold-l)}
+.form.compat-mode .me-b{display:inline}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{
+  appearance:none;-webkit-appearance:none;font-family:inherit;cursor:pointer;
+  border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+  color:var(--sub);font-size:12.5px;font-weight:800;line-height:1.35;padding:10px 7px;
+  text-align:center;transition:.16s;min-height:52px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px
+}
+.tabs button .t-sub{display:block;font-size:9.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.tabs button[aria-selected="true"]{
+  border-color:rgba(230,194,122,.6);color:var(--gold-l);
+  background:linear-gradient(140deg,rgba(230,194,122,.16),rgba(157,132,245,.14))
+}
+.tabs button[aria-selected="true"] .t-sub{color:var(--gold)}
+
+.compat-exit{display:grid;gap:0;margin-top:14px}
+.compat-exit[hidden]{display:none}
+.pair{display:grid;gap:9px}
+@media(min-width:640px){ .pair{grid-template-columns:1fr 1fr} }
+.pair-card{border:1px solid var(--line2);border-radius:14px;padding:11px 12px;background:rgba(255,255,255,.03)}
+.pair-card .pc-name{font-size:13px;font-weight:800;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.pair-card .pc-name span{font-size:10px;color:var(--sub);font-weight:600}
+.pair-card .pc-meta{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.55}
+.pair-card .pillars{margin-top:8px;gap:5px}
+.pair-card .pl{padding:6px 2px 5px;border-radius:9px}
+.pair-card .pl b{font-size:16px}
+.pair-card .pl s{font-size:8.5px;margin-top:2px}
+.pair-card .pl i{font-size:8.5px}
+
+.elem-cmp{margin-top:11px;display:grid;gap:4px}
+.ec-row{display:grid;grid-template-columns:46px repeat(5,1fr);gap:3px;align-items:center;text-align:center;font-size:12px}
+.ec-row b{font-size:10px;color:var(--sub);font-weight:700;text-align:left}
+.ec-row.ec-head span{font-size:9.5px;color:var(--muted);font-weight:700}
+.ec-row em{font-style:normal;display:block;border-radius:7px;padding:3px 0;background:rgba(255,255,255,.045);font-size:11.5px}
+.ec-row.me em{color:var(--gold-l);background:rgba(230,194,122,.1)}
+.ec-row.them em{color:#c9baf7;background:rgba(157,132,245,.12)}
+.ec-row em.fill{box-shadow:inset 0 0 0 1px rgba(125,220,174,.5)}
+.ec-note{font-size:10.5px;color:var(--muted);line-height:1.65;margin-top:6px}
+
+.compat-three{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.compat-three li{position:relative;padding-left:15px;font-size:12.5px;color:#e3dbf4;line-height:1.8}
+.compat-three li::before{content:'·';position:absolute;left:4px;top:-1px;color:var(--gold);font-weight:800}
+.compat-three li b{color:var(--gold-l)}
+.free-note{margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.7}
+
 /* 리포트 맨 마지막 법적 안내 박스 */
 .final-notice{margin:20px 0 4px;border:1px solid rgba(225,29,72,.55);border-left:3px solid #e11d48;
   border-radius:14px;padding:14px 15px;background:linear-gradient(150deg,rgba(225,29,72,.11),rgba(225,29,72,.04))}
@@ -510,20 +573,24 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
     </div>
 
     <form class="card form" id="inputForm" novalidate>
+      <div class="tabs" role="tablist" aria-label="무엇을 볼까요" id="modeTabs">
+        <button type="button" role="tab" id="tabMe" data-mode="me" aria-selected="true" aria-controls="inputForm">내 사주 보기<span class="t-sub">여덟 글자 · 6가지 요약</span></button>
+        <button type="button" role="tab" id="tabCompat" data-mode="compat" aria-selected="false" aria-controls="compatFields">2인 궁합 보기<span class="t-sub">연인 · 가족 · 직장</span></button>
+      </div>
       <div class="row two">
         <div class="field">
-          <label for="name">이름</label>
+          <label for="name"><b class="me-b">내 </b>이름</label>
           <input type="text" id="name" name="name" maxlength="20" placeholder="풀이에 쓰일 이름" autocomplete="name" />
         </div>
         <div class="field">
-          <label for="birthDate">생년월일 <span class="unit">(양력 기준)</span></label>
+          <label for="birthDate"><b class="me-b">내 </b>생년월일 <span class="unit">(양력 기준)</span></label>
           <input type="date" id="birthDate" name="birthDate" min="1900-01-01" />
           <div class="help">음력 생일이면 양력으로 바꾼 날짜를 넣으세요.</div>
         </div>
       </div>
       <div class="row two">
         <div class="field">
-          <label for="birthTimeSelect">태어난 시간</label>
+          <label for="birthTimeSelect"><b class="me-b">내 </b>태어난 시간</label>
           <select id="birthTimeSelect" name="birthTimeSelect">
             <option value="unknown" selected>모름 · 태어난 시간을 몰라요 (3기둥으로 풀이)</option>
             <option value="00:45">자시 (새벽 00:00 ~ 01:29) · 쥐</option>
@@ -543,7 +610,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
           <div class="help">적는 게 아니라 고르면 됩니다. 대충이라도 알면 그 칸을 고르세요.</div>
         </div>
         <div class="field">
-          <label>성별</label>
+          <label><b class="me-b">내 </b>성별</label>
           <div class="seg" role="radiogroup" aria-label="성별">
             <label><input type="radio" name="gender" value="female" /><span>여성</span></label>
             <label><input type="radio" name="gender" value="male" /><span>남성</span></label>
@@ -551,14 +618,71 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
           <div class="help">꼭 골라 주세요. 10년 운이 앞으로 갈지 뒤로 갈지 정하는 데 씁니다.</div>
         </div>
       </div>
+
+      <!-- 2인 궁합 모드에서만 펼쳐지는 상대방 입력 -->
+      <div id="compatFields" hidden>
+        <div class="row">
+          <div class="field">
+            <label>관계 유형 (필수)</label>
+            <div class="seg rel" role="radiogroup" aria-label="관계 유형">
+              <label><input type="radio" name="mRel" value="couple" checked /><span>연인·배우자</span></label>
+              <label><input type="radio" name="mRel" value="family" /><span>가족</span></label>
+              <label><input type="radio" name="mRel" value="work" /><span>직장동료</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="row two" style="margin-top:10px">
+          <div class="field">
+            <label for="pName">상대방 이름</label>
+            <input type="text" id="pName" maxlength="20" placeholder="궁합에 쓰일 이름" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="pBirth">상대방 생년월일 <span class="unit">(양력 기준)</span></label>
+            <input type="date" id="pBirth" min="1900-01-01" />
+          </div>
+        </div>
+        <div class="row two" style="margin-top:10px">
+          <div class="field">
+            <label for="pTime">상대방 태어난 시간</label>
+            <select id="pTime">
+              <option value="unknown" selected>모름 · 태어난 시간을 몰라요 (3기둥으로 계산)</option>
+              <option value="00:45">자시 (새벽 00:00 ~ 01:29) · 쥐</option>
+              <option value="02:30">축시 (새벽 01:30 ~ 03:29) · 소</option>
+              <option value="04:30">인시 (새벽 03:30 ~ 05:29) · 호랑이</option>
+              <option value="06:30">묘시 (아침 05:30 ~ 07:29) · 토끼</option>
+              <option value="08:30">진시 (오전 07:30 ~ 09:29) · 용</option>
+              <option value="10:30">사시 (오전 09:30 ~ 11:29) · 뱀</option>
+              <option value="12:30">오시 (낮 11:30 ~ 13:29) · 말</option>
+              <option value="14:30">미시 (오후 13:30 ~ 15:29) · 양</option>
+              <option value="16:30">신시 (오후 15:30 ~ 17:29) · 원숭이</option>
+              <option value="18:30">유시 (저녁 17:30 ~ 19:29) · 닭</option>
+              <option value="20:30">술시 (밤 19:30 ~ 21:29) · 개</option>
+              <option value="22:30">해시 (밤 21:30 ~ 23:29) · 돼지</option>
+              <option value="23:45">야자시 (밤 23:30 ~ 23:59) · 자정 직전</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>상대방 성별 (필수)</label>
+            <div class="seg" role="radiogroup" aria-label="상대방 성별">
+              <label><input type="radio" name="pGender" value="female" /><span>여성</span></label>
+              <label><input type="radio" name="pGender" value="male" /><span>남성</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="help" style="margin-top:8px">무료로는 <b>두 사람의 여덟 글자 · 오행 비교 · 궁합 점수 · 3줄 핵심</b>까지 바로 보여 드립니다.</div>
+      </div>
+
       <div class="err" id="formErr" role="alert"></div>
       <button class="btn btn-main" type="submit" id="submitBtn">무료로 여덟 글자 · 6가지 요약 보기</button>
       <div class="help">
-        <b>개인정보 안내</b> — 이름·생년월일·태어난 시간·성별은 <b>서버로 전송하거나 저장하지 않습니다.</b>
+        <b>개인정보 안내</b> — 이름·생년월일·태어난 시간·성별(궁합 상대방 포함)은 <b>서버로 전송하거나 저장하지 않습니다.</b>
         이 브라우저 안에서만 즉시 계산되고, 페이지를 닫으면 남지 않습니다.
         <button class="linklike" type="button" data-legal="privacy">개인정보처리방침</button>
       </div>
     </form>
+
+    <!-- 2인 궁합 무료 맛보기 · 3단계 잠금 -->
+    <section class="compat-exit" id="compatExit" hidden></section>
 
     <div class="sec">
       <div class="sec-head"><h2>이 풀이가 다른 이유</h2></div>
@@ -697,7 +821,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
     <div class="biz">
       <b>스마일브라더</b> · 대표자 정진영 · 사업자등록번호 661-48-00393<br />
       사업장 소재지: 서울특별시 중랑구 동일로129길 35, 2층 215-212호<br />
-      통신판매업신고번호: 확인 후 기입 · 고객문의: 010-8544-7009<br />
+      통신판매업신고번호: 확인 후 기입 · 고객문의: star1010245@naver.com (메일로 연락처 남겨주시면 AI 지니가 전화드리겠습니다)<br />
       전통 명리학 기반의 자기이해·엔터테인먼트용 디지털 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />
       만세력 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다.
     </div>

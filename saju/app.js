@@ -60,8 +60,9 @@
   var BIZ = {
     name: '스마일브라더', ceo: '정진영', num: '661-48-00393',
     addr: '서울특별시 중랑구 동일로129길 35, 2층 215-212호',
-    tel: '010-8544-7009', mail: '확인 후 기입'
+    mail: 'star1010245@naver.com', reportNo: '확인 후 기입'
   };
+  var MAIL_GUIDE = '고객문의 ' + BIZ.mail + ' · 메일 주시면 AI 지니가 전화드리겠습니다';
 
   var TIME_OPTIONS = [
     ['unknown', '모름 · 태어난 시간을 몰라요 (3기둥으로 계산)'],
@@ -87,10 +88,13 @@
 
   var S = {
     calc: null, summary: null, report: null, reportId: null,
-    tier: 0, payTarget: 1,
+    tier: 0, payTarget: 1, mode: 'me',
     compatOther: null, compat: null, compatReport: null, compatRel: 'couple',
+    mainCompat: null,
     fb: null, answered: false, adminRows: null
   };
+
+  var REL_LABEL = { couple: '연인·배우자', family: '가족', work: '직장동료' };
 
   /* ── 유틸 ─────────────────────────────────────────────── */
   function esc(s) {
@@ -222,7 +226,34 @@
     $('#screenReport').hidden = mode !== 'report';
     $('#screenAdmin').hidden = mode !== 'admin';
     $('#stickyCta').classList.toggle('on', mode === 'preview');
+    var ce = $('#compatExit');
+    if (ce && mode !== 'input') ce.hidden = true;
     if (mode === 'input' || mode === 'admin') window.scrollTo(0, 0);
+  }
+
+  /* ── 첫 화면 모드: 내 사주 / 2인 궁합 ───────────────────── */
+  function modeLabel() {
+    return S.mode === 'compat' ? '궁합 무료 맛보기 · 점수 확인' : '무료로 여덟 글자 · 6가지 요약 보기';
+  }
+  function setMode(mode) {
+    S.mode = mode === 'compat' ? 'compat' : 'me';
+    var isC = S.mode === 'compat';
+    var tm = $('#tabMe'), tc = $('#tabCompat');
+    if (tm) tm.setAttribute('aria-selected', isC ? 'false' : 'true');
+    if (tc) tc.setAttribute('aria-selected', isC ? 'true' : 'false');
+    var cf = $('#compatFields');
+    if (cf) cf.hidden = !isC;
+    var fm = $('#inputForm');
+    if (fm) fm.classList.toggle('compat-mode', isC);
+    var b = $('#submitBtn');
+    if (b) b.textContent = modeLabel();
+    var err = $('#formErr');
+    if (err) err.textContent = '';
+    renderCompatExit();
+    if (isC && S.mainCompat) {
+      var t = $('#compatExit');
+      if (t && !t.hidden) t.scrollIntoView({ block: 'start' });
+    }
   }
 
   /* ── 명식 카드 ────────────────────────────────────────── */
@@ -516,7 +547,7 @@
 
     $('#reportFoot').innerHTML = PRODUCT + ' · 전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 강연 크리에이터 · 정진영 · ' + new Date().toLocaleDateString('ko-KR');
     $('#printFoot').innerHTML = BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr +
-      ' · 통신판매업신고번호 ' + BIZ.mail + ' · 고객문의 ' + BIZ.tel +
+      ' · 통신판매업신고번호 ' + BIZ.reportNo + ' · ' + MAIL_GUIDE +
       '<br />전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다. 계산은 코드, 해석 문장은 생성형 AI가 계산값을 근거로 작성했습니다.';
 
     renderCompatSection();
@@ -650,6 +681,171 @@
     }
   }
 
+  /* ── 첫 화면 2인 궁합: 무료 맛보기 → 3단계 ─────────────── */
+  function pillarCells(calc) {
+    return [['year', '년'], ['month', '월'], ['day', '일'], ['hour', '시']].map(function (o) {
+      var v = calc.pillars[o[0]];
+      return '<div class="pl"><b class="' + (v ? '' : 'empty') + '">' + (v ? esc(v.kor) : '시간 미상') + '</b>' +
+        (v ? '<s>' + esc(v.ganji) + '</s>' : '') + '<i>' + o[1] + '</i></div>';
+    }).join('');
+  }
+
+  function pairCard(calc, role) {
+    return '<div class="pair-card">' +
+      '<div class="pc-name">' + esc(calc.name) + '<span>' + esc(role) + ' · ' + (calc.gender === 'female' ? '여' : '남') +
+        ' · 만 ' + calc.ageMan + '세</span></div>' +
+      '<div class="pc-meta">' + esc(fmtBirth(calc.birth)) +
+        (calc.birthTime ? ' ' + esc(calc.birthTime) + ' (' + esc(timeSlotName(calc)) + ')' : ' 시간 모름') + '</div>' +
+      '<div class="pillars">' + pillarCells(calc) + '</div></div>';
+  }
+
+  function elemCompareHtml(me, other) {
+    var E = ['목', '화', '토', '금', '수'];
+    var EN = window.SajuEngine.consts.ELEM_NAME;
+    var head = '<div class="ec-row ec-head"><span></span>' +
+      E.map(function (e) { return '<span>' + e + '</span>'; }).join('') + '</div>';
+    var row = function (label, who, mate, cls) {
+      return '<div class="ec-row ' + cls + '"><b>' + label + '</b>' + E.map(function (e) {
+        var v = who.elements8[e] || 0, o = mate.elements8[e] || 0;
+        var give = (v > 0 && o === 0);
+        return '<em class="' + (give ? 'fill' : '') + '">' + v + '</em>';
+      }).join('') + '</div>';
+    };
+    var notes = [];
+    E.forEach(function (e) {
+      var a = me.elements8[e] || 0, b = other.elements8[e] || 0;
+      if (a === 0 && b >= 1) notes.push('내게 없는 <b>' + EN[e] + '</b> 기운을 상대가 ' + b + '개 갖고 있어요');
+      else if (b === 0 && a >= 1) notes.push('내 <b>' + EN[e] + '</b> ' + a + '개가 상대의 빈자리를 채워요');
+      else if (a === 0 && b === 0) notes.push('둘 다 <b>' + EN[e] + '</b> 기운이 0개 — 같은 자리에서 같이 지쳐요');
+    });
+    return '<div class="elem-cmp">' + head +
+      row('나', me, other, 'me') + row('상대', other, me, 'them') + '</div>' +
+      (notes.length ? '<div class="ec-note">' + notes.slice(0, 3).join(' · ') + '</div>' : '');
+  }
+
+  function compatTeaser(me, other, c) {
+    var EN = window.SajuEngine.consts.ELEM_NAME;
+    var lines = [];
+    lines.push('중심 기운 <b>' + esc(EN[c.meEl]) + ' ↔ ' + esc(EN[c.otherEl]) + '</b> — ' + esc(c.dayRel.label));
+    var cf = (c.conflicts && c.conflicts[0]) ? c.conflicts[0].title : '';
+    var fl = (c.fills && c.fills[0]) ? c.fills[0].title : '';
+    if (cf) lines.push('가장 먼저 부딪히는 지점: <b>' + esc(cf) + '</b>');
+    else if (fl) lines.push('가장 크게 채워 주는 지점: <b>' + esc(fl) + '</b>');
+    lines.push('<b>' + esc(c.band) + '</b> — ' + esc(c.bandNote));
+    return '<ul class="compat-three">' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
+  }
+
+  function mainCompatLockHtml() {
+    return '<div class="lock">' +
+      '<div class="lock-head"><span class="ch">궁합</span><h3>여기부터가 정밀 궁합입니다</h3><span class="lk">잠김 · 3단계</span></div>' +
+      '<div class="lock-body"><p class="teaser">무료로 본 것은 두 사람의 여덟 글자, 오행 비교, 궁합 점수, 3줄 핵심까지예요. 3단계에서 열리는 것은 <b>① 항목별 점수 근거 표</b> <b>② 부딪히는 지점·채워 주는 지점 전부</b> <b>③ 연인·가족·직장에 맞춘 대처법</b> <b>④ 바로 쓰는 문장 3개</b> <b>⑤ 사주 6장과 궁합을 한 파일로 묶은 합본 PDF</b>입니다.</p>' +
+      '<p class="fade">예를 들어 연인 궁합이면 연락 온도차, 서운함이 터지는 순간, 돈과 생활 습관까지 항목을 나눠 짚고, 그 자리에서 바로 쓸 수 있는 말 세 개를 그대로 써 드립니다. 가족이면 잔소리·거리두기 기준, 직장이면 보고 스타일과 일 떠넘기기 방어법까지 나옵니다.</p></div>' +
+      '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(9900) + '으로 정밀 궁합 열기</button>' +
+      '<div class="help" style="text-align:center">이미 패스 코드를 받았다면 같은 곳에서 코드를 넣어 바로 열 수 있어요.</div></div>' +
+    '</div>';
+  }
+
+  function renderCompatExit() {
+    var box = $('#compatExit');
+    if (!box) return;
+    var d = S.mainCompat;
+    if (!d || S.mode !== 'compat') { box.hidden = true; box.innerHTML = ''; return; }
+    var c = d.compat;
+    var html = '<div class="sec-head"><h2>2인 궁합 결과</h2>' +
+      '<span class="tag">' + (S.tier >= 3 ? '3단계 열림' : '무료 맛보기') + '</span>' +
+      '<span class="hint">' + esc(REL_LABEL[d.rel] || '') + '</span></div>' +
+      '<div class="card">' +
+        '<div class="pair">' + pairCard(d.me, '나') + pairCard(d.other, '상대') + '</div>' +
+        elemCompareHtml(d.me, d.other) +
+        '<div class="score-hero">' +
+          '<div class="score-num">' + c.score + '<small>점</small></div>' +
+          '<div><div class="who">' + esc(d.me.name) + ' 님 · ' + esc(d.other.name) + ' 님</div>' +
+          '<div class="nick">' + esc(c.nickname) + '</div>' +
+          '<div class="help" style="margin-top:4px">100점 만점에 ' + c.score + '점 · 두 사람 글자만으로 계산했어요</div></div>' +
+        '</div>' +
+        compatTeaser(d.me, d.other, c) +
+        '<div class="free-note">내 정보·상대방 정보는 <b>서버로 전송되지 않고</b> 이 브라우저 안에서만 계산했습니다. 페이지를 닫으면 남지 않습니다.</div>' +
+      '</div>';
+    if (S.tier >= 3) {
+      html += '<article class="report compat-report" id="compatBodyMain"></article>';
+      if (S.tier >= 1) {
+        html += '<div class="btn-row"><button class="btn btn-ghost" type="button" id="mainOpenReport">내 사주 6장 리포트 · 합본 PDF 열기</button></div>';
+      }
+    } else {
+      html += mainCompatLockHtml();
+    }
+    box.innerHTML = html;
+    box.hidden = false;
+    if (S.tier >= 3) {
+      var body = $('#compatBodyMain');
+      if (body) body.innerHTML = mdToHtml(d.full.markdown);
+      var b2 = $('#mainOpenReport');
+      if (b2) b2.onclick = openReport;
+    } else {
+      $$('#compatExit [data-need]').forEach(function (b) {
+        b.onclick = function () { openPay(parseInt(b.getAttribute('data-need'), 10)); };
+      });
+    }
+  }
+
+  function parsePerson(name, birth, slotVal, genderVal) {
+    var dp = birth.split('-').map(Number);
+    var timeKnown = slotVal !== 'unknown';
+    var hp = timeKnown ? slotVal.split(':').map(Number) : [0, 0];
+    return {
+      name: name, y: dp[0], m: dp[1], d: dp[2],
+      h: timeKnown ? hp[0] : null, minute: timeKnown ? hp[1] : 0,
+      gender: genderVal, timeKnown: timeKnown
+    };
+  }
+
+  function submitMainCompat() {
+    var err = $('#formErr');
+    err.textContent = '';
+    var name = $('#name').value.trim();
+    var birth = $('#birthDate').value;
+    var genderEl = $('#inputForm input[name=gender]:checked');
+    var pName = $('#pName').value.trim();
+    var pBirth = $('#pBirth').value;
+    var pGenderEl = $('#compatFields input[name=pGender]:checked');
+    var relEl = $('#compatFields input[name=mRel]:checked');
+    var slot = $('#birthTimeSelect').value;
+    var pSlot = $('#pTime').value;
+    if (!name) { err.textContent = '내 이름을 입력해 주세요'; return; }
+    if (/[<>]/.test(name)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
+    if (!birth) { err.textContent = '내 생년월일을 입력해 주세요'; return; }
+    if (!genderEl) { err.textContent = '내 성별을 선택해 주세요'; return; }
+    if (!pName) { err.textContent = '상대방 이름을 입력해 주세요'; return; }
+    if (/[<>]/.test(pName)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
+    if (!pBirth) { err.textContent = '상대방 생년월일을 입력해 주세요 (양력 기준)'; return; }
+    if (!pGenderEl) { err.textContent = '상대방 성별을 선택해 주세요'; return; }
+    if (!relEl) { err.textContent = '관계 유형을 선택해 주세요'; return; }
+    var btn = $('#submitBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>두 사람 글자를 맞대어 보는 중';
+    try {
+      var me = window.SajuEngine.compute(parsePerson(name, birth, slot, genderEl.value));
+      var other = window.SajuEngine.compute(parsePerson(pName, pBirth, pSlot, pGenderEl.value));
+      var rel = relEl.value;
+      var compat = window.SajuEngine.computeCompat(me, other, rel);
+      var full = window.SajuReport.buildCompatMarkdown(me, other, compat, rel);
+      S.calc = me;
+      S.summary = window.SajuEngine.freeSummary(me);
+      S.reportId = window.SajuEngine.sha256Hex(me.name + '|' + me.birth + '|' +
+        (me.birthTime || 'none') + '|' + me.gender).slice(0, 32);
+      S.report = null;
+      S.compatOther = other; S.compat = compat; S.compatReport = full; S.compatRel = rel;
+      S.mainCompat = { me: me, other: other, compat: compat, full: full, rel: rel };
+      renderCompatExit();
+      var box = $('#compatExit');
+      if (box && !box.hidden) box.scrollIntoView({ block: 'start' });
+      toast('궁합 ' + compat.score + '점 · ' + REL_LABEL[rel]);
+    } catch (e2) {
+      err.textContent = e2.message;
+    } finally {
+      btn.disabled = false; btn.textContent = modeLabel();
+    }
+  }
+
   /* ── 결제·잠금 해제 모달 ──────────────────────────────── */
   function payBodyHtml(t) {
     var T = TIERS[t];
@@ -675,7 +871,7 @@
         '<button class="btn btn-main" type="button" id="payApply">열기</button></div>' +
       '<div class="err" id="payErr" role="alert"></div>' +
       '<button class="btn btn-ghost" type="button" id="payCard" disabled style="margin-top:8px">카드로 결제하기 (PG 오픈 준비 중)</button>' +
-      '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.tel + ' (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
+      '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 AI 지니가 전화드리겠습니다 (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
   }
 
   function openPay(t) {
@@ -716,6 +912,7 @@
     updateCta();
     if (!$('#screenPreview').hidden) renderPlans();
     if (!$('#screenReport').hidden && S.report) renderReport(S.report);
+    renderCompatExit();
   }
 
   /* ── 약관·정책 모달 ───────────────────────────────────── */
@@ -735,7 +932,7 @@
       '<h4>제7조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
       '<h4>제8조 (개인정보)</h4><p>개인정보의 처리에 관하여는 개인정보처리방침을 따릅니다.</p>' +
       '<h4>제9조 (분쟁 해결)</h4><p>회사와 이용자 사이의 분쟁은 대한민국 법령에 따르며, 관계 법령이 정한 절차에 따라 해결합니다.</p>' +
-      '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 사업장 소재지 ' + BIZ.addr + ' · 통신판매업신고번호 ' + BIZ.mail + ' · 고객문의 ' + BIZ.tel + '</p>' +
+      '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 사업장 소재지 ' + BIZ.addr + ' · 통신판매업신고번호 ' + BIZ.reportNo + ' · ' + MAIL_GUIDE + '</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
   LEGAL.privacy = function () {
@@ -749,8 +946,8 @@
       '<li>동의 거부권: 동의하지 않을 수 있으며, 이 경우 후기 등록만 제한되고 콘텐츠 이용에는 영향이 없습니다</li>' +
       '<li>처리 위탁: Google LLC의 Firebase Realtime Database에 저장됩니다. 전송 과정에서 해당 서비스의 접속 기록(IP 등)이 생성될 수 있습니다</li></ul>' +
       '<h4>4. 만 14세 미만 아동</h4><p>만 14세 미만 아동의 개인정보는 수집하지 않습니다. 후기 작성은 만 14세 이상만 해 주세요.</p>' +
-      '<h4>5. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.tel + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
-      '<h4>6. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.tel + '</p>' +
+      '<h4>5. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.mail + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
+      '<h4>6. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 AI 지니가 전화드리겠습니다)</p>' +
       '<h4>7. 고지의 의무</h4><p>이 방침이 바뀌면 이 페이지에 게시합니다.</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
@@ -763,8 +960,8 @@
       '<li>회사가 콘텐츠를 제공하지 못한 경우</li></ul>' +
       '<h4>환불이 제한되는 경우</h4><ul><li>잠긴 장을 열람한 이후 — 생성과 제공이 완료된 디지털 콘텐츠이기 때문입니다</li></ul>' +
       '<h4>신청 방법과 처리 기간</h4>' +
-      '<p>고객문의 ' + BIZ.tel + '로 이름·결제일·결제 수단을 알려 주세요. 확인 후 <b>3영업일 이내</b>에 처리합니다. 카드 결제 오픈 전에는 강연장에서 무상으로 안내한 패스 코드로 열린 단계가 대상이며, 이 경우 결제가 없으므로 환불 대상이 아닙니다.</p>' +
-      '<p>사업자 정보: ' + BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr + ' · 고객문의 ' + BIZ.tel + '</p>';
+      '<p>고객문의 ' + BIZ.mail + '로 이름·결제일·결제 수단을 알려 주세요. 확인 후 <b>3영업일 이내</b>에 처리합니다. 카드 결제 오픈 전에는 강연장에서 무상으로 안내한 패스 코드로 열린 단계가 대상이며, 이 경우 결제가 없으므로 환불 대상이 아닙니다.</p>' +
+      '<p>사업자 정보: ' + BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr + ' · 고객문의 ' + BIZ.mail + '</p>';
   };
   var LEGAL_TITLE = { terms: '이용약관', privacy: '개인정보처리방침', refund: '환불규정' };
 
@@ -1004,6 +1201,7 @@
   /* ── 이벤트 ───────────────────────────────────────────── */
   $('#inputForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (S.mode === 'compat') { submitMainCompat(); return; }
     var err = $('#formErr'); err.textContent = '';
     var name = $('#name').value.trim();
     var birthDate = $('#birthDate').value;
@@ -1028,8 +1226,13 @@
     } catch (e2) {
       err.textContent = e2.message;
     } finally {
-      btn.disabled = false; btn.textContent = '무료로 여덟 글자 · 6가지 요약 보기';
+      btn.disabled = false; btn.textContent = modeLabel();
     }
+  });
+
+  $('#modeTabs').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-mode]');
+    if (t) setMode(t.getAttribute('data-mode'));
   });
 
   $('#openFull').addEventListener('click', openReport);
@@ -1067,8 +1270,11 @@
     if (qs.get('admin') === '1') { showAdmin(); return; }
     show('input');
     updateCta();
+    setMode('me');
     var iso = todayISO();
     $('#birthDate').max = iso;
+    var pB = $('#pBirth');
+    if (pB) pB.max = iso;
     $$('[data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
     });
