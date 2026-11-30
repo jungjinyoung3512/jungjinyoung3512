@@ -216,10 +216,10 @@
       '많은 쪽은 자동으로 나오고, 적은 쪽은 의식해야 나옵니다. 그래서 이 리포트의 처방은 대개 적은 쪽에 붙습니다. ' +
       '기울어진 곳은 노력으로 메울 수 있지만, 비어 있는 곳은 도구로 메우는 편이 빠릅니다.');
     ch.push(
-      '**' + C.TEN_GOD[topGroup].name + '이 가장 많은 자리(' + ten[topGroup] + '개)입니다.** ' + C.TEN_GOD[topGroup].mean + '을 뜻합니다. ' +
+      '**' + C.TEN_GOD[topGroup].name + '이 가장 많은 자리(' + ten[topGroup] + '개)입니다.** ' + C.TEN_GOD[topGroup].mean + josa(C.TEN_GOD[topGroup].mean, 'eul_reul') + ' 뜻합니다. ' +
       C.TEN_GOD[topGroup].over + ' 이 힘은 이 사람의 장점이자 사고 방식의 기본값입니다. 문제는 이 힘이 과할 때 드러납니다.');
     ch.push(
-      '**' + C.TEN_GOD[lowGroup].name + '은 가장 적은 자리(' + ten[lowGroup] + '개)입니다.** ' + C.TEN_GOD[lowGroup].mean + '을 뜻합니다. ' +
+      '**' + C.TEN_GOD[lowGroup].name + '은 가장 적은 자리(' + ten[lowGroup] + '개)입니다.** ' + C.TEN_GOD[lowGroup].mean + josa(C.TEN_GOD[lowGroup].mean, 'eul_reul') + ' 뜻합니다. ' +
       C.TEN_GOD[lowGroup].lack + ' 이 빈자리는 평생의 숙제가 아니라, 도구와 습관으로 대신 채우는 자리입니다.');
     var deuk = [];
     deuk.push(calc.deukryeong ? '월지의 힘을 받았습니다' : '월지의 힘은 받지 못했습니다');
@@ -245,7 +245,7 @@
       '세 장면은 모두 같은 구조에서 나옵니다. 에너지가 나가는 곳은 정해져 있는데, 굳는 곳이 비어 있기 때문입니다.');
     var colorInfo = C.COLOR_TALK[calc.engine.dayStemEl];
     ch.push(
-      '**같은 기질을 12색 소통의 언어로 옮기면 이렇게 됩니다.** 이 사주의 중심 오행은 ' + calc.engine.dayStemEl + '이라 ' + colorInfo[0] + ' 계열입니다. ' +
+      '**같은 기질을 12색 소통의 언어로 옮기면 이렇게 됩니다.** 이 사주의 중심 오행은 ' + calc.engine.dayStemEl + (josa(calc.engine.dayStemEl, 'i_ga') === '이' ? '이라' : '라') + ' ' + colorInfo[0] + ' 계열입니다. ' +
       colorInfo[1] + '이고, ' + colorInfo[2] + ' 강연장에서 이 색의 사람은 앞자리에 앉지만, 마이크를 오래 잡지는 않습니다. ' +
       '대신 이 사람이 가장 배워야 할 색은 ' + C.COLOR_TALK[lackingEl][0] + '입니다. ' +
       '색을 하나 배우면 말투가 부드러워지는 것이 아니라, 말의 끝이 생깁니다.');
@@ -304,7 +304,7 @@
       '셋째, 비겁이 ' + ten['비겁'] + '개라 \'내가 하면 되지\'가 자동으로 나옵니다. 이 셋이 겹치는 달에는 일한 시간은 많은데 통장은 비어 있습니다.');
     ch.push(
       '**지금 대운은 ' + cur.ganji + '(' + cur.startAge + '~' + cur.endAge + '세)입니다.** 천간은 ' + cur.stemTenGod + ', 지지는 ' + cur.branchTenGod + '입니다. ' +
-      C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '이고, ' + C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1] + '이 주제인 10년입니다. ' +
+      C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '이고, ' + C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1] + josa(C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1], 'i_ga') + ' 주제인 10년입니다. ' +
       '이 10년에 할 일은 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '입니다. 대운은 이 사람이 무엇을 해야 하는지가 아니라, 무엇이 잘 풀리는지를 말해 줍니다.');
     ch.push(
       '**직장 경로의 3년은 이렇게 씁니다.** 첫해는 지금 하는 일의 산출물을 문서로 남기는 해입니다. ' +
@@ -454,7 +454,7 @@
     ch.push(
       '**인연의 시기는 대운으로 봅니다.** 지금 ' + cur.ganji + ' 대운이 ' + cur.startAge + '세부터 ' + cur.endAge + '세까지이고, ' +
       '그다음이 ' + n1.ganji + '(' + n1.startAge + '~' + n1.endAge + '세), ' + n2.ganji + '(' + n2.startAge + '~' + n2.endAge + '세)입니다. ' +
-      n1.ganji + ' 대운의 지지는 ' + n1.branchTenGod + '이라 관계의 성격이 바뀌는 구간입니다. ' +
+      n1.ganji + ' 대운의 지지는 ' + n1.branchTenGod + (josa(n1.branchTenGod, 'i_ga') === '이' ? '이라' : '라') + ' 관계의 성격이 바뀌는 구간입니다. ' +
       '이 시기에 사람의 숫자가 줄어드는 것이 정상입니다. 줄어든 자리가 비어 보여도 급히 채우지 마십시오. 그 자리가 다음 사람의 자리입니다.');
     ch.push(
       '**곁에 둘 사람의 공통점은 세 가지입니다.** ' +
