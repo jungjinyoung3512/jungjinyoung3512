@@ -271,7 +271,10 @@
         flushPara(); flushList();
         var buf = [];
         while (i < lines.length && /^>\s?/.test(lines[i])) { buf.push(lines[i].replace(/^>\s?/, '')); i++; }
-        out.push('<blockquote>' + buf.map(function (b) { return '<p>' + inline(b) + '</p>'; }).join('') + '</blockquote>');
+        /* AI 생성·면책 안내 인용은 빨간 강조 박스(legal-box)로 그린다.
+           6장 맺음말 아래 안내와 궁합 리포트 말미 안내 두 곳뿐이고, 둘 다 '생성형 AI'를 말한다. */
+        var qCls = buf.join(' ').indexOf('생성형 AI') >= 0 ? ' class="legal-box"' : '';
+        out.push('<blockquote' + qCls + '>' + buf.map(function (b) { return '<p>' + inline(b) + '</p>'; }).join('') + '</blockquote>');
         continue;
       }
       var ol = line.match(/^\s*(\d+)\.\s+(.*)$/);
