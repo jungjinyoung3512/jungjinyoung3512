@@ -269,7 +269,7 @@
     if (!box) return;
     var cur = TIERS[S.tier];
     var html = '<div class="sec-head"><h2>요금제 — 필요한 만큼만</h2><span class="hint">한 번 열면 이 브라우저에 유지됩니다</span></div>' +
-      '<div class="free-strip"><b>무료</b> 여덟 글자 · 오행 분포 · 6줄 직설 요약 <span class="free-state">' +
+      '<div class="free-strip"><b>무료</b> 여덟 글자 · 오행 분포 · 6가지 직설 요약 <span class="free-state">' +
         (S.tier === 0 ? '지금 이용 중' : '포함') + '</span></div>' +
       '<div class="plans">';
     PLANS.forEach(function (p) {
@@ -304,7 +304,7 @@
     var note = $('#priceNote');
     if (S.tier === 0) {
       btn.textContent = '리포트 구성 보기 (잠긴 장 확인)';
-      if (note) note.innerHTML = '무료로는 여덟 글자·오행·6줄 요약까지입니다. 리포트를 열면 잠긴 장이 <b>맛보기</b>와 함께 보입니다.';
+      if (note) note.innerHTML = '무료로는 여덟 글자·오행·6가지 요약까지입니다. 리포트를 열면 잠긴 장이 <b>맛보기</b>와 함께 보입니다.';
     } else if (S.tier === 3) {
       btn.textContent = '내 리포트 + 궁합 열기';
       if (note) note.innerHTML = '3단계가 열려 있습니다. 사주 6장과 2인 궁합, 합본 PDF까지 전부 됩니다.';
@@ -320,9 +320,21 @@
   }
 
   /* ── 무료 요약 화면 ───────────────────────────────────── */
+  function summaryItemHtml(s) {
+    var hookAt = s.indexOf('→ ');
+    var body = hookAt >= 0 ? s.slice(0, hookAt).trim() : s;
+    var hook = hookAt >= 0 ? s.slice(hookAt).trim() : '';
+    var cut = body.indexOf('. ');
+    var lead = cut > 0 ? body.slice(0, cut + 1) : body;
+    var rest = cut > 0 ? body.slice(cut + 1).trim() : '';
+    return '<li><b class="sum-lead">' + esc(lead) + '</b>' +
+      (rest ? ' <span class="sum-body">' + esc(rest) + '</span>' : '') +
+      (hook ? '<span class="sum-hook">' + esc(hook) + '</span>' : '') + '</li>';
+  }
+
   function renderPreview(calc, summary) {
     renderPerson(calc);
-    $('#summaryList').innerHTML = summary.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    $('#summaryList').innerHTML = summary.map(summaryItemHtml).join('');
     renderPlans();
     updateCta();
     show('preview');
@@ -710,7 +722,7 @@
   LEGAL.terms = function () {
     return '<h4>제1조 (목적)</h4><p>이 약관은 ' + BIZ.name + '(이하 “회사”)가 제공하는 디지털 콘텐츠 「천기누설 사주명리학」(이하 “콘텐츠”)의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정합니다.</p>' +
       '<h4>제2조 (콘텐츠의 내용과 가격)</h4><ul>' +
-      '<li>무료 — 사주 여덟 글자, 오행 분포, 6줄 요약 (0원)</li>' +
+      '<li>무료 — 사주 여덟 글자, 오행 분포, 6가지 직설 요약 (0원)</li>' +
       '<li>1단계 · 핵심 리포트 — 1장·2장·6장 (2,900원)</li>' +
       '<li>2단계 · 풀 리포트 + PDF — 1~6장 전체와 PDF 저장 (5,900원)</li>' +
       '<li>3단계 · 맥스 풀패키지 — 2단계 전체, 2인 정밀 궁합, 합본 PDF (9,900원)</li></ul>' +
@@ -1015,7 +1027,7 @@
     } catch (e2) {
       err.textContent = e2.message;
     } finally {
-      btn.disabled = false; btn.textContent = '무료로 여덟 글자 · 6줄 요약 보기';
+      btn.disabled = false; btn.textContent = '무료로 여덟 글자 · 6가지 요약 보기';
     }
   });
 

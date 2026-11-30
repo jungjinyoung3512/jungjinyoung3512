@@ -154,8 +154,18 @@
       GENDER[calc.gender] + ' · 만 ' + calc.ageMan + '세 · 여덟 글자: ' + ganjiStr(calc);
     parts.push(meta + '\n');
 
-    parts.push('## 무료 요약 — 여섯 줄\n');
-    summary.forEach(function (line, i) { parts.push((i + 1) + '. ' + line); });
+    parts.push('## 무료 요약 — 여섯 가지\n');
+    summary.forEach(function (line, i) {
+      var at = line.indexOf('→ ');
+      var body = at >= 0 ? line.slice(0, at).trim() : line;
+      var hookLine = at >= 0 ? line.slice(at).trim() : '';
+      var cut = body.indexOf('. ');
+      var lead = cut > 0 ? body.slice(0, cut + 1) : body;
+      var rest = cut > 0 ? body.slice(cut + 1).trim() : '';
+      parts.push('**' + (i + 1) + '. ' + lead + '** ' + rest);
+      if (hookLine) parts.push('> ' + hookLine);
+      parts.push('');
+    });
     parts.push('');
 
     parts.push('## 계산된 여덟 글자\n');
