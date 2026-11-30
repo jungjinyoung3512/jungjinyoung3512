@@ -1,11 +1,11 @@
-/* app.js — 천명 & 수비 무료 체험판 (정적·서버리스)
+/* app.js — 천기누설 사주명리학 무료 체험판 (정적·서버리스)
  * 계산·해설은 saju-*.js 에서 브라우저 안에서 끝난다. 서버로 보내는 것은 후기뿐.
  */
 (function () {
   'use strict';
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
-  var PRODUCT = '천명 & 수비 심층 운명 감정소';
+  var PRODUCT = '천기누설 사주명리학';
   var S = { calc: null, summary: null, report: null, reportId: null, fb: null, answered: false };
 
   /* ── 유틸 ─────────────────────────────────────────────── */
@@ -23,6 +23,20 @@
     if (!iso) return '';
     var p = iso.split('-');
     return p[0] + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일';
+  }
+  var TIME_SLOTS = [
+    ['00:45', '자시'], ['02:30', '축시'], ['04:30', '인시'], ['06:30', '묘시'],
+    ['08:30', '진시'], ['10:30', '사시'], ['12:30', '오시'], ['14:30', '미시'],
+    ['16:30', '신시'], ['18:30', '유시'], ['20:30', '술시'], ['22:30', '해시'], ['23:45', '야자시']
+  ];
+  function timeSlotName(calc) {
+    if (!calc.birthTime) return '';
+    var h = Number(calc.birthTime.split(':')[0]), mi = Number(calc.birthTime.split(':')[1]);
+    for (var i = 0; i < TIME_SLOTS.length; i++) {
+      var parts = TIME_SLOTS[i][0].split(':');
+      if (Math.abs((h * 60 + mi) - (Number(parts[0]) * 60 + Number(parts[1]))) <= 30) return TIME_SLOTS[i][1];
+    }
+    return '';
   }
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -131,13 +145,19 @@
       return '<div class="pl"><b class="' + (v ? '' : 'empty') + '">' + (v ? esc(v.ganji) : '시간 미상') + '</b><i>' + o[1] + '</i></div>';
     }).join('');
     var el = calc.elements8 || {};
+    var EN = window.SajuEngine.consts.ELEM_NAME;
+    var elementsText = ['목', '화', '토', '금', '수'].map(function (k) {
+      return EN[k] + '(' + k + ') ' + (el[k] || 0);
+    }).join(' · ');
+    var stWord = calc.strength.label.indexOf('신강') === 0 ? '힘 센 편'
+      : (calc.strength.label.indexOf('신약') === 0 ? '힘 약한 편' : '반반');
     var tags = [
-      Object.keys(el).map(function (k) { return k + ' ' + el[k]; }).join(' · '),
-      calc.strength.label + ' ' + calc.strength.inBi + '%',
-      '용신 ' + calc.yongsin.primary + '·' + calc.yongsin.secondary,
-      '대운 ' + calc.daeun.current.ganji + ' ' + calc.daeun.current.startAge + '~' + calc.daeun.current.endAge + '세',
-      '탄생수 ' + calc.numerology.lifePath,
-      '소진 ' + calc.signature.burnoutType.join(' · ')
+      elementsText,
+      '내 힘 ' + calc.strength.inBi + '% · ' + stWord,
+      '필요한 기운 ' + EN[calc.yongsin.primary] + '(' + calc.yongsin.primary + ')',
+      '10년 운 ' + calc.daeun.current.ganji + ' ' + calc.daeun.current.startAge + '~' + calc.daeun.current.endAge + '세',
+      '생일 숫자 ' + calc.numerology.lifePath,
+      '지치는 방식 ' + calc.signature.burnoutType.join(' · ')
     ].map(function (t) { return '<span class="tag-s">' + esc(t) + '</span>'; }).join('');
 
     $('#personCard').innerHTML =
@@ -145,12 +165,12 @@
         '<div class="person-name">' + esc(calc.name) + '<span>' + (calc.gender === 'female' ? '여' : '남') + ' · 만 ' + calc.ageMan + '세</span></div>' +
         '<div class="badge">' + (calc.timeKnown ? '계산 확정 (4주)' : '출생시간 미상 · 3주') + '</div>' +
       '</div>' +
-      '<div class="person-meta">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) : '') + ' · ' +
+      '<div class="person-meta">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) + ' (' + esc(timeSlotName(calc)) + ')' : ' 시간 모름') + ' · ' +
         esc(order.map(function (o) { return pl[o[0]] ? pl[o[0]].ganji : '—'; }).join(' / ')) + '</div>' +
       '<div class="pillars">' + cells + '</div>' +
       '<div class="tags">' + tags + '</div>' +
       (calc.engine.zishi && calc.engine.zishi.applied
-        ? '<div class="help" style="margin-top:9px">※ 23:30 이후 출생이라 <b>한국식 조자시(다음날 일진)</b>를 적용했습니다. 이 규칙은 리포트 첫머리에 각주로 표시됩니다.</div>'
+        ? '<div class="help" style="margin-top:9px">※ 밤 11시 30분이 넘어 태어나서 <b>날짜를 다음 날로 넘겨</b> 계산했습니다. 이 규칙은 리포트 첫머리에도 적혀 있습니다.</div>'
         : '');
   }
 
@@ -158,7 +178,7 @@
   function renderPreview(calc, summary) {
     renderPerson(calc);
     $('#summaryList').innerHTML = summary.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
-    $('#stickySub').textContent = '6장 · 약 30,000자 · 무료';
+    $('#stickySub').textContent = '6장 · 약 3만 4천 자 · 무료';
     show('preview');
   }
 
@@ -189,6 +209,7 @@
     meta.push('<span class="chip">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) : '') + '</span>');
     meta.push('<span class="chip">' + rep.total_chars.toLocaleString('ko-KR') + '자</span>');
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">무료 체험판</span>');
+    meta.push('<button class="chip chip-btn" id="savePdf" type="button">📄 PDF로 저장</button>');
     meta.push('<button class="chip chip-btn" id="copyReport" type="button">텍스트 복사</button>');
     $('#reportMeta').innerHTML = meta.join('');
 
@@ -199,6 +220,8 @@
     $('#reportBody').innerHTML = mdToHtml(rep.markdown);
     renderFeedback(rep);
 
+    var pdfBtn = $('#savePdf');
+    if (pdfBtn) pdfBtn.addEventListener('click', savePdf);
     $('#copyReport').addEventListener('click', function () {
       copyText(rep.markdown).then(function () { toast('리포트 전체를 복사했습니다'); },
         function () { toast('복사가 막혔습니다. 길게 눌러 선택해 주세요'); });
@@ -206,12 +229,12 @@
 
     show('report');
     $('#reportBody').scrollIntoView({ block: 'start' });
-    $('#reportFoot').innerHTML = '재미와 자기이해를 위한 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 강연 크리에이터 · 정진영 · ' + new Date().toLocaleDateString('ko-KR');
+    $('#reportFoot').innerHTML = PRODUCT + ' · 재미와 자기이해를 위한 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 강연 크리에이터 · 정진영 · ' + new Date().toLocaleDateString('ko-KR');
   }
 
   /* ── 후기 ─────────────────────────────────────────────── */
   function feedbackText(payload) {
-    return '[천명 & 수비 체험판 후기]\n' +
+    return '[천기누설 사주명리학 체험판 후기]\n' +
       '이름: ' + payload.name + '\n' +
       '구매의향: ' + (payload.wouldBuy ? '3,600원이면 살 것 같아요' : '지금은 안 살 것 같아요') + '\n' +
       '한 줄 평: ' + (payload.comment || '(없음)') + '\n' +
@@ -390,9 +413,21 @@
   }
 
   /* ── 입력 ─────────────────────────────────────────────── */
-  $('#timeUnknown').addEventListener('change', function (e) {
-    $('#birthTime').disabled = e.target.checked;
-  });
+  function selectedTimeSlot() {
+    var v = ($('#birthTimeSelect') || {}).value || 'unknown';
+    if (v === 'unknown') return null;
+    var p = v.split(':');
+    return { h: Number(p[0]), minute: Number(p[1]) };
+  }
+
+  /* ── PDF 저장 ─────────────────────────────────────────── */
+  function savePdf() {
+    if (!S.report) { toast('리포트를 먼저 열어 주세요'); return; }
+    toast('열리는 인쇄 화면에서 대상(프린터)을 ‘PDF로 저장’으로 고르면 파일로 저장됩니다.');
+    setTimeout(function () {
+      try { window.print(); } catch (e) { toast('이 브라우저에서는 인쇄 창을 열 수 없습니다'); }
+    }, 450);
+  }
 
   function run(input) {
     var calc = window.SajuEngine.compute(input);
@@ -411,19 +446,19 @@
     var err = $('#formErr'); err.textContent = '';
     var name = $('#name').value.trim();
     var birthDate = $('#birthDate').value;
-    var timeKnown = !$('#timeUnknown').checked;
+    var slot = selectedTimeSlot();
+    var timeKnown = !!slot;
     if (!name) { err.textContent = '이름을 입력해 주세요'; return; }
     if (name.length > 20) { err.textContent = '이름은 20자 이내로 입력해 주세요'; return; }
     if (/[<>]/.test(name)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
     if (!birthDate) { err.textContent = '생년월일을 입력해 주세요'; return; }
     var dparts = birthDate.split('-').map(Number);
-    var tparts = (($('#birthTime').value || '12:00').split(':')).map(Number);
     var btn = $('#submitBtn');
-    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>명식을 계산하고 있습니다';
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>사주를 계산하고 있습니다';
     try {
       run({
         name: name, y: dparts[0], m: dparts[1], d: dparts[2],
-        h: timeKnown ? tparts[0] : null, minute: timeKnown ? tparts[1] : 0,
+        h: timeKnown ? slot.h : null, minute: timeKnown ? slot.minute : 0,
         gender: $('input[name=gender]:checked').value,
         timeKnown: timeKnown
       });
@@ -436,6 +471,8 @@
 
   $('#openFull').addEventListener('click', openReport);
   $('#stickyOpen').addEventListener('click', openReport);
+  var bottomPdf = $('#savePdfBottom');
+  if (bottomPdf) bottomPdf.addEventListener('click', savePdf);
   $('#adminReload').addEventListener('click', loadAdmin);
   $('#adminCopy').addEventListener('click', function () {
     var rows = S.adminRows || [];
@@ -454,6 +491,5 @@
     var today = new Date();
     var iso = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
     $('#birthDate').max = iso;
-    $('#birthTime').max = '23:59';
   })();
 })();
