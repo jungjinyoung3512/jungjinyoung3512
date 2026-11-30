@@ -542,6 +542,41 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
   .final-notice li{color:#2b2b2b !important;font-size:8.8pt;line-height:1.6}
   .final-notice li b{color:#b91c1c !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ── 선착순 30명 무료 전체 체험 ── */
+.free30{
+  margin:0 0 14px;border:1px solid rgba(230,194,122,.62);border-radius:16px;
+  background:linear-gradient(155deg,rgba(96,66,24,.55),rgba(38,26,12,.86) 70%);
+  padding:13px 14px 14px;box-shadow:0 18px 44px -28px rgba(230,194,122,.9)
+}
+.free30 .f30-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.free30 .f30-top b{font-size:14px;color:var(--gold-l);letter-spacing:-.01em}
+.free30 .f30-count{margin-left:auto;font-size:10.5px;font-weight:800;color:#1d1630;
+  background:linear-gradient(150deg,#f8e6bd,#e6c27a);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.free30 .f30-sub{font-size:11.4px;color:#d9cbaa;line-height:1.7;margin-top:6px}
+.free30 .f30-sub b{color:var(--gold-l)}
+.free30 .f30-btn{margin-top:10px;width:100%;font-size:13px}
+.free30.on-claimed{border-color:rgba(125,220,174,.55);background:linear-gradient(155deg,rgba(20,62,48,.55),rgba(12,30,26,.88) 70%)}
+.free30.on-claimed .f30-top b{color:#a7e9c9}
+.free30.on-claimed .f30-count{background:linear-gradient(150deg,#a7e9c9,#5fc79b);color:#0d2419}
+.free30.on-full{border-color:rgba(255,255,255,.16);background:linear-gradient(155deg,rgba(40,34,62,.7),rgba(18,15,32,.9) 70%)}
+.free30.on-full .f30-top b{color:#cfc4e8}
+.free30-mini{display:block;width:100%;text-align:left;font:inherit;font-size:11.2px;font-weight:700;
+  color:var(--gold-l);border:1px dashed rgba(230,194,122,.6);border-radius:11px;padding:9px 11px;
+  background:rgba(230,194,122,.08);margin:0 0 11px;cursor:pointer;line-height:1.55}
+.free30-mini.on-claimed{color:#a7e9c9;border-color:rgba(125,220,174,.45);background:rgba(125,220,174,.08);cursor:default}
+.free30-slot{margin:0}
+.free-box .f30-big{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--gold-l);line-height:1.3}
+.free-box .f30-big b{font-size:26px;color:#fff2d2}
+.free-box .f30-now{font-size:11.5px;color:#d9cbaa;margin:4px 0 8px}
+.pay-unit{font-size:11.5px;color:#ded6f2;border:1px solid var(--line);border-radius:10px;
+  padding:8px 10px;margin:8px 0 4px;background:rgba(230,194,122,.06);line-height:1.6}
+.pay-unit b{color:var(--gold-l)}
+.pay-note2{font-size:11px;color:#a89dc4;border:1px dashed var(--line2);border-radius:10px;
+  padding:9px 10px;margin:8px 0 10px;line-height:1.72}
+.pay-note2 b{color:#cfc4e8}
+.free30-mini-wrap:empty{display:none}
+@media print{ .free30,.free30-mini,.free30-slot,.free30-mini-wrap{display:none !important} }
 </style>
 </head>
 <body>
@@ -560,6 +595,9 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
 
   <!-- ══ 1. 입력 ══════════════════════════════════════════ -->
   <section id="screenInput">
+    <!-- 선착순 30명 무료 전체 체험 배너 (app.js가 상태에 따라 그린다) -->
+    <div id="free30Bar" class="no-print"></div>
+
     <div class="hero">
       <h1>내 사주로 보는<br /><em>지치는 방식</em>과 <em>돈·관계</em></h1>
       <p>태어난 날과 시간만 고르면 끝입니다. 사주는 정밀 만세력으로 계산하고, 풀이는 <b>초등학생도 알아듣는 쉬운 말</b>로 씁니다.</p>
@@ -569,6 +607,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
         <span class="chip">2단계 <b>5,900원</b></span>
         <span class="chip">3단계 궁합 <b>9,900원</b></span>
         <span class="chip"><b>PDF</b> 저장</span>
+        <span class="chip">선착순 30명 <b>전체 무료</b></span>
       </div>
     </div>
 
@@ -695,6 +734,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
 
     <div class="sec">
       <div class="sec-head"><h2>무엇이 나오나요</h2><span class="hint">무료 → 1단계 → 2단계 → 3단계</span></div>
+      <div class="help" style="margin:-4px 0 10px">모든 단계는 <b>1건</b> 기준입니다. 1건 = 입력한 1인의 사주(1·2단계) 또는 2인 조합 1건의 궁합(3단계). 다른 사람은 건당 새로 결제합니다.</div>
       <div class="card" style="margin-top:0">
         <table class="toc">
           <thead><tr><th>장</th><th>내용</th><th>공개</th></tr></thead>
@@ -715,7 +755,9 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
     <div class="sec">
       <div class="sec-head"><h2>자주 묻는 질문</h2></div>
       <div class="faq">
-        <details><summary>무료로 어디까지 볼 수 있나요?</summary><p>여덟 글자(4주 8자), 오행 분포, 6가지 직설 요약(항목당 3~5문장)까지 무료입니다. 6장 리포트는 1단계(2,900원)부터 열립니다.</p></details>
+        <details><summary>무료로 어디까지 볼 수 있나요?</summary><p>여덟 글자(4주 8자), 오행 분포, 6가지 직설 요약(항목당 3~5문장)까지 무료입니다. 6장 리포트는 1단계(2,900원)부터 열립니다. 지금은 <b>선착순 30명 무료 전체 체험</b>이 열려 있어서, 자리가 남아 있으면 사주 6장·2인 궁합·PDF를 결제 없이 전부 볼 수 있습니다.</p></details>
+        <details><summary>여러 사람 사주를 볼 수 있나요? (이용권 단위)</summary><p>이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계), 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. 다른 사람의 사주나 다른 상대방과의 궁합은 건당 새로 결제합니다. 같은 사람·같은 조합을 다시 볼 때는 이미 열린 단계가 이 브라우저에 남아 있습니다.</p></details>
+        <details><summary>선착순 무료 체험은 어떻게 하나요?</summary><p>첫 화면 위쪽의 <b>선착순 30명 무료 전체 체험</b> 배너에서 <b>선착순 무료 전체 체험 열기</b>를 누르고 동의하면 바로 열립니다. 브라우저 1개당 1번이고, 30자리가 차면 자동으로 마감되어 이후에는 건당 결제로 진행됩니다.</p></details>
         <details><summary>결제는 어떻게 하나요?</summary><p>지금은 실제 카드 결제(PG)를 열기 전입니다. 결제창에서 카드 정보를 받지 않고, 강연장에서 안내한 <b>패스 코드</b>로 단계를 열 수 있습니다. 카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.</p></details>
         <details><summary>환불은 되나요?</summary><p>본 상품은 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내 청약철회(전액 환불)가 가능하고, 열람·제공이 시작된 뒤에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 자세한 내용은 <button class="linklike" type="button" data-legal="refund">환불규정</button>을 봐 주세요.</p></details>
         <details><summary>사주를 하나도 모르는데 읽을 수 있나요?</summary><p>네. 어려운 말은 쉬운 말 뒤에 괄호로만 붙였습니다. 비겁은 나·경쟁, 식상은 표현, 재성은 돈·결과, 관성은 책임, 인성은 배움·쉼. 이 다섯만 알면 다 읽힙니다.</p></details>
@@ -774,6 +816,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
   <!-- ══ 3. 리포트 ════════════════════════════════════════ -->
   <section id="screenReport" hidden>
     <div class="print-head" id="printHead">천기누설 사주명리학 · 강연 크리에이터 정진영</div>
+    <div class="no-print" data-free30-slot></div>
     <div class="report-meta no-print" id="reportMeta"></div>
     <nav class="chapter-nav no-print" id="chapterNav"></nav>
     <div id="upgradeBar" class="upgrade-bar no-print" hidden></div>
@@ -812,6 +855,16 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
       </div>
       <div class="help" id="adminTier"></div>
     </div>
+    <div class="sec-head" style="margin-top:22px"><h2>선착순 30명 무료 전체 체험</h2><span class="tag">FREE30</span></div>
+    <div class="card" id="adminFreeBox">
+      <div class="help" id="adminFreeState">불러오는 중…</div>
+      <div class="stat-row" id="adminFreeStats"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="adminFreeReload">새로고침</button>
+        <button class="btn btn-quiet" id="adminFreeReset">카운터 0으로 초기화</button>
+      </div>
+      <div class="help">참여 = 이 브라우저에서 무료 체험을 연 횟수(사람 수). 초기화하면 남은 자리가 다시 30명이 됩니다. 이미 무료 체험을 연 브라우저는 그대로 열려 있습니다.</div>
+    </div>
     <div id="adminList"></div>
     <p class="foot">이 화면은 진영님 확인용입니다. 주소는 공유하지 마세요.</p>
   </section>
@@ -821,7 +874,7 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
     <div class="biz">
       <b>스마일브라더</b> · 대표자 정진영 · 사업자등록번호 661-48-00393<br />
       사업장 소재지: 서울특별시 중랑구 동일로129길 35, 2층 215-212호<br />
-      통신판매업신고번호: 확인 후 기입 · 고객문의: star1010245@naver.com (메일로 연락처 남겨주시면 AI 지니가 전화드리겠습니다)<br />
+      통신판매업신고번호: 확인 후 기입 · 고객문의: smile_brother@naver.com (메일로 연락처 남겨주시면 AI 지니가 전화드리겠습니다)<br />
       전통 명리학 기반의 자기이해·엔터테인먼트용 디지털 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />
       만세력 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다.
     </div>
@@ -871,8 +924,8 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-  <script src="saju-engine.js?v=20261201a"></script>
-  <script src="saju-report.js?v=20261201a"></script>
-  <script src="app.js?v=20261201a"></script>
+  <script src="saju-engine.js?v=20261201b"></script>
+  <script src="saju-report.js?v=20261201b"></script>
+  <script src="app.js?v=20261201b"></script>
 </body>
 </html>

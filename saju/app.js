@@ -9,7 +9,18 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var PRODUCT = '천기누설 사주명리학';
-  var TIER_KEY = 'saju_tier_v1';
+  /* 건당 잠금 해제 저장소.
+   * p: {<사람키>: 1|2}   내 사주 1·2단계 (사람 1명 = 1건)
+   * c: {<궁합키>: 1}     2인 궁합 3단계 (2인 조합 1건)
+   * k: {<사람키>: n}     3단계를 먼저 사고 상대를 나중에 정했을 때 남은 궁합 이용권
+   */
+  var STORE_KEY = 'saju_unlock_v2';
+  /* 선착순 30명 무료 전체 체험 */
+  var FREE_PASS_KEY = 'saju_free_pass_v1';
+  var FREE_MAX = 30;
+  var FB_FREE30 = 'rooms/saju_beta/free30';
+  /* ui_test 전용 갈고리 — 실제 배포본에서는 undefined 라 Firebase를 그대로 쓴다 */
+  var FREE30_MOCK = (typeof window !== 'undefined' && window.__SAJU_FREE30_MOCK__) || null;
 
   var TIERS = {
     0: { key: 0, name: '무료', label: '무료', price: 0, chapters: [], pdf: false, compat: false },
@@ -60,7 +71,7 @@
   var BIZ = {
     name: '스마일브라더', ceo: '정진영', num: '661-48-00393',
     addr: '서울특별시 중랑구 동일로129길 35, 2층 215-212호',
-    mail: 'star1010245@naver.com', reportNo: '확인 후 기입'
+    mail: 'smile_brother@naver.com', reportNo: '확인 후 기입'
   };
   var MAIL_GUIDE = '고객문의 ' + BIZ.mail + ' · 메일 주시면 AI 지니가 전화드리겠습니다';
 
@@ -88,9 +99,9 @@
 
   var S = {
     calc: null, summary: null, report: null, reportId: null,
-    tier: 0, payTarget: 1, mode: 'me',
+    tier: 0, payTarget: 1, payPair: null, mode: 'me',
     compatOther: null, compat: null, compatReport: null, compatRel: 'couple',
-    mainCompat: null,
+    mainCompat: null, freePass: false,
     fb: null, answered: false, adminRows: null
   };
 
@@ -147,9 +158,70 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function loadTier() {
-    var v = parseInt(ls(TIER_KEY) || '0', 10);
-    if (!(v >= 0 && v <= 3)) v = 0;
-    return v;
+    return S.calc ? effectiveTier(S.calc) : 0;
+  }
+
+  /* ── 건당 잠금 해제 저장소 ─────────────────────────────── */
+  function readStore() {
+    var o = null;
+    try { o = JSON.parse(ls(STORE_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.p || typeof o.p !== 'object') o.p = {};
+    if (!o.c || typeof o.c !== 'object') o.c = {};
+    if (!o.k || typeof o.k !== 'object') o.k = {};
+    return o;
+  }
+  function writeStore(o) { ls(STORE_KEY, JSON.stringify(o)); }
+  function hashPerson(calc) {
+    if (!calc) return '';
+    return window.SajuEngine.sha256Hex(
+      String(calc.name || '').replace(/\s+/g, '') + '|' + calc.birth + '|' +
+      (calc.birthTime || 'none') + '|' + calc.gender).slice(0, 32);
+  }
+  function compatKeyOf(me, other, rel) {
+    return window.SajuEngine.sha256Hex(
+      hashPerson(me) + '>' + hashPerson(other) + '>' + (rel || 'couple')).slice(0, 32);
+  }
+  function storedTier(calc) {
+    if (!calc) return 0;
+    var v = parseInt(readStore().p[hashPerson(calc)] || '0', 10);
+    return (v >= 0 && v <= 2) ? v : 0;
+  }
+  function effectiveTier(calc) { return S.freePass ? 2 : storedTier(calc); }
+  function compatOpen(me, other, rel) {
+    if (!me || !other) return false;
+    if (S.freePass) return true;
+    return !!readStore().c[compatKeyOf(me, other, rel)];
+  }
+  function creditsFor(calc) {
+    if (!calc) return 0;
+    var n = parseInt(readStore().k[hashPerson(calc)] || '0', 10);
+    return n > 0 ? n : 0;
+  }
+  /* 3단계를 사고 나서 상대를 나중에 정한 경우, 처음 계산한 조합 1건에 이용권을 쓴다 */
+  function useCompatCredit(me, other, rel) {
+    if (S.freePass || !me || !other) return false;
+    var st = readStore();
+    var ck = compatKeyOf(me, other, rel);
+    if (st.c[ck]) return false;
+    var mk = hashPerson(me);
+    var n = parseInt(st.k[mk] || '0', 10) || 0;
+    if (n <= 0) return false;
+    st.k[mk] = n - 1;
+    st.c[ck] = 1;
+    writeStore(st);
+    return true;
+  }
+
+  /* ── 선착순 무료 체험 패스 ─────────────────────────────── */
+  function readFreePass() {
+    try { var o = JSON.parse(ls(FREE_PASS_KEY) || 'null'); return (o && o.uid) ? o : null; } catch (e) { return null; }
+  }
+  function grantFreePass(mode) {
+    var pass = { uid: uid(), ts: Date.now(), mode: mode || 'db' };
+    ls(FREE_PASS_KEY, JSON.stringify(pass));
+    S.freePass = true;
+    return pass;
   }
 
   /* ── 마크다운 렌더러 (먼저 escape) ─────────────────────── */
@@ -296,20 +368,29 @@
   }
 
   /* ── 요금제 카드 ──────────────────────────────────────── */
+  function planOwned(p) {
+    if (p.tier === 3) return !!S.freePass;
+    return S.tier >= p.tier;
+  }
+
   function renderPlans() {
     var box = $('#planSection');
     if (!box) return;
-    var cur = TIERS[S.tier];
-    var html = '<div class="sec-head"><h2>요금제 — 필요한 만큼만</h2><span class="hint">한 번 열면 이 브라우저에 유지됩니다</span></div>' +
+    var credit = creditsFor(S.calc);
+    var html = '<div class="sec-head"><h2>요금제 — 필요한 만큼만</h2><span class="hint">1건 기준 · 이 브라우저에 유지</span></div>' +
+      free30MiniHtml() +
       '<div class="free-strip"><b>무료</b> 여덟 글자 · 오행 분포 · 6가지 직설 요약 <span class="free-state">' +
-        (S.tier === 0 ? '지금 이용 중' : '포함') + '</span></div>' +
+        (S.tier === 0 && !S.freePass ? '지금 이용 중' : '포함') + '</span></div>' +
       '<div class="plans">';
     PLANS.forEach(function (p) {
-      var owned = S.tier >= p.tier;
-      var label = owned ? '열려 있음' : (S.tier > 0 ? won(p.price) + ' 업그레이드' : won(p.price) + '으로 열기');
+      var owned = planOwned(p);
+      var label = owned ? '열려 있음'
+        : (p.tier === 3 && credit > 0 ? '궁합 이용권으로 열기 · ' + won(p.price)
+          : won(p.price) + (S.tier > 0 && p.tier <= 2 ? ' 업그레이드' : '으로 열기'));
       html += '<div class="plan' + (p.reco ? ' reco' : '') + (owned ? ' owned' : '') + '">' +
         (p.reco && !owned ? '<div class="p-badge">추천 · 주력</div>' : '') +
-        (owned ? '<div class="p-badge owned-badge">이용 중</div>' : '') +
+        (p.reco && owned && !S.freePass ? '<div class="p-badge owned-badge">이용 중</div>' : '') +
+        (S.freePass ? '<div class="p-badge owned-badge">무료 체험</div>' : (owned && !p.reco ? '<div class="p-badge owned-badge">이용 중</div>' : '')) +
         '<div class="p-tier">' + p.tier + '단계</div>' +
         '<h3>' + esc(p.name) + '</h3>' +
         '<div class="amount">' + p.price.toLocaleString('ko-KR') + '<small>원</small></div>' +
@@ -323,7 +404,9 @@
             : '<button class="btn ' + (p.reco ? 'btn-main' : 'btn-ghost') + '" type="button" data-buy="' + p.tier + '">' + label + '</button>') +
         '</div></div>';
     });
-    html += '</div>';
+    html += '</div>' +
+      '<div class="help" style="margin-top:9px">이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계).' +
+      ' 다른 사람의 사주나 새로운 상대방과의 궁합은 <b>건당 새로 결제</b>합니다.</div>';
     box.innerHTML = html;
     $$('[data-buy]', box).forEach(function (b) {
       b.onclick = function () { openPay(parseInt(b.getAttribute('data-buy'), 10)); };
@@ -334,21 +417,23 @@
     var btn = $('#openFull');
     if (!btn) return;
     var note = $('#priceNote');
-    if (S.tier === 0) {
+    if (S.freePass) {
+      btn.textContent = '내 사주 6장 + 궁합 열기';
+      if (note) note.innerHTML = '<b>선착순 무료 전체 체험</b>이 열려 있습니다. 이 브라우저에서는 사주 6장·2인 궁합·PDF까지 전부 무료입니다.';
+    } else if (S.tier === 0) {
       btn.textContent = '리포트 구성 보기 (잠긴 장 확인)';
-      if (note) note.innerHTML = '무료로는 여덟 글자·오행·6가지 요약까지입니다. 리포트를 열면 잠긴 장이 <b>맛보기</b>와 함께 보입니다.';
-    } else if (S.tier === 3) {
+      if (note) note.innerHTML = '무료로는 여덟 글자·오행·6가지 요약까지입니다. 리포트를 열면 잠긴 장이 <b>맛보기</b>와 함께 보입니다. 리포트는 <b>이 사주 1건</b> 기준입니다.';
+    } else if (S.tier >= 2) {
       btn.textContent = '내 리포트 + 궁합 열기';
-      if (note) note.innerHTML = '3단계가 열려 있습니다. 사주 6장과 2인 궁합, 합본 PDF까지 전부 됩니다.';
+      if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(9,900원)에서 열립니다.';
     } else {
       btn.textContent = '내 리포트 열기';
-      if (note) note.innerHTML = S.tier === 1
-        ? '1단계가 열려 있습니다. <b>3·4·5장</b>은 2단계에서 열립니다.'
-        : '2단계가 열려 있습니다. <b>2인 궁합</b>은 3단계에서 열립니다.';
+      if (note) note.innerHTML = '1단계가 열려 있습니다. <b>3·4·5장</b>은 2단계에서 열립니다.';
     }
     var sub = $('#stickySub');
-    if (sub) sub.textContent = S.tier === 0 ? '6장 · 2,900원부터' : (TIERS[S.tier].label + ' 열림');
-    $('#topPill').textContent = TIERS[S.tier].label;
+    if (sub) sub.textContent = S.freePass ? '무료 전체 체험'
+      : (S.tier === 0 ? '6장 · 2,900원부터' : (TIERS[S.tier].label + ' 열림'));
+    $('#topPill').textContent = S.freePass ? '무료 체험' : TIERS[S.tier].label;
   }
 
   /* ── 무료 요약 화면 ───────────────────────────────────── */
@@ -467,7 +552,8 @@
     meta.push('<span class="chip"><b>' + esc(calc.name) + '</b> 님 · 만 ' + calc.ageMan + '세</span>');
     meta.push('<span class="chip">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) : '') + '</span>');
     meta.push('<span class="chip">' + rep.total_chars.toLocaleString('ko-KR') + '자</span>');
-    meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' + TIERS[S.tier].name + '</span>');
+    meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
+      (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) + '</span>');
     if (S.tier >= 2) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
     } else {
@@ -510,13 +596,15 @@
 
     /* 업그레이드 바 */
     var bar = $('#upgradeBar');
-    if (S.tier >= 3) {
+    if (S.freePass) {
       bar.hidden = true;
     } else {
       bar.hidden = false;
-      var next = TIERS[S.tier + 1];
-      bar.innerHTML = '<span>지금 <b>' + TIERS[S.tier].name + '</b>입니다. 다음 단계에서 ' +
-        (S.tier === 0 ? '1·2·6장이' : (S.tier === 1 ? '3·4·5장과 PDF가' : '2인 궁합과 합본 PDF가')) + ' 열립니다.</span>' +
+      var next = S.tier < 2 ? TIERS[S.tier + 1] : TIERS[3];
+      var tail = S.tier === 0 ? '1·2·6장이'
+        : (S.tier === 1 ? '3·4·5장과 PDF가'
+          : '이 사주와 상대방 1명의 궁합이');
+      bar.innerHTML = '<span>지금 <b>' + (S.tier ? TIERS[S.tier].name : '무료') + '</b>입니다. 다음 단계에서 ' + tail + ' 열립니다.</span>' +
         '<button class="btn btn-ghost" type="button" data-need="' + next.key + '">' + next.name + ' · ' + won(next.price) + '</button>';
       $('[data-need]', bar).onclick = function () { openPay(next.key); };
     }
@@ -530,13 +618,14 @@
     };
     var bottom = $('#savePdfBottom');
     if (bottom) {
+      var withCompat = !!(S.compatOther && compatOpen(S.calc, S.compatOther, S.compatRel));
       if (S.tier >= 2) {
         bottom.disabled = false;
-        bottom.textContent = S.tier >= 3 ? 'PDF로 저장하기 (사주 6장 + 궁합)' : 'PDF로 저장하기';
+        bottom.textContent = withCompat ? 'PDF로 저장하기 (사주 6장 + 궁합)' : 'PDF로 저장하기';
         bottom.onclick = savePdf;
-        $('#pdfHelp').innerHTML = S.tier >= 3
-          ? '인쇄 화면에서 ‘PDF로 저장’을 고르면 <b>사주 6장과 궁합 리포트가 한 파일</b>로 묶입니다. 궁합은 한 번 계산한 뒤에 함께 인쇄됩니다.'
-          : '인쇄 화면이 열리면 대상에서 ‘PDF로 저장’을 고르세요. 휴대폰은 공유 → ‘프린트’ 또는 ‘PDF로 저장’입니다.';
+        $('#pdfHelp').innerHTML = withCompat
+          ? '인쇄 화면에서 ‘PDF로 저장’을 고르면 <b>사주 6장과 궁합 리포트가 한 파일</b>로 묶입니다. 지금 열린 궁합 조합까지 들어갑니다.'
+          : '인쇄 화면이 열리면 대상에서 ‘PDF로 저장’을 고르세요. 휴대폰은 공유 → ‘프린트’ 또는 ‘PDF로 저장’입니다. 정밀 궁합을 열면 궁합까지 한 파일로 묶입니다.';
       } else {
         bottom.disabled = false;
         bottom.textContent = 'PDF로 저장 · 잠김 (2단계부터)';
@@ -558,14 +647,20 @@
   }
 
   /* ── 2인 궁합 ─────────────────────────────────────────── */
-  function compatLockHtml() {
-    return '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">3단계</span><span class="hint">연인 · 가족 · 직장동료</span></div>' +
-      '<div class="lock no-print">' +
-        '<div class="lock-head"><span class="ch">궁합</span><h3>두 사람의 여덟 글자를 맞대어 봅니다</h3><span class="lk">잠김 · 3단계</span></div>' +
-        '<div class="lock-body"><p class="teaser">상대방 이름·생년월일·태어난 시간·성별만 고르면, 두 사람의 중심 기운이 서로 끌리는지 부딪히는지, 생활 리듬이 맞는지, 서로에게 없는 기운을 채워 주는지를 계산해서 궁합 점수와 충돌·보완 지점을 짚어 드려요. 점수는 0~100점이고, 계산 근거는 표로 전부 공개해요.</p>' +
-        '<p class="fade">관계에 따라 조언이 달라져요. 연인은 연락 온도차와 화해 문장 3개, 가족은 잔소리·거리두기 기준, 직장은 보고 스타일과 일 떠넘기기 방어법까지. 상대방 정보도 서버로 가지 않아요.</p></div>' +
-        '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(9900) + '으로 궁합 열기</button></div>' +
-      '</div>';
+  function pairLockHtml(me, other) {
+    var who = (me && other)
+      ? '<b>' + esc(me.name) + ' 님 ↔ ' + esc(other.name) + ' 님</b> 조합은 궁합 1건입니다.'
+      : '궁합은 <b>2인 조합 1건</b> 단위로 열립니다.';
+    return '<div class="lock no-print">' +
+      '<div class="lock-head"><span class="ch">궁합</span><h3>' +
+        (me && other ? '이 조합의 정밀 궁합은 아직 잠김' : '두 사람의 여덟 글자를 맞대어 봅니다') +
+        '</h3><span class="lk">잠김 · 3단계</span></div>' +
+      '<div class="lock-body"><p class="teaser">' + who +
+        ' 3단계를 열면 ① 항목별 점수 근거 표 ② 부딪히는 지점·채워 주는 지점 전부 ③ 연인·가족·직장에 맞춘 대처법 ④ 바로 쓰는 문장 3개 ⑤ 사주 6장과 궁합을 한 파일로 묶은 합본 PDF가 열립니다. 무료로 본 것은 두 사람의 여덟 글자, 오행 비교, 궁합 점수, 3줄 핵심까지입니다.</p>' +
+        '<p class="fade">이용권은 1건 기준입니다. 상대방을 바꾸면 새 조합이므로 건당 새로 결제하고, 이미 연 조합은 다시 볼 때 그대로 열려 있습니다.</p></div>' +
+      '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(9900) + '으로 ' + (me && other ? '이 조합 ' : '') + '궁합 열기</button>' +
+      '<div class="help" style="text-align:center">강연장에서 받은 패스 코드가 있으면 같은 곳에서 바로 열 수 있어요.</div></div>' +
+    '</div>';
   }
 
   function compatFormHtml() {
@@ -621,26 +716,57 @@
       '<article class="report compat-report" id="compatBody"></article>';
   }
 
+  function compatTeaserCardHtml() {
+    var c = S.compat, o = S.compatOther;
+    return '<div class="card no-print" id="compatTeaser">' +
+      '<div class="pair">' + pairCard(S.calc, '나') + pairCard(o, '상대') + '</div>' +
+      elemCompareHtml(S.calc, o) +
+      '<div class="score-hero">' +
+        '<div class="score-num">' + c.score + '<small>점</small></div>' +
+        '<div><div class="who">' + esc(S.calc.name) + ' 님 · ' + esc(o.name) + ' 님</div>' +
+        '<div class="nick">' + esc(c.nickname) + '</div>' +
+        '<div class="help" style="margin-top:4px">100점 만점에 ' + c.score + '점 · 두 사람 글자만으로 계산했어요</div></div>' +
+      '</div>' +
+      compatTeaser(S.calc, o, c) +
+      '<div class="free-note">무료로 본 것은 <b>두 사람의 여덟 글자 · 오행 비교 · 궁합 점수 · 3줄 핵심</b>까지입니다.</div>' +
+      '</div>' + pairLockHtml(S.calc, o);
+  }
+
   function renderCompatSection() {
     var box = $('#compatSection');
     if (!box) return;
     if (!S.calc) { box.innerHTML = ''; return; }
-    if (S.tier < 3) {
-      box.innerHTML = compatLockHtml();
-      $$('#compatSection [data-need]').forEach(function (b) {
-        b.onclick = function () { openPay(3); };
-      });
-      return;
+    var open = !!(S.compatOther && compatOpen(S.calc, S.compatOther, S.compatRel));
+    var html = '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">' +
+        (open ? '3단계 열림' : '3단계 · 건당') + '</span>' +
+        '<span class="hint">' + (S.compatOther ? esc(REL_LABEL[S.compatRel] || '') : '연인 · 가족 · 직장동료') + '</span></div>' +
+      '<div data-free30-slot class="no-print"></div>' +
+      compatFormHtml();
+    if (S.compatOther && S.compatReport) {
+      html += open ? compatResultHtml() : compatTeaserCardHtml();
+    } else if (S.freePass || creditsFor(S.calc) > 0) {
+      html += '<div class="card no-print"><div class="help" style="margin:0">' +
+        (S.freePass
+          ? '무료 전체 체험이 열려 있습니다. 상대방 정보를 입력하면 <b>정밀 궁합</b>이 바로 열립니다.'
+          : '보관 중인 <b>궁합 이용권 1건</b>이 있습니다. 상대방 정보를 입력하면 이 조합에 바로 쓰입니다.') +
+        ' 두 사람 여덟 글자·오행 비교·점수는 무료로 먼저 보여 드려요.</div></div>';
+    } else {
+      html += pairLockHtml(null, null);
     }
-    box.innerHTML = compatFormHtml() + (S.compatReport ? compatResultHtml() : '');
+    box.innerHTML = html;
     var submit = $('#compatSubmit');
     if (submit) submit.onclick = submitCompat;
     $$('#compatSection [data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
     });
-    if (S.compatReport) {
-      $('#compatBody').innerHTML = mdToHtml(S.compatReport.markdown);
+    if (open && S.compatReport) {
+      var body = $('#compatBody');
+      if (body) body.innerHTML = mdToHtml(S.compatReport.markdown);
     }
+    $$('#compatSection [data-need]').forEach(function (b) {
+      b.onclick = function () { openPay(parseInt(b.getAttribute('data-need'), 10)); };
+    });
+    refreshFree30Slots();
   }
 
   function submitCompat() {
@@ -670,11 +796,15 @@
       var rel = relEl.value;
       var compat = window.SajuEngine.computeCompat(S.calc, other, rel);
       var report = window.SajuReport.buildCompatMarkdown(S.calc, other, compat, rel);
+      var used = useCompatCredit(S.calc, other, rel);
       S.compatOther = other; S.compat = compat; S.compatReport = report; S.compatRel = rel;
       renderCompatSection();
-      var target = $('#compatBody');
+      var open = compatOpen(S.calc, other, rel);
+      var target = open ? $('#compatBody') : $('#compatTeaser');
       if (target) target.scrollIntoView({ block: 'start' });
-      toast('궁합 계산이 끝났습니다 · ' + compat.score + '점');
+      toast(used ? ('궁합 이용권 1건을 썼습니다 · ' + compat.score + '점')
+        : (open ? ('궁합 계산이 끝났습니다 · ' + compat.score + '점')
+          : ('궁합 ' + compat.score + '점 · 정밀 궁합은 3단계 잠김')));
     } catch (e2) {
       err.textContent = e2.message;
       btn.disabled = false; btn.textContent = '궁합 보기';
@@ -735,25 +865,18 @@
     return '<ul class="compat-three">' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
   }
 
-  function mainCompatLockHtml() {
-    return '<div class="lock">' +
-      '<div class="lock-head"><span class="ch">궁합</span><h3>여기부터가 정밀 궁합입니다</h3><span class="lk">잠김 · 3단계</span></div>' +
-      '<div class="lock-body"><p class="teaser">무료로 본 것은 두 사람의 여덟 글자, 오행 비교, 궁합 점수, 3줄 핵심까지예요. 3단계에서 열리는 것은 <b>① 항목별 점수 근거 표</b> <b>② 부딪히는 지점·채워 주는 지점 전부</b> <b>③ 연인·가족·직장에 맞춘 대처법</b> <b>④ 바로 쓰는 문장 3개</b> <b>⑤ 사주 6장과 궁합을 한 파일로 묶은 합본 PDF</b>입니다.</p>' +
-      '<p class="fade">예를 들어 연인 궁합이면 연락 온도차, 서운함이 터지는 순간, 돈과 생활 습관까지 항목을 나눠 짚고, 그 자리에서 바로 쓸 수 있는 말 세 개를 그대로 써 드립니다. 가족이면 잔소리·거리두기 기준, 직장이면 보고 스타일과 일 떠넘기기 방어법까지 나옵니다.</p></div>' +
-      '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(9900) + '으로 정밀 궁합 열기</button>' +
-      '<div class="help" style="text-align:center">이미 패스 코드를 받았다면 같은 곳에서 코드를 넣어 바로 열 수 있어요.</div></div>' +
-    '</div>';
-  }
-
   function renderCompatExit() {
     var box = $('#compatExit');
     if (!box) return;
     var d = S.mainCompat;
     if (!d || S.mode !== 'compat') { box.hidden = true; box.innerHTML = ''; return; }
     var c = d.compat;
+    var open = compatOpen(d.me, d.other, d.rel);
     var html = '<div class="sec-head"><h2>2인 궁합 결과</h2>' +
-      '<span class="tag">' + (S.tier >= 3 ? '3단계 열림' : '무료 맛보기') + '</span>' +
-      '<span class="hint">' + esc(REL_LABEL[d.rel] || '') + '</span></div>' +
+      '<span class="tag">' + (open ? '3단계 열림' : '무료 맛보기') + '</span>' +
+      '<span class="hint">' + esc(REL_LABEL[d.rel] || '') + ' · ' +
+        (open ? '이 조합 1건 열림' : '이 조합은 아직 잠김') + '</span></div>' +
+      '<div data-free30-slot class="no-print"></div>' +
       '<div class="card">' +
         '<div class="pair">' + pairCard(d.me, '나') + pairCard(d.other, '상대') + '</div>' +
         elemCompareHtml(d.me, d.other) +
@@ -766,17 +889,17 @@
         compatTeaser(d.me, d.other, c) +
         '<div class="free-note">내 정보·상대방 정보는 <b>서버로 전송되지 않고</b> 이 브라우저 안에서만 계산했습니다. 페이지를 닫으면 남지 않습니다.</div>' +
       '</div>';
-    if (S.tier >= 3) {
+    if (open) {
       html += '<article class="report compat-report" id="compatBodyMain"></article>';
       if (S.tier >= 1) {
         html += '<div class="btn-row"><button class="btn btn-ghost" type="button" id="mainOpenReport">내 사주 6장 리포트 · 합본 PDF 열기</button></div>';
       }
     } else {
-      html += mainCompatLockHtml();
+      html += pairLockHtml(d.me, d.other);
     }
     box.innerHTML = html;
     box.hidden = false;
-    if (S.tier >= 3) {
+    if (open) {
       var body = $('#compatBodyMain');
       if (body) body.innerHTML = mdToHtml(d.full.markdown);
       var b2 = $('#mainOpenReport');
@@ -786,6 +909,7 @@
         b.onclick = function () { openPay(parseInt(b.getAttribute('data-need'), 10)); };
       });
     }
+    refreshFree30Slots();
   }
 
   function parsePerson(name, birth, slotVal, genderVal) {
@@ -830,15 +954,18 @@
       var full = window.SajuReport.buildCompatMarkdown(me, other, compat, rel);
       S.calc = me;
       S.summary = window.SajuEngine.freeSummary(me);
-      S.reportId = window.SajuEngine.sha256Hex(me.name + '|' + me.birth + '|' +
-        (me.birthTime || 'none') + '|' + me.gender).slice(0, 32);
+      S.reportId = hashPerson(me);
       S.report = null;
+      S.tier = effectiveTier(me);
+      var used = useCompatCredit(me, other, rel);
       S.compatOther = other; S.compat = compat; S.compatReport = full; S.compatRel = rel;
       S.mainCompat = { me: me, other: other, compat: compat, full: full, rel: rel };
       renderCompatExit();
       var box = $('#compatExit');
       if (box && !box.hidden) box.scrollIntoView({ block: 'start' });
-      toast('궁합 ' + compat.score + '점 · ' + REL_LABEL[rel]);
+      toast(used ? ('궁합 이용권 1건을 썼습니다 · ' + compat.score + '점')
+        : ('궁합 ' + compat.score + '점 · ' + REL_LABEL[rel] +
+          (compatOpen(me, other, rel) ? ' (3단계 열림)' : ' (정밀 궁합은 잠김)')));
     } catch (e2) {
       err.textContent = e2.message;
     } finally {
@@ -846,11 +973,230 @@
     }
   }
 
-  /* ── 결제·잠금 해제 모달 ──────────────────────────────── */
+  /* ── 선착순 30명 무료 전체 체험 ────────────────────────── */
+  var F30 = { count: null, local: false, listening: false, timedOut: false };
+
+  function free30Status() {
+    if (S.freePass) return 'claimed';
+    if (F30.count === null) return 'unknown';
+    return F30.count >= FREE_MAX ? 'full' : 'open';
+  }
+  function free30Left() {
+    if (F30.count === null) return null;
+    return Math.max(0, FREE_MAX - F30.count);
+  }
+  function free30CountText() {
+    var left = free30Left();
+    return left === null ? '남은 자리 확인 중' : ('남은 자리 ' + left + ' / ' + FREE_MAX + '명');
+  }
+  function free30BarHtml() {
+    var st = free30Status();
+    if (st === 'claimed') {
+      return '<div class="free30 on-claimed">' +
+        '<div class="f30-top"><b>무료 전체 체험 열림</b><span class="f30-count">참여 완료</span></div>' +
+        '<div class="f30-sub">사주 6장 · 2인 궁합 · PDF가 이 브라우저에서 전부 열립니다. 지금 보시는 사주와 궁합도 바로 열렸습니다.' +
+          (F30.local ? ' (지금은 자리 확인이 안 되어 이 기기에만 열어 두었고, 연결되면 자동으로 자리를 잡습니다.)' : '') +
+        '</div></div>';
+    }
+    if (st === 'full') {
+      return '<div class="free30 on-full">' +
+        '<div class="f30-top"><b>선착순 30명 무료 체험이 마감되었습니다</b></div>' +
+        '<div class="f30-sub">30자리가 모두 찼습니다. 지금부터는 건당 결제(1단계 2,900원 · 2단계 5,900원 · 3단계 9,900원)로 열리며, 강연장에서 받은 패스 코드도 그대로 쓸 수 있습니다.</div>' +
+        '</div>';
+    }
+    return '<div class="free30">' +
+      '<div class="f30-top"><b>선착순 30명 무료 전체 체험</b><span class="f30-count">' + free30CountText() + '</span></div>' +
+      '<div class="f30-sub">자리가 남아 있으면 <b>사주 6장 + 2인 궁합 + PDF</b>를 결제 없이 전부 열어 드립니다. 한 브라우저당 1번입니다.</div>' +
+      '<button class="btn btn-main f30-btn" type="button" data-free30>선착순 무료 전체 체험 열기</button>' +
+      '</div>';
+  }
+  function free30MiniHtml() {
+    var st = free30Status();
+    if (st === 'claimed') return '<div class="free30-mini on-claimed">무료 전체 체험 열림 — 사주 6장·궁합·PDF 전부 무료</div>';
+    if (st === 'full') return '';
+    return '<button class="free30-mini" type="button" data-free30>선착순 30명 무료 전체 체험 열기 · ' + free30CountText() + '</button>';
+  }
+  function refreshFree30Slots() {
+    var bar = $('#free30Bar');
+    if (bar) bar.innerHTML = free30BarHtml();
+    $$('[data-free30-slot]').forEach(function (el) { el.innerHTML = free30MiniHtml(); });
+    var wrap = $('#payBody .free30-mini-wrap');
+    if (wrap) wrap.innerHTML = free30MiniHtml();
+  }
+
+  function free30ApplyCount(n) {
+    if (typeof n === 'number' && n >= 0) F30.count = n;
+    refreshFree30Slots();
+  }
+
+  function startFree30() {
+    var pass = readFreePass();
+    if (pass) { S.freePass = true; F30.local = pass.mode === 'local'; }
+    if (FREE30_MOCK && typeof FREE30_MOCK.get === 'function') {
+      var r = null;
+      try { r = FREE30_MOCK.get(); } catch (e) { r = null; }
+      F30.count = (r && typeof r.count === 'number') ? r.count : null;
+      refreshFree30Slots();
+      return;
+    }
+    var database = initFB();
+    if (!database) { F30.count = null; refreshFree30Slots(); return; }
+    if (F30.listening) return;
+    F30.listening = true;
+    try {
+      database.ref(FB_FREE30).on('value', function (snap) {
+        var v = snap.val() || {};
+        var claims = (v && v.claims && typeof v.claims === 'object') ? v.claims : {};
+        var mine = claims[uid()];
+        F30.count = Object.keys(claims).length;
+        if (mine && !S.freePass) {
+          /* 서버에 내 참여 기록이 있으면(브라우저 저장소를 지운 경우 등) 체험을 되살린다 */
+          ls(FREE_PASS_KEY, JSON.stringify({ uid: uid(), ts: mine, mode: 'db' }));
+          S.freePass = true;
+          F30.local = false;
+          applyFreeToView(false);
+        }
+        refreshFree30Slots();
+      }, function () {
+        F30.count = null;
+        refreshFree30Slots();
+      });
+    } catch (e) {
+      F30.count = null;
+      refreshFree30Slots();
+    }
+  }
+
+  /* 자리 1개를 잡는다. 실패(오프라인·차단·시간초과)해도 에러 없이 이 기기에서만 열어 준다. */
+  function claimFree30() {
+    return new Promise(function (resolve) {
+      var uidv = uid();
+      if (FREE30_MOCK && typeof FREE30_MOCK.claim === 'function') {
+        try {
+          Promise.resolve(FREE30_MOCK.claim(uidv)).then(function (r) { resolve(r || { ok: true }); },
+            function () { resolve({ ok: true, local: true, count: F30.count }); });
+        } catch (e) { resolve({ ok: true, local: true, count: F30.count }); }
+        return;
+      }
+      var database = initFB();
+      if (!database) { resolve({ ok: true, local: true, count: F30.count }); return; }
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve({ ok: true, local: true, count: F30.count });
+      }, 6000);
+      try {
+        database.ref(FB_FREE30).transaction(function (cur) {
+          var v = (cur && typeof cur === 'object') ? cur : {};
+          var claims = (v.claims && typeof v.claims === 'object') ? v.claims : {};
+          if (claims[uidv]) return { claims: claims, count: Object.keys(claims).length };
+          if (Object.keys(claims).length >= FREE_MAX) return;   /* 중단 → 마감 */
+          claims[uidv] = Date.now();
+          return { claims: claims, count: Object.keys(claims).length };
+        }, function (err, committed, snap) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (err) { resolve({ ok: true, local: true, count: F30.count }); return; }
+          var val = (snap && snap.val && snap.val()) || {};
+          var claims = (val && val.claims && typeof val.claims === 'object') ? val.claims : {};
+          var n = Object.keys(claims).length;
+          if (!claims[uidv]) { resolve({ full: n >= FREE_MAX, count: n }); return; }
+          resolve({ ok: true, count: n });
+        }, false);
+      } catch (e) {
+        clearTimeout(timer);
+        if (!done) { done = true; resolve({ ok: true, local: true, count: F30.count }); }
+      }
+    });
+  }
+
+  function freeModalHtml() {
+    return '<div class="free-box">' +
+        '<div class="f30-big">선착순 <b>30명</b> 전체 무료</div>' +
+        '<div class="f30-now">' + free30CountText() + ' · 지금 참여하면 바로 열립니다</div>' +
+        '<ul class="pay-list">' +
+          '<li><i class="ok">✓</i>사주 6장 리포트 전체 (1~6장 · 약 3만 6천 자)</li>' +
+          '<li><i class="ok">✓</i>2인 정밀 궁합 (연인·가족·직장) — 이 브라우저에서 전부</li>' +
+          '<li><i class="ok">✓</i>PDF 저장 · 사주 6장 + 궁합 합본</li>' +
+          '<li><i class="ok">✓</i>결제 없음 · 패스 코드 필요 없음</li>' +
+        '</ul>' +
+        '<div class="pay-note2">한 브라우저당 1번 참여할 수 있습니다. 참여하면 <b>무작위 식별값과 참여 시각</b>만 저장되고, 이름·생년월일·태어난 시간은 저장되지 않습니다. 30자리가 차면 자동으로 마감되고 이후에는 건당 결제로 열립니다.</div>' +
+        '<label class="consent"><input type="checkbox" id="freeAgree" />' +
+          '<span><b>[필수]</b> 이용약관·개인정보 안내에 동의합니다. 무료 체험 참여 기록(무작위 식별값·시각)이 저장되는 것에 동의합니다.<br />무료로 받은 리포트도 개인 사용 범위이며, 복제·재판매는 금지됩니다.</span></label>' +
+        '<div class="legal-links mini">' +
+          '<button type="button" data-legal="terms">이용약관</button><span>·</span>' +
+          '<button type="button" data-legal="privacy">개인정보처리방침</button>' +
+        '</div>' +
+        '<div class="err" id="freeErr" role="alert"></div>' +
+        '<button class="btn btn-main" type="button" id="freeGo">선착순 무료 전체 체험 시작</button>' +
+        '<div class="help" style="margin-top:8px">문의: ' + BIZ.mail + '</div>' +
+      '</div>';
+  }
+
+  function openFree() {
+    if (S.freePass) { toast('이미 무료 전체 체험이 열려 있습니다'); return; }
+    var st = free30Status();
+    if (st === 'full') { toast('선착순 30명 무료 체험이 마감되었습니다'); return; }
+    S.payTarget = 3;
+    S.payPair = pendingPair();
+    $('#payTitle').textContent = '선착순 30명 무료 전체 체험';
+    $('#payBody').innerHTML = freeModalHtml();
+    $('#payModal').classList.add('on');
+    $$('#payBody [data-legal]').forEach(function (b) {
+      b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
+    });
+    $('#freeGo').onclick = openFreeClaim;
+    $('#freeAgree').onchange = function () { var e = $('#freeErr'); if (e) e.textContent = ''; };
+  }
+
+  function openFreeClaim() {
+    var err = $('#freeErr');
+    var btn = $('#freeGo');
+    if (!err || !btn) return;
+    err.textContent = '';
+    var agree = $('#freeAgree');
+    if (!agree || !agree.checked) { err.innerHTML = '이용약관·개인정보 안내에 <b>동의</b>해야 시작할 수 있습니다.'; return; }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>자리를 확인하는 중…';
+    claimFree30().then(function (res) {
+      if (res && res.full) {
+        F30.count = Math.max(FREE_MAX, res.count || FREE_MAX);
+        refreshFree30Slots();
+        err.innerHTML = '선착순 30명 무료 체험이 <b>마감</b>되었습니다. 지금은 건당 결제(또는 패스 코드)로 열 수 있어요.';
+        btn.disabled = false;
+        btn.textContent = '닫기';
+        btn.onclick = closePay;
+        return;
+      }
+      grantFreePass(res && res.local ? 'local' : 'db');
+      F30.local = !!(res && res.local);
+      if (res && typeof res.count === 'number') F30.count = res.count;
+      closePay();
+      applyFreeToView(true);
+      toast('무료 전체 체험이 열렸습니다 — 사주 6장·궁합·PDF 전부');
+    });
+  }
+
+  /* 무료 체험 패스를 화면에 반영 */
+  function applyFreeToView(notify) {
+    if (S.calc) S.tier = effectiveTier(S.calc);
+    refreshUnlockViews();
+    if (notify === false) return;
+    refreshFree30Slots();
+  }
+
+    /* ── 결제·잠금 해제 모달 ──────────────────────────────── */
   function payBodyHtml(t) {
     var T = TIERS[t];
     var features = PLANS.filter(function (p) { return p.tier === t; })[0];
+    var pair = (t === 3) ? S.payPair : null;
+    var what = t === 3
+      ? (pair ? '<b>' + esc(pair.me.name) + ' 님 ↔ ' + esc(pair.other.name) + ' 님</b> 궁합 1건' : '<b>궁합 1건</b> (상대를 정하면 처음 계산한 조합에 쓰입니다)')
+      : '<b>' + esc(S.calc ? S.calc.name : '입력한 분') + ' 님</b> 사주 1건';
     return '<div class="pay-plan"><b>' + T.name + '</b><span>' + won(T.price) + '</span></div>' +
+      '<div class="pay-unit">이용권 <b>1건</b> · ' + what + '</div>' +
       (features ? '<ul class="pay-list">' + features.features.filter(function (f) { return f[1]; }).map(function (f) {
         return '<li><i class="ok">✓</i>' + esc(f[0]) + '</li>';
       }).join('') + '</ul>' : '') +
@@ -859,6 +1205,11 @@
         '카드 정보를 받지 않습니다. 강연장에서 안내한 <b>패스 코드</b>로 지금 바로 열 수 있습니다. ' +
         '카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.' +
       '</div>' +
+      '<div class="pay-note2">' +
+        '<b>1건 기준 안내</b> — 이용권은 <b>1건</b>입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. ' +
+        '다른 사람의 사주를 보거나 다른 상대방과 궁합을 보려면 <b>건당 새로 결제</b>합니다. 같은 사람·같은 조합을 다시 볼 때는 열린 단계가 이 브라우저에 유지됩니다.' +
+      '</div>' +
+      '<div class="free30-mini-wrap">' + free30MiniHtml() + '</div>' +
       '<label class="consent"><input type="checkbox" id="payAgree" />' +
         '<span><b>[필수]</b> 이용약관 및 디지털 콘텐츠 환불 규정에 동의합니다.<br />' +
         '본 상품은 결제 즉시 생성·열람되는 디지털 콘텐츠로, 열람 전에는 7일 이내 청약철회(전액 환불)가 가능하나 콘텐츠 열람·제공이 개시된 이후에는 환불이 제한됩니다(전자상거래법 제17조 제2항).</span></label>' +
@@ -874,11 +1225,31 @@
       '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 AI 지니가 전화드리겠습니다 (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
   }
 
+  /* 3단계 결제가 열어 줄 궁합 조합 — 모달을 연 시점의 조합을 붙잡아 둔다 */
+  function pendingPair() {
+    if (S.calc && S.compatOther) return { me: S.calc, other: S.compatOther, rel: S.compatRel };
+    return null;
+  }
+
   function openPay(t) {
     t = parseInt(t, 10);
     if (!(t >= 1 && t <= 3)) t = 1;
+    if (t === 3 && S.freePass) { toast('무료 전체 체험이 열려 있어 궁합도 전부 열려 있습니다'); return; }
     if (t <= S.tier) { toast('이미 열려 있는 단계입니다'); return; }
+    if (t === 3 && creditsFor(S.calc) > 0) {
+      var p0 = pendingPair();
+      if (p0) {
+        useCompatCredit(p0.me, p0.other, p0.rel);
+        S.tier = effectiveTier(S.calc);
+        refreshUnlockViews();
+        toast('보관 중인 궁합 이용권 1건으로 이 조합을 열었습니다');
+      } else {
+        toast('궁합 이용권 1건이 이미 있습니다. 상대를 입력하면 첫 조합에 바로 쓰입니다');
+      }
+      return;
+    }
     S.payTarget = t;
+    S.payPair = (t === 3) ? pendingPair() : null;
     $('#payTitle').textContent = TIERS[t].name + ' 열기';
     $('#payBody').innerHTML = payBodyHtml(t);
     $('#payModal').classList.add('on');
@@ -900,19 +1271,46 @@
     if (!raw) { err.textContent = '패스 코드를 입력해 주세요'; return; }
     var got = PASSCODES[raw];
     if (!got) { err.textContent = '코드가 맞지 않습니다. 강연장에서 안내한 코드를 다시 확인해 주세요.'; return; }
-    var target = Math.max(got, S.payTarget);
-    applyTier(target);
+    var asked = S.payTarget;
+    grantTier(got, got === 3 ? S.payPair : null);
     closePay();
-    toast(TIERS[target].label + '가 열렸습니다. 잠긴 장이 바로 풀립니다.');
+    if (got < asked) {
+      toast(TIERS[got].label + '만 열렸습니다. ' + TIERS[asked].label + '은 아직 잠겨 있어요.');
+    } else if (got === 3) {
+      toast('3단계가 열렸습니다 — 사주 6장과 ' + (S.payPair ? '이 궁합 조합' : '궁합 1건 이용권') + '이 열렸습니다.');
+    } else {
+      toast(TIERS[got].label + '가 열렸습니다. 잠긴 장이 바로 풀립니다.');
+    }
   }
 
-  function applyTier(t) {
-    S.tier = t;
-    ls(TIER_KEY, String(t));
+  /* t단계를 이 사주 1건(+궁합 조합 1건)에 적용한다 */
+  function grantTier(t, pair) {
+    t = parseInt(t, 10);
+    if (!(t >= 1 && t <= 3)) t = 1;
+    var st = readStore();
+    var me = S.calc;
+    var mk = me ? hashPerson(me) : '';
+    if (mk) {
+      var cur = parseInt(st.p[mk] || '0', 10) || 0;
+      st.p[mk] = t >= 3 ? Math.max(cur, 2) : Math.max(cur, t);
+    }
+    if (t >= 3) {
+      var p = pair || pendingPair();
+      if (p) st.c[compatKeyOf(p.me, p.other, p.rel)] = 1;
+      else if (mk) st.k[mk] = (parseInt(st.k[mk] || '0', 10) || 0) + 1;
+    }
+    writeStore(st);
+    if (me) S.tier = effectiveTier(me);
+    refreshUnlockViews();
+  }
+
+  /* 잠금 해제가 바뀌었을 때 화면 다시 그리기 */
+  function refreshUnlockViews() {
     updateCta();
     if (!$('#screenPreview').hidden) renderPlans();
     if (!$('#screenReport').hidden && S.report) renderReport(S.report);
-    renderCompatExit();
+    else renderCompatExit();
+    refreshFree30Slots();
   }
 
   /* ── 약관·정책 모달 ───────────────────────────────────── */
@@ -925,30 +1323,33 @@
       '<li>2단계 · 풀 리포트 + PDF — 1~6장 전체와 PDF 저장 (5,900원)</li>' +
       '<li>3단계 · 맥스 풀패키지 — 2단계 전체, 2인 정밀 궁합, 합본 PDF (9,900원)</li></ul>' +
       '<p>표시 가격은 부가가치세를 포함한 금액입니다.</p>' +
-      '<h4>제3조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
-      '<h4>제4조 (결제)</h4><p>현재 카드 결제(PG)는 오픈 준비 중이며 회사는 카드 정보를 수집하지 않습니다. 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
-      '<h4>제5조 (청약철회 및 환불)</h4><p>본 콘텐츠는 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내에 청약철회(전액 환불)가 가능하며, 콘텐츠의 열람·제공이 개시된 이후에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 세부 사항은 환불규정에 따릅니다.</p>' +
-      '<h4>제6조 (콘텐츠의 성격과 한계)</h4><p>전통 명리학에 기반한 자기이해·엔터테인먼트용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아니며, 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다. 콘텐츠를 근거로 한 이용자의 결정과 그 결과에 대한 책임은 이용자에게 있습니다.</p>' +
-      '<h4>제7조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
-      '<h4>제8조 (개인정보)</h4><p>개인정보의 처리에 관하여는 개인정보처리방침을 따릅니다.</p>' +
-      '<h4>제9조 (분쟁 해결)</h4><p>회사와 이용자 사이의 분쟁은 대한민국 법령에 따르며, 관계 법령이 정한 절차에 따라 해결합니다.</p>' +
+      '<h4>제3조 (이용 단위 — 1건 기준)</h4><p>각 단계는 <b>1건</b> 단위 이용권입니다. “1건”은 ① 입력한 <b>1인</b>의 사주(1·2단계) 또는 ② <b>2인 조합 1건</b>의 궁합(3단계)을 말합니다. 다른 사람의 사주를 보거나 다른 상대방과의 궁합을 보려면 해당 건에 대해 <b>별도로 결제</b>해야 합니다. 같은 사람(같은 이름·생년월일·태어난 시간·성별)이나 같은 2인 조합·같은 관계 유형을 다시 조회할 때는 이미 열린 단계가 그 브라우저에 유지됩니다.</p>' +
+      '<h4>제4조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
+      '<h4>제5조 (결제)</h4><p>현재 카드 결제(PG)는 오픈 준비 중이며 회사는 카드 정보를 수집하지 않습니다. 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
+      '<h4>제6조 (선착순 무료 체험)</h4><p>회사는 기간을 정해 <b>선착순 30명</b>에게 3단계(사주 6장·2인 궁합·PDF) 전체를 무료로 제공할 수 있습니다. 무료 체험은 브라우저 1개당 1회이며, 30명이 차면 자동으로 마감되고 이후에는 정상 가격으로 제공됩니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
+      '<h4>제7조 (청약철회 및 환불)</h4><p>본 콘텐츠는 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내에 청약철회(전액 환불)가 가능하며, 콘텐츠의 열람·제공이 개시된 이후에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 세부 사항은 환불규정에 따릅니다.</p>' +
+      '<h4>제8조 (콘텐츠의 성격과 한계)</h4><p>전통 명리학에 기반한 자기이해·엔터테인먼트용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아니며, 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다. 콘텐츠를 근거로 한 이용자의 결정과 그 결과에 대한 책임은 이용자에게 있습니다.</p>' +
+      '<h4>제9조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
+      '<h4>제10조 (개인정보)</h4><p>개인정보의 처리에 관하여는 개인정보처리방침을 따릅니다.</p>' +
+      '<h4>제11조 (분쟁 해결)</h4><p>회사와 이용자 사이의 분쟁은 대한민국 법령에 따르며, 관계 법령이 정한 절차에 따라 해결합니다.</p>' +
       '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 사업장 소재지 ' + BIZ.addr + ' · 통신판매업신고번호 ' + BIZ.reportNo + ' · ' + MAIL_GUIDE + '</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
   LEGAL.privacy = function () {
     return '<h4>1. 서버로 보내지 않는 정보</h4>' +
       '<p>이름, 생년월일, 태어난 시간, 성별(내 정보와 <b>궁합 상대방 정보</b> 포함)은 <b>서버로 전송되거나 저장되지 않습니다.</b> 모두 이용자의 브라우저 안에서 즉시 계산에만 쓰이고, 페이지를 닫으면 남지 않습니다. 회사가 이 정보를 보관하지 않으므로 열람·정정·삭제를 요청할 대상 자체가 없습니다.</p>' +
-      '<h4>2. 브라우저에만 저장되는 정보</h4><p>이용 단계(잠금 해제 상태)와 후기 작성 여부를 기억하기 위해 브라우저의 로컬 저장소(localStorage)에 값이 저장됩니다. 서버로 전송되지 않으며, 브라우저 저장소를 지우면 함께 삭제됩니다.</p>' +
-      '<h4>3. 수집하는 정보 (후기를 남길 때만)</h4><ul>' +
+      '<h4>2. 브라우저에만 저장되는 정보</h4><p>이용 단계(잠금 해제 상태)와 후기 작성 여부를 기억하기 위해 브라우저의 로컬 저장소(localStorage)에 값이 저장됩니다. 잠금 해제 상태는 입력하신 이름·생년월일·태어난 시간·성별로 만든 <b>식별값(해시)</b>별로 저장되며, 이름·생년월일 원문은 저장되지 않습니다. 서버로 전송되지 않으며, 브라우저 저장소를 지우면 함께 삭제됩니다.</p>' +
+      '<h4>3. 선착순 무료 체험에 참여할 때</h4><p>무료 체험을 열면 이 브라우저에 무작위로 만든 <b>식별값</b>과 <b>참여 시각</b>이 Google LLC의 Firebase Realtime Database에 저장됩니다. 이름·생년월일·태어난 시간·성별은 전송되지 않으며, 사주·궁합 계산 결과도 전송되지 않습니다. 식별값은 참여 인원을 세고 같은 사람이 중복 참여하지 않게 하는 목적으로만 쓰고, 서비스 종료 또는 삭제 요청 시 파기합니다.</p>' +
+      '<h4>4. 수집하는 정보 (후기를 남길 때만)</h4><ul>' +
       '<li>수집 항목: 이름, 구매 의향, 한 줄 평</li>' +
       '<li>수집 목적: 다음 판 개선 및 서비스 품질 확인</li>' +
       '<li>보유·파기: 수집일로부터 1년 또는 삭제 요청 시 즉시 파기</li>' +
       '<li>동의 거부권: 동의하지 않을 수 있으며, 이 경우 후기 등록만 제한되고 콘텐츠 이용에는 영향이 없습니다</li>' +
       '<li>처리 위탁: Google LLC의 Firebase Realtime Database에 저장됩니다. 전송 과정에서 해당 서비스의 접속 기록(IP 등)이 생성될 수 있습니다</li></ul>' +
-      '<h4>4. 만 14세 미만 아동</h4><p>만 14세 미만 아동의 개인정보는 수집하지 않습니다. 후기 작성은 만 14세 이상만 해 주세요.</p>' +
-      '<h4>5. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.mail + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
-      '<h4>6. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 AI 지니가 전화드리겠습니다)</p>' +
-      '<h4>7. 고지의 의무</h4><p>이 방침이 바뀌면 이 페이지에 게시합니다.</p>' +
+      '<h4>5. 만 14세 미만 아동</h4><p>만 14세 미만 아동의 개인정보는 수집하지 않습니다. 후기 작성은 만 14세 이상만 해 주세요.</p>' +
+      '<h4>6. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.mail + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
+      '<h4>7. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 AI 지니가 전화드리겠습니다)</p>' +
+      '<h4>8. 고지의 의무</h4><p>이 방침이 바뀌면 이 페이지에 게시합니다.</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
   LEGAL.refund = function () {
@@ -1120,9 +1521,64 @@
   function showAdmin() {
     show('admin');
     $('#topPill').textContent = 'ADMIN';
-    $('#adminTier').innerHTML = '현재 이 브라우저의 이용 단계: <b>' + TIERS[S.tier].name + '</b>. ' +
-      '패스 코드로 열린 상태는 이 브라우저에만 저장됩니다.';
+    $('#adminTier').innerHTML = '이 브라우저의 무료 체험: <b>' + (S.freePass ? '참여함' : '아직 아님') + '</b> · ' +
+      '잠금 해제는 사주 1건·궁합 1건 단위로 이 브라우저에만 저장됩니다.';
     loadAdmin();
+    loadAdminFree();
+  }
+
+  /* 선착순 30명 카운터 (관리자) */
+  function loadAdminFree() {
+    var state = $('#adminFreeState');
+    if (!state) return;
+    state.textContent = '불러오는 중…';
+    if (FREE30_MOCK && typeof FREE30_MOCK.get === 'function') {
+      var r = null;
+      try { r = FREE30_MOCK.get(); } catch (e) { r = null; }
+      renderAdminFree((r && typeof r.count === 'number') ? r.count : 0);
+      return;
+    }
+    var database = initFB();
+    if (!database) { state.textContent = 'Firebase에 연결하지 못했습니다. 네트워크를 확인해 주세요.'; return; }
+    try {
+      database.ref(FB_FREE30).on('value', function (snap) {
+        var v = snap.val() || {};
+        var claims = (v && v.claims && typeof v.claims === 'object') ? v.claims : {};
+        renderAdminFree(Object.keys(claims).length);
+      }, function (err) {
+        state.textContent = '불러오지 못했습니다: ' + (err && err.message ? err.message : 'error');
+      });
+    } catch (e) {
+      state.textContent = '불러오지 못했습니다';
+    }
+  }
+  function renderAdminFree(n) {
+    var state = $('#adminFreeState');
+    var stats = $('#adminFreeStats');
+    if (!state || !stats) return;
+    var left = Math.max(0, FREE_MAX - n);
+    state.innerHTML = '선착순 무료 체험 참여 <b>' + n + ' / ' + FREE_MAX + '명</b> · 남은 자리 <b>' + left + '명</b>' +
+      (n >= FREE_MAX ? ' · <b>마감</b>' : ' · 참여 가능');
+    stats.innerHTML =
+      '<div class="stat"><b>' + n + '</b><span>참여</span></div>' +
+      '<div class="stat"><b>' + left + '</b><span>남은 자리</span></div>' +
+      '<div class="stat"><b>' + FREE_MAX + '</b><span>정원</span></div>';
+    F30.count = n;
+    refreshFree30Slots();
+  }
+  function resetAdminFree() {
+    var state = $('#adminFreeState');
+    function done() {
+      if (state) state.innerHTML = '카운터를 <b>0</b>으로 되돌렸습니다. 남은 자리 <b>' + FREE_MAX + '명</b>.';
+      F30.count = 0;
+      refreshFree30Slots();
+    }
+    if (FREE30_MOCK && typeof FREE30_MOCK.reset === 'function') { FREE30_MOCK.reset(); loadAdminFree(); return; }
+    var database = initFB();
+    if (!database) { if (state) state.textContent = 'Firebase에 연결하지 못해 초기화하지 못했습니다.'; return; }
+    database.ref(FB_FREE30).remove().then(done, function (err) {
+      if (state) state.textContent = '초기화하지 못했습니다: ' + (err && err.message ? err.message : 'error');
+    });
   }
   function loadAdmin() {
     $('#adminState').textContent = '불러오는 중…';
@@ -1175,8 +1631,8 @@
   function savePdf() {
     if (!S.report) { toast('리포트를 먼저 열어 주세요'); return; }
     if (S.tier < 2) { openPay(2); return; }
-    if (S.tier >= 3 && !S.compatReport) {
-      toast('궁합을 한 번 계산해야 궁합까지 함께 저장됩니다. 지금은 사주 6장만 인쇄됩니다.');
+    if (S.compatOther && !compatOpen(S.calc, S.compatOther, S.compatRel)) {
+      toast('이 궁합 조합은 아직 잠겨 있어 PDF에는 사주 6장만 들어갑니다.');
     } else {
       toast('인쇄 화면에서 대상(프린터)을 ‘PDF로 저장’으로 고르면 파일로 저장됩니다.');
     }
@@ -1190,12 +1646,13 @@
     var summary = window.SajuEngine.freeSummary(calc);
     S.calc = calc;
     S.summary = summary;
-    S.reportId = window.SajuEngine.sha256Hex(calc.name + '|' + calc.birth + '|' +
-      (calc.birthTime || 'none') + '|' + calc.gender).slice(0, 32);
+    S.reportId = hashPerson(calc);
+    S.tier = effectiveTier(calc);
     S.report = null;
     S.compatOther = null; S.compat = null; S.compatReport = null;
     S.fbDone = false;
     renderPreview(calc, summary);
+    refreshFree30Slots();
   }
 
   /* ── 이벤트 ───────────────────────────────────────────── */
@@ -1247,6 +1704,13 @@
   $$('[data-legal]').forEach(function (b) {
     if (b.closest('#legalFoot')) b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
   });
+  /* 선착순 무료 체험 버튼 — 화면 어디서든 같은 동작 */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-free30]') : null;
+    if (!t) return;
+    e.preventDefault();
+    openFree();
+  });
   $('#adminReload').addEventListener('click', loadAdmin);
   $('#adminCopy').addEventListener('click', function () {
     var rows = S.adminRows || [];
@@ -1256,21 +1720,33 @@
     copyText(text || '(후기 없음)').then(function () { toast('목록을 복사했습니다'); }, function () { toast('복사가 막혔습니다'); });
   });
   $('#tierReset').addEventListener('click', function () {
-    S.tier = 0; ls(TIER_KEY, '0');
+    ls(STORE_KEY, '');
+    ls(FREE_PASS_KEY, '');
+    S.freePass = false;
+    S.tier = 0;
     S.compatOther = null; S.compat = null; S.compatReport = null;
+    F30.local = false;
     updateCta();
-    $('#adminTier').innerHTML = '이용 단계를 <b>무료</b>로 되돌렸습니다.';
-    toast('이용 단계를 초기화했습니다');
+    refreshFree30Slots();
+    $('#adminTier').innerHTML = '이 브라우저의 잠금 해제(사주·궁합)와 무료 체험을 모두 지웠습니다.';
+    toast('이 브라우저 잠금 해제를 초기화했습니다');
+  });
+  $('#adminFreeReload').addEventListener('click', loadAdminFree);
+  $('#adminFreeReset').addEventListener('click', function () {
+    if (!window.confirm('선착순 무료 체험 카운터를 0으로 되돌릴까요? 참여 기록이 모두 지워집니다.')) return;
+    resetAdminFree();
   });
 
   /* ── 시작 ─────────────────────────────────────────────── */
   (function boot() {
     var qs = new URLSearchParams(location.search);
-    S.tier = loadTier();
-    if (qs.get('admin') === '1') { showAdmin(); return; }
+    S.freePass = !!readFreePass();
+    S.tier = 0;
+    if (qs.get('admin') === '1') { startFree30(); showAdmin(); return; }
     show('input');
     updateCta();
     setMode('me');
+    startFree30();
     var iso = todayISO();
     $('#birthDate').max = iso;
     var pB = $('#pBirth');
