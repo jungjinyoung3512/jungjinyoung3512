@@ -663,7 +663,7 @@
     '</div>';
   }
 
-  function compatFormHtml() {
+  function compatFormHtml(open) {
     var o = S.compatOther || {};
     var rel = S.compatRel || 'couple';
     var gender = o.gender || '';
@@ -679,7 +679,8 @@
       if (best) timeVal = best;
     }
     var rels = [['couple', '연인·배우자'], ['family', '가족(부모·자녀)'], ['work', '직장동료·상사']];
-    return '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">3단계</span><span class="hint">상대방 정보도 기기 안에서만</span></div>' +
+    return '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">' +
+        (open ? '3단계 열림' : '3단계 · 건당') + '</span><span class="hint">상대방 정보도 기기 안에서만</span></div>' +
       '<div class="card compat-form no-print">' +
         '<div class="field"><label>관계 유형 (필수)</label><div class="seg rel" role="radiogroup" aria-label="관계 유형">' +
           rels.map(function (r) {
@@ -737,11 +738,8 @@
     if (!box) return;
     if (!S.calc) { box.innerHTML = ''; return; }
     var open = !!(S.compatOther && compatOpen(S.calc, S.compatOther, S.compatRel));
-    var html = '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">' +
-        (open ? '3단계 열림' : '3단계 · 건당') + '</span>' +
-        '<span class="hint">' + (S.compatOther ? esc(REL_LABEL[S.compatRel] || '') : '연인 · 가족 · 직장동료') + '</span></div>' +
-      '<div data-free30-slot class="no-print"></div>' +
-      compatFormHtml();
+    var html = compatFormHtml(open) +
+      '<div data-free30-slot class="no-print"></div>';
     if (S.compatOther && S.compatReport) {
       html += open ? compatResultHtml() : compatTeaserCardHtml();
     } else if (S.freePass || creditsFor(S.calc) > 0) {
