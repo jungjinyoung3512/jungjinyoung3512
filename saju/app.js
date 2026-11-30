@@ -38,7 +38,7 @@
       tier: 2, name: '풀 리포트 + PDF', price: 5900, reco: true,
       desc: '6장 전체 + PDF 저장',
       features: [
-        ['1~6장 전체 (약 3만 4천 자)', true],
+        ['1~6장 전체 (약 3만 5천 자)', true],
         ['4장 지치는 방식 — 스위치 3개', true],
         ['5장 말투 — 오늘 쓰는 문장 5개', true],
         ['PDF로 저장하기 (A4 약 18쪽)', true],
@@ -231,7 +231,8 @@
     var order = [['year', '년'], ['month', '월'], ['day', '일'], ['hour', '시']];
     var cells = order.map(function (o) {
       var v = pl[o[0]];
-      return '<div class="pl"><b class="' + (v ? '' : 'empty') + '">' + (v ? esc(v.ganji) : '시간 미상') + '</b><i>' + o[1] + '</i></div>';
+      return '<div class="pl"><b class="' + (v ? '' : 'empty') + '">' + (v ? esc(v.kor) : '시간 미상') + '</b>' +
+        (v ? '<s>' + esc(v.ganji) + '</s>' : '') + '<i>' + o[1] + '</i></div>';
     }).join('');
     var el = calc.elements8 || {};
     var EN = window.SajuEngine.consts.ELEM_NAME;
@@ -244,7 +245,7 @@
       elementsText,
       '내 힘 ' + calc.strength.inBi + '% · ' + stWord,
       '필요한 기운 ' + EN[calc.yongsin.primary] + '(' + calc.yongsin.primary + ')',
-      '10년 운 ' + calc.daeun.current.ganji + ' ' + calc.daeun.current.startAge + '~' + calc.daeun.current.endAge + '세',
+      '10년 흐름 ' + calc.daeun.current.kor + ' ' + calc.daeun.current.startAge + '~' + calc.daeun.current.endAge + '세',
       '생일 숫자 ' + calc.numerology.lifePath,
       '지치는 방식 ' + calc.signature.burnoutType.join(' · ')
     ].map(function (t) { return '<span class="tag-s">' + esc(t) + '</span>'; }).join('');
@@ -255,7 +256,7 @@
         '<div class="badge">' + (calc.timeKnown ? '계산 확정 (4주)' : '출생시간 미상 · 3주') + '</div>' +
       '</div>' +
       '<div class="person-meta">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) + ' (' + esc(timeSlotName(calc)) + ')' : ' 시간 모름') + ' · ' +
-        esc(order.map(function (o) { return pl[o[0]] ? pl[o[0]].ganji : '—'; }).join(' / ')) + '</div>' +
+        esc(order.map(function (o) { return pl[o[0]] ? pl[o[0]].kor : '—'; }).join(' / ')) + '</div>' +
       '<div class="pillars">' + cells + '</div>' +
       '<div class="tags">' + tags + '</div>' +
       (calc.engine.zishi && calc.engine.zishi.applied
@@ -530,8 +531,8 @@
     return '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">3단계</span><span class="hint">연인 · 가족 · 직장동료</span></div>' +
       '<div class="lock no-print">' +
         '<div class="lock-head"><span class="ch">궁합</span><h3>두 사람의 여덟 글자를 맞대어 봅니다</h3><span class="lk">잠김 · 3단계</span></div>' +
-        '<div class="lock-body"><p class="teaser">상대방 이름·생년월일·태어난 시간·성별만 고르면, 두 사람의 천간 합·충, 지지 육합·삼합·충·형·원진, 오행 보완도, 일간 생극을 계산해 궁합 점수와 충돌·보완 지점을 짚어 드립니다. 점수는 0~100점이고, 계산 근거는 표로 전부 공개합니다.</p>' +
-        '<p class="fade">관계 유형에 따라 조언이 달라집니다. 연인은 연락 온도차와 화해 문장 3개, 가족은 잔소리·거리두기 기준, 직장은 보고 스타일과 일 떠넘기기 방어법까지. 상대방 정보도 서버로 가지 않습니다.</p></div>' +
+        '<div class="lock-body"><p class="teaser">상대방 이름·생년월일·태어난 시간·성별만 고르면, 두 사람의 중심 기운이 서로 끌리는지 부딪히는지, 생활 리듬이 맞는지, 서로에게 없는 기운을 채워 주는지를 계산해서 궁합 점수와 충돌·보완 지점을 짚어 드려요. 점수는 0~100점이고, 계산 근거는 표로 전부 공개해요.</p>' +
+        '<p class="fade">관계에 따라 조언이 달라져요. 연인은 연락 온도차와 화해 문장 3개, 가족은 잔소리·거리두기 기준, 직장은 보고 스타일과 일 떠넘기기 방어법까지. 상대방 정보도 서버로 가지 않아요.</p></div>' +
         '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(9900) + '으로 궁합 열기</button></div>' +
       '</div>';
   }
@@ -584,7 +585,7 @@
     return '<div class="score-hero">' +
         '<div class="score-num">' + c.score + '<small>점</small></div>' +
         '<div><div class="who">' + who + '</div><div class="nick">' + esc(c.nickname) + '</div>' +
-        '<div class="help" style="margin-top:4px">' + esc(c.band) + ' · 일간 ' + esc(c.dayRel.label) + '</div></div>' +
+        '<div class="help" style="margin-top:4px">' + esc(c.band) + ' · 중심 기운 ' + esc(c.dayRel.label) + '</div></div>' +
       '</div>' +
       '<article class="report compat-report" id="compatBody"></article>';
   }
