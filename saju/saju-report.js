@@ -85,6 +85,13 @@
     return scenes[seed % scenes.length];
   }
 
+  var TGH_MAP = { '甲': '갑', '乙': '을', '丙': '병', '丁': '정', '戊': '무', '己': '기', '庚': '경', '辛': '신', '壬': '임', '癸': '계',
+    '子': '자', '丑': '축', '寅': '인', '卯': '묘', '辰': '진', '巳': '사', '午': '오', '未': '미', '申': '신', '酉': '유', '戌': '술', '亥': '해' };
+  function josaHan(ganji, kind) {
+    var last = String(ganji).slice(-1);
+    return josa(TGH_MAP[last] || last, kind);
+  }
+
   function buildMarkdown(calc, summary, reportId, generator) {
     generator = generator || 'local-structured-v3-web';
     var name = calc.name;
@@ -243,7 +250,7 @@
       '대신 이 사람이 가장 배워야 할 색은 ' + C.COLOR_TALK[lackingEl][0] + '입니다. ' +
       '색을 하나 배우면 말투가 부드러워지는 것이 아니라, 말의 끝이 생깁니다.');
     ch.push(
-      '**비어 있는 오행은 생활로 채웁니다.** ' + lackingEl + '을(를) 채우는 방법은 의지가 아니라 반복입니다. ' +
+      '**비어 있는 오행은 생활로 채웁니다.** ' + lackingEl + josa(lackingEl, 'eul_reul') + ' 채우는 방법은 의지가 아니라 반복입니다. ' +
       C.ELEM_FILL[lackingEl] + ' 같은 작은 일이 여기에 해당합니다. ' +
       '이 세 가지 중 하나를 3주만 반복하면, 이 사주에서 가장 약한 통로가 조금씩 열립니다. ' +
       '사주를 바꾸는 것이 아니라, 사주가 쓰는 도구를 바꾸는 일입니다.');
@@ -253,7 +260,7 @@
       '셋째, 늘 괜찮다는 말을 듣습니다. 괜찮다는 말이 이 사람의 유일한 방어 문장이기 때문입니다. ' +
       '세 오해는 모두 이 사람이 스스로 만든 인상이고, 그래서 말 한마디로 바뀝니다.');
     ch.push(
-      '**넘치는 오행은 관리의 대상입니다.** 이 사주에서 ' + overEl + '이(가) ' + (el8[overEl] || 0) + '글자로 가장 많습니다. ' +
+      '**넘치는 오행은 관리의 대상입니다.** 이 사주에서 ' + overEl + josa(overEl, 'i_ga') + ' ' + (el8[overEl] || 0) + '글자로 가장 많습니다. ' +
       C.ELEM_OVER[overEl] + ' 넘치는 힘은 지우는 것이 아니라 방향을 정해 주는 것입니다. ' +
       '이 힘을 ' + yong.primary + '의 방향으로 쓰면 이 사람의 가장 큰 무기가 되고, 방향이 없으면 가장 큰 소모가 됩니다. ' +
       '그래서 이 리포트의 모든 처방은 \'줄이기\'가 아니라 \'돌리기\'로 되어 있습니다.');
@@ -358,7 +365,7 @@
       '이 세 문장이 있는 견적서와 없는 견적서는 같은 일에 다른 값을 받습니다. 이 사주는 말을 잘하면서도 이 세 문장을 빼먹습니다.');
     var y27 = sew[2027] || calc.sewun[1];
     ch.push(
-      '**' + y27.year + '년 ' + y27.ganji + '은 수익화의 문이 열리는 해입니다.** 천간은 ' + y27.stemTenGod + ', 지지는 ' + y27.branchTenGod + '입니다. ' +
+      '**' + y27.year + '년 ' + y27.ganji + josaHan(y27.ganji, 'eun_neun') + ' 수익화의 문이 열리는 해입니다.** 천간은 ' + y27.stemTenGod + ', 지지는 ' + y27.branchTenGod + '입니다. ' +
       '이 해에는 새 일을 벌이기보다, 이미 한 일에 값을 붙이는 편이 남습니다. ' +
       '구체적으로는 지난 1년의 결과물을 한 장으로 정리하고, 그 한 장을 가지고 거래처 세 곳을 만나십시오.');
     ch.push(
@@ -762,10 +769,10 @@
     ch = ['## 6장. 10년 대운과 향후 3년 실행 캘린더\n'];
     ch.push(
       '**지금 대운 ' + cur.ganji + '의 주제는 한 문장입니다. ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '입니다.** ' +
-      '천간 ' + cur.stemTenGod + '은 ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + '을 뜻하고, 지지 ' + cur.branchTenGod + '은 ' +
-      C.TEN_GOD[findGroup(cur.branchTenGod)].mean + '을 뜻합니다. 이 두 힘이 ' + cur.startAge + '세부터 ' + cur.endAge + '세까지 함께 옵니다.');
+      '천간 ' + cur.stemTenGod + josa(cur.stemTenGod, 'eun_neun') + ' ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.stemTenGod)].mean, 'eul_reul') + ' 뜻하고, 지지 ' + cur.branchTenGod + josa(cur.branchTenGod, 'eun_neun') + ' ' +
+      C.TEN_GOD[findGroup(cur.branchTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.branchTenGod)].mean, 'eul_reul') + ' 뜻합니다. 이 두 힘이 ' + cur.startAge + '세부터 ' + cur.endAge + '세까지 함께 옵니다.');
     ch.push(
-      '**이 10년의 기회는 ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + '이 살아나는 자리입니다.** ' +
+      '**이 10년의 기회는 ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.stemTenGod)].mean, 'i_ga') + ' 살아나는 자리입니다.** ' +
       '그래서 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '이 잘 풀립니다. ' +
       '비용도 같은 자리에서 나옵니다. ' + C.DAEUN_COST[findGroup(cur.stemTenGod)] + ' ' +
       '기회와 비용이 같은 글자에서 나오는 것이 대운의 성질입니다.');
@@ -787,14 +794,22 @@
       var gs = findGroup(s.stemTenGod), gb = findGroup(s.branchTenGod);
       var theme = C.TEN_GOD_YEAR[gs][0];
       var sub = C.TEN_GOD_YEAR[gs][1];
+      var doS = C.YEAR_DO[gs], dontS = C.YEAR_DONT[gb], prepS = C.YEAR_PREP[gb];
       var variants = [
         '할 일은 {do}, 하지 말 일은 {dont}, 미리 준비할 것은 {prep}입니다.',
-        '이 해의 과제는 {do}이고, {dont}은(는) 피하십시오. 연초에 준비해 둘 것은 {prep}입니다.',
-        '{do}을(를) 중심에 두고, {dont}은(는) 미루십시오. {prep}을(를) 미리 만들어 둡니다.',
-        '먼저 {do}을(를) 끝내고, {dont}은(는) 잡지 마십시오. {prep}이(가) 이 해의 준비물입니다.'
+        '이 해의 과제는 {do}이고, {dontP} 피하십시오. 연초에 준비해 둘 것은 {prep}입니다.',
+        '{doP} 중심에 두고, {dontP} 미루십시오. {prepP} 미리 만들어 둡니다.',
+        '먼저 {doP} 끝내고, {dontP} 잡지 마십시오. {prepN} 이 해의 준비물입니다.'
       ];
       var tpl = variants[yy % variants.length];
-      var plan = tpl.replace('{do}', C.YEAR_DO[gs]).replace('{dont}', C.YEAR_DONT[gb]).replace('{prep}', C.YEAR_PREP[gb]);
+      var plan = tpl
+        .replace(/\{doP\}/g, doS + josa(doS, 'eul_reul'))
+        .replace(/\{dontP\}/g, dontS + josa(dontS, 'eun_neun'))
+        .replace(/\{prepP\}/g, prepS + josa(prepS, 'eul_reul'))
+        .replace(/\{prepN\}/g, prepS + josa(prepS, 'i_ga'))
+        .replace(/\{do\}/g, doS)
+        .replace(/\{dont\}/g, dontS)
+        .replace(/\{prep\}/g, prepS);
       ch.push(
         '**' + yy + '년 ' + s.ganji + ' — ' + theme + '.** 천간은 ' + s.stemTenGod + '(' + gs + '), 지지는 ' + s.branchTenGod + '(' + gb + ')입니다. ' +
         plan + ' 개인년도 ' + s.personalYear + '의 결이 겹치므로, ' + sub + josa(sub, 'i_ga') + ' 이 해의 중심에 놓입니다.');
@@ -843,7 +858,7 @@
       '준비는 거창하지 않습니다. 사람을 세 명 만나고, 문서를 세 개 만들면 됩니다.');
     ch.push(
       '**세운을 읽는 법은 세 줄입니다.** 그 해의 천간이 무엇을 요구하는지, 지지가 무엇을 깔아 주는지, 내 일간과 어떤 관계인지. ' +
-      '예를 들어 ' + y27.year + '년 ' + y27.ganji + '은 천간이 ' + y27.stemTenGod + ', 지지가 ' + y27.branchTenGod + '입니다. ' +
+      '예를 들어 ' + y27.year + '년 ' + y27.ganji + josaHan(y27.ganji, 'eun_neun') + ' 천간이 ' + y27.stemTenGod + ', 지지가 ' + y27.branchTenGod + '입니다. ' +
       '그래서 이 해는 새로 벌이기보다 이미 한 일에 값을 붙이는 쪽이 맞습니다. 세운은 운명이 아니라 그해의 날씨입니다. ' +
       '날씨에 맞는 옷을 고르는 것이 이 리포트의 용도입니다.');
     ch.push(
@@ -856,7 +871,7 @@
       '이번 달에는 하나만 고르십시오. 가장 아픈 곳이 어디인지 이미 아실 것입니다.');
     ch.push(
       '**세운과 대운이 어긋나는 해가 있습니다.** 대운은 좋은데 세운이 무거운 해입니다. 그해에는 새 일을 벌이지 말고 대운의 방향으로 준비만 하십시오. ' +
-      '지금 대운 ' + cur.ganji + '이 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '을 말하고 있으므로, 세운이 무거운 해에도 이 방향의 준비는 계속하십시오. ' +
+      '지금 대운 ' + cur.ganji + josaHan(cur.ganji, 'i_ga') + ' ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + josa(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0], 'eul_reul') + ' 말하고 있으므로, 세운이 무거운 해에도 이 방향의 준비는 계속하십시오. ' +
       '어긋나는 해에 멈추지 않는 것이 결국 차이를 만듭니다.');
     ch.push(
       '**오늘의 실천.** 3년 캘린더에서 가장 가까운 분기 하나를 골라, 그 분기에 끝낼 일 하나를 달력에 적으십시오. ' +
