@@ -1927,12 +1927,318 @@ window.SAJU_DATA = {
     };
   }
 
+  /* ══ 2인 정밀 궁합 ═══════════════════════════════════════════
+   * 두 사람의 여덟 글자를 그대로 맞대어 본다. 난수·가짜 없음.
+   *   일간 천간 합/충 · 일지 육합·삼합·충·형·원진 · 띠(년지) · 그 밖의 지지
+   *   오행 보완도(내 빈 오행을 상대가 채우는가) · 일간 생극
+   */
+  var STEM_HAP_EL = {};
+  [['甲', '己', '토'], ['乙', '庚', '금'], ['丙', '辛', '수'], ['丁', '壬', '목'], ['戊', '癸', '화']]
+    .forEach(function (t) { STEM_HAP_EL[t[0] + t[1]] = t[2]; STEM_HAP_EL[t[1] + t[0]] = t[2]; });
+  var STEM_CHUNG_SET = {};
+  [['甲', '庚'], ['乙', '辛'], ['丙', '壬'], ['丁', '癸']]
+    .forEach(function (t) { STEM_CHUNG_SET[t[0] + t[1]] = 1; STEM_CHUNG_SET[t[1] + t[0]] = 1; });
+
+  var BR_WEIGHT = {
+    '육합': { core: 11, zoo: 4, aux: 1.5 },
+    '삼합': { core: 7, zoo: 3, aux: 1 },
+    '충': { core: -12, zoo: -4, aux: -1.5 },
+    '형': { core: -6, zoo: -2, aux: -1 },
+    '원진': { core: -5, zoo: -2, aux: -0.8 }
+  };
+  var PAIR_PHRASE = {};
+  [
+    ['목', '화', '나무가 불을 살리는 사이'], ['목', '토', '나무가 흙을 파고드는 사이'],
+    ['목', '금', '나무와 쇠가 서로를 다듬는 사이'], ['목', '수', '물이 나무를 키우는 사이'],
+    ['화', '토', '불이 흙을 굽는 사이'], ['화', '금', '불이 쇠를 녹이는 사이'],
+    ['화', '수', '물이 불을 식히는 사이'], ['토', '금', '흙이 쇠를 품는 사이'],
+    ['토', '수', '흙이 물길을 막는 사이'], ['금', '수', '쇠가 물을 만드는 사이'],
+    ['목', '목', '같은 나무끼리 숲을 이루는 사이'], ['화', '화', '불 둘이 만나 활활 타는 사이'],
+    ['토', '토', '흙 둘이 만나 산이 되는 사이'], ['금', '금', '쇠 둘이 부딪혀 칼날이 서는 사이'],
+    ['수', '수', '물 둘이 만나 깊어지는 사이']
+  ].forEach(function (t) { PAIR_PHRASE[t[0] + t[1]] = t[2]; PAIR_PHRASE[t[1] + t[0]] = t[2]; });
+
+  function compatBand(score) {
+    if (score >= 90) return { name: '천생연분형', note: '두 사람 글자가 거의 다 맞물립니다. 힘을 들이지 않아도 편한 자리가 생깁니다. 다만 편한 자리는 게을러지는 자리이기도 합니다.' };
+    if (score >= 82) return { name: '서로를 채우는 짝', note: '한쪽이 비어 있는 곳을 다른 쪽이 정확히 채웁니다. 같이 있을 때 결과가 각자 혼자일 때보다 큽니다.' };
+    if (score >= 74) return { name: '오래 가는 동반자형', note: '크게 부딪히지도, 저절로 붙지도 않습니다. 규칙을 한 번 정해 두면 오래 갑니다.' };
+    if (score >= 66) return { name: '부딪히면 더 단단해지는 짝', note: '부딪히는 지점이 분명합니다. 그 지점을 피하지 않고 말로 정리하면 관계가 두꺼워집니다.' };
+    if (score >= 58) return { name: '거리 조절이 필요한 짝', note: '가까울수록 서로의 속도 차가 아픕니다. 거리를 미리 정해 두면 오히려 오래 갑니다.' };
+    if (score >= 50) return { name: '다른 문법을 쓰는 짝', note: '두 사람은 같은 말을 다른 뜻으로 씁니다. 통역 규칙을 만들어야 합니다.' };
+    return { name: '서로를 시험하는 짝', note: '지금 방식으로 오래 가기는 어렵습니다. 관계의 형태(거리·역할·돈)를 먼저 다시 정해야 합니다.' };
+  }
+
+  function dayRelOf(meEl, otEl) {
+    if (SAENG[meEl] === otEl) return { key: 'give', label: '내가 상대를 채워 주는 사이', short: '내가 주는 쪽' };
+    if (SAENG[otEl] === meEl) return { key: 'take', label: '상대가 나를 채워 주는 사이', short: '상대가 주는 쪽' };
+    if (meEl === otEl) return { key: 'same', label: '같은 기운끼리 만난 사이', short: '같은 결' };
+    if (GEUK[meEl] === otEl) return { key: 'press', label: '내가 상대를 누르는 사이', short: '내가 누르는 쪽' };
+    return { key: 'pressed', label: '상대가 나를 누르는 사이', short: '내가 눌리는 쪽' };
+  }
+
+  function branchHits(a, b) {
+    var out = [];
+    if (!a || !b) return out;
+    var mp;
+    if ((mp = matchPair(YUKHAP, a, b))) out.push({ kind: '육합', pair: mp[0] + mp[1], el: null });
+    for (var i = 0; i < SAMHAP.length; i++) {
+      var s = SAMHAP[i];
+      if (a !== b && s.indexOf(a) >= 0 && s.indexOf(b) >= 0) { out.push({ kind: '삼합', pair: a + b, el: s[3] }); break; }
+    }
+    if ((mp = matchPair(CHUNG, a, b))) out.push({ kind: '충', pair: mp[0] + mp[1], el: null });
+    var hy = (a === b && SELF_HYEONG[a]) ? [a, a] : null;
+    if (!hy) {
+      for (var j = 0; j < HYEONG_3.length; j++) {
+        var t = HYEONG_3[j];
+        if (t.indexOf(a) >= 0 && t.indexOf(b) >= 0) { hy = t; break; }
+      }
+    }
+    if (hy) out.push({ kind: '형', pair: a + b, el: null });
+    if ((mp = matchPair(HAE, a, b))) out.push({ kind: '원진', pair: mp[0] + mp[1], el: null });
+    return out;
+  }
+
+  // target 의 빈 오행을 source 가 채워 주는가
+  function elementSupport(target, source) {
+    var rows = [], total = 0;
+    ELEM_ORDER.forEach(function (e) {
+      var t = target.elements8[e] || 0, s = source.elements8[e] || 0;
+      if (t === 0 && s >= 2) { total += 4.5; rows.push({ el: e, mine: t, theirs: s, delta: 4.5, kind: 'fill' }); }
+      else if (t === 0 && s >= 1) { total += 3; rows.push({ el: e, mine: t, theirs: s, delta: 3, kind: 'fill' }); }
+      else if (t === 0) { rows.push({ el: e, mine: 0, theirs: 0, delta: 0, kind: 'empty' }); }
+      else if (t >= 3 && s >= 3) { total -= 2; rows.push({ el: e, mine: t, theirs: s, delta: -2, kind: 'clash' }); }
+    });
+    total = Math.max(-4, Math.min(13, total));
+    return { rows: rows, total: total };
+  }
+
+  function brTag(r) {
+    if (r.kind === '삼합') return r.el ? '삼합(반합·' + r.el + ')' : '삼합(반합)';
+    return r.kind;
+  }
+
+  function computeCompat(me, other, relation) {
+    var comps = [], conflicts = [], fills = [];
+    var ms = me.engine.dayStem, os = other.engine.dayStem;
+    var meEl = me.engine.dayStemEl, otEl = other.engine.dayStemEl;
+    var total = 50;
+
+    /* 1) 일간 ─ 중심 글자 */
+    var sk = ms + os, day = null;
+    if (STEM_HAP_EL[sk]) {
+      day = dayRelOf(meEl, otEl);
+      total += 13;
+      comps.push({ group: '핵심', label: '일간 합', detail: ms + '·' + os + ' → ' + ms + os + ' 합(' + STEM_HAP_EL[sk] + ')', delta: 13 });
+      fills.push({
+        title: '중심 글자가 합칩니다 — ' + ms + os + ' 합(' + STEM_HAP_EL[sk] + ')',
+        text: '두 사람의 중심 글자가 서로 끌어당기는 짝입니다. 말이 통하는 게 아니라, 말을 하기 전에 이미 통하는 쪽입니다. ' +
+          '이 합은 ' + STEM_HAP_EL[sk] + ' 기운으로 묶입니다. ' + ELEM_NAME[STEM_HAP_EL[sk]] + '이 두 사람 사이의 공통 재료라는 뜻입니다. ' +
+          '그래서 같이 밥을 먹고 같이 걷는 것만으로도 관계가 유지됩니다. 대신 이 합은 편해서 게을러지기 쉽습니다. 말을 안 해도 통해서, 안 하게 됩니다.'
+      });
+    } else if (STEM_CHUNG_SET[sk]) {
+      day = dayRelOf(meEl, otEl);
+      total -= 12;
+      comps.push({ group: '핵심', label: '일간 충', detail: ms + '·' + os + ' → ' + ms + os + ' 충', delta: -12 });
+      conflicts.push({
+        title: '중심 글자가 부딪힙니다 — ' + ms + os + ' 충',
+        text: '두 사람은 같은 상황을 정반대로 읽습니다. 한쪽은 빨리 결론을 내고, 다른 쪽은 끝까지 따져 봅니다. ' +
+          '이 충은 사이가 나쁘다는 뜻이 아닙니다. 서로의 속도가 다르다는 뜻입니다. ' +
+          '그래서 이 짝은 “왜 그렇게 생각해?”를 물을 때만 오래 갑니다. 결론부터 말하면 반드시 부딪힙니다.'
+      });
+    } else {
+      day = dayRelOf(meEl, otEl);
+      var dmap = {
+        give: [7, '일간 생(내가 줌)', '내가 상대를 채워 주는 사이 · +7'],
+        take: [9, '일간 생(상대가 줌)', '상대가 나를 채워 주는 사이 · +9'],
+        same: [3, '일간 같은 기운', '같은 기운끼리 · +3'],
+        press: [-6, '일간 극(내가 누름)', '내가 상대를 누르는 사이 · -6'],
+        pressed: [-8, '일간 극(상대가 누름)', '상대가 나를 누르는 사이 · -8']
+      }[day.key];
+      total += dmap[0];
+      comps.push({ group: '핵심', label: dmap[1], detail: ms + '(' + meEl + ') · ' + os + '(' + otEl + ')', delta: dmap[0] });
+      if (day.key === 'take' || day.key === 'give') {
+        fills.push({
+          title: day.key === 'take' ? '상대가 나를 살립니다' : '내가 상대를 살립니다',
+          text: day.key === 'take'
+            ? '내 중심 ' + ELEM_NAME[meEl] + '을 상대 중심 ' + ELEM_NAME[otEl] + '이 밀어 줍니다. 이 관계에서 내가 힘을 받는 자리가 여기입니다. ' +
+              '대신 받기만 하면 상대가 마릅니다. 받은 만큼 말로 갚아야 오래 갑니다.'
+            : '내 중심 ' + ELEM_NAME[meEl] + '이 상대 중심 ' + ELEM_NAME[otEl] + '을 밀어 줍니다. 내가 이 관계의 엔진입니다. ' +
+              '그래서 내가 지치면 관계 전체가 멈춥니다. 내 컨디션이 이 관계의 컨디션입니다.'
+        });
+      } else if (day.key === 'pressed') {
+        conflicts.push({
+          title: '상대가 나를 누릅니다',
+          text: '상대의 ' + ELEM_NAME[otEl] + ' 기운이 내 ' + ELEM_NAME[meEl] + '을 누릅니다. 상대는 밀어붙이려는 게 아니라 그게 기본 속도입니다. ' +
+            '문제는 내가 그 속도에 맞추다 지친다는 것입니다. 이 관계에서는 “지금은 안 되겠어”를 먼저 말하는 사람이 오래 버팁니다.'
+        });
+      } else if (day.key === 'press') {
+        conflicts.push({
+          title: '내가 상대를 누릅니다',
+          text: '내 ' + ELEM_NAME[meEl] + ' 기운이 상대의 ' + ELEM_NAME[otEl] + '을 누릅니다. 내가 옳다고 말할수록 상대는 작아집니다. ' +
+            '이 관계에서 조심할 것은 틀린 말이 아니라 맞는 말을 세게 하는 습관입니다.'
+        });
+      }
+    }
+
+    /* 2) 지지 ─ 일지(핵심)·띠(년지)·그 밖 */
+    var raw = [];
+    PILLAR_KEYS.forEach(function (k1) {
+      if (!me.pillars[k1]) return;
+      PILLAR_KEYS.forEach(function (k2) {
+        if (!other.pillars[k2]) return;
+        var a = me.pillars[k1].branch, b = other.pillars[k2].branch;
+        branchHits(a, b).forEach(function (h) {
+          raw.push({ k1: k1, k2: k2, a: a, b: b, kind: h.kind, pair: h.pair, el: h.el });
+        });
+      });
+    });
+    raw.sort(function (x, y) {
+      var rank = function (r) { return (r.k1 === 'day' && r.k2 === 'day') ? 0 : ((r.k1 === 'year' && r.k2 === 'year') ? 1 : 2); };
+      return rank(x) - rank(y);
+    });
+    var seen = {}, auxSum = 0, coreFound = [], auxNeg = [];
+    raw.forEach(function (r) {
+      var key = r.kind + '|' + Array.from(r.pair).sort().join('');
+      if (seen[key]) return;
+      seen[key] = 1;
+      var isCore = (r.k1 === 'day' && r.k2 === 'day');
+      var isZoo = (r.k1 === 'year' && r.k2 === 'year');
+      var label = PILLAR_LABEL[r.k1] + '·' + PILLAR_LABEL[r.k2];
+      var w = BR_WEIGHT[r.kind];
+      if (isCore) {
+        total += w.core;
+        coreFound.push(r);
+        comps.push({ group: '핵심', label: '일지 ' + r.kind, detail: '일지 ' + r.a + '·' + r.b + ' → ' + r.a + r.b + ' ' + brTag(r), delta: w.core });
+      } else if (isZoo) {
+        total += w.zoo;
+        comps.push({ group: '띠', label: '년지 ' + r.kind, detail: '띠 ' + r.a + '·' + r.b + ' → ' + r.a + r.b + ' ' + brTag(r), delta: w.zoo });
+      } else {
+        auxSum += w.aux;
+        if (w.aux < 0) auxNeg.push(PILLAR_LABEL[r.k1] + ' ' + r.a + ' · ' + PILLAR_LABEL[r.k2] + ' ' + r.b + ' ' + r.kind);
+        comps.push({ group: '그 밖', label: label + ' ' + r.kind, detail: r.a + '·' + r.b + ' ' + brTag(r), delta: w.aux, aux: true });
+      }
+    });
+    if (auxSum) {
+      var auxClamped = roundTo(Math.max(-5, Math.min(5, auxSum)), 1);
+      total += auxClamped;
+      comps.push({ group: '요약', label: '그 밖의 지지 합계', detail: '일지·띠를 뺀 나머지 자리', delta: auxClamped });
+    }
+
+    /* 일지 핵심 관계를 문장으로 */
+    coreFound.forEach(function (r) {
+      if (r.kind === '육합') {
+        fills.push({
+          title: '일지가 붙습니다 — ' + r.a + r.b + ' 육합',
+          text: '두 사람의 생활 리듬이 붙습니다. 사는 시간대, 밥 먹는 시간, 주말을 쓰는 방식이 비슷합니다. ' +
+            '이건 노력해서 되는 게 아니라 원래 그런 것입니다. 그래서 이 짝은 같이 살 때 살아납니다. ' +
+            '대신 붙어 있는 만큼 떨어지는 연습도 필요합니다. 하루 한 시간씩 각자 쓰는 시간을 정해 두세요.'
+        });
+      } else if (r.kind === '삼합') {
+        fills.push({
+          title: '지지가 같은 방향으로 모입니다 — ' + r.a + r.b + ' ' + (r.el || '') + ' 반합',
+          text: '두 사람이 각자 해도 결국 같은 곳으로 갑니다. 대화가 길어지지 않아도 일이 맞습니다. ' +
+            '이 짝은 목표가 하나일 때 제일 강합니다. 목표가 없으면 힘이 어디로 갈지 몰라 서로를 건드립니다.'
+        });
+      } else if (r.kind === '충') {
+        conflicts.push({
+          title: '일지가 부딪힙니다 — ' + r.a + r.b + ' 충',
+          text: '생활 리듬이 어긋납니다. 한쪽은 아침형, 한쪽은 밤형처럼 하루의 시간표가 다릅니다. ' +
+            '이 충은 성격 문제가 아니라 시간 문제입니다. 같이 사는 시간을 정해 두지 않으면 매일 같은 일로 다툽니다. ' +
+            '해결은 이해가 아니라 시간표입니다. 같이 있는 시간을 달력에 적어 두세요.'
+        });
+      } else if (r.kind === '형') {
+        conflicts.push({
+          title: '일지에 형이 있습니다 — ' + r.a + r.b + ' 형',
+          text: '가까울수록 말이 날카로워집니다. 남에게는 안 하는 말을 이 사람에게는 합니다. ' +
+            '형은 사이가 나쁜 게 아니라, 서로를 너무 가까이 봐서 생깁니다. 안 보이는 거리를 하나 두면 말이 부드러워집니다.'
+        });
+      } else if (r.kind === '원진') {
+        conflicts.push({
+          title: '일지에 원진이 있습니다 — ' + r.a + r.b + ' 원진',
+          text: '이유를 대기 전에 서운함이 먼저 올라옵니다. 논리로 풀리지 않는 감정이 남습니다. ' +
+            '원진은 시간이 약입니다. 그 자리에서 결론을 내지 말고 하루를 두고 이야기하세요. 하루가 지나면 같은 말이 다르게 들립니다.'
+        });
+      }
+    });
+
+    /* 3) 오행 보완도 */
+    if (!conflicts.length && auxNeg.length) {
+      conflicts.push({
+        title: '일지 밖에서 부딪힙니다 — ' + auxNeg.slice(0, 2).join(' / '),
+        text: '두 사람의 핵심 자리(일지)에서는 큰 충돌이 잡히지 않았습니다. 대신 ' + auxNeg.slice(0, 2).join(', ') + '에서 부딪힙니다. ' +
+          '이 자리는 성격보다 습관으로 드러납니다. 같이 쓰는 돈, 가족과의 관계, 일하는 순서 같은 곳에서 작은 마찰이 반복됩니다. ' +
+          '큰 싸움은 없는데 자꾸 피곤한 이유가 여기 있습니다. 규칙을 하나 정해 두면 이 마찰은 거의 사라집니다.'
+      });
+    }
+    var sMe = elementSupport(me, other);
+    var sOt = elementSupport(other, me);
+    var elemDelta = roundTo((sMe.total + sOt.total) / 2, 1);
+    total += elemDelta;
+    comps.push({
+      group: '오행', label: '오행 보완도',
+      detail: '상대→나 ' + (sMe.total > 0 ? '+' : '') + sMe.total + ' · 나→상대 ' + (sOt.total > 0 ? '+' : '') + sOt.total,
+      delta: elemDelta
+    });
+    sMe.rows.forEach(function (r) {
+      var en = ELEM_NAME[r.el];
+      if (r.kind === 'fill') {
+        fills.push({
+          title: '상대가 내 빈 ' + en + josa(en, 'eul_reul') + ' 채웁니다',
+          text: '내 여덟 글자에 ' + en + '(' + r.el + ')' + josa(en, 'i_ga') + ' ' + r.mine + '개뿐인데, 상대에게는 ' + r.theirs + '개 있습니다. ' +
+            '내가 못 하는 자리를 이 사람이 자연히 합니다. 이 사람 옆에서 “왜 이렇게 편하지”를 느낀다면, 이 칸 때문입니다.'
+        });
+      } else if (r.kind === 'empty') {
+        conflicts.push({
+          title: '둘 다 ' + en + josa(en, 'i_ga') + ' 0개입니다',
+          text: '두 사람 모두 ' + en + '(' + r.el + ')' + josa(en, 'i_ga') + ' 여덟 글자에 하나도 없습니다. ' +
+            '그래서 같은 자리에서 같이 무너집니다. ' + en + '이 비면 ' + C.ELEM_LACK[r.el] + ' ' +
+            '둘이 있으면 이 빈 곳은 채워지지 않습니다. 밖에서 채워야 합니다. 사람이든 습관이든.'
+        });
+      } else if (r.kind === 'clash') {
+        conflicts.push({
+          title: '둘 다 ' + en + josa(en, 'i_ga') + ' 넘칩니다 — ' + r.mine + '개 · ' + r.theirs + '개',
+          text: '두 사람의 ' + en + ' 기운이 각각 3개 이상입니다. 같은 쪽으로 쏠린 힘끼리 만나면 그 기운이 두 배가 됩니다. ' +
+            '이 기운이 좋게 쓰이면 둘이 같은 편이 되어 강해지고, 나쁘게 쓰이면 아무도 못 말립니다.'
+        });
+      }
+    });
+    sOt.rows.forEach(function (r) {
+      var en2 = ELEM_NAME[r.el];
+      if (r.kind === 'fill') {
+        fills.push({
+          title: '내가 상대의 빈 ' + en2 + josa(en2, 'eul_reul') + ' 채웁니다',
+          text: '상대에게는 ' + en2 + josa(en2, 'i_ga') + ' ' + r.mine + '개뿐인데 나에게는 ' + r.theirs + '개 있습니다. ' +
+            '상대가 나에게 기대는 이유가 여기 있습니다. 대신 이 채움은 값이 매겨지지 않습니다. 말로 알려 주지 않으면 당연한 일이 됩니다.'
+        });
+      }
+    });
+
+    var score = Math.max(5, Math.min(98, pyRound(total)));
+    var band = compatBand(score);
+    var phrase = PAIR_PHRASE[meEl + otEl] || '';
+    return {
+      relation: relation || 'couple',
+      score: score,
+      band: band.name,
+      bandNote: band.note,
+      nickname: phrase + (phrase ? ' · ' : '') + band.name,
+      dayRel: day,
+      meEl: meEl, otherEl: otEl,
+      components: comps,
+      conflicts: conflicts,
+      fills: fills,
+      support: { me: sMe, other: sOt },
+      scores: { raw: roundTo(total, 1) }
+    };
+  }
+
   if (root.sajuCore && root.SAJU_JIEQI) {
     root.sajuCore.initFromTable(root.SAJU_JIEQI);
   }
 
   root.SajuEngine = {
     compute: compute,
+    computeCompat: computeCompat,
     freeSummary: freeSummary,
     teasers: teasers,
     sha256Hex: sha256Hex,

@@ -1047,5 +1047,310 @@
     return out;
   }
 
-  root.SajuReport = { buildMarkdown: buildMarkdown, chapterStats: chapterStats };
+  /* ══ 2인 정밀 궁합 리포트 ══════════════════════════════════
+   * 두 사람의 계산값(compat)만 재료로 쓴다. 점수·별명·충돌·보완은 엔진이 낸 값 그대로.
+   */
+  var REL_LABEL = {
+    couple: '연인·배우자',
+    family: '가족(부모·자녀)',
+    work: '직장동료·상사'
+  };
+
+  function calcBirthText(c) {
+    var p = c.birth.split('-');
+    var s = Number(p[0]) + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일';
+    if (c.birthTime) s += ' ' + c.birthTime;
+    else s += ' (시간 모름)';
+    return s;
+  }
+  function calcGanji(c) {
+    return PK.map(function (k) { return c.pillars[k] ? c.pillars[k].ganji : '—'; }).join(' ');
+  }
+  function topTenOf(c) {
+    var best = TEN_ORDER[0];
+    TEN_ORDER.forEach(function (k) { if ((c.tenGods[k] || 0) > (c.tenGods[best] || 0)) best = k; });
+    return best;
+  }
+  function tenPct(c, key) {
+    var n = c.timeKnown ? 8 : 6;
+    return Math.round((c.tenGods[key] || 0) / n * 100);
+  }
+  function sign(n) { return (n > 0 ? '+' : '') + n; }
+
+  var COUPLE_TRIGGER = {
+    '과부하형': '부탁을 받으면 거절을 못 해서 다 떠안고, 어느 날 “나만 하는 것 같다”로 한 번에 옵니다',
+    '소진형': '말로 다 쏟아내고 나면 갑자기 조용해지는데, 그 조용함이 서운함으로 쌓입니다',
+    '고립형': '연락이 반나절만 끊겨도 “혼자 두는구나”로 읽습니다',
+    '불안형': '확답이 없으면 최악의 경우를 혼자 만들어 놓고, 그 결론으로 화를 냅니다',
+    '과열형': '감정이 올라오면 속도가 붙어서, 상대 말이 끝나기 전에 이미 결론이 나 있습니다'
+  };
+  var FAMILY_TRIGGER = {
+    '과부하형': '집안일을 먼저 해 버리고 나서 “아무도 안 돕는다”로 서운해합니다',
+    '소진형': '한참 듣다가 갑자기 문을 닫듯 말을 끊습니다',
+    '고립형': '연락이 뜸해지면 “이제 자라서 필요 없다”로 읽습니다',
+    '불안형': '안부 전화가 잦아지고, 그게 간섭으로 들립니다',
+    '과열형': '한 번 말이 뜨거워지면 그 자리에서 다 끝내려 합니다'
+  };
+  var WORK_TRIGGER = {
+    '과부하형': '자기 일이 아닌데도 먼저 손을 들고, 나중에 “왜 나만”이 됩니다',
+    '소진형': '설명을 많이 하고 지쳐서, 정작 중요한 마감을 놓칩니다',
+    '고립형': '혼자 처리하다가 늦게 공유해서 일이 커집니다',
+    '불안형': '확인을 여러 번 요청하고, 그게 신뢰 문제로 읽힙니다',
+    '과열형': '회의에서 말이 빨라지고, 끝나고 나면 후회할 말이 남습니다'
+  };
+
+  function buildCompatMarkdown(me, other, compat, relation) {
+    relation = relation || compat.relation || 'couple';
+    var relLabel = REL_LABEL[relation];
+    var meName = me.name, otName = other.name;
+    var score = compat.score, band = compat.band;
+    var parts = [];
+
+    parts.push('# ' + meName + ' 님 · ' + otName + ' 님 — 2인 정밀 궁합\n');
+    parts.push('> ' + relLabel + ' · 두 사람 여덟 글자로 계산 · **' + score + '점** · ' + compat.nickname + '\n');
+
+    /* ── 한눈에 ── */
+    parts.push('## 한눈에 — ' + score + '점, ' + band + '\n');
+    var oneLine;
+    if (score >= 82) {
+      oneLine = '각자 혼자일 때보다 같이 있을 때 결과가 큽니다. 그 힘을 쓰려면 “같이 할 일” 하나를 정해 두세요.';
+    } else if (score >= 74) {
+      oneLine = '규칙 두세 개만 정하면 오래 갑니다. 그 규칙을 이번 주에 말로 정하세요.';
+    } else if (score >= 66) {
+      oneLine = '부딪히는 지점을 피하지 말고, 그 지점만 따로 달력에 적어 두세요.';
+    } else if (score >= 58) {
+      oneLine = '거리를 숫자로 정하세요. 연락 빈도, 만나는 횟수, 돈의 한도.';
+    } else if (score >= 50) {
+      oneLine = '같은 말을 다른 뜻으로 씁니다. 중요한 이야기는 말이 아니라 글로 남기세요.';
+    } else {
+      oneLine = '지금 방식으로 오래 가기 어렵습니다. 관계의 형태(거리·역할·돈)를 먼저 다시 정하세요.';
+    }
+    parts.push(['- **일간 관계** — ' + compat.dayRel.label,
+      '- **궁합 점수** — 100점 만점에 ' + score + '점. ' + compat.bandNote,
+      '- **한 줄 결론** — ' + oneLine].join('\n'));
+    parts.push('');
+
+    var rows = ['| 구분 | ' + meName + ' 님 | ' + otName + ' 님 |', '|---|---|---|'];
+    rows.push('| 생년월일 | ' + calcBirthText(me) + ' | ' + calcBirthText(other) + ' |');
+    rows.push('| 여덟 글자 | ' + calcGanji(me) + ' | ' + calcGanji(other) + ' |');
+    rows.push('| 일간(중심) | ' + me.engine.dayStem + '(' + EN[me.engine.dayStemEl] + ') | ' + other.engine.dayStem + '(' + EN[other.engine.dayStemEl] + ') |');
+    rows.push('| 내 힘 | ' + strengthWord(me.strength.label) + ' ' + me.strength.inBi + '% | ' + strengthWord(other.strength.label) + ' ' + other.strength.inBi + '% |');
+    rows.push('| 가장 센 힘 | ' + E.consts.tenLabel(topTenOf(me)) + ' ' + (me.tenGods[topTenOf(me)] || 0) + '개 | ' + E.consts.tenLabel(topTenOf(other)) + ' ' + (other.tenGods[topTenOf(other)] || 0) + '개 |');
+    rows.push('| 지치는 방식 | ' + me.signature.burnoutType.join(' · ') + ' | ' + other.signature.burnoutType.join(' · ') + ' |');
+    rows.push('| 필요한 기운 | ' + elName(me.yongsin.primary) + ' → ' + elName(me.yongsin.secondary) + ' | ' + elName(other.yongsin.primary) + ' → ' + elName(other.yongsin.secondary) + ' |');
+    parts.push(rows.join('\n') + '\n');
+
+    /* ── 점수 근거 ── */
+    parts.push('## 점수는 이렇게 나왔습니다\n');
+    parts.push('> 점수는 관계 유형과 상관없이 두 사람의 여덟 글자로만 계산했습니다. 같은 두 사람이면 연인으로 보든 직장동료로 보든 점수는 같습니다. 달라지는 것은 해석과 조언입니다.');
+    var comps = compat.components.slice();
+    var cRows = ['| 보는 곳 | 두 사람 글자 | 점수 |', '|---|---|---|'];
+    comps.forEach(function (c) {
+      cRows.push('| ' + c.group + ' · ' + c.label + ' | ' + c.detail + ' | ' + sign(c.delta) + ' |');
+    });
+    cRows.push('| **합계** | 50점에서 시작해 위 값을 더하고 뺐습니다 | **' + score + '점** |');
+    parts.push(cRows.join('\n') + '\n');
+
+    /* ── 충돌·보완 ── */
+    parts.push('## 충돌 포인트 — 여기서 다툽니다\n');
+    if (!compat.conflicts.length) {
+      parts.push('두 사람 지지에서 충·형·원진이 하나도 잡히지 않았습니다. 큰 충돌 지점이 없다는 뜻이고, 대신 서로를 밀어 주는 힘이 약해서 관계가 밋밋해지기 쉽습니다. ' +
+        '그럴 때는 같이 하는 일을 하나 만들면 됩니다. 규칙이 없는 관계는 편하지만 오래가지 않습니다.');
+    } else {
+      compat.conflicts.forEach(function (c, i) {
+        parts.push('**' + (i + 1) + '. ' + c.title + '**');
+        parts.push(c.text);
+      });
+    }
+    parts.push('');
+
+    parts.push('## 보완 포인트 — 여기서 살아납니다\n');
+    if (!compat.fills.length) {
+      parts.push('오행을 채워 주거나 글자가 합하는 자리가 뚜렷하지 않습니다. 이 관계는 저절로 좋아지지 않습니다. 대신 규칙을 만들면 그 규칙이 두 사람을 붙여 줍니다. ' +
+        '같이 지킬 것 세 개를 정하고, 그것만 지키세요.');
+    } else {
+      compat.fills.forEach(function (c, i) {
+        parts.push('**' + (i + 1) + '. ' + c.title + '**');
+        parts.push(c.text);
+      });
+    }
+    parts.push('');
+
+    /* ── 관계별 본문 ── */
+    var meExpr = tenPct(me, '식상'), otExpr = tenPct(other, '식상');
+    var meThink = tenPct(me, '인성'), otThink = tenPct(other, '인성');
+    var meDuty = tenPct(me, '관성'), otDuty = tenPct(other, '관성');
+    var meMoney = tenPct(me, '재성'), otMoney = tenPct(other, '재성');
+    var talker = meExpr >= otExpr ? me : other;
+    var quietOne = talker === me ? other : me;
+    var tName = talker.name, qName = quietOne.name;
+    var diffExpr = Math.abs(meExpr - otExpr);
+    var dutyHigh = meDuty >= otDuty ? me : other;
+    var dutyLow = dutyHigh === me ? other : me;
+    var moneyHigh = meMoney >= otMoney ? me : other;
+    var moneyLow = moneyHigh === me ? other : me;
+    var mpa = C.MONEY_PATH[me.money.primary], opa = C.MONEY_PATH[other.money.primary];
+    var myTop = topTenOf(me), otTop = topTenOf(other);
+    var ch = [];
+
+    if (relation === 'couple') {
+      ch.push('## 연인·배우자로 볼 때 — 생활에서 이렇게 나옵니다\n');
+
+      ch.push('### 1. 연락·애정 온도차\n');
+      ch.push(meName + ' 님은 여덟 글자 가운데 표현(식상)이 ' + meExpr + '%, ' + otName + ' 님은 ' + otExpr + '%입니다. ' +
+        '표현은 말·연락·애정 표현으로 밖으로 나가는 힘입니다. 숫자가 높은 쪽이 먼저 말하고, 낮은 쪽이 속으로 고릅니다. ' +
+        '그래서 이 관계에서는 ' + tName + ' 님이 먼저 말하는 쪽이고, ' + qName + ' 님은 고르는 쪽입니다.');
+      if (diffExpr >= 13) {
+        ch.push('이 ' + diffExpr + '퍼센트포인트 차이는 성격이 아니라 속도입니다. ' + qName + ' 님이 조용한 시간은 무관심이 아니라 문장을 고르는 시간입니다. ' +
+          '이걸 무관심으로 읽으면 ' + tName + ' 님이 서운해지고, ' + qName + ' 님은 압박을 느낍니다. 둘 다 나쁜 뜻이 없는데도요.');
+        ch.push('**연락 규칙 하나만 정하세요.** ' + tName + ' 님은 하루 두 번까지, ' + qName + ' 님은 하루 한 번은 먼저. ' +
+          '답장이 늦을 때는 “지금 통화 중, 저녁에 답할게” 한 줄이면 됩니다. 이 한 줄이 서운함의 90퍼센트를 지웁니다.');
+      } else {
+        ch.push('표현 속도가 ' + diffExpr + '퍼센트 차이로 비슷합니다. 비슷하다는 건 편하다는 뜻이고, 동시에 둘 다 먼저 안 하려고 버틴다는 뜻이기도 합니다. ' +
+          '이 관계가 조용해지는 날은 싸운 게 아니라 둘 다 기다린 날입니다. 그럴 때는 “오늘 어땠어” 한마디를 먼저 하는 쪽이 이깁니다.');
+      }
+      var thinkHigh = meThink >= otThink ? me : other;
+      var thinkPct = Math.max(meThink, otThink);
+      if (thinkPct >= 25) {
+        ch.push(thinkHigh.name + ' 님은 생각(인성)이 ' + thinkPct + '%로 높습니다. 말하기 전에 머릿속에서 세 번 고치는 사주입니다. ' +
+          '그 침묵을 기다려 주는 쪽이 이 관계의 온도를 정합니다. 재촉하면 문장이 더 안 나옵니다.');
+      }
+
+      ch.push('### 2. 서운함 폭발 버튼\n');
+      ch.push(meName + ' 님의 지치는 방식은 ' + me.signature.burnoutType[0] + '입니다. 이 유형은 ' + (COUPLE_TRIGGER[me.signature.burnoutType[0]] || '말이 줄어들다가 갑자기 터집니다') + '. ' +
+        otName + ' 님은 ' + other.signature.burnoutType[0] + '이라서 ' + (COUPLE_TRIGGER[other.signature.burnoutType[0]] || '혼자 정리하다가 늦게 말합니다') + '.');
+      ch.push('두 사람이 같이 터지는 날은 정해져 있습니다. ' + tName + ' 님이 아까 한 말이 무시당했다고 느낀 날, ' + qName + ' 님이 그날 머릿속이 복잡했던 날입니다. ' +
+        '둘 다 나쁜 뜻이 없는데 결과는 최악이 됩니다.');
+      ch.push('**터지기 전 신호는 하나입니다.** 말이 줄어들면 그날은 결론을 내지 마세요. ' +
+        '“지금 좀 예민해서 내일 얘기하자”가 이 관계에서 가장 강한 문장입니다. 미루는 게 아니라 시간을 두는 것입니다.');
+
+      ch.push('### 3. 돈과 생활 습관이 부딪히는 자리\n');
+      ch.push(meName + ' 님은 돈을 ' + mpa.name + ' 쪽에서 법니다. ' + otName + ' 님은 ' + opa.name + ' 쪽입니다. ' +
+        '버는 방식이 다르면 쓰는 기준도 다릅니다. 한쪽은 숫자를 먼저 보고, 한쪽은 기분을 먼저 봅니다. ' +
+        mpa.week);
+      if (meMoney === otMoney) {
+        ch.push('돈 버는 힘(재성)은 두 사람 모두 ' + meMoney + '%로 같습니다. 둘 다 세지는 않지만 둘 다 크게 쓰지도 않습니다. ' +
+          '그래서 이 관계는 돈으로 싸우기보다 “얼마부터 말할까”에서 싸웁니다. 기준만 정해 두면 그 싸움은 사라집니다.');
+      } else {
+        ch.push('돈 버는 힘(재성)은 ' + meName + ' 님이 ' + meMoney + '%, ' + otName + ' 님이 ' + otMoney + '%입니다. ' +
+          moneyHigh.name + ' 님이 돈을 세는 쪽이고, ' + moneyLow.name + ' 님이 쓰는 쪽입니다. 이건 누가 나쁘다는 게 아니라 역할이 다르다는 뜻입니다.');
+      }
+      ch.push('**공동 지출은 한 달에 한 번, 종이에 적어 보는 것으로 충분합니다.** 매일 말하면 매일 싸우고, 한 달에 한 번이면 대화가 됩니다. ' +
+        '금액 기준도 정하세요. “이 금액 넘으면 서로 말한다” 한 줄이면 됩니다.');
+
+      ch.push('### 4. 이 관계가 오래 가는 조건 세 가지\n');
+      ch.push('첫째, ' + (compat.fills.length ? '서로 채워 주는 자리를 말로 확인하는 것' : '같이 지킬 규칙 세 개를 정하는 것') + '입니다. ' +
+        '채워 주는 건 당연해지면 사라집니다. “네가 이걸 해 줘서 내가 편했어”를 한 달에 한 번 말하세요.');
+      ch.push('둘째, ' + (compat.conflicts.length ? '충돌 지점을 미리 달력에 적어 두는 것' : '같이 하는 일을 하나 만드는 것') + '입니다. ' +
+        '싸우는 날은 예고 없이 오지 않습니다. 생리·마감·가족 행사처럼 정해진 날이 있습니다. 그 날은 무거운 이야기를 미루세요.');
+      ch.push('셋째, 각자 혼자 있는 시간을 없애지 않는 것입니다. 두 사람 사이가 가까울수록 붙어 있는 시간이 길어지는데, ' +
+        '이 관계에서 숨 쉬는 자리는 각자의 시간입니다. 하루 한 시간은 서로 안 물어보는 시간으로 두세요.');
+      parts.push(ch.join('\n\n') + '\n');
+    }
+
+    if (relation === 'family') {
+      ch.push('## 가족으로 볼 때 — 이렇게 나옵니다\n');
+
+      ch.push('### 1. 잔소리·간섭이 상처가 되는 이유\n');
+      ch.push(dutyHigh.name + ' 님은 책임(관성)이 ' + Math.max(meDuty, otDuty) + '%입니다. 책임이 말이 되면 잔소리가 됩니다. ' +
+        dutyLow.name + ' 님은 ' + Math.min(meDuty, otDuty) + '%입니다. 이 차이가 이 관계의 진짜 원인입니다.');
+      ch.push('잔소리는 사랑이 아니라 불안이 말로 나온 것입니다. “네가 안 해서 내가 불안하다”가 “네가 부족하다”로 도착합니다. ' +
+        '듣는 쪽은 사랑을 못 알아듣는 게 아니라, 지시로 듣습니다. 그래서 같은 말을 열 번 해도 안 바뀝니다.');
+      ch.push('**바꾸는 방법은 말의 주어를 바꾸는 것입니다.** “너는 왜 안 해” 대신 “내가 불안해서 그래”. ' +
+        '주어가 바뀌면 잔소리가 부탁이 되고, 부탁은 거절할 수 있는 말이 됩니다. 거절할 수 있어야 관계가 편해집니다.');
+
+      ch.push('### 2. 돈과 집안일, 선 긋는 법\n');
+      ch.push('돈 버는 힘(재성)은 ' + meName + ' 님이 ' + meMoney + '%, ' + otName + ' 님이 ' + otMoney + '%입니다. ' +
+        (meMoney === otMoney
+          ? '둘이 같습니다. 그래서 한쪽이 늘 주고 한쪽이 늘 받는 구조가 되기 쉽고, 그 구조가 오래가면 정이 아니라 빚이 됩니다.'
+          : '이 차이가 크면 한쪽은 늘 주고, 한쪽은 늘 받는 구조가 됩니다. 그 구조가 오래가면 정이 아니라 빚이 됩니다.'));
+      ch.push('**선은 세 줄로 긋습니다.** 첫째, 금액 — 얼마까지는 말 안 하고 쓰고, 그 위는 미리 말한다. ' +
+        '둘째, 역할 — 집안일은 “도와주는 것”이 아니라 담당을 정합니다. 셋째, 보고 — 한 달에 한 번, 돈과 일을 같이 한 번만 이야기합니다. ' +
+        '매일 이야기하면 감정이 섞이고, 한 달에 한 번이면 숫자로 이야기하게 됩니다.');
+
+      ch.push('### 3. 거리두기 기준 세 단계\n');
+      ch.push('**1단계(연락)** — 안부는 일주일에 한 번이 기본입니다. 그 이상 잦아지면 서로의 하루를 관리하게 됩니다. ' +
+        '**2단계(방문)** — 한 달에 한두 번. 그 이상은 미리 날짜를 정합니다. 갑자기 오는 방문이 관계를 제일 많이 상하게 합니다. ' +
+        '**3단계(돈)** — 빌려주는 돈은 “안 돌아와도 되는 금액”까지만. 그 위는 선물이 아니라 거래가 되고, 거래는 가족을 망칩니다.');
+      ch.push('이 기준은 정이 없다는 뜻이 아닙니다. 기준이 있어야 정이 오래갑니다. 기준 없는 관계는 어느 날 한쪽이 끊습니다.');
+      parts.push(ch.join('\n\n') + '\n');
+    }
+
+    if (relation === 'work') {
+      ch.push('## 직장동료·상사로 볼 때 — 이렇게 나옵니다\n');
+
+      ch.push('### 1. 지시와 보고 스타일 차이\n');
+      ch.push(dutyHigh.name + ' 님은 책임(관성)이 ' + Math.max(meDuty, otDuty) + '%로, 일이 정해져 있어야 편한 사주입니다. ' +
+        dutyLow.name + ' 님은 ' + Math.min(meDuty, otDuty) + '%로, 하면서 정하는 쪽입니다. 이 둘이 만나면 “왜 안 정해 줘”와 “왜 자꾸 정해”가 동시에 나옵니다.');
+      ch.push('**보고 순서만 바꾸면 절반이 풀립니다.** 결론 → 이유 → 다음 순서. 이 순서로 말하는 사람은 ' + dutyHigh.name + ' 님에게 신뢰를 얻고, ' +
+        '이유부터 말하는 사람은 ' + dutyLow.name + ' 님에게 공감을 얻습니다. 둘 다 얻으려면 순서를 지키세요.');
+      ch.push('지시를 받을 때는 “언제까지, 어느 수준까지”를 그 자리에서 확인하세요. 확인은 무능이 아니라 예의입니다. ' +
+        '나중에 물으면 그때는 변명이 됩니다.');
+
+      ch.push('### 2. 일 떠넘기기를 막는 법\n');
+      ch.push(meName + ' 님은 ' + E.consts.tenLabel(myTop) + '이 ' + (me.tenGods[myTop] || 0) + '개로 가장 셉니다. ' +
+        (myTop === '비겁' ? '내 편에 서려는 힘이 커서, 남이 부탁하면 거절보다 “내가 하지”가 먼저 나옵니다.' :
+          myTop === '관성' ? '책임이 세서, 맡은 일이 아니어도 책임지는 쪽으로 갑니다.' :
+            myTop === '식상' ? '설명을 잘해서, 결국 설명하다가 일을 맡게 됩니다.' :
+              myTop === '재성' ? '결과를 보는 힘이 세서, 중간에 비는 자리를 대신 메우게 됩니다.' :
+                '배우고 챙기는 힘이 세서, 남의 일까지 정리하게 됩니다.'));
+      ch.push('**방어는 세 문장으로 합니다.** ① “그 일은 제 담당인가요?” — 확인. ② “언제까지면 될까요?” — 기한. ' +
+        '③ “지금 세 개를 하고 있어서, 어느 걸 먼저 할지 정해 주세요.” — 우선순위. 이 셋을 그 자리에서 말하고, 끝나면 메신저로 한 줄 남기세요. ' +
+        '말로만 하면 기억이 다르게 남습니다.');
+
+      ch.push('### 3. 같이 성과 내는 분업 팁\n');
+      ch.push(meName + ' 님은 ' + mpa.name + ' 쪽에서 강하고, ' + otName + ' 님은 ' + opa.name + ' 쪽에서 강합니다. ' +
+        '같은 일을 나눠 하면 서로 약한 쪽을 맡게 되니, 일을 나누지 말고 단계를 나누세요.');
+      ch.push('예를 들어 ' + meName + ' 님이 앞단(기획·정리)을 맡고 ' + otName + ' 님이 뒷단(실행·마감)을 맡으면, ' +
+        '두 사람의 약한 자리가 드러나지 않습니다. 반대로 하면 둘 다 답답해합니다.');
+      ch.push('성과가 난 뒤에는 공을 나누는 말을 먼저 하세요. ' + E.consts.tenLabel(otTop) + '이 센 ' + otName + ' 님은 ' +
+        '인정을 받을 때 다음 일이 빨라집니다. 이 한마디가 다음 분기의 속도를 바꿉니다.');
+      parts.push(ch.join('\n\n') + '\n');
+    }
+
+    /* ── 바로 쓰는 문장 ── */
+    var lines = relation === 'couple' ? [
+      '지금 화난 거 맞지. 내가 먼저 말 안 한 거 미안해. 30분만 있다가 다시 얘기하자.',
+      '네가 조용할 때 나는 무시당한 줄 알았어. 다음엔 “좀 쉬고 싶어” 한마디만 해줘.',
+      '누가 맞는지 말고, 내가 어디서 서운했는지만 말할게. 듣기만 해줘.'
+    ] : relation === 'family' ? [
+      '그 얘기는 내가 물어볼 때 해줘. 지금은 그냥 듣고 싶어.',
+      '돈은 내가 정해서 쓰고 있어. 걱정 마. 대신 큰 지출은 미리 말할게.',
+      '이번 주말엔 내가 혼자 보낼게. 다음 주에 같이 밥 먹자.'
+    ] : [
+      '이번 건 제가 맡겠습니다. 범위와 마감을 지금 글로 정리해서 공유드릴게요.',
+      '제가 지금 세 가지를 하고 있는데, 어느 걸 먼저 해야 할까요? 순서만 정해 주세요.',
+      '그 일은 제 담당이 아닙니다. 대신 담당자와 연결해 드릴게요.'
+    ];
+    parts.push('## 바로 쓰는 문장 3개\n');
+    parts.push('읽고 “좋은 말이네”로 끝내지 마세요. 오늘 중에 하나를 그대로 쓰세요. 그대로 쓰는 게 핵심입니다. 고치면 원래 뜻이 빠집니다.');
+    parts.push(lines.map(function (l, i) { return (i + 1) + '. “' + l + '”'; }).join('\n'));
+    parts.push('');
+
+    /* ── 오늘 할 일 ── */
+    parts.push('## 오늘 할 일\n');
+    var todo = relation === 'couple'
+      ? '오늘 안에 ' + otName + ' 님에게 “요즘 나한테 서운했던 거 하나만 말해줘”라고 물어보세요. 서운함을 쌓기 전에 꺼내는 연습입니다. 답이 없어도 됩니다. 물어본 것만으로 이 관계의 온도가 바뀝니다.'
+      : relation === 'family'
+        ? '이번 주 안에 돈과 집안일 기준을 한 번 정하고, 종이에 세 줄로 적어 보세요. 말로만 정한 기준은 일주일이면 사라집니다. 적어 두면 그다음 대화가 훨씬 짧아집니다.'
+        : '다음 회의가 끝나고 5분 안에 “범위·마감·다음 순서” 세 줄을 글로 남기세요. 이 습관 하나가 이 관계의 마찰을 절반으로 줄입니다.';
+    parts.push(todo);
+    parts.push('');
+
+    parts.push('> 이 궁합 리포트는 두 사람의 여덟 글자를 코드로 계산하고, 해석 문장은 생성형 AI가 그 계산값을 근거로 작성했습니다. ' +
+      '전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다. ' +
+      '상대방의 생년월일·시간은 이 브라우저 안에서 계산에만 쓰이고 어디에도 저장되지 않습니다.');
+
+    var md = parts.join('\n\n').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '') + '\n';
+    return {
+      markdown: md,
+      relation: relation,
+      score: score,
+      nickname: compat.nickname,
+      total_chars: cpLength(md),
+      total_chars_no_space: cpLength(md.replace(/\s/g, ''))
+    };
+  }
+
+  root.SajuReport = { buildMarkdown: buildMarkdown, buildCompatMarkdown: buildCompatMarkdown, chapterStats: chapterStats }; 
 })(typeof globalThis !== 'undefined' ? globalThis : this);
