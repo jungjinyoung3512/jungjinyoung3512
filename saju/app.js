@@ -73,7 +73,8 @@
     addr: '서울특별시 중랑구 동일로129길 35, 2층 215-212호',
     mail: 'smile_brother@naver.com', reportNo: '확인 후 기입'
   };
-  var MAIL_GUIDE = '고객문의 ' + BIZ.mail + ' · 메일 주시면 AI 지니가 전화드리겠습니다';
+  var TEL_CTA = '<span class="tel-cta">AI 지니가 전화드리겠습니다</span>';   /* 문의 → 전화 안내 강조(파랑) */
+  var MAIL_GUIDE = '고객문의 ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA;
 
   var TIME_OPTIONS = [
     ['unknown', '모름 · 태어난 시간을 몰라요 (3기둥으로 계산)'],
@@ -634,7 +635,7 @@
       }
     }
 
-    $('#reportFoot').innerHTML = PRODUCT + ' · 전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 강연 크리에이터 · 정진영 · ' + new Date().toLocaleDateString('ko-KR');
+    $('#reportFoot').innerHTML = PRODUCT + ' · 전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더 · ' + new Date().toLocaleDateString('ko-KR');
     $('#printFoot').innerHTML = BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr +
       ' · 통신판매업신고번호 ' + BIZ.reportNo + ' · ' + MAIL_GUIDE +
       '<br />전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다. 계산은 코드, 해석 문장은 생성형 AI가 계산값을 근거로 작성했습니다.';
@@ -1129,7 +1130,7 @@
         '</div>' +
         '<div class="err" id="freeErr" role="alert"></div>' +
         '<button class="btn btn-main" type="button" id="freeGo">선착순 무료 전체 체험 시작</button>' +
-        '<div class="help" style="margin-top:8px">문의: ' + BIZ.mail + '</div>' +
+        '<div class="help" style="margin-top:8px">문의: ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA + '</div>' +
       '</div>';
   }
 
@@ -1220,7 +1221,7 @@
         '<button class="btn btn-main" type="button" id="payApply">열기</button></div>' +
       '<div class="err" id="payErr" role="alert"></div>' +
       '<button class="btn btn-ghost" type="button" id="payCard" disabled style="margin-top:8px">카드로 결제하기 (PG 오픈 준비 중)</button>' +
-      '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 AI 지니가 전화드리겠습니다 (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
+      '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA + ' (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
   }
 
   /* 3단계 결제가 열어 줄 궁합 조합 — 모달을 연 시점의 조합을 붙잡아 둔다 */
@@ -1346,7 +1347,7 @@
       '<li>처리 위탁: Google LLC의 Firebase Realtime Database에 저장됩니다. 전송 과정에서 해당 서비스의 접속 기록(IP 등)이 생성될 수 있습니다</li></ul>' +
       '<h4>5. 만 14세 미만 아동</h4><p>만 14세 미만 아동의 개인정보는 수집하지 않습니다. 후기 작성은 만 14세 이상만 해 주세요.</p>' +
       '<h4>6. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.mail + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
-      '<h4>7. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 AI 지니가 전화드리겠습니다)</p>' +
+      '<h4>7. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 ' + TEL_CTA + ')</p>' +
       '<h4>8. 고지의 의무</h4><p>이 방침이 바뀌면 이 페이지에 게시합니다.</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
