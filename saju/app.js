@@ -452,6 +452,8 @@
     if (name.length > 20) { err.textContent = '이름은 20자 이내로 입력해 주세요'; return; }
     if (/[<>]/.test(name)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
     if (!birthDate) { err.textContent = '생년월일을 입력해 주세요'; return; }
+    var genderEl = $('input[name=gender]:checked');
+    if (!genderEl) { err.textContent = '성별을 선택해 주세요 (운이 흐르는 방향이 달라집니다)'; return; }
     var dparts = birthDate.split('-').map(Number);
     var btn = $('#submitBtn');
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>사주를 계산하고 있습니다';
@@ -459,7 +461,7 @@
       run({
         name: name, y: dparts[0], m: dparts[1], d: dparts[2],
         h: timeKnown ? slot.h : null, minute: timeKnown ? slot.minute : 0,
-        gender: $('input[name=gender]:checked').value,
+        gender: genderEl.value,
         timeKnown: timeKnown
       });
     } catch (e2) {

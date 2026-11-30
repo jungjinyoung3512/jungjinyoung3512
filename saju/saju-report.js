@@ -93,6 +93,7 @@
     return josa(TGH_MAP[last] || last, kind);
   }
   function elName(e) { return EN[e] + '(' + e + ')'; }
+  function josaRo(w) { return josa(w, 'i_ga') === '이' ? '으로' : '로'; }
   function strengthWord(label) {
     if (label.indexOf('신강') === 0) return '힘이 센 편';
     if (label.indexOf('신약') === 0) return '힘이 약한 편';
@@ -465,7 +466,7 @@
         ('이 사주 자리에는 ' + relBits.join(' · ') + '이 있습니다. 묶임은 붙는 자리, 부딪힘은 깨지는 자리입니다. ' + relTail) :
         ('이 사주 자리에는 두드러진 묶임이나 부딪힘이 없습니다. ' + relTail)));
     ch.push(
-      '**배우자·파트너 인연은 ' + E.consts.tenLabel(spouseGroup) + '로 봅니다.** ' +
+      '**배우자·파트너 인연은 ' + E.consts.tenLabel(spouseGroup) + josaRo(E.consts.tenLabel(spouseGroup)) + ' 봅니다.** ' +
       (ten[spouseGroup] ?
         ('이 사주에는 ' + E.consts.tenLabel(spouseGroup) + ' 힘이 ' + ten[spouseGroup] + '개 있고, ' + (spousePos.join(', ') || '아래쪽') + '에 있습니다. ' +
          '이 자리는 가까운 사람이 들어오는 문입니다. 문이 가까우면 인연이 빨리 오고, 멀면 늦게 옵니다. ' +
@@ -645,7 +646,7 @@
     var P4 = C.PRESSURE[calc.clash.pressureEl];
     ch.push(
       '**사람 때문에 지치는 것도 계산에 들어 있습니다.** 이 사주가 지치는 이유의 절반은 일이 아니라 사람입니다. ' +
-      '특히 ' + P4[0] + '와 오래 있으면 그날 밤에 잠이 얕아집니다. ' +
+      '특히 ' + P4[0] + josa(P4[0], 'gwa_wa') + ' 오래 있으면 그날 밤에 잠이 얕아집니다. ' +
       '그래서 사람을 고르는 것도 일정 관리입니다. 이번 주 약속 중에 ‘가기 싫은데 가는’ 자리가 하나 있다면, 그게 신호입니다.');
     ch.push(
       '**게으름과 소진은 다릅니다.** 게으름은 하기 싫어서 미루고, 소진은 하고 싶은데 몸이 안 따라오는 상태입니다. ' +
@@ -851,12 +852,12 @@
       C.TEN_GOD[findGroup(cur.branchTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.branchTenGod)].mean, 'eul_reul') + ' 뜻합니다. 이 두 힘이 ' + cur.startAge + '세부터 ' + cur.endAge + '세까지 같이 옵니다.');
     ch.push(
       '**이 10년의 기회는 ' + C.TEN_GOD[findGroup(cur.stemTenGod)].mean + josa(C.TEN_GOD[findGroup(cur.stemTenGod)].mean, 'i_ga') + ' 살아나는 자리입니다.** ' +
-      '그래서 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '이 잘 풀립니다. ' +
+      '그래서 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2], 'i_ga') + ' 잘 풀립니다. ' +
       '비용도 같은 자리에서 나옵니다. ' + C.DAEUN_COST[findGroup(cur.stemTenGod)] + ' ' +
       '기회와 비용이 같은 글자에서 나오는 게 10년 운의 성질입니다.');
     ch.push(
       '**다음 10년 ' + n1.ganji + '(' + n1.startAge + '~' + n1.endAge + '세)은 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][0] + '입니다.** ' +
-      C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 이 구간엔 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + '을 준비해 두세요. ' +
+      C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 이 구간엔 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2], 'eul_reul') + ' 준비해 두세요. ' +
       '10년 운은 시작될 때 준비가 되어 있는 사람에게만 기회로 옵니다.');
     ch.push(
       '**그다음 10년 ' + n2.ganji + '(' + n2.startAge + '~' + n2.endAge + '세)은 ' + C.TEN_GOD_YEAR[findGroup(n2.stemTenGod)][0] + '입니다.** ' +
@@ -872,7 +873,7 @@
     var ssBranch = ssGroup[1].map(function (b) { return BR_KOR[b] + '(' + b + ')'; }).join('·');
     ch.push(
       '**삼재(三災)부터 정확히 짚겠습니다.** 태어난 해 띠는 ' + ssGroup[0] + '입니다. ' +
-      '이 띠의 삼재는 ' + ssBranch + '년에 오고, 3년이 한 묶음입니다. ' +
+      '이 띠의 삼재는 ' + ssBranch + '년에 옵니다. ' +
       '3년이 한 묶음이고, 순서는 들삼재 → 눌삼재 → 날삼재입니다. ' +
       '지난 묶음은 ' + (ss.past ? ss.past.start + '~' + ss.past.end + '년' : '기록 범위 밖') + ', ' +
       '다음 묶음은 ' + (ss.next ? ss.next.start + '~' + ss.next.end + '년' : '한참 뒤') + '입니다.' +
@@ -967,7 +968,7 @@
       '열 개를 다 할 필요는 없습니다. 지금 빠진 것 두 개만 채우세요. 빠진 게 대개 제일 아픈 곳입니다.');
     ch.push(
       '**운이 바뀌는 해엔 준비가 먼저입니다.** 10년 운은 시작되는 해에 갑자기 좋아지지 않습니다. 그 전 1년에 뭘 해 뒀는지가 결과를 정합니다. ' +
-      '다음 10년은 ' + n1.ganji + '이고 ' + n1.startAge + '세에 시작합니다. 그 1년 전부터 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + '을 준비하세요. ' +
+      '다음 10년은 ' + n1.ganji + '이고 ' + n1.startAge + '세에 시작합니다. 그 1년 전부터 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2], 'eul_reul') + ' 준비하세요. ' +
       '준비는 거창하지 않습니다. 사람 세 명 만나고, 문서 세 개 만들면 됩니다.');
     ch.push(
       '**올해 운을 읽는 법은 세 줄입니다.** 그해 위쪽 글자가 뭘 요구하는지, 아래쪽 글자가 뭘 깔아 주는지, 내 글자와 어떤 관계인지. ' +
