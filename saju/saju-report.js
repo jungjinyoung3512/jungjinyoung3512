@@ -127,7 +127,13 @@
     return '반반인 편';
   }
 
-  function buildMarkdown(calc, summary, reportId, generator) {
+  function buildMarkdown(calc, summary, reportId, generator, opts) {
+    opts = opts || {};
+    /* 매운맛은 saju-tone.js 가 따로 쓴다(계산값은 같고 문장만 다르다) */
+    if (opts.tone === 'spicy' && root.SajuTone && root.SajuTone.report) {
+      var sp = root.SajuTone.report(calc, { summary: summary, reportId: reportId, generator: generator });
+      return sp;
+    }
     generator = generator || 'local-structured-v5-web';
     var name = calc.name;
     var p = calc.pillars;
@@ -176,7 +182,7 @@
     parts.push('# ' + name + ' 님 사주 풀이 — 천기누설 사주명리학\n');
     var bparts = calc.birth.split('-');
     var by = parseInt(bparts[0], 10), bm = parseInt(bparts[1], 10), bd = parseInt(bparts[2], 10);
-    var meta = '> ' + by + '년 ' + bm + '월 ' + bd + '일, ' + timeWord + ' · ' +
+    var meta = '> ' + by + '년 ' + bm + '월 ' + bd + '일' + (calc.lunarText ? ' (' + calc.lunarText + ')' : '') + ', ' + timeWord + ' · ' +
       GENDER[calc.gender] + ' · 만 ' + calc.ageMan + '세 · 여덟 글자: ' + ganjiStr(calc);
     parts.push(meta + '\n');
 
@@ -369,7 +375,7 @@
     ch.push(
       '**지금 10년 흐름은 ' + cur.kor + '(' + cur.startAge + '~' + cur.endAge + '세)이에요.** 위 글자는 ' + PLAIN[findGroup(cur.stemTenGod)] + ', 아래 글자는 ' + PLAIN[findGroup(cur.branchTenGod)] + '이에요. ' +
       C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '이고, ' + C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1] + josa(C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1], 'i_ga') + ' 주제인 10년이에요. ' +
-      '이 10년에 할 일은 ' + cop(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2]) + '. 10년 운은 “무엇을 해야 한다”가 아니라 “무엇이 잘 풀린다”를 알려 줘요.');
+      '이 10년에 힘을 실어야 하는 건 "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '"이에요. 10년 운은 “무엇을 해야 한다”가 아니라 “무엇이 잘 풀린다”를 알려 줘요.');
     ch.push(
       '**직장으로 가는 3년은 이렇게 써요.** 첫해는 지금 하는 일의 결과물을 문서로 남기는 해예요. ' +
       '둘째 해는 그 문서를 근거로 값이나 직급을 요구하는 해이고, 셋째 해는 내 이름이 붙은 결과물을 하나 만드는 해예요. ' +
@@ -744,6 +750,15 @@
       '**무너진 뒤엔 신뢰를 먼저 회복하세요.** 일을 다시 시작할 때 제일 어려운 건 업무가 아니라 관계예요. ' +
       '밀린 일은 짧게 알리고, 약속은 작게 잡고, 지킨 약속은 기록으로 남기세요. 이 셋만 하면 신뢰는 돌아와요. ' +
       '이 사주는 미안함을 오래 품는데, 상대는 미안함이 아니라 다음 약속을 봐요.');
+    if (root.SajuTone && root.SajuTone.careLines) {
+      var careLines = [];
+      try { careLines = root.SajuTone.careLines(calc, 'warm'); } catch (e) { careLines = []; }
+      if (careLines.length) {
+        ch.push('### 약한 곳 — 오행·수비학으로 본 취약 포인트와 관리\n\n' + careLines.join('\n\n'));
+        ch.push('전통 오행·수비학의 기운 분류를 생활 습관으로 옮긴 참고 내용이에요. **의학적 진단·치료의 근거가 아니에요.** ' +
+          '통증·불면·소화 문제가 이어지면 병원에 가야 해요. 여기 적힌 건 병원 대신이 아니라, 병원에 가기 전에 바꿔 볼 습관이에요.');
+      }
+    }
     ch.push(
       '**오늘 할 일.** ' + d1.rule + ' 그리고 오늘 잠들기 전, 내일 넘길 일 하나를 종이에 적으세요. 적는 것만으로 스위치 하나는 꺼져요.');
     parts.push(ch.join('\n\n') + '\n');
@@ -892,12 +907,12 @@
       '이 두 힘이 이 10년 내내 같이 와요.');
     ch.push(
       '**기회도 여기서 나오고, 비용도 여기서 나와요.** ' +
-      '그래서 이 10년엔 ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2], 'i_ga') + ' 잘 풀려요. ' +
+      '그래서 이 10년에 잘 풀리는 일은 "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '"이에요. ' +
       '대신 ' + C.DAEUN_COST[findGroup(cur.stemTenGod)] + ' ' +
       '기회와 비용이 같은 자리에서 나오는 게 10년 흐름의 성질이에요.');
     ch.push(
       '**다음 10년은 ' + n1.kor + '(' + n1.startAge + '~' + n1.endAge + '세)이고, 주제는 "' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][0] + '"이에요.** ' +
-      C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 아래쪽으로는 ' + periodTheme(findGroup(n1.branchTenGod)) + '도 같이 와요. 이 구간엔 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2], 'eul_reul') + ' 준비해 두세요. ' +
+      C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 아래쪽으로는 ' + periodTheme(findGroup(n1.branchTenGod)) + '도 같이 와요. 이 구간엔 "' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + '"에 힘을 실어 두세요. ' +
       '10년 흐름은 시작될 때 준비가 되어 있는 사람에게만 기회로 와요.');
     ch.push(
       '**그다음 10년은 ' + n2.kor + '(' + n2.startAge + '~' + n2.endAge + '세)이고, 주제는 "' + C.TEN_GOD_YEAR[findGroup(n2.stemTenGod)][0] + '"이에요.** ' +
@@ -1007,7 +1022,7 @@
       '열 개를 다 할 필요는 없어요. 지금 빠진 것 두 개만 채우세요. 빠진 게 대개 제일 아픈 곳이에요.');
     ch.push(
       '**운이 바뀌는 해엔 준비가 먼저예요.** 10년 흐름은 시작되는 해에 갑자기 좋아지지 않아요. 그 전 1년에 뭘 해 뒀는지가 결과를 정해요. ' +
-      '다음 10년은 ' + n1.kor + '이고 ' + n1.startAge + '세에 시작해요. 그 1년 전부터 ' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + josa(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2], 'eul_reul') + ' 준비하세요. ' +
+      '다음 10년은 ' + n1.kor + '이고 ' + n1.startAge + '세에 시작해요. 그 1년 전부터 "' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + '" 준비를 해 두세요. ' +
       '준비는 거창하지 않아요. 사람 세 명 만나고, 문서 세 개 만들면 돼요.');
     ch.push(
       '**올해 운을 읽는 법은 세 줄이에요.** 그해 위 글자가 뭘 요구하는지, 아래 글자가 뭘 깔아 주는지, 내 글자와 어떤 관계인지. ' +
@@ -1024,7 +1039,7 @@
       '이번 달엔 하나만 고르세요. 제일 아픈 곳이 어디인지 이미 아실 거예요.');
     ch.push(
       '**올해 운과 10년 흐름이 어긋나는 해가 있어요.** 10년 흐름은 좋은데 그해 운이 무거운 해예요. 그해엔 새 일을 벌이지 말고 10년 흐름 방향으로 준비만 하세요. ' +
-      '지금 10년 흐름 ' + cur.kor + josaK(cur.ganji, 'i_ga') + ' ' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + josa(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0], 'eul_reul') + ' 말하고 있으니, 그해 운이 무거운 해에도 이 방향 준비는 계속하세요. ' +
+      '지금 10년 흐름 ' + cur.kor + josaK(cur.ganji, 'i_ga') + ' "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '"이라고 말하고 있으니, 그해 운이 무거운 해에도 이 방향 준비는 계속하세요. ' +
       '어긋나는 해에 안 멈추는 게 결국 차이를 만들어요.');
     ch.push(
       '**오늘·이번 주·이번 달, 딱 이만큼만 하세요.**\n\n' +
@@ -1053,6 +1068,10 @@
       '재미와 자기이해를 위한 콘텐츠이고, **의료·투자·법률 판단의 근거가 아니에요.**');
 
     var markdown = noHan(parts.join('\n').replace(/^\s+|\s+$/g, '') + '\n');
+    /* 보통맛: 장점 블록을 1~6장 사이사이에 넣는다(계산·문장은 그대로) */
+    if (root.SajuTone && root.SajuTone.injectWarm) {
+      try { markdown = root.SajuTone.injectWarm(markdown, calc); } catch (e) { /* 톤 모듈이 없으면 원본대로 */ }
+    }
     return {
       markdown: markdown,
       generator: generator,
@@ -1137,7 +1156,24 @@
     '과열형': '회의에서 말이 빨라지고, 끝나고 나면 후회할 말이 남아요'
   };
 
-  function buildCompatMarkdown(me, other, compat, relation) {
+  function buildCompatMarkdown(me, other, compat, relation, opts) {
+    relation = relation || compat.relation || 'couple';
+    opts = opts || {};
+    if (opts.tone === 'spicy' && root.SajuTone && root.SajuTone.compat) {
+      return root.SajuTone.compat(me, other, compat, relation, opts);
+    }
+    var md = buildCompatWarm(me, other, compat, relation);
+    if (root.SajuTone && root.SajuTone.warmCompat) {
+      try {
+        md.markdown = root.SajuTone.warmCompat(md.markdown, me, other, compat, relation);
+        md.total_chars = cpLength(md.markdown);
+        md.total_chars_no_space = cpLength(md.markdown.replace(/\s/g, ''));
+      } catch (e) {}
+    }
+    return md;
+  }
+
+  function buildCompatWarm(me, other, compat, relation) {
     relation = relation || compat.relation || 'couple';
     var relLabel = REL_LABEL[relation];
     var meName = me.name, otName = other.name;

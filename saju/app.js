@@ -71,7 +71,7 @@
   var BIZ = {
     name: '스마일브라더', ceo: '정진영', num: '661-48-00393',
     addr: '서울특별시 중랑구 동일로129길 35, 2층 215-212호',
-    mail: 'smile_brother@naver.com', reportNo: '확인 후 기입'
+    mail: 'smile_brother@naver.com'
   };
   var TEL_CTA = '<span class="tel-cta">AI 지니가 전화드리겠습니다</span>';   /* 문의 → 전화 안내 강조(파랑) */
   var MAIL_GUIDE = '고객문의 ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA;
@@ -102,11 +102,203 @@
     calc: null, summary: null, report: null, reportId: null,
     tier: 0, payTarget: 1, payPair: null, mode: 'me',
     compatOther: null, compat: null, compatReport: null, compatRel: 'couple',
-    mainCompat: null, freePass: false,
+    mainCompat: null, freePass: false, tone: 'normal',
     fb: null, answered: false, adminRows: null
   };
 
   var REL_LABEL = { couple: '연인·배우자', family: '가족', work: '직장동료' };
+
+  /* ── 생년월일 입력: 양력 / 음력(평달·윤달) + 연·월·일 세 칸 ───────────
+   * 아이폰에서 <input type="date">가 '111111-월-일'로 깨지고, 음력을 넣을 길이 없던 문제를 없앴다.
+   * 달력 위젯을 쓰지 않고 해·달·날 세 칸 선택으로 받고, 음력은 saju-lunar.js 의
+   * 한국천문연구원 기준 만세력 표로 양력으로 바꾼 뒤 엔진에 넘긴다.
+   */
+  var LU = window.SajuLunar;
+  var THIS_YEAR = new Date().getFullYear();
+  var BIRTH = {
+    me: { cal: 'solar', y: '', m: '', d: '' },
+    other: { cal: 'solar', y: '', m: '', d: '' },
+    cother: { cal: 'solar', y: '', m: '', d: '' }
+  };
+  var CAL_LABEL = { solar: '양력', lunar: '음력', lunarLeap: '음력 윤달' };
+
+  function pad2(n) { return (Number(n) < 10 ? '0' : '') + Number(n); }
+
+  function birthHtml(key, labelHtml) {
+    var st = BIRTH[key];
+    var years = '<option value="">해</option>';
+    for (var y = THIS_YEAR; y >= 1900; y--) {
+      years += '<option value="' + y + '"' + (String(st.y) === String(y) ? ' selected' : '') + '>' + y + '</option>';
+    }
+    var months = '<option value="">달</option>';
+    for (var m = 1; m <= 12; m++) {
+      months += '<option value="' + m + '"' + (String(st.m) === String(m) ? ' selected' : '') + '>' + m + '</option>';
+    }
+    return '<div class="field birth-field" data-birth="' + key + '">' +
+      '<label>' + labelHtml + '</label>' +
+      '<div class="seg cal" role="radiogroup" aria-label="양력·음력 선택">' +
+        [['solar', '양력'], ['lunar', '음력'], ['lunarLeap', '음력 윤달']].map(function (c) {
+          return '<label><input type="radio" name="cal_' + key + '" value="' + c[0] + '"' +
+            (st.cal === c[0] ? ' checked' : '') + ' /><span>' + c[1] + '</span></label>';
+        }).join('') +
+      '</div>' +
+      '<div class="ymd">' +
+        '<select data-b="y" aria-label="태어난 해">' + years + '</select>' +
+        '<select data-b="m" aria-label="태어난 달">' + months + '</select>' +
+        '<select data-b="d" aria-label="태어난 날">' + dayOptions(key) + '</select>' +
+      '</div>' +
+      '<div class="help birth-help" data-b="help"></div>' +
+    '</div>';
+  }
+
+  /* 그 해·달의 마지막 날 (모르면 31) */
+  function maxDayOf(key) {
+    var st = BIRTH[key];
+    var y = Number(st.y), m = Number(st.m);
+    if (!y || !m) return 31;
+    if (st.cal === 'solar') return LU.solarDim(y, m);
+    if (st.cal === 'lunarLeap' && !LU.hasLeap(y, m)) return LU.lunarDim(y, m, false);
+    return LU.lunarDim(y, m, st.cal === 'lunarLeap');
+  }
+  function dayOptions(key) {
+    var st = BIRTH[key];
+    var max = maxDayOf(key);
+    var out = '<option value="">일</option>';
+    for (var d = 1; d <= max; d++) {
+      out += '<option value="' + d + '"' + (String(st.d) === String(d) ? ' selected' : '') + '>' + d + '</option>';
+    }
+    return out;
+  }
+
+  function birthValue(key) {
+    var st = BIRTH[key];
+    if (!st.y || !st.m || !st.d) {
+      return { ok: false, msg: '생년월일을 골라 주세요 (해·달·일)' };
+    }
+    var y = Number(st.y), m = Number(st.m), d = Number(st.d);
+    var today = todayISO();
+    if (st.cal === 'solar') {
+      var dim = LU.solarDim(y, m);
+      if (d > dim) return { ok: false, msg: y + '년 ' + m + '월은 ' + dim + '일까지예요.' };
+      var s = y + '-' + pad2(m) + '-' + pad2(d);
+      if (s > today) return { ok: false, msg: '오늘 뒤의 날짜는 넣을 수 없어요.' };
+      var lu = LU.solarToLunar(y, m, d);
+      return {
+        ok: true, solar: s, cal: 'solar', y: y, m: m, d: d, lunar: lu,
+        lunarText: lu ? ('음력 ' + lu.y + '.' + pad2(lu.m) + '.' + pad2(lu.d) + (lu.leap ? ' 윤달' : '')) : '',
+        label: LU.solarText({ y: y, m: m, d: d }) + (lu ? ' (' + LU.lunarText(lu) + ')' : ''),
+        short: LU.solarText({ y: y, m: m, d: d }) + (lu ? ' · ' + LU.lunarText(lu) : '')
+      };
+    }
+    var leap = st.cal === 'lunarLeap';
+    var conv = LU.lunarToSolar(y, m, d, leap);
+    if (conv.error) return { ok: false, msg: conv.error };
+    var s2 = conv.y + '-' + pad2(conv.m) + '-' + pad2(conv.d);
+    if (s2 > today) return { ok: false, msg: '오늘 뒤의 날짜는 넣을 수 없어요.' };
+    var lunarObj = { y: y, m: m, d: d, leap: leap };
+    return {
+      ok: true, solar: s2, cal: st.cal, y: conv.y, m: conv.m, d: conv.d, lunar: lunarObj,
+      lunarText: '음력 ' + lunarObj.y + '.' + pad2(lunarObj.m) + '.' + pad2(lunarObj.d) + (lunarObj.leap ? ' 윤달' : ''),
+      label: LU.solarText({ y: conv.y, m: conv.m, d: conv.d }) + ' (' + LU.lunarText(lunarObj) + ')',
+      short: LU.solarText({ y: conv.y, m: conv.m, d: conv.d }) + ' · ' + LU.lunarText(lunarObj)
+    };
+  }
+
+  function syncBirth(key, el) {
+    el = el || $('[data-birth="' + key + '"]');
+    if (!el) return;
+    var st = BIRTH[key];
+    var dSel = $('select[data-b="d"]', el);
+    var max = maxDayOf(key);
+    if (st.d && Number(st.d) > max) st.d = '';
+    if (dSel) {
+      dSel.innerHTML = dayOptions(key);
+      dSel.value = st.d ? String(st.d) : '';
+    }
+    var help = $('[data-b="help"]', el);
+    if (!help) return;
+    help.className = 'help birth-help';
+    if (!st.y || !st.m || !st.d) {
+      help.textContent = st.cal === 'solar'
+        ? '태어난 날 그대로 고르면 됩니다.'
+        : '음력 날짜를 고르면 만세력으로 양력으로 바꿔 계산합니다.';
+      return;
+    }
+    var v = birthValue(key);
+    if (!v.ok) { help.className = 'help birth-help err'; help.textContent = v.msg; return; }
+    help.className = 'help birth-help ok';
+    help.innerHTML = (st.cal === 'solar' ? '이 날로 봅니다 · ' : '음력을 양력으로 바꿨습니다 · ') + '<b>' + esc(v.short) + '</b>';
+  }
+
+  function mountBirth(key, root) {
+    var el = $('[data-birth="' + key + '"]', root || document);
+    if (!el) return;
+    $$('input[name="cal_' + key + '"]', el).forEach(function (r) {
+      r.onchange = function () { BIRTH[key].cal = r.value; syncBirth(key, el); };
+    });
+    $$('select[data-b]', el).forEach(function (s) {
+      s.onchange = function () {
+        BIRTH[key][s.getAttribute('data-b')] = s.value;
+        syncBirth(key, el);
+      };
+    });
+    syncBirth(key, el);
+  }
+
+  function renderBirthSlots() {
+    var meSlot = $('#birthSlotMe');
+    if (meSlot) { meSlot.outerHTML = '<div id="birthSlotMe">' + birthHtml('me', '<b class="me-b">내 </b>생년월일') + '</div>'; }
+    var oSlot = $('#birthSlotOther');
+    if (oSlot) { oSlot.outerHTML = '<div id="birthSlotOther">' + birthHtml('other', '상대방 생년월일') + '</div>'; }
+    mountBirth('me');
+    mountBirth('other');
+  }
+
+  function calLabel(cal) { return CAL_LABEL[cal] || '양력'; }
+
+  /* ── 설명 스타일(보통 / 매운맛) ─────────────────────────── */
+  var TONE_KEY = 'saju_tone_v1';
+  function readTone() { var t = ls(TONE_KEY); return t === 'spicy' ? 'spicy' : 'normal'; }
+  function setTone(t, opts) {
+    S.tone = t === 'spicy' ? 'spicy' : 'normal';
+    ls(TONE_KEY, S.tone);
+    $$('input[name=tone]').forEach(function (r) { r.checked = (r.value === S.tone); });
+    var help = $('#toneHelp');
+    if (help) help.innerHTML = S.tone === 'spicy'
+      ? '<b class="tone-hot">매운맛</b> — 돌려 말하지 않습니다. 돈이 새는 습관·피할 사람·고집 때문에 망가지는 지점을 바로 말합니다.'
+      : '<b>보통</b> 따뜻하고 자세한 설명 · <b>매운맛</b> 돌려 말하지 않는 직설 풀이(팩폭이 불편하면 보통으로 보세요)';
+    renderToneBar();
+    if (opts && opts.rerender && S.calc) retone();
+  }
+  function renderToneBar() {
+    var box = $('#toneBarPreview');
+    if (!box) return;
+    box.innerHTML = '<b>설명 스타일</b><div class="seg tone">' +
+      [['normal', '보통맛'], ['spicy', '매운맛 🔥']].map(function (t) {
+        return '<label><input type="radio" name="tonePreview" value="' + t[0] + '"' +
+          (S.tone === t[0] ? ' checked' : '') + ' /><span>' + t[1] + '</span></label>';
+      }).join('') + '</div>';
+    $$('input[name=tonePreview]', box).forEach(function (r) {
+      r.onchange = function () { setTone(r.value, { rerender: true }); };
+    });
+  }
+  function toneSummary(calc) {
+    if (!calc) return [];
+    if (S.tone === 'spicy' && window.SajuTone) return window.SajuTone.freeSummary(calc);
+    if (window.SajuTone && window.SajuTone.warmSummary) return window.SajuTone.warmSummary(calc);
+    return window.SajuEngine.freeSummary(calc);
+  }
+  /* 말투만 바꿔 다시 그린다(계산값은 그대로) */
+  function retone() {
+    if (!S.calc) return;
+    S.summary = toneSummary(S.calc);
+    S.report = null;
+    if (!$('#screenPreview').hidden) {
+      $('#summaryList').innerHTML = S.summary.map(summaryItemHtml).join('');
+    }
+    if (!$('#screenReport').hidden && $('#screenReport')) { openReport(); }
+  }
+
 
   /* ── 유틸 ─────────────────────────────────────────────── */
   function esc(s) {
@@ -124,6 +316,14 @@
     if (!iso) return '';
     var p = iso.split('-');
     return p[0] + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일';
+  }
+  /* 결과·리포트에 같이 쓰는 생년월일 한 줄: 양력과 음력을 함께 적는다 */
+  function birthLine(calc) {
+    if (!calc) return '';
+    if (calc.birthLine) return calc.birthLine;
+    var lu = null;
+    try { lu = window.SajuLunar ? window.SajuLunar.solarToLunar(Number(calc.birth.slice(0, 4)), Number(calc.birth.slice(5, 7)), Number(calc.birth.slice(8, 10))) : null; } catch (e) { lu = null; }
+    return '양력 ' + calc.birth.replace(/-/g, '.') + (lu ? ' (음력 ' + lu.y + '.' + pad2(lu.m) + '.' + pad2(lu.d) + (lu.leap ? ' 윤달' : '') + ')' : '');
   }
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
   function timeSlotName(calc) {
@@ -264,6 +464,7 @@
         var idAttr = '';
         var cm = txt.match(/^(\d)장\./);
         if (cm) idAttr = ' id="ch' + cm[1] + '"';
+        else if (txt.indexOf('취약 포인트') >= 0) idAttr = ' id="chCare"';
         out.push('<h' + lvl + idAttr + '>' + inline(txt) + '</h' + lvl + '>');
         i++; continue;
       }
@@ -362,7 +563,7 @@
         '<div class="person-name">' + esc(calc.name) + '<span>' + (calc.gender === 'female' ? '여' : '남') + ' · 만 ' + calc.ageMan + '세</span></div>' +
         '<div class="badge">' + (calc.timeKnown ? '계산 확정 (4주)' : '출생시간 미상 · 3주') + '</div>' +
       '</div>' +
-      '<div class="person-meta">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) + ' (' + esc(timeSlotName(calc)) + ')' : ' 시간 모름') + ' · ' +
+      '<div class="person-meta">' + esc(birthLine(calc)) + (calc.birthTime ? ' ' + esc(calc.birthTime) + ' (' + esc(timeSlotName(calc)) + ')' : ' 시간 모름') + ' · ' +
         esc(order.map(function (o) { return pl[o[0]] ? pl[o[0]].kor : '—'; }).join(' / ')) + '</div>' +
       '<div class="pillars">' + cells + '</div>' +
       '<div class="tags">' + tags + '</div>' +
@@ -456,6 +657,7 @@
   function renderPreview(calc, summary) {
     renderPerson(calc);
     $('#summaryList').innerHTML = summary.map(summaryItemHtml).join('');
+    renderToneBar();
     renderPlans();
     updateCta();
     show('preview');
@@ -468,7 +670,7 @@
       if (btn) { btn.disabled = true; btn.textContent = '리포트를 쓰고 있습니다…'; }
       setTimeout(function () {
         try {
-          var rep = window.SajuReport.buildMarkdown(S.calc, S.summary, S.reportId, 'local-structured-v4-web');
+          var rep = window.SajuReport.buildMarkdown(S.calc, S.summary, S.reportId, 'local-structured-v5-web', { tone: S.tone });
           S.report = rep;
           renderReport(rep);
         } catch (e) {
@@ -554,10 +756,11 @@
 
     var meta = [];
     meta.push('<span class="chip"><b>' + esc(calc.name) + '</b> 님 · 만 ' + calc.ageMan + '세</span>');
-    meta.push('<span class="chip">' + esc(fmtBirth(calc.birth)) + (calc.birthTime ? ' ' + esc(calc.birthTime) : '') + '</span>');
+    meta.push('<span class="chip">' + esc(birthLine(calc)) + (calc.birthTime ? ' ' + esc(calc.birthTime) : '') + '</span>');
     meta.push('<span class="chip">' + rep.total_chars.toLocaleString('ko-KR') + '자</span>');
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
       (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) + '</span>');
+    if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 설명</span>');
     if (S.tier >= 2) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
     } else {
@@ -569,12 +772,7 @@
       b.onclick = function () { openPay(parseInt(b.getAttribute('data-need'), 10)); };
     });
 
-    $('#chapterNav').innerHTML = rep.chapters.map(function (c) {
-      var open = unlocked.indexOf(c.no) >= 0;
-      return open
-        ? '<a href="#ch' + c.no + '">' + c.no + '장</a>'
-        : '<a href="#lockCh' + c.no + '" class="locked">' + c.no + '장 · 잠김</a>';
-    }).join('');
+    renderChapterNav(rep, unlocked);
 
     /* 본문: 장 외 구역은 열고, 장은 단계에 따라 잠근다 */
     var html = mdToHtml(split.pre);
@@ -628,8 +826,8 @@
         bottom.textContent = withCompat ? 'PDF로 저장하기 (사주 6장 + 궁합)' : 'PDF로 저장하기';
         bottom.onclick = savePdf;
         $('#pdfHelp').innerHTML = withCompat
-          ? '인쇄 화면에서 ‘PDF로 저장’을 고르면 <b>사주 6장과 궁합 리포트가 한 파일</b>로 묶입니다. 지금 열린 궁합 조합까지 들어갑니다.'
-          : '인쇄 화면이 열리면 대상에서 ‘PDF로 저장’을 고르세요. 휴대폰은 공유 → ‘프린트’ 또는 ‘PDF로 저장’입니다. 정밀 궁합을 열면 궁합까지 한 파일로 묶입니다.';
+          ? '버튼을 누르면 <b>사주 6장과 궁합 리포트가 한 파일</b>로 만들어져 바로 내려받아집니다(20~40초).'
+          : '버튼을 누르면 화면을 한 장씩 그려 <b>실제 PDF 파일</b>로 만들어 바로 내려받습니다. 휴대폰·앱 안 브라우저에서도 됩니다(20~40초).';
       } else {
         bottom.disabled = false;
         bottom.textContent = 'PDF로 저장 · 잠김 (2단계부터)';
@@ -640,10 +838,11 @@
 
     $('#reportFoot').innerHTML = PRODUCT + ' · 전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더 · ' + new Date().toLocaleDateString('ko-KR');
     $('#printFoot').innerHTML = BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr +
-      ' · 통신판매업신고번호 ' + BIZ.reportNo + ' · ' + MAIL_GUIDE +
+      ' · ' + MAIL_GUIDE +
       '<br />전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다. 계산은 코드, 해석 문장은 생성형 AI가 계산값을 근거로 작성했습니다.';
 
     renderCompatSection();
+    renderAsk(rep);
     if (S.tier >= 1) renderFeedback(rep); else $('#fbSection').innerHTML = '';
 
     show('report');
@@ -692,7 +891,7 @@
           }).join('') + '</div></div>' +
         '<div class="row two" style="margin-top:10px">' +
           '<div class="field"><label for="cName">상대방 이름</label><input type="text" id="cName" maxlength="20" placeholder="궁합에 쓰일 이름" value="' + esc(o.name || '') + '" /></div>' +
-          '<div class="field"><label for="cBirth">생년월일 <span class="unit">(양력 기준)</span></label><input type="date" id="cBirth" min="1900-01-01" value="' + esc(o.birth || '') + '" /></div>' +
+          '<div data-birth="cother">' + birthHtml('cother', '생년월일') + '</div>' +
         '</div>' +
         '<div class="row two" style="margin-top:10px">' +
           '<div class="field"><label for="cTime">태어난 시간</label><select id="cTime">' +
@@ -737,10 +936,35 @@
       '</div>' + pairLockHtml(S.calc, o);
   }
 
+
+  /* ── 장별 바로가기 (리포트 위에 붙어 따라오는 목차) ─────── */
+  function renderChapterNav(rep, unlocked) {
+    var items = ['<a href="#screenReport" class="nav-top">맨 위</a>'];
+    rep.chapters.forEach(function (c) {
+      var open = unlocked.indexOf(c.no) >= 0;
+      items.push(open
+        ? '<a href="#ch' + c.no + '">' + c.no + '장</a>'
+        : '<a href="#lockCh' + c.no + '" class="locked">' + c.no + '장<span>잠김</span></a>');
+    });
+    if (S.tier >= 2 || S.freePass) items.push('<a href="#chCare">취약점 관리</a>');
+    items.push('<a href="#compatSection">궁합</a>');
+    if (S.tier >= 2 || S.freePass) items.push('<a href="#pdfBox">PDF</a>');
+    items.push('<a href="#askSection">추가 질문</a>');
+    items.push('<a href="#fbSection">후기</a>');
+    var nav = $('#chapterNav');
+    if (!nav) return;
+    nav.innerHTML = '<span class="nav-lab">바로가기</span><div class="nav-scroll">' + items.join('') + '</div>';
+  }
+
   function renderCompatSection() {
     var box = $('#compatSection');
     if (!box) return;
     if (!S.calc) { box.innerHTML = ''; return; }
+    /* 리포트 화면의 궁합 폼은 다시 그려질 때 입력값이 날아가므로 상태에서 복원한다 */
+    if (S.compatOther && S.compatOther.birth && !BIRTH.cother.y) {
+      var bp = S.compatOther.birth.split('-');
+      BIRTH.cother.y = String(Number(bp[0])); BIRTH.cother.m = String(Number(bp[1])); BIRTH.cother.d = String(Number(bp[2]));
+    }
     var open = !!(S.compatOther && compatOpen(S.calc, S.compatOther, S.compatRel));
     var html = compatFormHtml(open) +
       '<div data-free30-slot class="no-print"></div>';
@@ -756,6 +980,7 @@
       html += pairLockHtml(null, null);
     }
     box.innerHTML = html;
+    mountBirth('cother', box);
     var submit = $('#compatSubmit');
     if (submit) submit.onclick = submitCompat;
     $$('#compatSection [data-legal]').forEach(function (b) {
@@ -775,16 +1000,16 @@
     var err = $('#compatErr');
     err.textContent = '';
     var name = $('#cName').value.trim();
-    var birth = $('#cBirth').value;
+    var bv = birthValue('cother');
     var genderEl = $('input[name=cGender]:checked');
     var relEl = $('input[name=relType]:checked');
     var timeVal = $('#cTime').value;
     if (!name) { err.textContent = '상대방 이름을 입력해 주세요'; return; }
     if (/[<>]/.test(name)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
-    if (!birth) { err.textContent = '상대방 생년월일을 입력해 주세요 (양력 기준)'; return; }
+    if (!bv.ok) { err.textContent = '상대방 생년월일: ' + bv.msg; return; }
     if (!genderEl) { err.textContent = '상대방 성별을 선택해 주세요'; return; }
     if (!relEl) { err.textContent = '관계 유형을 선택해 주세요'; return; }
-    var dp = birth.split('-').map(Number);
+    var dp = [bv.y, bv.m, bv.d];
     var timeKnown = timeVal !== 'unknown';
     var hp = timeKnown ? timeVal.split(':').map(Number) : [null, 0];
     var btn = $('#compatSubmit');
@@ -795,9 +1020,10 @@
         h: timeKnown ? hp[0] : null, minute: timeKnown ? hp[1] : 0,
         gender: genderEl.value, timeKnown: timeKnown
       });
+      other.birthLine = bv.label; other.lunarText = bv.lunarText; other.calType = bv.cal;
       var rel = relEl.value;
       var compat = window.SajuEngine.computeCompat(S.calc, other, rel);
-      var report = window.SajuReport.buildCompatMarkdown(S.calc, other, compat, rel);
+      var report = window.SajuReport.buildCompatMarkdown(S.calc, other, compat, rel, { tone: S.tone });
       var used = useCompatCredit(S.calc, other, rel);
       S.compatOther = other; S.compat = compat; S.compatReport = report; S.compatRel = rel;
       renderCompatSection();
@@ -826,7 +1052,7 @@
     return '<div class="pair-card">' +
       '<div class="pc-name">' + esc(calc.name) + '<span>' + esc(role) + ' · ' + (calc.gender === 'female' ? '여' : '남') +
         ' · 만 ' + calc.ageMan + '세</span></div>' +
-      '<div class="pc-meta">' + esc(fmtBirth(calc.birth)) +
+      '<div class="pc-meta">' + esc(birthLine(calc)) +
         (calc.birthTime ? ' ' + esc(calc.birthTime) + ' (' + esc(timeSlotName(calc)) + ')' : ' 시간 모름') + '</div>' +
       '<div class="pillars">' + pillarCells(calc) + '</div></div>';
   }
@@ -929,33 +1155,35 @@
     var err = $('#formErr');
     err.textContent = '';
     var name = $('#name').value.trim();
-    var birth = $('#birthDate').value;
+    var bv = birthValue('me');
     var genderEl = $('#inputForm input[name=gender]:checked');
     var pName = $('#pName').value.trim();
-    var pBirth = $('#pBirth').value;
+    var pbv = birthValue('other');
     var pGenderEl = $('#compatFields input[name=pGender]:checked');
     var relEl = $('#compatFields input[name=mRel]:checked');
     var slot = $('#birthTimeSelect').value;
     var pSlot = $('#pTime').value;
     if (!name) { err.textContent = '내 이름을 입력해 주세요'; return; }
     if (/[<>]/.test(name)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
-    if (!birth) { err.textContent = '내 생년월일을 입력해 주세요'; return; }
+    if (!bv.ok) { err.textContent = '내 생년월일: ' + bv.msg; return; }
     if (!genderEl) { err.textContent = '내 성별을 선택해 주세요'; return; }
     if (!pName) { err.textContent = '상대방 이름을 입력해 주세요'; return; }
     if (/[<>]/.test(pName)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
-    if (!pBirth) { err.textContent = '상대방 생년월일을 입력해 주세요 (양력 기준)'; return; }
+    if (!pbv.ok) { err.textContent = '상대방 생년월일: ' + pbv.msg; return; }
     if (!pGenderEl) { err.textContent = '상대방 성별을 선택해 주세요'; return; }
     if (!relEl) { err.textContent = '관계 유형을 선택해 주세요'; return; }
     var btn = $('#submitBtn');
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>두 사람 글자를 맞대어 보는 중';
     try {
-      var me = window.SajuEngine.compute(parsePerson(name, birth, slot, genderEl.value));
-      var other = window.SajuEngine.compute(parsePerson(pName, pBirth, pSlot, pGenderEl.value));
+      var me = window.SajuEngine.compute(parsePerson(name, bv.solar, slot, genderEl.value));
+      var other = window.SajuEngine.compute(parsePerson(pName, pbv.solar, pSlot, pGenderEl.value));
+      me.birthLine = bv.label; me.lunarText = bv.lunarText; me.calType = bv.cal;
+      other.birthLine = pbv.label; other.lunarText = pbv.lunarText; other.calType = pbv.cal;
       var rel = relEl.value;
       var compat = window.SajuEngine.computeCompat(me, other, rel);
-      var full = window.SajuReport.buildCompatMarkdown(me, other, compat, rel);
+      var full = window.SajuReport.buildCompatMarkdown(me, other, compat, rel, { tone: S.tone });
       S.calc = me;
-      S.summary = window.SajuEngine.freeSummary(me);
+      S.summary = toneSummary(me);
       S.reportId = hashPerson(me);
       S.report = null;
       S.tier = effectiveTier(me);
@@ -1334,7 +1562,7 @@
       '<h4>제9조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
       '<h4>제10조 (개인정보)</h4><p>개인정보의 처리에 관하여는 개인정보처리방침을 따릅니다.</p>' +
       '<h4>제11조 (분쟁 해결)</h4><p>회사와 이용자 사이의 분쟁은 대한민국 법령에 따르며, 관계 법령이 정한 절차에 따라 해결합니다.</p>' +
-      '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 사업장 소재지 ' + BIZ.addr + ' · 통신판매업신고번호 ' + BIZ.reportNo + ' · ' + MAIL_GUIDE + '</p>' +
+      '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 사업장 소재지 ' + BIZ.addr + ' · ' + MAIL_GUIDE + '</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
   LEGAL.privacy = function () {
@@ -1377,6 +1605,82 @@
     $('#legalBody').scrollTop = 0;
   }
   function closeLegal() { $('#legalModal').classList.remove('on'); }
+
+
+  /* ── 추가 질문 (체험판: 계산값으로 즉석 답변) ───────────── */
+  var ASK_SEEN = 0;
+  function askChips() {
+    return ['돈이 왜 자꾸 새는지 궁금해요', '지금 이직해도 될까요', '건강에서 조심할 곳', '인간관계에서 조심할 사람', '올해·내년 시기'];
+  }
+  function renderAsk(rep) {
+    var box = $('#askSection');
+    if (!box) return;
+    if (S.tier < 1 && !S.freePass) { box.innerHTML = ''; return; }
+    box.innerHTML =
+      '<div class="sec-head"><h2>추가 질문하기</h2><span class="tag">체험판 무료</span></div>' +
+      '<div class="ask-price">정식 오픈 시 <b>1질문 1,000원</b> · <b>3질문 묶음 2,500원</b>(예정) · <b>체험판 무료 테스트 중</b></div>' +
+      '<div class="card ask no-print">' +
+        '<div class="help" style="margin:0 0 8px">궁금한 걸 그대로 적어 주세요. 이 사주의 여덟 글자·필요한 기운·10년 흐름을 근거로 지금 답할 수 있는 만큼 답해 드립니다. ' +
+          '<b>입력한 질문은 서버로 보내지 않고</b> 이 브라우저 안에서만 답을 만듭니다.</div>' +
+        '<textarea id="askInput" maxlength="200" placeholder="예: 요즘 돈이 자꾸 새는데 왜일까요? / 내년에 이직해도 될까요? / 건강에서 조심할 곳은?"></textarea>' +
+        '<div class="ask-chips">' + askChips().map(function (q) {
+          return '<button type="button" class="ask-chip" data-ask="' + esc(q) + '">' + esc(q) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="err" id="askErr" role="alert"></div>' +
+        '<button class="btn btn-main" type="button" id="askBtn">질문하기</button>' +
+        '<div id="askAnswer"></div>' +
+      '</div>';
+    $('#askBtn').onclick = submitAsk;
+    $('#askInput').onkeydown = function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitAsk(); }
+    };
+    $$('[data-ask]', box).forEach(function (b) {
+      b.onclick = function () {
+        $('#askInput').value = b.getAttribute('data-ask');
+        $('#askInput').focus();
+      };
+    });
+    if (S.lastAsk && S.lastAskQ) renderAskAnswer(S.lastAskQ, S.lastAsk);
+  }
+
+  function submitAsk() {
+    var err = $('#askErr');
+    var q = ($('#askInput').value || '').trim();
+    err.textContent = '';
+    if (q.length < 2) { err.textContent = '질문을 조금만 더 적어 주세요 (예: “돈이 왜 새는지 궁금해요”)'; return; }
+    if (/[<>]/.test(q)) { err.textContent = '사용할 수 없는 문자가 있습니다'; return; }
+    if (!window.SajuTone || !window.SajuTone.ask) { err.textContent = '지금은 답변을 만들 수 없습니다'; return; }
+    var btn = $('#askBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>여덟 글자에 대 보는 중';
+    setTimeout(function () {
+      try {
+        var ans = window.SajuTone.ask(S.calc, q, S.tone);
+        S.lastAsk = ans; S.lastAskQ = q; ASK_SEEN++;
+        renderAskAnswer(q, ans);
+        var a = $('#askAnswer');
+        if (a) a.scrollIntoView({ block: 'start' });
+      } catch (e) {
+        err.textContent = '답변을 만들지 못했습니다: ' + e.message;
+      } finally {
+        btn.disabled = false; btn.textContent = '질문하기';
+      }
+    }, 60);
+  }
+
+  function renderAskAnswer(q, ans) {
+    var box = $('#askAnswer');
+    if (!box) return;
+    var basis = ans.basis.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('');
+    box.innerHTML = '<div class="ask-answer">' +
+      '<div class="ask-q">Q. ' + esc(q) + '</div>' +
+      '<div class="ask-title">' + esc(ans.title) + '</div>' +
+      (basis ? '<div class="ask-basis"><b>근거</b><ul>' + basis + '</ul></div>' : '') +
+      ans.body.map(function (b) { return '<p>' + esc(b) + '</p>'; }).join('') +
+      (ans.todo ? '<div class="ask-todo"><b>지금 할 일</b> ' + esc(ans.todo) + '</div>' : '') +
+      '<div class="ask-note">' + (ans.matched ? '' : '질문을 조금 더 구체적으로 적으면 (돈·직장·연애·건강·시기) 더 정확히 답해 드립니다. ') +
+        '전통 명리학 기반 참고 답변이며, 의료·투자·법률 판단의 근거가 아닙니다.</div>' +
+    '</div>';
+  }
 
   /* ── 후기 (동의 기반, 최소 수집) ───────────────────────── */
   function feedbackText(payload) {
@@ -1629,23 +1933,274 @@
     return { h: Number(p[0]), minute: Number(p[1]) };
   }
 
-  /* ── PDF 저장 ─────────────────────────────────────────── */
+  /* ── PDF 저장 — 휴대폰에서도 실제 PDF 파일 ─────────────────
+   * 아이폰·안드로이드·앱 안 브라우저에서 인쇄 창이 안 열리거나,
+   * 인쇄 안내 토스트가 푸터를 가리던 문제를 없앴다.
+   * 리포트를 A4 폭(794px)으로 한 쪽씩 다시 그려(html2canvas) PDF로 묶는다(jspdf).
+   * 라이브러리를 못 받으면 화면 중앙 모달로 인쇄 저장 방법만 깔끔하게 안내한다(하단 토스트 없음).
+   */
+  var PDF = { busy: false, libs: false };
+  var PDF_A4 = { w: 794, h: 1123 };
+
+  function pdfModal(title, msg, sub) {
+    var m = $('#pdfModal');
+    if (!m) return;
+    $('#pdfTitle').textContent = title;
+    $('#pdfMsg').innerHTML = msg || '';
+    $('#pdfSub').textContent = sub || '';
+    $('#pdfBarFill').style.width = '0%';
+    $('#pdfExtra').innerHTML = '';
+    m.classList.add('on');
+  }
+  function pdfProgress(done, total) {
+    var fill = $('#pdfBarFill');
+    if (fill) fill.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
+    var sub = $('#pdfSub');
+    if (sub) sub.textContent = done + ' / ' + total + '쪽 만들었습니다';
+  }
+  function pdfFail(reason) {
+    var m = $('#pdfModal');
+    if (!m) return;
+    $('#pdfTitle').textContent = 'PDF 파일을 만들지 못했습니다';
+    $('#pdfMsg').innerHTML = '이 브라우저에서는 파일을 바로 만들지 못했습니다. 아래 <b>인쇄 화면으로 저장</b>을 누르면 인쇄 창이 열리고, 대상을 <b>PDF로 저장</b>으로 고르면 파일이 됩니다.';
+    $('#pdfSub').textContent = '';
+    $('#pdfExtra').innerHTML = '<div class="pdf-fail">' + esc(reason || '') + '</div>' +
+      '<button class="btn btn-main" type="button" id="pdfPrint">인쇄 화면으로 저장</button>' +
+      '<button class="btn btn-quiet" type="button" id="pdfClose" style="margin-top:8px">닫기</button>';
+    var p = $('#pdfPrint');
+    if (p) p.onclick = function () { $('#pdfModal').classList.remove('on'); try { window.print(); } catch (e) {} };
+    var c = $('#pdfClose');
+    if (c) c.onclick = function () { $('#pdfModal').classList.remove('on'); };
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { reject(new Error('script: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensurePdfLibs() {
+    var needHC = typeof window.html2canvas !== 'function';
+    var needJ = !(window.jspdf && window.jspdf.jsPDF);
+    if (!needHC && !needJ) return Promise.resolve(true);
+    var chain = Promise.resolve();
+    if (needHC) {
+      chain = chain.then(function () {
+        return loadScript('html2canvas.min.js').catch(function () {
+          return loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+        });
+      });
+    }
+    if (needJ) {
+      chain = chain.then(function () {
+        return loadScript('jspdf.umd.min.js').catch(function () {
+          return loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+        });
+      });
+    }
+    return chain.then(function () {
+      if (typeof window.html2canvas !== 'function' || !(window.jspdf && window.jspdf.jsPDF)) {
+        throw new Error('PDF 라이브러리를 불러오지 못했습니다(연결 확인)');
+      }
+      PDF.libs = true;
+      return true;
+    });
+  }
+
+  function cloneForPdf(blocks, el, skipTitle) {
+    if (!el) return;
+    var wrap = el.cloneNode(true);
+    if (skipTitle) {
+      /* PDF 첫 장에 이미 제목·날짜 머리를 그렸으니 본문의 제목과 첫 인용은 뺀다 */
+      var h1 = wrap.querySelector('h1');
+      if (h1 && h1.parentNode) h1.parentNode.removeChild(h1);
+      var firstBq = wrap.querySelector('blockquote');
+      if (firstBq && firstBq.textContent.indexOf('여덟 글자') >= 0 && firstBq.parentNode) firstBq.parentNode.removeChild(firstBq);
+    }
+    $$('.no-print, .lock, .upgrade-bar, .chapter-nav, [data-free30-slot], .sec-head, script', wrap).forEach(function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+    Array.prototype.slice.call(wrap.childNodes).forEach(function (n) { blocks.push(n); });
+  }
+
+  function collectPdfBlocks() {
+    var blocks = [];
+    var head = document.createElement('div');
+    head.className = 'pdf-title';
+    var c = S.calc;
+    head.innerHTML = '<b>' + esc(PRODUCT) + ' · ' + esc(c.name) + ' 님 사주 풀이' + (S.tone === 'spicy' ? ' (매운맛)' : '') + '</b>' +
+      '<span>' + esc(birthLine(c)) + (c.birthTime ? ' ' + esc(c.birthTime) : ' 시간 모름') +
+      ' · ' + (c.gender === 'female' ? '여성' : '남성') + ' · 만 ' + c.ageMan + '세 · ' +
+      (S.tone === 'spicy' ? '매운맛 설명' : '보통 설명') + ' · ' + (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) +
+      ' · ' + new Date().toLocaleDateString('ko-KR') + '</span>';
+    blocks.push(head);
+    cloneForPdf(blocks, $('#reportBody'), true);
+    var compat = $('#compatBody') || $('#compatBodyMain');
+    if (compat && S.compatReport && compatOpen(S.calc, S.compatOther, S.compatRel)) {
+      var br = document.createElement('div');
+      br.className = 'pdf-break';
+      br.style.height = '0';
+      blocks.push(br);
+      cloneForPdf(blocks, compat);
+    }
+    var fn = $('#finalNotice');
+    if (fn) {
+      var fnClone = fn.cloneNode(true);
+      fnClone.className = 'final-notice';
+      blocks.push(fnClone);
+    }
+    return blocks;
+  }
+
+  function pdfFooterHtml(pageNo, total) {
+    return '<b>' + esc(BIZ.name) + '</b> · 대표 ' + esc(BIZ.ceo) + ' · 사업자등록번호 ' + esc(BIZ.num) +
+      ' · ' + esc(BIZ.addr) + ' · 고객문의 ' + esc(BIZ.mail) +
+      ' · 전통 명리학 기반 자기이해·엔터테인먼트용 콘텐츠, 의료·투자·법률 판단의 근거가 아닙니다. 계산은 코드, 해석 문장은 생성형 AI.' +
+      '<span class="pdf-num">' + (pageNo || 1) + (total ? ' / ' + total : '') + '</span>';
+  }
+
+  /* 블록을 A4 한 쪽 높이씩 묶는다 */
+  function paginatePdf(blocks) {
+    var stage = document.createElement('div');
+    stage.className = 'pdf-staging';
+    document.body.appendChild(stage);
+    var pages = [];
+    var limit = PDF_A4.h - 38 - 34 - 12;   /* 위·아래 여백과 바닥글 자리 */
+
+    function newPage() {
+      var p = document.createElement('div');
+      p.className = 'pdf-page';
+      p.style.minHeight = (PDF_A4.h - 2) + 'px';
+      var bodyEl = document.createElement('div');   /* 실제 내용이 쌓이는 칸(높이 측정용) */
+      bodyEl.className = 'pdf-body';
+      var foot = document.createElement('div');
+      foot.className = 'pdf-page-foot';
+      foot.innerHTML = pdfFooterHtml(1, 0);
+      p.appendChild(bodyEl);
+      p.appendChild(foot);
+      return p;
+    }
+    function bodyOf(pg) { return pg.firstChild; }
+    var page = newPage();
+    stage.appendChild(page);
+
+    blocks.forEach(function (b) {
+      if (b.nodeType === 1 && b.classList && b.classList.contains('pdf-break')) {
+        if (bodyOf(page).childNodes.length) { pages.push(page); page = newPage(); stage.appendChild(page); }
+        return;
+      }
+      var bodyEl = bodyOf(page);
+      var node = b.cloneNode(true);
+      bodyEl.appendChild(node);
+      if (bodyEl.scrollHeight > limit && bodyEl.childNodes.length > 1) {
+        bodyEl.removeChild(node);
+        pages.push(page);
+        page = newPage();
+        stage.appendChild(page);
+        bodyOf(page).appendChild(node);
+      }
+    });
+    pages.push(page);
+    /* 꼬리 쪽이 거의 비면 버린다 */
+    while (pages.length > 1 && pages[pages.length - 1].textContent.replace(/\s/g, '').length < 40) {
+      var last = pages.pop();
+      if (last.parentNode) last.parentNode.removeChild(last);
+    }
+    pages.forEach(function (p, i) {
+      var foot = p.lastChild;
+      if (foot && foot.className === 'pdf-page-foot') foot.innerHTML = pdfFooterHtml(i + 1, pages.length);
+    });
+    return { pages: pages, stage: stage };
+  }
+
+  /* 한 쪽씩 그려서 곧바로 JPEG 문자열로 바꾼다.
+   * 캔버스를 배열에 쌓아 두면 휴대폰 메모리가 버티지 못해(탭이 죽는다) 매 쪽마다 비운다.
+   */
+  function capturePdf(pages) {
+    var out = [];
+    var i = 0;
+    return new Promise(function (resolve, reject) {
+      (function next() {
+        if (i >= pages.length) { resolve(out); return; }
+        var el = pages[i];
+        window.html2canvas(el, {
+          scale: 1.45, backgroundColor: '#ffffff', useCORS: true, logging: false,
+          width: PDF_A4.w, windowWidth: PDF_A4.w, scrollX: 0, scrollY: 0
+        }).then(function (canvas) {
+          var url = canvas.toDataURL('image/jpeg', 0.70);
+          out.push({ url: url, w: canvas.width, h: canvas.height });
+          canvas.width = 0; canvas.height = 0;   /* 메모리 반납 */
+          if (el.parentNode) el.parentNode.removeChild(el);
+          i++;
+          pdfProgress(i, pages.length);
+          setTimeout(next, 10);   /* 모바일이 화면을 정리할 틈을 준다 */
+        }, function (err) { reject(err || new Error('화면을 그리지 못했습니다')); });
+      })();
+    });
+  }
+
+  function pdfFileName() {
+    var nm = (S.calc && S.calc.name ? S.calc.name : '사주').replace(/[\\/:*?"<>|\s]/g, '').slice(0, 20);
+    var d = new Date();
+    return '천기누설_사주_' + nm + '_' + (S.tone === 'spicy' ? '매운맛' : '보통') + '_' +
+      d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.pdf';
+  }
+
   function savePdf() {
+    if (PDF.busy) return;
     if (!S.report) { toast('리포트를 먼저 열어 주세요'); return; }
     if (S.tier < 2) { openPay(2); return; }
-    if (S.compatOther && !compatOpen(S.calc, S.compatOther, S.compatRel)) {
-      toast('이 궁합 조합은 아직 잠겨 있어 PDF에는 사주 6장만 들어갑니다.');
-    } else {
-      toast('인쇄 화면에서 대상(프린터)을 ‘PDF로 저장’으로 고르면 파일로 저장됩니다.');
-    }
-    setTimeout(function () {
-      try { window.print(); } catch (e) { toast('이 브라우저에서는 인쇄 창을 열 수 없습니다'); }
-    }, 600);
+    PDF.busy = true;
+    pdfModal('PDF를 만들고 있습니다',
+      '리포트를 한 장씩 그려서 PDF 파일로 묶는 중입니다.<br />쪽수가 많으면 20~40초 걸립니다. 화면을 닫지 마세요.',
+      '준비 중…');
+    var stage = null;
+    ensurePdfLibs()
+      .then(function () {
+        var pg = paginatePdf(collectPdfBlocks());
+        stage = pg.stage;
+        return capturePdf(pg.pages);
+      })
+      .then(function (shots) {
+        if (!shots.length) throw new Error('그릴 쪽이 없습니다');
+        var jsPDF = window.jspdf.jsPDF;
+        var pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait', compress: true });
+        var pw = pdf.internal.pageSize.getWidth();
+        var ph = pdf.internal.pageSize.getHeight();
+        shots.forEach(function (s2, i) {
+          if (i > 0) pdf.addPage();
+          var k = Math.min(pw / s2.w, ph / s2.h);
+          var w = s2.w * k, h = s2.h * k;
+          pdf.addImage(s2.url, 'JPEG', (pw - w) / 2, 0, w, h, undefined, 'FAST');
+          shots[i].url = null;
+        });
+        pdf.save(pdfFileName());
+        return shots.length;
+      })
+      .then(function (n) {
+        if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+        PDF.busy = false;
+        var m = $('#pdfModal');
+        $('#pdfTitle').textContent = 'PDF를 저장했습니다';
+        $('#pdfMsg').innerHTML = '내려받은 PDF 파일을 열어 확인해 주세요.<br />' + n + '쪽 · 사주 6장' +
+          (S.compatOther && S.compatReport && compatOpen(S.calc, S.compatOther, S.compatRel) ? ' + 궁합' : '') + '이 들어 있습니다.';
+        $('#pdfSub').textContent = '파일이 안 보이면 브라우저의 다운로드 목록을 확인해 주세요.';
+        $('#pdfExtra').innerHTML = '<button class="btn btn-main" type="button" id="pdfDone">닫기</button>';
+        $('#pdfDone').onclick = function () { m.classList.remove('on'); };
+      })
+      .catch(function (err) {
+        if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+        PDF.busy = false;
+        pdfFail(err && err.message ? err.message : '알 수 없는 오류');
+      });
   }
 
   function run(input) {
     var calc = window.SajuEngine.compute(input);
-    var summary = window.SajuEngine.freeSummary(calc);
+    var summary = toneSummary(calc);
     S.calc = calc;
     S.summary = summary;
     S.reportId = hashPerson(calc);
@@ -1663,16 +2218,16 @@
     if (S.mode === 'compat') { submitMainCompat(); return; }
     var err = $('#formErr'); err.textContent = '';
     var name = $('#name').value.trim();
-    var birthDate = $('#birthDate').value;
+    var bv = birthValue('me');
     var slot = selectedTimeSlot();
     var timeKnown = !!slot;
     if (!name) { err.textContent = '이름을 입력해 주세요'; return; }
     if (name.length > 20) { err.textContent = '이름은 20자 이내로 입력해 주세요'; return; }
     if (/[<>]/.test(name)) { err.textContent = '이름에 사용할 수 없는 문자가 있습니다'; return; }
-    if (!birthDate) { err.textContent = '생년월일을 입력해 주세요'; return; }
+    if (!bv.ok) { err.textContent = bv.msg; return; }
     var genderEl = $('input[name=gender]:checked');
     if (!genderEl) { err.textContent = '성별을 선택해 주세요 (운이 흐르는 방향이 달라집니다)'; return; }
-    var dparts = birthDate.split('-').map(Number);
+    var dparts = [bv.y, bv.m, bv.d];
     var btn = $('#submitBtn');
     btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>사주를 계산하고 있습니다';
     try {
@@ -1682,6 +2237,10 @@
         gender: genderEl.value,
         timeKnown: timeKnown
       });
+      S.calc.birthLine = bv.label;
+      S.calc.lunarText = bv.lunarText;
+      S.calc.calType = bv.cal;
+      renderPerson(S.calc);
     } catch (e2) {
       err.textContent = e2.message;
     } finally {
@@ -1744,15 +2303,18 @@
     var qs = new URLSearchParams(location.search);
     S.freePass = !!readFreePass();
     S.tier = 0;
+    S.tone = readTone();
+    renderBirthSlots();
+    setTone(S.tone);
+    /* 입력 화면의 설명 스타일 토글 */
+    $$('input[name=tone]').forEach(function (r) {
+      r.onchange = function () { setTone(r.value, { rerender: true }); };
+    });
     if (qs.get('admin') === '1') { startFree30(); showAdmin(); return; }
     show('input');
     updateCta();
     setMode('me');
     startFree30();
-    var iso = todayISO();
-    $('#birthDate').max = iso;
-    var pB = $('#pBirth');
-    if (pB) pB.max = iso;
     $$('[data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
     });
