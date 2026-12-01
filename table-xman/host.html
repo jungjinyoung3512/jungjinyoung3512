@@ -522,6 +522,13 @@
       this.noiseBuf = buf;
       return this.ctx;
     },
+    /* 시작 BGM — 진행자 화면 첫 조작에서 첩보 미스터리 BGM이 바로 흐릅니다 */
+    autoStart(){
+      if(!this.ctx || this.bgmOn) return;
+      this.startBgm();
+      const b = document.getElementById("btnBgm");
+      if(b) b.classList.add("on");
+    },
     noise(t, dur, peak, hp, out){
       const c = this.ctx, s = c.createBufferSource();
       s.buffer = this.noiseBuf; s.loop = true;
@@ -1296,7 +1303,11 @@
   renderAll();
   // 첫 사용자 제스처에서 오디오 준비
   ["click","touchstart","keydown"].forEach(ev=>{
-    window.addEventListener(ev, ()=>{ SND.init(); }, { once:true, passive:true });
+    window.addEventListener(ev, e=>{
+      const first = !SND.ctx;
+      SND.init();
+      if(first) setTimeout(()=>SND.autoStart(), 120);
+    }, { once:true, passive:true });
   });
 })();
 </script>
