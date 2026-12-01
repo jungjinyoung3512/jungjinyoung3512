@@ -485,7 +485,7 @@
         var idAttr = '';
         var cm = txt.match(/^(\d)장\./);
         if (cm) idAttr = ' id="ch' + cm[1] + '"';
-        else if (txt.indexOf('취약 포인트') >= 0) idAttr = ' id="chCare"';
+        else if (txt.indexOf('취약 포인트') >= 0 || txt.indexOf('약한 곳') >= 0) idAttr = ' id="chCare"';
         out.push('<h' + lvl + idAttr + '>' + inline(txt) + '</h' + lvl + '>');
         i++; continue;
       }

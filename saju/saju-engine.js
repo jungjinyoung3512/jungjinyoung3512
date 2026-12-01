@@ -2123,7 +2123,7 @@ window.SAJU_DATA = {
   var FREE_STRONG_SCENE = [
     '겉으로는 괜찮다고 말하고, 속으로는 그 일을 이미 내 몫으로 계산해 둬요.',
     '다들 힘들다고 할 때 "제가 할게요"가 먼저 나오고, 집에 와서야 후회해요.',
-    '일이 끝나고 나서야 "내가 왜 다 했지"를 세요. 그때는 이미 다 한 뒤예요.'
+    '일이 끝나고 나서야 "내가 왜 다 했지"를 세어 보게 돼요. 그때는 이미 다 한 뒤예요.'
   ];
   var FREE_WEAK_SCENE = [
     '좋은 자리에 있으면 두 배로 잘하고, 자리가 바뀌면 같은 실력이 갑자기 안 나와요.',
@@ -2351,7 +2351,7 @@ window.SAJU_DATA = {
 
   function compatBand(score) {
     if (score >= 90) return { name: '천생연분형', note: '두 사람 글자가 거의 다 맞물려요. 힘을 들이지 않아도 편한 자리가 생겨요. 다만 편한 자리는 게을러지는 자리이기도 해요.' };
-    if (score >= 82) return { name: '서로를 채우는 짝', note: '한쪽이 비어 있는 곳을 다른 쪽이 정확히 채웁요. 같이 있을 때 결과가 각자 혼자일 때보다 커요.' };
+    if (score >= 82) return { name: '서로를 채우는 짝', note: '한쪽이 비어 있는 곳을 다른 쪽이 정확히 채워 줘요. 같이 있을 때 결과가 각자 혼자일 때보다 커요.' };
     if (score >= 74) return { name: '오래 가는 동반자형', note: '크게 부딪히지도, 저절로 붙지도 않아요. 규칙을 한 번 정해 두면 오래 가요.' };
     if (score >= 66) return { name: '부딪히면 더 단단해지는 짝', note: '부딪히는 지점이 분명해요. 그 지점을 피하지 않고 말로 정리하면 관계가 두꺼워져요.' };
     if (score >= 58) return { name: '거리 조절이 필요한 짝', note: '가까울수록 서로의 속도 차가 아파요. 거리를 미리 정해 두면 오히려 오래 가요.' };
@@ -2408,6 +2408,23 @@ window.SAJU_DATA = {
     return PLAIN_KIND[r.kind] || r.kind;
   }
 
+
+  /* 궁합 보완 문장 — 기운마다 다른 생활 장면으로 쓴다(같은 문장 반복 방지) */
+  var FILL_FOR_ME = {
+    '목': '그래서 이 사람은 시작을 대신 열어 줘요. 내가 미루던 첫 장면을 이 사람이 먼저 여는 편이에요.',
+    '화': '그래서 이 사람은 분위기를 대신 올려 줘요. 내가 굳어 있을 때 말을 꺼내는 쪽이 이 사람이에요.',
+    '토': '그래서 이 사람은 중심을 대신 잡아 줘요. 내가 흔들릴 때 기준을 세워 주는 쪽이 이 사람이에요.',
+    '금': '그래서 이 사람은 끝을 대신 맺어 줘요. 내가 미루던 정리를 이 사람이 대신 닫는 편이에요.',
+    '수': '그래서 이 사람은 쉬는 틈을 대신 만들어 줘요. 내가 계속 달릴 때 멈추게 하는 쪽이 이 사람이에요.'
+  };
+  var FILL_FOR_OTHER = {
+    '목': '내가 이 사람의 시작을 대신 열어 줘요. 그래서 이 사람은 나에게 첫걸음을 맡겨요.',
+    '화': '내가 이 사람의 기운을 대신 올려 줘요. 그래서 이 사람은 나에게 분위기를 맡겨요.',
+    '토': '내가 이 사람의 중심을 대신 잡아 줘요. 그래서 이 사람은 나에게 기준을 맡겨요.',
+    '금': '내가 이 사람의 마무리를 대신 해 줘요. 그래서 이 사람은 나에게 정리를 부탁해요.',
+    '수': '내가 이 사람의 쉴 틈을 대신 만들어 줘요. 그래서 이 사람은 나에게서 쉬어 가요.'
+  };
+
   function computeCompat(me, other, relation) {
     var comps = [], conflicts = [], fills = [];
     var ms = me.engine.dayStem, os = other.engine.dayStem;
@@ -2449,7 +2466,7 @@ window.SAJU_DATA = {
       comps.push({ group: '핵심', label: dmap[1], detail: K(ms) + '(' + meEl + ') · ' + K(os) + '(' + otEl + ')', delta: dmap[0] });
       if (day.key === 'take' || day.key === 'give') {
         fills.push({
-          title: day.key === 'take' ? '상대가 나를 살립요' : '내가 상대를 살립요',
+          title: day.key === 'take' ? '상대가 나를 살려 줘요' : '내가 상대를 살려 줘요',
           text: day.key === 'take'
             ? '내 중심 ' + ELEM_NAME[meEl] + '을 상대 중심 ' + ELEM_NAME[otEl] + '이 밀어 줘요. 이 관계에서 내가 힘을 받는 자리가 여기예요. ' +
               '대신 받기만 하면 상대가 마릅요. 받은 만큼 말로 갚아야 오래 가요.'
@@ -2458,14 +2475,14 @@ window.SAJU_DATA = {
         });
       } else if (day.key === 'pressed') {
         conflicts.push({
-          title: '상대가 나를 누릅요',
-          text: '상대의 ' + ELEM_NAME[otEl] + ' 기운이 내 ' + ELEM_NAME[meEl] + '을 누릅요. 상대는 밀어붙이려는 게 아니라 그게 기본 속도예요. ' +
+          title: '상대가 나를 눌러요',
+          text: '상대의 ' + ELEM_NAME[otEl] + ' 기운이 내 ' + ELEM_NAME[meEl] + josa(ELEM_NAME[meEl], 'eul_reul') + ' 눌러요. 상대는 밀어붙이려는 게 아니라 그게 기본 속도예요. ' +
             '문제는 내가 그 속도에 맞추다 지친다는 거예요. 이 관계에서는 “지금은 안 되겠어”를 먼저 말하는 사람이 오래 버텨요.'
         });
       } else if (day.key === 'press') {
         conflicts.push({
-          title: '내가 상대를 누릅요',
-          text: '내 ' + ELEM_NAME[meEl] + ' 기운이 상대의 ' + ELEM_NAME[otEl] + '을 누릅요. 내가 옳다고 말할수록 상대는 작아져요. ' +
+          title: '내가 상대를 눌러요',
+          text: '내 ' + ELEM_NAME[meEl] + ' 기운이 상대의 ' + ELEM_NAME[otEl] + josa(ELEM_NAME[otEl], 'eul_reul') + ' 눌러요. 내가 옳다고 말할수록 상대는 작아져요. ' +
             '이 관계에서 조심할 것은 틀린 말이 아니라 맞는 말을 세게 하는 습관이에요.'
         });
       }
@@ -2574,9 +2591,8 @@ window.SAJU_DATA = {
       var en = ELEM_NAME[r.el];
       if (r.kind === 'fill') {
         fills.push({
-          title: '상대가 내 빈 ' + en + josa(en, 'eul_reul') + ' 채웁요',
-          text: '내 여덟 글자에 ' + en + '(' + r.el + ')' + josa(en, 'i_ga') + ' ' + r.mine + '개뿐인데, 상대에게는 ' + r.theirs + '개 있어요. ' +
-            '내가 못 하는 자리를 이 사람이 자연히 해요. 이 사람 옆에서 “왜 이렇게 편하지”를 느낀다면, 이 칸 때문이에요.'
+          title: '상대가 내 빈 ' + en + josa(en, 'eul_reul') + ' 채워 줘요',
+          text: '내 여덟 글자에는 ' + en + ' 기운이 없어요. 상대에게는 ' + r.theirs + '개 있어요. ' + (FILL_FOR_ME[r.el] || FILL_FOR_ME['수'])
         });
       } else if (r.kind === 'empty') {
         conflicts.push({
@@ -2587,9 +2603,9 @@ window.SAJU_DATA = {
         });
       } else if (r.kind === 'clash') {
         conflicts.push({
-          title: '둘 다 ' + en + josa(en, 'i_ga') + ' 넘칩요 — ' + r.mine + '개 · ' + r.theirs + '개',
+          title: '둘 다 ' + en + josa(en, 'i_ga') + ' 넘쳐요 — ' + r.mine + '개 · ' + r.theirs + '개',
           text: '두 사람의 ' + en + ' 기운이 각각 3개 이상이에요. 같은 쪽으로 쏠린 힘끼리 만나면 그 기운이 두 배가 돼요. ' +
-            '이 기운이 좋게 쓰이면 둘이 같은 편이 되어 강해지고, 나쁘게 쓰이면 아무도 못 말립요.'
+            '이 기운이 좋게 쓰이면 둘이 같은 편이 되어 강해지고, 나쁘게 쓰이면 아무도 못 말려요.'
         });
       }
     });
@@ -2597,9 +2613,8 @@ window.SAJU_DATA = {
       var en2 = ELEM_NAME[r.el];
       if (r.kind === 'fill') {
         fills.push({
-          title: '내가 상대의 빈 ' + en2 + josa(en2, 'eul_reul') + ' 채웁요',
-          text: '상대에게는 ' + en2 + josa(en2, 'i_ga') + ' ' + r.mine + '개뿐인데 나에게는 ' + r.theirs + '개 있어요. ' +
-            '상대가 나에게 기대는 이유가 여기 있어요. 대신 이 채움은 값이 매겨지지 않아요. 말로 알려 주지 않으면 당연한 일이 돼요.'
+          title: '내가 상대의 빈 ' + en2 + josa(en2, 'eul_reul') + ' 채워 줘요',
+          text: '상대에게는 ' + en2 + ' 기운이 없어요. 나에게는 ' + r.theirs + '개 있어요. ' + (FILL_FOR_OTHER[r.el] || FILL_FOR_OTHER['수']) + ' 대신 이 채움은 값이 매겨지지 않아요. 말로 알려 주지 않으면 당연한 일이 돼요.'
         });
       }
     });
