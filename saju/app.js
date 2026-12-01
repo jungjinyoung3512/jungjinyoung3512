@@ -30,7 +30,7 @@
   };
 
   /* 강연장·테스트용 패스 코드 — 화면에는 절대 노출하지 않는다 */
-  var PASSCODES = { 'SAJU2900': 1, 'SAJU5900': 2, 'SAJU9900': 3 };
+  var PASSCODES = { 'JJ2900': 1, 'JJ5900': 2, 'JJ9900': 3 };
 
   var PLANS = [
     {
