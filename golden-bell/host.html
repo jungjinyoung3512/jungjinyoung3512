@@ -589,6 +589,71 @@
   }
 
   /* =========================================================
+     시작·진행 BGM (진행자 노트북 전용 · 골든벨 퀴즈쇼 그루브 118BPM)
+     · 첫 문제 시작 때 자동으로 켜지고, 라운드 종료 때 부드럽게 꺼집니다.
+     · [🔊 소리 ON]을 끄면 BGM·효과음이 함께 멈춥니다(청중 폰은 무음).
+     ========================================================= */
+  const BG = { on:false, timer:0, step:0, bus:null, bpm:118 };
+  function bgmBus(){
+    if(!AC) return null;
+    if(!BG.bus){ BG.bus = AC.createGain(); BG.bus.gain.value = 0.0001; BG.bus.connect(master); }
+    return BG.bus;
+  }
+  function bgmTick(){
+    if(!AC || !BG.on) return;
+    const bus = bgmBus(); if(!bus) return;
+    const e = BG.step % 32;
+    const roots = [196.00, 174.61, 220.00, 164.81];   /* G3 · F3 · A3 · E3 */
+    const root = roots[Math.floor(e / 8) % 4];
+    if(e % 4 === 0) tone(150, 0, 0.16, "sine", 0.16, 46, bus);          /* 킥 */
+    if(e % 8 === 4) noise(0, 0.05, 0.05, 3200);                          /* 스네어 */
+    if(e % 2 === 1) noise(0, 0.025, 0.016, 5200);                        /* 하이햇 */
+    tone(root / 2, 0, 0.16, "triangle", 0.095, null, bus);               /* 베이스 8분 */
+    const arp = [0, 7, 12, 7];
+    tone(root * Math.pow(2, arp[e % 4] / 12), 0, 0.14, "triangle", 0.048, null, bus);
+    if(e % 16 === 0) tone(root * 4, 0.03, 0.22, "sine", 0.028, null, bus);
+    BG.step++;
+  }
+  function bgmStart(){
+    if(!AC) unlockAudio();
+    if(!AC || S.muted) return;
+    if(BG.on) return;
+    const bus = bgmBus(); if(!bus) return;
+    BG.on = true; BG.step = 0;
+    const t = AC.currentTime;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setValueAtTime(0.0001, t);
+    bus.gain.linearRampToValueAtTime(0.55, t + 1.1);
+    clearInterval(BG.timer);
+    BG.timer = setInterval(bgmTick, (60 / BG.bpm / 2) * 1000);
+    bgmTick();
+  }
+  function bgmStop(){
+    BG.on = false;
+    clearInterval(BG.timer); BG.timer = 0;
+    if(BG.bus && AC){
+      const t = AC.currentTime, b = BG.bus;
+      try{
+        b.gain.cancelScheduledValues(t);
+        b.gain.setValueAtTime(Math.max(0.0001, b.gain.value), t);
+        b.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      }catch(err){}
+    }
+  }
+  /* 오프닝 팡파르 — 첫 문제가 열릴 때 한 번 */
+  function startFanfare(){
+    if(!AC || S.muted) return;
+    const bus = bgmBus(); if(!bus) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){
+      tone(f, i * 0.13, 0.34, "triangle", 0.15, null, bus);
+    });
+    noise(0.42, 0.16, 0.05, 4200);
+  }
+  /* 동작 검증용(진행자 리허설 확인) */
+  window.__GBH.bgm = function(){ return { on: BG.on, step: BG.step, ac: AC ? AC.state : "none" }; };
+  window.__GBH.bgmStart = bgmStart;
+
+  /* =========================================================
      Firebase
      ========================================================= */
   function initFirebase(){
@@ -673,7 +738,8 @@
       total:TOTAL, pts:(q && q.p) || (n<=10?1:2), updatedAt:t0, scored:Math.max(0, n-1)
     });
     scheduleAuto(n, QMS + 160);
-    if(!silent){ startTicking(); }
+    if(!silent){ startTicking(); if(n === 1) startFanfare(); }
+    bgmStart();
   }
 
   function scheduleAuto(n, delay){
@@ -717,6 +783,7 @@
 
   function endGame(){
     stopTicking();
+    bgmStop();
     clearTimeout(S.autoT);
     S.root.child("meta").update({ state:"ended", endedAt: now() });
     showRank("final");
@@ -1149,7 +1216,8 @@
     $("soundBtn").textContent = S.muted ? "🔇 음소거" : "🔊 소리 ON";
     try{ localStorage.setItem("gb_muted", S.muted ? "1" : "0"); }catch(e){}
     if(master){ master.gain.value = S.muted ? 0.0001 : 0.9; }
-    if(S.muted) stopTicking(); else unlockAudio();
+    if(S.muted){ stopTicking(); bgmStop(); }
+    else { unlockAudio(); if(S.meta && S.meta.state === "playing") bgmStart(); }
   });
 
   try{
