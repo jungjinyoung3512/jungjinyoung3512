@@ -838,7 +838,20 @@
     b.textContent = on ? "🎵 BGM ON" : "🎵 BGM OFF";
     document.body.setAttribute("data-bgm", on ? "on" : "off");
   }
+  /* 시작 BGM — 진행자 화면을 처음 누르는 순간부터 잔잔한 피아노가 흐릅니다
+     (브라우저 자동재생 정책상 첫 제스처에서 재생 · BGM 버튼으로 언제든 끔) */
+  let bgmArmed = true;
+  function bgmArmStart(e){
+    if(e && e.target && e.target.closest && e.target.closest("#btnBgm")) return;
+    if(!bgmArmed) return;
+    bgmArmed = false;
+    if(Bgm.on) return;
+    Bgm.start();
+    paintBgmBtn(!!Bgm.on);
+  }
   paintBgmBtn(false);
+  ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+    window.addEventListener(ev, bgmArmStart, { passive:true }));
 
   $("btnBgm").addEventListener("click", () => {
     const on = Bgm.toggle();
