@@ -1599,6 +1599,15 @@ window.SAJU_DATA = {
     if (code < 0xAC00 || code > 0xD7A3) return false;
     return (code - 0xAC00) % 28 !== 0;
   }
+  /* 받침에 맞춰 '이에요/예요' */
+  function josaIE(word) {
+    var t = String(word == null ? '' : word).replace(/[^가-힣0-9A-Za-z]+$/, '');
+    var ch = t.charAt(t.length - 1), code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '이에요' : '예요';
+    if (/[0-9A-Za-z]/.test(ch)) return '이에요';
+    return '예요';
+  }
+
   function josa(word, kind) {
     var jong = hasJong(word);
     if (kind === 'i_ga') return jong ? '이' : '가';
@@ -2256,7 +2265,7 @@ window.SAJU_DATA = {
     var s6 = [];
     var ss = calc.samshae;
     var themeT = C.TEN_GOD_YEAR[groupOf(cur.stemTenGod)];
-    s6.push('지금은 ' + cur.startAge + '~' + cur.endAge + '세, ' + cur.kor + ' 흐름이에요. 이 10년의 주제는 "' + themeT[0] + '"이에요. ' +
+    s6.push('지금은 ' + cur.startAge + '~' + cur.endAge + '세, ' + cur.kor + ' 흐름이에요. 이 10년의 주제는 "' + themeT[0] + '"' + josaIE(themeT[0]) + '. ' +
       themeT[2] + josa(themeT[2], 'i_ga') + ' 잘 풀리고, 비용도 같은 자리에서 나와요.');
     if (ss.active) {
       s6.push('삼재는 지금 ' + ss.active.phase + '(' + ss.active.range[0] + '~' + ss.active.range[2] + '년)이에요. ' + C.SAMSHAE.phase[ss.active.phase][1]);

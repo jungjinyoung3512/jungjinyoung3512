@@ -16,6 +16,13 @@
   var TEN_ORDER = ['비겁', '식상', '재성', '관성', '인성'];
   var PK = ['year', 'month', 'day', 'hour'];
   var EN = { '목': '나무', '화': '불', '토': '흙', '금': '쇠', '수': '물' };
+  function josaIE(word) {
+    var t = String(word == null ? '' : word).replace(/[^가-힣0-9A-Za-z]+$/, '');
+    var ch = t.charAt(t.length - 1), code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '이에요' : '예요';
+    if (/[0-9A-Za-z]/.test(ch)) return '이에요';
+    return '예요';
+  }
   var PLAIN = { '비겁': '경쟁·자존심', '식상': '말·표현력', '재성': '돈·결과물', '관성': '책임·직장운', '인성': '배움·쉬는 힘' };
 
   /* ── 재료 뽑기 ─────────────────────────────────────────── */
@@ -487,7 +494,7 @@
       '제일 센 힘 ' + PLAIN[c.topG] + '은 ' + WARM_WEAPON[c.topG] + ' 이 강점은 값으로 바꿀 수 있어요.',
       '사람을 보는 눈이 좋아요. ' + C.ELEMENT_PERSON[c.dayEl][2] + ' 같은 사람을 곁에 두면 이 눈이 더 정확해져요.',
       '이 유형의 장점은 ' + WARM_BURN[c.bt1] + ' 지칠 때도 이 힘은 남아 있어요.',
-      '이 10년의 강점은 "' + (C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'])[2] + '"이에요. 이 흐름을 타면 같은 노력이 두 배로 남아요.'
+      '이 10년의 강점은 "' + (C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'])[2] + '"' + josaIE((C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'])[2]) + '. 이 흐름을 타면 같은 노력이 두 배로 남아요.'
     ];
     return base.map(function (line, i) {
       var note = notes[i] || '';

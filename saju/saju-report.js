@@ -33,6 +33,16 @@
   function noHan(s) {
     return String(s == null ? '' : s).replace(/[\u4e00-\u9fff]/g, function (ch) { return HAN_KOR[ch] || ch; });
   }
+  /* 받침에 맞춰 '이에요/예요'를 붙인다(따옴표로 감싼 말은 마지막 한글 글자로 판단) */
+  function josaIE(word) {
+    var t = String(word == null ? '' : word).replace(/[^가-힣0-9A-Za-z]+$/, '');
+    var ch = t.charAt(t.length - 1);
+    var code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '이에요' : '예요';
+    if (/[0-9A-Za-z]/.test(ch)) return '이에요';
+    return '예요';
+  }
+
   function cop(w) {
     var ch = Array.from(String(w)).pop() || '';
     var code = ch.charCodeAt(0);
@@ -373,9 +383,9 @@
       '이번 주에 안 하면 다음 주엔 더 큰 일이 와서 또 미뤄요.');
 
     ch.push(
-      '**지금 10년 흐름은 ' + cur.kor + '(' + cur.startAge + '~' + cur.endAge + '세)이에요.** 위 글자는 ' + PLAIN[findGroup(cur.stemTenGod)] + ', 아래 글자는 ' + PLAIN[findGroup(cur.branchTenGod)] + '이에요. ' +
+      '**지금 10년 흐름은 ' + cur.kor + '(' + cur.startAge + '~' + cur.endAge + '세) 흐름이에요.** 위 글자는 ' + PLAIN[findGroup(cur.stemTenGod)] + ', 아래 글자는 ' + PLAIN[findGroup(cur.branchTenGod)] + '이에요. ' +
       C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '이고, ' + C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1] + josa(C.TEN_GOD_YEAR[findGroup(cur.branchTenGod)][1], 'i_ga') + ' 주제인 10년이에요. ' +
-      '이 10년에 힘을 실어야 하는 건 "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '"이에요. 10년 운은 “무엇을 해야 한다”가 아니라 “무엇이 잘 풀린다”를 알려 줘요.');
+      '이 10년에 힘을 실어야 하는 건 "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '"' + josaIE(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2]) + '. 10년 운은 “무엇을 해야 한다”가 아니라 “무엇이 잘 풀린다”를 알려 줘요.');
     ch.push(
       '**직장으로 가는 3년은 이렇게 써요.** 첫해는 지금 하는 일의 결과물을 문서로 남기는 해예요. ' +
       '둘째 해는 그 문서를 근거로 값이나 직급을 요구하는 해이고, 셋째 해는 내 이름이 붙은 결과물을 하나 만드는 해예요. ' +
@@ -524,7 +534,7 @@
     var n2 = nxt.length > 1 ? nxt[1] : n1;
     ch.push(
       '**인연의 시기는 10년 흐름으로 봐요.** 지금 ' + cur.kor + ' 흐름이 ' + cur.startAge + '세부터 ' + cur.endAge + '세까지이고, ' +
-      '그다음이 ' + n1.kor + '(' + n1.startAge + '~' + n1.endAge + '세), ' + n2.kor + '(' + n2.startAge + '~' + n2.endAge + '세)이에요. ' +
+      '그다음이 ' + n1.kor + '(' + n1.startAge + '~' + n1.endAge + '세), ' + n2.kor + '(' + n2.startAge + '~' + n2.endAge + '세) 흐름이에요. ' +
       n1.kor + ' 흐름의 아래 글자는 ' + PLAIN[findGroup(n1.branchTenGod)] + '이라서 관계의 성격이 바뀌는 구간이에요. ' +
       '이 시기에 사람 수가 줄어드는 건 정상이에요. 줄어든 자리가 비어 보여도 급히 채우지 마세요. 그 자리가 다음 사람 자리예요.');
     ch.push(
@@ -665,7 +675,7 @@
       '몸이 먼저 멈추는 방식으로 오기 때문이에요.');
     ch.push(
       '**스위치 셋이 겹치는 날은 계산으로 찾을 수 있어요.** 책임이 겹치는 해, 내 자리와 부딪히는 해, 개인 숫자가 정리 주기인 해가 겹칠 때예요. ' +
-      '이 사주에서 그 조건에 제일 가까운 해는 ' + ry.year + '년(' + ry.ganji + ', 만 ' + ry.age + '세)이에요. ' +
+      '이 사주에서 그 조건에 제일 가까운 때는 ' + ry.year + '년(' + ry.ganji + '), 만 ' + ry.age + '세일 때예요. ' +
       (ry.reasons.length ? ('근거는 이래요. ' + ry.reasons.map(function (r) { return r + '.'; }).join(' ') + ' ') : '여러 조건이 겹치기 때문이에요. ') +
       '그해엔 새 일을 벌이지 말고, 하고 있는 일의 범위를 줄이세요.');
     ch.push(
@@ -902,21 +912,21 @@
     /* ── 6장 ───────────────────────────────────────────────── */
     ch = ['## 6장. 10년 운과 앞으로 3년 달력'];
     ch.push(
-      '**지금 10년 흐름은 ' + cur.kor + '(' + cur.startAge + '~' + cur.endAge + '세)이에요. 주제는 한 문장, "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '"이에요.** ' +
+      '**지금 10년 흐름은 ' + cur.kor + '(' + cur.startAge + '~' + cur.endAge + '세) 흐름이에요. 주제는 한 문장, "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0] + '"' + josaIE(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][0]) + '.** ' +
       '위 글자는 ' + PLAIN[findGroup(cur.stemTenGod)] + ', 아래 글자는 ' + PLAIN[findGroup(cur.branchTenGod)] + '을 뜻해요. ' +
       '이 두 힘이 이 10년 내내 같이 와요.');
     ch.push(
       '**기회도 여기서 나오고, 비용도 여기서 나와요.** ' +
-      '그래서 이 10년에 잘 풀리는 일은 "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '"이에요. ' +
+      '그래서 이 10년에 잘 풀리는 일은 "' + C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2] + '"' + josaIE(C.TEN_GOD_YEAR[findGroup(cur.stemTenGod)][2]) + '. ' +
       '대신 ' + C.DAEUN_COST[findGroup(cur.stemTenGod)] + ' ' +
       '기회와 비용이 같은 자리에서 나오는 게 10년 흐름의 성질이에요.');
     ch.push(
-      '**다음 10년은 ' + n1.kor + '(' + n1.startAge + '~' + n1.endAge + '세)이고, 주제는 "' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][0] + '"이에요.** ' +
+      '**다음 10년은 ' + n1.kor + '(' + n1.startAge + '~' + n1.endAge + '세)이고, 주제는 "' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][0] + '"' + josaIE(C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][0]) + '.** ' +
       C.TEN_GOD[findGroup(n1.stemTenGod)].normal + ' 아래쪽으로는 ' + periodTheme(findGroup(n1.branchTenGod)) + '도 같이 와요. 이 구간엔 "' + C.TEN_GOD_YEAR[findGroup(n1.stemTenGod)][2] + '"에 힘을 실어 두세요. ' +
       '10년 흐름은 시작될 때 준비가 되어 있는 사람에게만 기회로 와요.');
     ch.push(
-      '**그다음 10년은 ' + n2.kor + '(' + n2.startAge + '~' + n2.endAge + '세)이고, 주제는 "' + C.TEN_GOD_YEAR[findGroup(n2.stemTenGod)][0] + '"이에요.** ' +
-      '아래쪽 주제는 "' + C.TEN_GOD_YEAR[findGroup(n2.branchTenGod)][0] + '"이에요. ' +
+      '**그다음 10년은 ' + n2.kor + '(' + n2.startAge + '~' + n2.endAge + '세)이고, 주제는 "' + C.TEN_GOD_YEAR[findGroup(n2.stemTenGod)][0] + '"' + josaIE(C.TEN_GOD_YEAR[findGroup(n2.stemTenGod)][0]) + '.** ' +
+      '아래쪽 주제는 "' + C.TEN_GOD_YEAR[findGroup(n2.branchTenGod)][0] + '"' + josaIE(C.TEN_GOD_YEAR[findGroup(n2.branchTenGod)][0]) + '. ' +
       '이 시기는 새로 벌이기보다, 지금 만든 걸 오래 가게 만드는 구간이에요. 그 준비는 지금 시작해요.');
     ch.push(
       '**전성기는 ' + peak.startAge + '~' + peak.endAge + '세예요.** 근거는 둘이에요. 하나, 이 구간이 나한테 딱 필요한 기운 ' + elName(yong.primary) + '의 힘을 받는 흐름과 겹쳐요. ' +
