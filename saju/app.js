@@ -572,9 +572,9 @@
       : (calc.strength.label.indexOf('신약') === 0 ? '힘 약한 편' : '반반');
     var tags = [
       elementsText,
-      '내 힘 ' + calc.strength.inBi + '% · ' + stWord,
+      '내 힘 ' + stWord,
       '필요한 기운 ' + EN[calc.yongsin.primary] + '(' + calc.yongsin.primary + ')',
-      '10년 흐름 ' + calc.daeun.current.kor + ' ' + calc.daeun.current.startAge + '~' + calc.daeun.current.endAge + '세',
+      '10년 ' + calc.daeun.current.startAge + '~' + calc.daeun.current.endAge + '세',
       '생일 숫자 ' + calc.numerology.lifePath,
       '지치는 방식 ' + calc.signature.burnoutType.join(' · ')
     ].map(function (t) { return '<span class="tag-s">' + esc(t) + '</span>'; }).join('');

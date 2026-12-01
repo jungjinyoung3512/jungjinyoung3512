@@ -528,7 +528,7 @@
     /* 5. 대운·삼재·분기점 — 지금이 버틸 때인지 칠 때인지 */
     var s5 = [];
     var theme = C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'];
-    s5.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, ‘' + c.cur.kor + '’ 흐름이다. 이 10년의 주제는 "' + theme[0] + '"다. 버티는 힘은 진짜 세다. 그런데 네 일은 그 주제와 상관없는 데서 돌고 있지 않냐.');
+    s5.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, 10년 흐름이다. 이 10년의 주제는 "' + theme[0] + '"다. 버티는 힘은 진짜 세다. 그런데 네 일은 그 주제와 상관없는 데서 돌고 있지 않냐.');
     s5.push('이 10년에 잘 풀리는 일은 "' + theme[2] + '"이다. 비용도 같은 자리에서 나온다. ' + DAEUN_COST_SP[findGroup(c.cur.stemTenGod)]);
     if (c.samshae.active) {
       s5.push('삼재가 ' + c.samshae.active.phase + '(' + c.samshae.active.range[0] + '~' + c.samshae.active.range[2] + '년)에 걸려 있다. 지금은 버틸 때다. 여기서 크게 벌이면 그 일을 3년 내내 수습한다.');
@@ -633,7 +633,7 @@
     /* 5. 대운·삼재·분기점 */
     var s5 = [];
     var theme = C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'];
-    s5.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, ' + c.cur.kor + ' 흐름이에요. 이 10년의 주제는 "' + theme[0] + '"' + josaIE(theme[0]) + '.');
+    s5.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, 10년 흐름이에요. 이 10년의 주제는 "' + theme[0] + '"' + josaIE(theme[0]) + '.');
     s5.push('이 10년에 잘 풀리는 일은 "' + theme[2] + '"이고, 비용도 같은 자리에서 나와요.');
     if (c.samshae.active) {
       s5.push('삼재가 ' + c.samshae.active.phase + '(' + c.samshae.active.range[0] + '~' + c.samshae.active.range[2] + '년)에 걸려 있어요. ' + C.SAMSHAE.phase[c.samshae.active.phase][1]);
