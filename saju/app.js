@@ -1,5 +1,5 @@
 /* app.js — 천기누설 사주명리학
- * 3단계 유료 구조(2,900 / 5,900 / 9,900원) + 2인 정밀 궁합 + PDF.
+ * 3단계 유료 구조(5,900 / 9,900 / 12,900원) + 2인 정밀 궁합 + PDF.
  * 정적 웹앱: 계산은 전부 이 브라우저 안에서 끝난다.
  * 서버로 나가는 것은 후기(동의한 경우)뿐이고, 그마저 이름·의향·한 줄 평만 보낸다.
  */
@@ -24,40 +24,41 @@
 
   var TIERS = {
     0: { key: 0, name: '무료', label: '무료', price: 0, chapters: [], pdf: false, compat: false },
-    1: { key: 1, name: '1단계 · 핵심 리포트', label: '1단계', price: 2900, chapters: [1, 2, 6], pdf: false, compat: false },
-    2: { key: 2, name: '2단계 · 풀 리포트 + PDF', label: '2단계', price: 5900, chapters: [1, 2, 3, 4, 5, 6], pdf: true, compat: false },
-    3: { key: 3, name: '3단계 · 맥스 풀패키지', label: '3단계', price: 9900, chapters: [1, 2, 3, 4, 5, 6], pdf: true, compat: true }
+    1: { key: 1, name: '1단계 · 핵심 리포트', label: '1단계', price: 5900, chapters: [1, 2, 3, 4], pdf: true, compat: false },
+    2: { key: 2, name: '2단계 · 풀 리포트 + PDF', label: '2단계', price: 9900, chapters: [1, 2, 3, 4, 5, 6], pdf: true, compat: false },
+    3: { key: 3, name: '3단계 · 맥스 풀패키지', label: '3단계', price: 12900, chapters: [1, 2, 3, 4, 5, 6], pdf: true, compat: true }
   };
 
   /* 강연장·테스트용 패스 코드 — 화면에는 절대 노출하지 않는다 */
-  var PASSCODES = { 'JJ2900': 1, 'JJ5900': 2, 'JJ9900': 3 };
+  var PASSCODES = { 'JJ5900': 1, 'JJ9900': 2, 'JJ12900': 3 };
 
   var PLANS = [
     {
-      tier: 1, name: '핵심 리포트', price: 2900,
-      desc: '돈과 앞으로의 운만 먼저',
+      tier: 1, name: '핵심 리포트', price: 5900,
+      desc: '1~4장 + PDF 저장',
       features: [
         ['1장 바탕 — 나는 어떤 사람인가', true],
         ['2장 일과 돈 — 버는 경로·새는 구멍', true],
-        ['6장 10년 운·삼재·행동 미션', true],
-        ['3·4·5장 (사람·소진·말투)', false],
-        ['PDF 저장', false],
+        ['3장 사람 — 곁에 둘 사람, 거리둘 사람', true],
+        ['4장 지치는 방식 — 꺼지는 스위치 3개', true],
+        ['PDF로 저장하기', true],
+        ['5·6장 (말투·10년 운·삼재)', false],
         ['2인 정밀 궁합', false]
       ]
     },
     {
-      tier: 2, name: '풀 리포트 + PDF', price: 5900, reco: true,
+      tier: 2, name: '풀 리포트 + PDF', price: 9900, reco: true,
       desc: '6장 전체 + PDF 저장',
       features: [
         ['1~6장 전체 (약 3만 5천 자)', true],
-        ['4장 지치는 방식 — 스위치 3개', true],
         ['5장 말투 — 오늘 쓰는 문장 5개', true],
+        ['6장 10년 운·삼재·행동 미션', true],
         ['PDF로 저장하기 (A4 약 18쪽)', true],
         ['2인 정밀 궁합', false]
       ]
     },
     {
-      tier: 3, name: '맥스 풀패키지', price: 9900,
+      tier: 3, name: '맥스 풀패키지', price: 12900,
       desc: '2단계 + 2인 궁합 + 합본 PDF',
       features: [
         ['2단계 전체', true],
@@ -471,9 +472,16 @@
         var body = rows.filter(function (r) { return !/^\|[\s:|-]+\|$/.test(r); });
         if (body.length) {
           var head = cells(body[0]), rest = body.slice(1);
+          /* 짧은 값 두세 개를 '·'로 이은 칸(금 · 금, 들 · 눌 · 날)은 좁은 폰에서
+             '금 ·' / '금' 처럼 한 글자만 남게 끊기므로 줄바꿈을 막는다. */
+          var nw = function (tag, c) {
+            var plain = String(c || '').replace(/[\*`]/g, '');
+            var cls = /^\S{1,4}( \u00b7 \S{1,4})+$/.test(plain) ? ' class="nw"' : '';
+            return '<' + tag + cls + '>' + inline(c) + '</' + tag + '>';
+          };
           out.push('<div class="table-wrap"><table><thead><tr>' +
-            head.map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            rest.map(function (r) { return '<tr>' + cells(r).map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+            head.map(function (c) { return nw('th', c); }).join('') + '</tr></thead><tbody>' +
+            rest.map(function (r) { return '<tr>' + cells(r).map(function (c) { return nw('td', c); }).join('') + '</tr>'; }).join('') +
             '</tbody></table></div>');
         }
         continue;
@@ -651,17 +659,17 @@
     } else if (S.tier === 0) {
       btn.textContent = '잠긴 장 맛보기부터 보기';
       if (note) note.innerHTML = '무료는 여기까지예요. 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있습니다. ' +
-        '<b>2단계(5,900원)</b>에서 6장 전체와 PDF가, <b>3단계(9,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.';
+        '<b>1단계(5,900원)</b>에서 1~4장과 PDF가, <b>2단계(9,900원)</b>에서 6장 전체, <b>3단계(12,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.';
     } else if (S.tier >= 2) {
       btn.textContent = '내 리포트 + 궁합 열기';
-      if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(9,900원)에서 열립니다.';
+      if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(12,900원)에서 열립니다.';
     } else {
       btn.textContent = '내 리포트 열기';
-      if (note) note.innerHTML = '1단계가 열려 있습니다. <b>3·4·5장</b>은 2단계에서 열립니다.';
+      if (note) note.innerHTML = '1단계가 열려 있습니다. <b>5·6장</b>은 2단계에서 열립니다.';
     }
     var sub = $('#stickySub');
     if (sub) sub.textContent = S.freePass ? '무료 전체 체험'
-      : (S.tier === 0 ? '6장 · 2,900원부터' : (TIERS[S.tier].label + ' 열림'));
+      : (S.tier === 0 ? '6장 · 5,900원부터' : (TIERS[S.tier].label + ' 열림'));
     $('#topPill').textContent = S.freePass ? '무료 체험' : TIERS[S.tier].label;
   }
 
@@ -681,8 +689,8 @@
     }
     box.innerHTML = '<b>위 6가지는 어디가 문제인지까지만 짚었어요.</b> ' +
       '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
-      '<br><b>2단계(5,900원)</b>를 열면 6장 전체와 PDF가 한 번에 나오고, ' +
-      '<b>3단계(9,900원)</b>는 여기에 두 사람 궁합까지 붙습니다.';
+      '<br><b>1단계(5,900원)</b>를 열면 1~4장과 PDF가 한 번에 나오고, ' +
+      '<b>2단계(9,900원)</b>는 5·6장까지, <b>3단계(12,900원)</b>는 두 사람 궁합까지 붙습니다.';
   }
   function summaryItemHtml(s) {
     var hookAt = s.indexOf('→ ');
@@ -788,7 +796,7 @@
         (t2 ? '<p class="fade">' + esc(t2) + '</p>' : '') +
       '</div>' +
       '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="' + need + '">' + t.name + '로 열기 · ' + won(t.price) + '</button>' +
-      '<div class="help" style="text-align:center">' + (need === 1 ? '1단계를 열면 1·2·6장이 바로 열립니다.' : '2단계를 열면 3·4·5장과 PDF가 함께 열립니다.') + '</div></div>' +
+      '<div class="help" style="text-align:center">' + (need === 1 ? '1단계를 열면 1~4장과 PDF가 바로 열립니다.' : '2단계를 열면 5·6장이 함께 열립니다.') + '</div></div>' +
     '</div>';
   }
 
@@ -804,10 +812,10 @@
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
       (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) + '</span>');
     if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 설명</span>');
-    if (S.tier >= 2) {
+    if (S.tier >= 1) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
     } else {
-      meta.push('<button class="chip chip-btn" type="button" data-need="2">PDF 저장 · 잠김 (2단계)</button>');
+      meta.push('<button class="chip chip-btn" type="button" data-need="1">PDF 저장 · 잠김 (1단계)</button>');
     }
     meta.push('<button class="chip chip-btn" id="copyReport" type="button">텍스트 복사</button>');
     $('#reportMeta').innerHTML = meta.join('');
@@ -824,7 +832,7 @@
         if (unlocked.indexOf(sec.no) >= 0) {
           html += mdToHtml(sec.md);
         } else {
-          html += lockCard(sec, (sec.no === 1 || sec.no === 2 || sec.no === 6) ? 1 : 2);
+          html += lockCard(sec, (sec.no <= 4) ? 1 : 2);
         }
       } else if (/^맺음말/.test(sec.title)) {
         if (S.tier >= 1) html += mdToHtml(sec.md);
@@ -846,8 +854,8 @@
     } else {
       bar.hidden = false;
       var next = S.tier < 2 ? TIERS[S.tier + 1] : TIERS[3];
-      var tail = S.tier === 0 ? '1·2·6장이'
-        : (S.tier === 1 ? '3·4·5장과 PDF가'
+      var tail = S.tier === 0 ? '1~4장과 PDF가'
+        : (S.tier === 1 ? '5·6장이'
           : '이 사주와 상대방 1명의 궁합이');
       bar.innerHTML = '<span>지금 <b>' + (S.tier ? TIERS[S.tier].name : '무료') + '</b>입니다. 다음 단계에서 ' + tail + ' 열립니다.</span>' +
         '<button class="btn btn-ghost" type="button" data-need="' + next.key + '">' + next.name + ' · ' + won(next.price) + '</button>';
@@ -864,7 +872,7 @@
     var bottom = $('#savePdfBottom');
     if (bottom) {
       var withCompat = !!(S.compatOther && compatOpen(S.calc, S.compatOther, S.compatRel));
-      if (S.tier >= 2) {
+      if (S.tier >= 1) {
         bottom.disabled = false;
         bottom.textContent = withCompat ? 'PDF로 저장하기 (사주 6장 + 궁합)' : 'PDF로 저장하기';
         bottom.onclick = savePdf;
@@ -873,9 +881,9 @@
           : '버튼을 누르면 화면을 한 장씩 그려 <b>실제 PDF 파일</b>로 만들어 바로 내려받습니다. 휴대폰·앱 안 브라우저에서도 됩니다(20~40초).';
       } else {
         bottom.disabled = false;
-        bottom.textContent = 'PDF로 저장 · 잠김 (2단계부터)';
-        bottom.onclick = function () { openPay(2); };
-        $('#pdfHelp').innerHTML = 'PDF 저장은 <b>2단계(5,900원)</b>부터 열립니다. 지금은 화면으로 보거나 텍스트로 복사할 수 있습니다.';
+        bottom.textContent = 'PDF로 저장 · 잠김 (1단계부터)';
+        bottom.onclick = function () { openPay(1); };
+        $('#pdfHelp').innerHTML = 'PDF 저장은 <b>1단계(5,900원)</b>부터 열립니다. 지금은 화면으로 보거나 텍스트로 복사할 수 있습니다.';
       }
     }
 
@@ -904,7 +912,7 @@
       '<div class="lock-body"><p class="teaser">' + who +
         ' 3단계를 열면 ① 항목별 점수 근거 표 ② 부딪히는 지점·채워 주는 지점 전부 ③ 연인·가족·직장에 맞춘 대처법 ④ 바로 쓰는 문장 3개 ⑤ 사주 6장과 궁합을 한 파일로 묶은 합본 PDF가 열립니다. 무료로 본 것은 두 사람의 여덟 글자, 오행 비교, 궁합 점수, 3줄 핵심까지입니다.</p>' +
         '<p class="fade">이용권은 1건 기준입니다. 상대방을 바꾸면 새 조합이므로 건당 새로 결제하고, 이미 연 조합은 다시 볼 때 그대로 열려 있습니다.</p></div>' +
-      '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(9900) + '으로 ' + (me && other ? '이 조합 ' : '') + '궁합 열기</button>' +
+      '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="3">3단계 · ' + won(12900) + '으로 ' + (me && other ? '이 조합 ' : '') + '궁합 열기</button>' +
       '<div class="help" style="text-align:center">강연장에서 받은 패스 코드가 있으면 같은 곳에서 바로 열 수 있어요.</div></div>' +
     '</div>';
   }
@@ -989,9 +997,9 @@
         ? '<a href="#ch' + c.no + '">' + c.no + '장</a>'
         : '<a href="#lockCh' + c.no + '" class="locked">' + c.no + '장<span>잠김</span></a>');
     });
-    if (S.tier >= 2 || S.freePass) items.push('<a href="#chCare">취약점 관리</a>');
+    if (S.tier >= 1 || S.freePass) items.push('<a href="#chCare">취약점 관리</a>');
     items.push('<a href="#compatSection">궁합</a>');
-    if (S.tier >= 2 || S.freePass) items.push('<a href="#pdfBox">PDF</a>');
+    if (S.tier >= 1 || S.freePass) items.push('<a href="#pdfBox">PDF</a>');
     items.push('<a href="#askSection">추가 질문</a>');
     items.push('<a href="#fbSection">후기</a>');
     var nav = $('#chapterNav');
@@ -1275,7 +1283,7 @@
     if (st === 'full') {
       return '<div class="free30 on-full">' +
         '<div class="f30-top"><b>선착순 30명 무료 체험이 마감되었습니다</b></div>' +
-        '<div class="f30-sub">30자리가 모두 찼습니다. 지금부터는 건당 결제(1단계 2,900원 · 2단계 5,900원 · 3단계 9,900원)로 열리며, 강연장에서 받은 패스 코드도 그대로 쓸 수 있습니다.</div>' +
+        '<div class="f30-sub">30자리가 모두 찼습니다. 지금부터는 건당 결제(1단계 5,900원 · 2단계 9,900원 · 3단계 12,900원)로 열리며, 강연장에서 받은 패스 코드도 그대로 쓸 수 있습니다.</div>' +
         '</div>';
     }
     return '<div class="free30">' +
@@ -1593,9 +1601,9 @@
     return '<h4>제1조 (목적)</h4><p>이 약관은 ' + BIZ.name + '(이하 “회사”)가 제공하는 디지털 콘텐츠 「천기누설 사주명리학」(이하 “콘텐츠”)의 이용 조건과 절차, 회사와 이용자의 권리·의무를 정합니다.</p>' +
       '<h4>제2조 (콘텐츠의 내용과 가격)</h4><ul>' +
       '<li>무료 — 사주 여덟 글자, 오행 분포, 6가지 직설 요약 (0원)</li>' +
-      '<li>1단계 · 핵심 리포트 — 1장·2장·6장 (2,900원)</li>' +
-      '<li>2단계 · 풀 리포트 + PDF — 1~6장 전체와 PDF 저장 (5,900원)</li>' +
-      '<li>3단계 · 맥스 풀패키지 — 2단계 전체, 2인 정밀 궁합, 합본 PDF (9,900원)</li></ul>' +
+      '<li>1단계 · 핵심 리포트 — 1~4장과 PDF 저장 (5,900원)</li>' +
+      '<li>2단계 · 풀 리포트 — 1~6장 전체와 PDF 저장 (9,900원)</li>' +
+      '<li>3단계 · 맥스 풀패키지 — 2단계 전체, 2인 정밀 궁합, 합본 PDF (12,900원)</li></ul>' +
       '<p>표시 가격은 부가가치세를 포함한 금액입니다.</p>' +
       '<h4>제3조 (이용 단위 — 1건 기준)</h4><p>각 단계는 <b>1건</b> 단위 이용권입니다. “1건”은 ① 입력한 <b>1인</b>의 사주(1·2단계) 또는 ② <b>2인 조합 1건</b>의 궁합(3단계)을 말합니다. 다른 사람의 사주를 보거나 다른 상대방과의 궁합을 보려면 해당 건에 대해 <b>별도로 결제</b>해야 합니다. 같은 사람(같은 이름·생년월일·태어난 시간·성별)이나 같은 2인 조합·같은 관계 유형을 다시 조회할 때는 이미 열린 단계가 그 브라우저에 유지됩니다.</p>' +
       '<h4>제4조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
