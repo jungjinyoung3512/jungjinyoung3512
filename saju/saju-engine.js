@@ -2596,14 +2596,14 @@ window.SAJU_DATA = {
         });
       } else if (r.kind === 'empty') {
         conflicts.push({
-          title: '둘 다 ' + en + josa(en, 'i_ga') + ' 0개예요',
-          text: '두 사람 모두 ' + en + '(' + r.el + ')' + josa(en, 'i_ga') + ' 여덟 글자에 하나도 없어요. ' +
+          title: '둘 다 ' + en + ' 기운이 없어요',
+          text: '두 사람 모두 ' + en + '(' + r.el + ') 기운이 여덟 글자에 하나도 없어요. ' +
             '그래서 같은 자리에서 같이 무너져요. ' + en + '이 비면 ' + C.ELEM_LACK[r.el] + ' ' +
             '둘이 있으면 이 빈 곳은 채워지지 않아요. 밖에서 채워야 해요. 사람이든 습관이든.'
         });
       } else if (r.kind === 'clash') {
         conflicts.push({
-          title: '둘 다 ' + en + josa(en, 'i_ga') + ' 넘쳐요 — ' + r.mine + '개 · ' + r.theirs + '개',
+          title: '둘 다 ' + en + ' 기운이 넘쳐요',
           text: '두 사람의 ' + en + ' 기운이 각각 3개 이상이에요. 같은 쪽으로 쏠린 힘끼리 만나면 그 기운이 두 배가 돼요. ' +
             '이 기운이 좋게 쓰이면 둘이 같은 편이 되어 강해지고, 나쁘게 쓰이면 아무도 못 말려요.'
         });
