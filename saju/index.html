@@ -298,6 +298,20 @@ body{
   box-shadow:0 18px 40px -22px rgba(0,0,0,.9)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{font-size:10px;color:#6d6586;margin-top:18px;line-height:1.7;text-align:center}
+/* 법적 고지 — 흐릿한 회색이 아니라 리포트 끝 고지처럼 빨간색으로 또렷하게 */
+.foot-legal{color:#ff7b7b !important;font-weight:600;letter-spacing:.005em}
+.foot-legal b{color:#ffa3a3}
+.legal-foot .legal-warn{color:#ff7b7b;font-weight:600}
+@media print{
+  .foot-legal{color:#b91c1c !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* 결과 화면 설명 스타일 — 한 번 고른 맛은 잠긴다 */
+.seg.tone label.is-locked{opacity:.45;cursor:not-allowed}
+.seg.tone label.is-locked span{color:#8a7fa6}
+.tone-lock-note{margin-top:9px;font-size:10.6px;line-height:1.6;color:#d9c58f}
+.tone-lock-note b{color:#ff8a8a}
+.tone-lock-note .linklike{margin-left:2px;color:#ffb3b3;text-decoration:underline;text-underline-offset:2px;background:none;border:0;font:inherit;font-size:10.6px;cursor:pointer;padding:0}
 
 /* ── 체험판 추가분 ─────────────────────────────────────── */
 .chip-btn{
@@ -925,13 +939,13 @@ html{scroll-padding-top:84px}
         <details><summary>궁합에 상대방 정보를 넣어도 안전한가요?</summary><p>네. 상대방 이름·생년월일·시간·성별도 <b>서버로 전송되지 않고</b> 이 브라우저 안에서만 계산됩니다. 저장되지 않으므로 페이지를 닫으면 사라집니다.</p></details>
         <details><summary>PDF로 저장할 수 있나요?</summary><p>2단계부터 저장됩니다. 리포트 위쪽과 맨 아래의 <b>PDF로 저장</b> 버튼을 누르면, 화면을 한 장씩 그려서 <b>실제 PDF 파일</b>을 만들어 바로 내려받습니다. 휴대폰(아이폰·안드로이드·앱 안 브라우저)에서도 파일로 저장됩니다. 3단계는 궁합 리포트까지 한 파일로 묶입니다.</p></details>
         <details><summary>음력 생일인데 어떻게 넣나요?</summary><p>생년월일 칸에서 <b>양력 / 음력 / 음력 윤달</b> 중 하나를 고르고 연·월·일을 고르면 됩니다. 음력을 고르면 한국천문연구원 기준 만세력 표로 <b>양력으로 바뀐 날짜</b>를 계산해 풀이하고, 결과 맨 위에 양력·음력 날짜를 같이 적어 드립니다. 1900~2050년까지 정확히 맞습니다.</p></details>
-        <details><summary>설명 스타일(보통/매운맛)은 뭔가요?</summary><p><b>보통으로 설명</b>은 따뜻하고 자세한 해요체입니다. <b>매운맛으로 설명</b>은 돌려 말하지 않는 직설 풀이로, 돈이 새는 습관·피해야 할 사람·고집 때문에 망가지는 지점·당장 뜯어고칠 행동을 바로 말합니다. 계산과 여덟 글자는 같고 말투만 다릅니다.</p></details>
+        <details><summary>설명 스타일(보통/매운맛)은 뭔가요?</summary><p><b>보통으로 설명</b>은 따뜻하고 자세한 해요체입니다. <b>매운맛으로 설명</b>은 돌려 말하지 않고 돈이 새는 습관·피해야 할 사람·고집 때문에 망가지는 지점·당장 뜯어고칠 행동을 대놓고 찍어 주는 팩폭 풀이입니다. 계산과 여덟 글자는 같고 말투만 다릅니다. <b>결과를 한 번 열면 고른 맛으로만 열람</b>되고, 다른 망을 보려면 처음으로 돌아가 새로 조회해야 합니다.</p></details>
         <details><summary>몸이 약한 곳도 알려 주나요?</summary><p>네. 4장과 무료 요약에 <b>오행의 과다·부족과 생년월일 수비학</b>으로 본 <b>취약 포인트와 생활 컨디션 관리 팁</b>을 넣었습니다. 전통 오행·수비학 기운을 기준으로 한 참고 내용이고, <b>의학적 진단이나 치료의 근거가 아닙니다.</b> 몸이 아프면 병원에 가세요.</p></details>
         <details><summary>글은 누가 쓰나요?</summary><p>해석 문장은 생성형 AI가 <b>계산된 여덟 글자</b>를 근거로 씁니다. 계산은 코드가, 해석은 AI가 맡습니다. 그 사실은 리포트 끝과 PDF 바닥글에 표시됩니다.</p></details>
       </div>
     </div>
 
-    <p class="foot">전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더</p>
+    <p class="foot foot-legal">전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더</p>
     <p class="print-only-hint">PDF로 저장하려면 먼저 사주를 계산한 뒤 리포트를 열어 주세요. 리포트 화면에서만 PDF로 저장됩니다.</p>
   </section>
 
@@ -1004,7 +1018,7 @@ html{scroll-padding-top:84px}
       <div class="help" id="pdfHelp">버튼을 누르면 PDF 파일이 바로 만들어져 내려받아집니다. 휴대폰도 앱 안 브라우저에서 그대로 저장됩니다(20~40초).</div>
     </div>
     <div class="sec" id="fbSection"></div>
-    <p class="foot" id="reportFoot">전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더</p>
+    <p class="foot foot-legal" id="reportFoot">전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더</p>
     <div class="print-foot" id="printFoot"></div>
   </section>
 
@@ -1038,10 +1052,10 @@ html{scroll-padding-top:84px}
   <!-- ══ 사업자 정보 · 법적 고지 (전 화면 공통) ══════════ -->
   <div class="legal-foot no-print" id="legalFoot">
     <div class="biz">
-      <b>스마일브라더</b> · 대표자 정진영 · 사업자등록번호 661-48-00393<br />
+      <b>스마일브라더</b> · 대표자 정진영 · 사업자등록번호 661-48-00393 · 통신판매업신고번호 제 2026-서울중랑-0639 호<br />
       사업장 소재지: 서울특별시 중랑구 동일로129길 35, 2층 215-212호<br />
       고객문의: smile_brother@naver.com (메일로 연락처 남겨주시면 <span class="tel-cta">AI 지니가 전화드리겠습니다</span>)<br />
-      전통 명리학 기반의 자기이해·엔터테인먼트용 디지털 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />
+      <span class="legal-warn">전통 명리학 기반의 자기이해·엔터테인먼트용 디지털 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.</span><br />
       만세력 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다.
     </div>
     <div class="legal-links">
@@ -1102,9 +1116,9 @@ html{scroll-padding-top:84px}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-  <script src="saju-engine.js?v=20261201i"></script>
-  <script src="saju-report.js?v=20261201i"></script>
-  <script src="saju-tone.js?v=20261201i"></script>
-  <script src="app.js?v=20261201i"></script>
+  <script src="saju-engine.js?v=20261201j"></script>
+  <script src="saju-report.js?v=20261201j"></script>
+  <script src="saju-tone.js?v=20261201j"></script>
+  <script src="app.js?v=20261201j"></script>
 </body>
 </html>

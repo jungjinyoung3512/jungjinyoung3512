@@ -70,6 +70,7 @@
 
   var BIZ = {
     name: '스마일브라더', ceo: '정진영', num: '661-48-00393',
+    mopt: '제 2026-서울중랑-0639 호',
     addr: '서울특별시 중랑구 동일로129길 35, 2층 215-212호',
     mail: 'smile_brother@naver.com'
   };
@@ -273,11 +274,30 @@
   function renderToneBar() {
     var box = $('#toneBarPreview');
     if (!box) return;
-    box.innerHTML = '<b>설명 스타일</b><div class="seg tone">' +
+    /* 한 번 결과가 나오면 그 결과는 고른 맛으로만 연다. 다른 맛은 처음부터 다시 조회해야 한다. */
+    var locked = !!S.calc;
+    box.innerHTML = '<b>설명 스타일</b><div class="seg tone' + (locked ? ' locked' : '') + '">' +
       [['normal', '보통맛'], ['spicy', '매운맛 🔥']].map(function (t) {
-        return '<label><input type="radio" name="tonePreview" value="' + t[0] + '"' +
-          (S.tone === t[0] ? ' checked' : '') + ' /><span>' + t[1] + '</span></label>';
-      }).join('') + '</div>';
+        var on = S.tone === t[0];
+        return '<label' + (locked && !on ? ' class="is-locked" title="선택한 버전으로만 열람돼요"' : '') + '>' +
+          '<input type="radio" name="tonePreview" value="' + t[0] + '"' +
+          (on ? ' checked' : '') + (locked && !on ? ' disabled' : '') + ' />' +
+          '<span>' + t[1] + (locked && !on ? ' 🔒' : '') + '</span></label>';
+      }).join('') + '</div>' +
+      (locked
+        ? '<div class="help tone-lock-note">이 리포트는 <b>' + (S.tone === 'spicy' ? '매운맛' : '보통맛') + '</b>으로 열렸어요. 선택한 버전으로만 열람돼요. 다른 맛을 보려면 처음부터 다시 입력해 주세요. <button type="button" class="linklike" id="toneNewLookup">새로 조회</button></div>'
+        : '');
+    if (locked) {
+      var nb = $('#toneNewLookup');
+      if (nb) nb.onclick = function () {
+        S.calc = null; S.summary = null; S.report = null;
+        S.compatOther = null; S.compat = null; S.compatReport = null;
+        renderToneBar();
+        show('input');
+        toast('설명 스타일을 다시 고르고 조회해 주세요');
+      };
+      return;
+    }
     $$('input[name=tonePreview]', box).forEach(function (r) {
       r.onchange = function () { setTone(r.value, { rerender: true }); };
     });
@@ -860,7 +880,7 @@
     }
 
     $('#reportFoot').innerHTML = PRODUCT + ' · 전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.<br />© 스마일브라더 · ' + new Date().toLocaleDateString('ko-KR');
-    $('#printFoot').innerHTML = BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr +
+    $('#printFoot').innerHTML = BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 통신판매업신고번호 ' + BIZ.mopt + ' · ' + BIZ.addr +
       ' · ' + MAIL_GUIDE +
       '<br />전통 명리학 기반의 자기이해·엔터테인먼트용 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다. 계산은 코드, 해석 문장은 생성형 AI가 계산값을 근거로 작성했습니다.';
 
@@ -1106,13 +1126,14 @@
 
   function compatTeaser(me, other, c) {
     var EN = window.SajuEngine.consts.ELEM_NAME;
+    var sp = (S.tone === 'spicy' && window.SajuTone && window.SajuTone.spicyText) ? window.SajuTone.spicyText : function (x) { return x; };
     var lines = [];
     lines.push('중심 기운 <b>' + esc(EN[c.meEl]) + ' ↔ ' + esc(EN[c.otherEl]) + '</b> — ' + esc(c.dayRel.label));
-    var cf = (c.conflicts && c.conflicts[0]) ? c.conflicts[0].title : '';
-    var fl = (c.fills && c.fills[0]) ? c.fills[0].title : '';
+    var cf = (c.conflicts && c.conflicts[0]) ? sp(c.conflicts[0].title) : '';
+    var fl = (c.fills && c.fills[0]) ? sp(c.fills[0].title) : '';
     if (cf) lines.push('가장 먼저 부딪히는 지점: <b>' + esc(cf) + '</b>');
     else if (fl) lines.push('가장 크게 채워 주는 지점: <b>' + esc(fl) + '</b>');
-    lines.push('<b>' + esc(c.band) + '</b> — ' + esc(c.bandNote));
+    lines.push('<b>' + esc(c.band) + '</b> — ' + esc(sp(c.bandNote)));
     return '<ul class="compat-three">' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
   }
 
@@ -1585,7 +1606,7 @@
       '<h4>제9조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
       '<h4>제10조 (개인정보)</h4><p>개인정보의 처리에 관하여는 개인정보처리방침을 따릅니다.</p>' +
       '<h4>제11조 (분쟁 해결)</h4><p>회사와 이용자 사이의 분쟁은 대한민국 법령에 따르며, 관계 법령이 정한 절차에 따라 해결합니다.</p>' +
-      '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 사업장 소재지 ' + BIZ.addr + ' · ' + MAIL_GUIDE + '</p>' +
+      '<h4>사업자 정보</h4><p>상호 ' + BIZ.name + ' · 대표자 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 통신판매업신고번호 ' + BIZ.mopt + ' · 사업장 소재지 ' + BIZ.addr + ' · ' + MAIL_GUIDE + '</p>' +
       '<p>시행일: 2026년 11월 30일</p>';
   };
   LEGAL.privacy = function () {
@@ -1615,7 +1636,7 @@
       '<h4>환불이 제한되는 경우</h4><ul><li>잠긴 장을 열람한 이후 — 생성과 제공이 완료된 디지털 콘텐츠이기 때문입니다</li></ul>' +
       '<h4>신청 방법과 처리 기간</h4>' +
       '<p>고객문의 ' + BIZ.mail + '로 이름·결제일·결제 수단을 알려 주세요. 확인 후 <b>3영업일 이내</b>에 처리합니다. 카드 결제 오픈 전에는 강연장에서 무상으로 안내한 패스 코드로 열린 단계가 대상이며, 이 경우 결제가 없으므로 환불 대상이 아닙니다.</p>' +
-      '<p>사업자 정보: ' + BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · ' + BIZ.addr + ' · 고객문의 ' + BIZ.mail + '</p>';
+      '<p>사업자 정보: ' + BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 통신판매업신고번호 ' + BIZ.mopt + ' · ' + BIZ.addr + ' · 고객문의 ' + BIZ.mail + '</p>';
   };
   var LEGAL_TITLE = { terms: '이용약관', privacy: '개인정보처리방침', refund: '환불규정' };
 
@@ -2080,6 +2101,7 @@
 
   function pdfFooterHtml(pageNo, total) {
     return '<b>' + esc(BIZ.name) + '</b> · 대표 ' + esc(BIZ.ceo) + ' · 사업자등록번호 ' + esc(BIZ.num) +
+      ' · 통신판매업신고번호 ' + esc(BIZ.mopt) +
       ' · ' + esc(BIZ.addr) + ' · 고객문의 ' + esc(BIZ.mail) +
       ' · 전통 명리학 기반 자기이해·엔터테인먼트용 콘텐츠, 의료·투자·법률 판단의 근거가 아닙니다. 계산은 코드, 해석 문장은 생성형 AI.' +
       '<span class="pdf-num">' + (pageNo || 1) + (total ? ' / ' + total : '') + '</span>';
