@@ -25,6 +25,16 @@
   }
   var PLAIN = { '비겁': '경쟁·자존심', '식상': '말·표현력', '재성': '돈·결과물', '관성': '책임·직장운', '인성': '배움·쉬는 힘' };
 
+  /* 받침 판별 — '사람이라는/사람라는', '계축이다/경오다' 같은 꼬리를 맞춘다 */
+  function hasJong(word) {
+    var t = String(word == null ? '' : word).replace(/[^가-힣0-9A-Za-z]+$/, '');
+    var ch = t.charAt(t.length - 1), code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) !== 0;
+    return true;
+  }
+  function ida(word) { return hasJong(word) ? '이다' : '다'; }
+  function iraneun(word) { return hasJong(word) ? '이라는' : '라는'; }
+
   /* ── 재료 뽑기 ─────────────────────────────────────────── */
   function ctxOf(calc) {
     var el8 = calc.elements8, ten = calc.tenGods, st = calc.strength;
@@ -404,6 +414,24 @@
     return lines;
   }
 
+  /* ══ 무료 요약 — 궁금증 훅 6가지 (2026-12-01 9차 개편) ═══════
+   * 진영님 지시: "무료로 처음에 알려주는 거 구미가 당기게, 궁금증이 생겨서 결제할 수 있게."
+   *   원칙 ① 정곡은 소름 돋게 짚는다(장면·숫자·유형까지).
+   *       ② 해결책(언제·얼마·누구·어떻게)은 무료로 주지 않는다. 유료 장으로 넘긴다.
+   *       ③ 항목마다 '본문 → 유료 장' 순서. 화면·리포트가 '→ '로 둘을 나눠 훅을 강조한다.
+   *   1) 정곡 + 무기(강점)   2) 돈 새는 구멍   3) 상극·인간관계
+   *   4) 소진·약한 곳(사주+수비학)   5) 대운·삼재·분기점   6) 궁합·결제 직행
+   */
+  function cutTo(s, max) {
+    s = String(s).replace(/\s+/g, ' ').trim();
+    if (Array.from(s).length <= max) return s;
+    var chars = Array.from(s), cut = chars.slice(0, max).join('');
+    var idx = Math.max(cut.lastIndexOf('다. '), cut.lastIndexOf('요. '), cut.lastIndexOf('. '));
+    return (idx > 120 ? cut.slice(0, idx + 2) : cut).trim();
+  }
+  /* 본문은 길이를 자르되 훅(→ 유료 장)은 절대 잘리지 않게 붙인다 */
+  function sumItem(body, hook) { return cutTo(body, 520) + ' ' + hook; }
+
   /* ══ ① 매운맛 무료 요약 ══════════════════════════════════ */
   function freeSummary(calc) {
     var c = ctxOf(calc);
@@ -411,98 +439,191 @@
     var ten = c.ten, el8 = c.el8;
     var out = [];
 
+    /* 1. 정곡 + 무기 — "이건 나 얘긴데" 다음에 "그래서?"를 남긴다 */
     var s1 = [];
-    s1.push('중심 글자는 일주 "' + calc.pillars.day.kor + '"다. ' + stem.punch);
-    s1.push(stem.scene);
-    s1.push('무기는 ' + stem.weapon + '. 이건 배워서 되는 게 아니라 타고난 힘이다.');
-    s1.push('문제는 이 무기를 돈 되는 자리에 안 쓰고, 사람 좋은 소리 하는 데 쓴다는 거다. ' + stem.leak);
-    s1.push('→ 1장에서 이 무기를 어디에 붙여야 값이 되는지, 고집이 사람을 자르는 지점까지 짚는다.');
-    out.push(s1.join(' '));
+    s1.push('중심 글자는 일주 "' + calc.pillars.day.kor + '"' + ida(calc.pillars.day.kor) + '. ' + stem.punch);
+    s1.push('하루에 한 번은 이 장면이 나온다. ' + stem.scene);
+    s1.push('무기는 ' + stem.weapon + '. 배워서 되는 게 아니라 타고난 힘이다.');
+    s1.push('문제는 이 무기를 돈 되는 자리에 안 쓰고, 사람 좋은 소리 하는 데 쓴다는 거다. 힘은 나가는데 값은 안 붙는다. 그리고 이 사주가 무너지는 자리는 따로 있다. ' + stem.leak);
+    out.push(sumItem(s1.join(' '),
+      '→ 이 무기를 어디에 붙이면 값이 되는지, 이 무기가 사람을 자르는 지점은 1장에 있다. 돈 되는 판으로 바꾸는 순서는 2장에 있다.'));
 
+    /* 2. 돈 새는 구멍 — 어디서 새는지까지, 얼마인지는 감춘다 */
     var s2 = [];
+    s2.push('돈은 버는 힘보다 새는 구멍에서 갈린다.');
     if (c.lacking.length) {
       var e0 = c.lacking[0];
-      s2.push('여덟 글자에 ' + elName(e0) + ' 기운이 ' + (c.lacking.length > 1 ? '하나도 없다. ' + c.lacking.slice(1).map(elName).join('·') + '도 0개다.' : '하나도 없다.'));
+      s2.push('여덟 글자에 ' + elName(e0) + ' 기운이 하나도 없다.' +
+        (c.lacking.length > 1 ? ' ' + c.lacking.slice(1).map(elName).join('·') + '도 0개다.' : ''));
       s2.push(ELEM_SP[e0].leak);
-      s2.push('이건 성격이 아니라 회로가 비어 있는 거다. 의지로는 안 채워진다. 도구와 순서로 채운다.');
-      s2.push('반대로 ' + elName(c.overEl) + ' 기운이 ' + (el8[c.overEl] || 0) + '개로 제일 많다. ' + ELEM_SP[c.overEl].over +
-        ' 이 넘치는 힘은 없애는 게 아니라 방향을 정해 주면 네 제일 큰 무기가 된다.');
+      s2.push('이건 성격이 아니라 회로가 비어 있는 거다. 의지로는 안 채워지고, 도구와 순서로 채운다.');
     } else if ((el8[c.overEl] || 0) >= 3) {
       s2.push(elName(c.overEl) + ' 기운이 ' + el8[c.overEl] + '개로 제일 많다. ' + ELEM_SP[c.overEl].over);
       s2.push('대신 ' + elName(c.minEl) + ' 기운이 ' + (el8[c.minEl] || 0) + '개로 제일 적다. 돈은 그 모자란 쪽에서 샌다. ' + ELEM_SP[c.minEl].leak);
-      s2.push('넘치는 쪽은 그냥 나오고 모자란 쪽은 의식해야 나온다. 그래서 이 사주의 처방은 거의 다 적은 쪽에 붙어 있다.');
     } else {
-      s2.push('다섯 기운이 고루 있다. 이건 강점이다. 넘치는 것도 모자란 것도 없어서 어디에나 붙을 수 있다.');
-      s2.push('대신 고루 있다는 건 눈에 안 띈다는 뜻이다. 잘해도 누가 알아서 챙겨 주지 않는다. 값은 네가 말해야 붙는다.');
+      s2.push('다섯 기운이 고루 있다. 이건 강점이지만, 어느 하나도 세게 밀어 주지 않아서 값이 눈에 안 띈다.');
+      s2.push('그래서 잘해도 값은 네가 말해야 붙는다. 말하지 않은 성과는 성과가 아니다.');
     }
-    s2.push('→ 1장·4장에서 이 기울기가 만드는 버릇과 몸의 취약한 곳까지 짚는다.');
-    out.push(s2.join(' '));
-
-    var s3 = [];
-    s3.push('내 힘은 ' + c.st.inBi + '퍼센트. ' + strengthDirect(c.st.label) + '.');
-    s3.push('제일 센 힘은 ' + PLAIN[c.topG] + ' ' + ten[c.topG] + '개, 제일 약한 힘은 ' + PLAIN[c.lowG] + ' ' + ten[c.lowG] + '개다. ' + TEN_SP[c.lowG].lack);
-    s3.push('무기는 ' + TEN_SP[c.topG].weapon);
-    s3.push('돈이 새는 결정적 구멍은 이거다. ' + TEN_SP[c.topG].leak + ' ' + (ten['재성'] === 0
+    s2.push(ten['재성'] === 0
       ? '특히 돈·결과물이 0개다. 재주는 있는데 청구서를 못 쓴다.'
-      : (ten['재성'] >= 3 ? '특히 돈·결과물이 ' + ten['재성'] + '개로 많다. 쥔 게 많아 내 몫을 셀 시간이 없다.' : '값을 붙이는 회로가 얇다.')));
-    s3.push('→ 2장에서 새는 구멍 세 군데와 돈이 붙는 네 갈래 순위, 이번 주에 할 한 가지를 표로 준다.');
-    out.push(s3.join(' '));
+      : (ten['재성'] >= 3 ? '돈·결과물이 ' + ten['재성'] + '개로 많다. 쥔 게 많아 내 몫을 셀 시간이 없다.'
+        : '값을 붙이는 회로가 얇다. 일한 만큼 받는 데 늘 한 발 늦다.'));
+    out.push(sumItem(s2.join(' '),
+      '→ 당장 막아야 할 1순위 구멍과 돈이 붙는 네 갈래 순위, 이번 주에 할 한 가지는 2장에 표로 있다. 안 막으면 올해도 똑같이 털린다.'));
 
+    /* 3. 상극·인간관계 — 옆 사람이 힘을 빼는 방식까지 */
+    var s3 = [];
+    var P = C.PRESSURE[c.pressure], Bn = C.BURDEN[c.burden];
+    s3.push('너를 갉아먹는 사람은 두 부류다. ' + P[0] + ', 그리고 ' + Bn[0] + '.');
+    s3.push(PRESSURE_SP[c.pressure] + ' ' + BURDEN_SP[c.burden]);
+    s3.push('걸러내는 신호는 30분이다. 그 사람과 이야기하고 나서 "내가 왜 이렇게 피곤하지"가 나오면 그 사람이다. 나쁜 사람이라서가 아니라, 네 힘이 새는 방향으로 말하기 때문이다.');
+    s3.push('상사 쪽도 정해져 있다. ' + BOSS_SP[c.boss.level]);
+    out.push(sumItem(s3.join(' '),
+      '→ 누구를 자르고 누구를 옆에 둘지는 3장에 있다. 그 두 유형에게 그대로 쓸 문장 3개와, 끊지 않고 선 긋는 3단계는 5장에 있다.'));
+
+    /* 4. 소진·약한 곳 — 사주 + 수비학 두 각도로 같은 곳을 가리킨다 */
     var s4 = [];
-    var P = C.PRESSURE[c.pressure], B = C.BURDEN[c.burden];
-    s4.push('너를 갉아먹는 사람은 두 부류다. ' + P[0] + ', 그리고 ' + B[0] + '.');
-    s4.push(PRESSURE_SP[c.pressure] + ' ' + BURDEN_SP[c.burden]);
-    s4.push('알아채는 신호는 간단하다. 그 사람과 30분 이야기하고 나서 "내가 왜 이렇게 피곤하지"가 나오면 그 사람이다. 나쁜 사람이라서가 아니라, 네 힘이 새는 방향으로 말하기 때문이다.');
-    s4.push('상사는 ' + BOSS_SP[c.boss.level] + ' 무기는 사람을 오래 보는 눈이다. 그런데 지금 그 눈을 관계 유지에만 쓰고 값을 안 받는다.');
-    s4.push('→ 3장에서 그 두 유형에게 그대로 쓸 문장과, 끊지 않고 선 긋는 세 단계를 준다.');
-    out.push(s4.join(' '));
-
-    var s5 = [];
     var bs = BURN_SP[c.bt1] || BURN_SP['과부하형'];
-    s5.push('지치는 방식은 ' + c.bt1 + '이다. ' + bs.line);
-    s5.push('스위치가 켜지는 신호는 이렇다. ' + c.d1.switches[0].signals[0] + ' 같은 순간이다. 이런 신호가 한 주에 두 개 겹치면 그 주엔 큰 결정과 어려운 대화를 잡지 마라.');
-    s5.push('이 유형의 무기는 ' + bs.weapon);
-    s5.push(bs.lie);
-    s5.push('몸은 ' + ELEM_SP[(c.lacking[0] || c.minEl)].body + ' 쪽부터 온다.');
-    s5.push('→ 4장에서 스위치 세 개·신호 아홉 개·회복 루틴과, 오행·수비학으로 본 취약한 곳과 관리법을 같이 준다.');
-    out.push(s5.join(' '));
+    var careEl = c.lacking.length ? c.lacking[0] : c.minEl;
+    var careWeak = LIFE_PATH_CARE[c.lp] || LIFE_PATH_CARE['1'];
+    s4.push('지치는 방식은 ' + c.bt1 + '이다. ' + bs.line);
+    s4.push('몸과 멘탈이 무너질 때 제일 먼저 신호가 오는 곳도 정해져 있다. 몸이 먼저 무너지는 곳은 이쪽이다. ' + ELEM_SP[careEl].body + '.');
+    s4.push('생일 숫자 ' + c.lp + '도 같은 곳을 가리킨다. ' + careWeak.weak);
+    out.push(sumItem(s4.join(' '),
+      '→ 스위치 세 개와 신호 아홉 개, 5분·30분·주말 회복 루틴은 4장에 있다. 올해 조심할 시기와 오행·수비학 취약점 관리는 4장 "약한 곳"에 같이 적어 뒀다.'));
 
-    var s6 = [];
+    /* 5. 대운·삼재·분기점 — 지금이 버틸 때인지 칠 때인지 */
+    var s5 = [];
     var theme = C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'];
-    s6.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, ' + c.cur.kor + ' 흐름이다. 이 10년의 주제는 "' + theme[0] + '"다.');
+    s5.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, ' + c.cur.kor + ' 흐름이다. 이 10년의 주제는 "' + theme[0] + '"다.');
+    s5.push('이 10년에 잘 풀리는 일은 "' + theme[2] + '"이다. 비용도 같은 자리에서 나온다.');
     if (c.samshae.active) {
-      s6.push('삼재가 ' + c.samshae.active.phase + '(' + c.samshae.active.range[0] + '~' + c.samshae.active.range[2] + '년)에 걸려 있다. ' + C.SAMSHAE.phase[c.samshae.active.phase][1] + ' 지금 크게 벌이면 그 일을 3년 내내 수습한다.');
+      s5.push('삼재가 ' + c.samshae.active.phase + '(' + c.samshae.active.range[0] + '~' + c.samshae.active.range[2] + '년)에 걸려 있다. 지금은 버틸 때다. 여기서 크게 벌이면 그 일을 3년 내내 수습한다.');
     } else {
-      s6.push('삼재는 ' + (c.samshae.past ? c.samshae.past.end + '년에 끝났고, ' : '') + '다음이 ' + (c.samshae.next ? c.samshae.next.start + '년' : '한참 뒤') + '이다. 지금이 벌일 때라는 뜻이다. 다만 3년 뒤 삼재를 버텨 줄 일로 벌여야 한다.');
+      s5.push('삼재는 ' + (c.samshae.past ? c.samshae.past.end + '년에 끝났고, ' : '') +
+        '다음이 ' + (c.samshae.next ? c.samshae.next.start + '년' : '한참 뒤') + '이다. 지금이 벌일 때라는 뜻이다. 다만 3년 뒤 삼재를 버텨 줄 일로 벌여야 한다.');
     }
     if (c.peak) {
-      s6.push('힘이 제일 크게 돌아오는 구간은 ' + (c.peak.startAge === c.peak.endAge ? c.peak.startAge + '세' : c.peak.startAge + '~' + c.peak.endAge + '세') +
-        '. 그때 무엇을 손에 들고 서 있는지가 다음 10년을 정한다. 지금 아무것도 안 들고 있으면 그 구간도 그냥 지나간다.');
+      s5.push('힘이 제일 크게 돌아오는 구간은 ' +
+        (c.peak.startAge === c.peak.endAge ? c.peak.startAge + '세' : c.peak.startAge + '~' + c.peak.endAge + '세') +
+        '. 그때 무엇을 손에 들고 서 있는지가 다음 10년을 가른다.');
     }
-    s6.push('→ 6장에서 3년 달력과 삼재에 하면 안 되는 다섯 가지를 표로 준다.');
-    out.push(s6.join(' '));
+    out.push(sumItem(s5.join(' '),
+      '→ 지금이 버틸 때인지 칠 때인지, 삼재에 절대 하면 안 되는 다섯 가지와 2027~2030년 해마다 할 일은 6장에 표로 있다.'));
+
+    /* 6. 궁합·결제 직행 — 내 사주만으로는 반쪽이라는 사실로 닫는다 */
+    var s6 = [];
+    var mp = C.MONEY_PATH[c.money.primary] || C.MONEY_PATH['월급'];
+    s6.push('내 사주만 봐도 반쪽이다. 돈이 트이는 길은 ' + mp.name + ' 쪽이다.');
+    s6.push('그런데 이 사주는 사람을 통해 일이 들어오는 구조다. 같이 일하는 사람 한 명에 따라 같은 실력이 두 배가 되기도, 반이 되기도 한다.');
+    s6.push('연인·배우자도 마찬가지다. 좋은 사람인데 부딪히는 지점이 정해져 있고, 그건 내 글자만 봐서는 안 보인다.');
+    out.push(sumItem(s6.join(' '),
+      '→ 6장 전체와 PDF는 2단계(5,900원)에서 열리고, 두 사람 여덟 글자를 맞대는 2인 정밀 궁합은 3단계(9,900원)에서 열린다. 무료로 보는 건 여기까지다.'));
     return out;
   }
 
-  /* ── 보통맛 무료 요약: 장점 문장을 사이에 넣는다 ─────────── */
+  /* ── 보통맛 돈이 새는 방식(해요체) ─────────────────────── */
+  var WARM_LEAK_MONEY = {
+    '목': '일을 벌이는 데서 멈추니 계약서에 도장 찍기 전에 흔들려요. 시작은 많은데 입금은 적어요.',
+    '화': '성과를 말로 안 남기면 내 기록이 아니라 남의 기록에 남아요. 칭찬은 받는데 입금은 안 와요.',
+    '토': '말로 한 약속이 문서로 안 남아서 조건이 자꾸 바뀌어요. 정산일이 밀리면 한 달이 통째로 새요.',
+    '금': '거절과 마감이 늦어 일만 늘어요. 일은 세 배인데 받는 돈은 그대로예요.',
+    '수': '쉬는 법을 몰라 몸이 먼저 멈추고, 멈춘 동안 일정이 밀려 그달 수입이 끊겨요.'
+  };
+
+  /* ── 보통맛 무료 요약: 같은 여섯 가지, 따뜻한 말투 ─────────── */
   function warmSummary(calc) {
-    var base = E.freeSummary(calc);
     var c = ctxOf(calc);
-    var notes = [
-      '이 바탕의 강점은 ' + c.stem.strength + ' 환경이 바뀌어도 남는 힘이에요.',
-      '넘치는 ' + elName(c.overEl) + ' 기운은 이 사주의 무기예요. 방향만 정해 주면 사람을 끄는 힘이 돼요.',
-      '제일 센 힘 ' + PLAIN[c.topG] + '은 ' + WARM_WEAPON[c.topG] + ' 이 강점은 값으로 바꿀 수 있어요.',
-      '사람을 보는 눈이 좋아요. ' + C.ELEMENT_PERSON[c.dayEl][2] + ' 같은 사람을 곁에 두면 이 눈이 더 정확해져요.',
-      '이 유형의 장점은 ' + WARM_BURN[c.bt1] + ' 지칠 때도 이 힘은 남아 있어요.',
-      '이 10년의 강점은 "' + (C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'])[2] + '"' + josaIE((C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'])[2]) + '. 이 흐름을 타면 같은 노력이 두 배로 남아요.'
-    ];
-    return base.map(function (line, i) {
-      var note = notes[i] || '';
-      if (!note) return line;
-      var at = line.indexOf('→ ');
-      if (at < 0) return line + ' ' + note;
-      return line.slice(0, at).trim() + ' ' + note + ' ' + line.slice(at);
-    });
+    var stem = c.stem;
+    var el8 = c.el8, ten = c.ten;
+    var P = C.PRESSURE[c.pressure], B = C.BURDEN[c.burden];
+    var out = [];
+
+    /* 1. 정곡 + 무기 */
+    var s1 = [];
+    s1.push('중심 글자는 일주 "' + calc.pillars.day.kor + '"예요. ' + stem.image + ' 결이에요. ' + stem.why);
+    s1.push('하루에 한 번은 꼭 이런 장면이 나와요. ' + stem.scene);
+    s1.push('이 사주에서 제일 센 강점이자 무기는 이거예요. ' + stem.strength);
+    s1.push('배워서 되는 게 아니라 타고난 힘이에요.');
+    s1.push('그런데 이 무기를 제값 받는 자리에 안 쓰고, 사람 좋은 소리 하는 데 쓰고 있어요. 힘은 나가는데 값은 안 붙고, 고맙다는 말만 쌓여요.');
+    s1.push('대신 이 사주가 발목 잡히는 자리는 따로 있어요. ' + stem.weakness);
+    out.push(sumItem(s1.join(' '),
+      '→ 이 무기를 어디에 붙이면 값이 되는지, 이 무기가 사람을 자르는 지점은 1장에 장면으로 적어 뒀어요. 무기를 돈 되는 판으로 바꾸는 순서는 2장에 있어요.'));
+
+    /* 2. 돈 새는 구멍 */
+    var s2 = [];
+    var dryEl = c.minEl;
+    s2.push('돈은 버는 힘보다 새는 구멍에서 갈려요. 이 사주는 그 구멍이 여덟 글자에 이미 찍혀 있어요.');
+    if (c.lacking.length) {
+      var e0 = c.lacking[0];
+      dryEl = e0;
+      s2.push(elName(e0) + ' 기운이 하나도 없어요.' +
+        (c.lacking.length > 1 ? ' ' + c.lacking.slice(1).map(elName).join('·') + '도 0개예요.' : '') +
+        ' ' + C.ELEM_LACK[e0]);
+    } else if ((el8[c.overEl] || 0) >= 3) {
+      s2.push(elName(c.overEl) + ' 기운이 ' + el8[c.overEl] + '개로 제일 많아요. ' + C.ELEM_OVER[c.overEl]);
+      s2.push('대신 ' + elName(c.minEl) + ' 기운이 ' + (el8[c.minEl] || 0) + '개로 제일 적고, 돈은 그 모자란 쪽에서 새요.');
+    } else {
+      s2.push('다섯 기운이 고루 있어요. 이건 강점인데, 어느 하나도 세게 밀어 주지 않아서 값이 눈에 안 띄어요.');
+      s2.push('잘해도 값은 내가 말해야 붙어요. 말하지 않은 성과는 성과가 아니에요.');
+    }
+    s2.push('돈이 새는 방식도 그래요. ' + WARM_LEAK_MONEY[dryEl]);
+    s2.push(ten['재성'] === 0
+      ? '특히 돈·결과물이 0개예요. 재주는 있는데 청구서를 못 쓰는 사주예요.'
+      : (ten['재성'] >= 3 ? '돈·결과물이 ' + ten['재성'] + '개로 많아서, 쥔 게 많고 내 몫을 셀 시간이 없어요.'
+        : '값을 붙이는 회로가 얇아서, 일한 만큼 받는 데 늘 한 발 늦어요.'));
+    out.push(sumItem(s2.join(' '),
+      '→ 지금 새는 구멍 1순위와, 돈이 붙는 네 갈래(월급·전문직·장사·협업) 순위, 이번 주에 할 한 가지는 2장에 표로 있어요.'));
+
+    /* 3. 상극·인간관계 */
+    var s3 = [];
+    var BS = C.BOSS[c.boss.level];
+    s3.push('곁에서 힘을 빼가는 사람은 두 유형이에요. 하나는 ' + P[0] + ', 다른 하나는 ' + B[0] + '이에요.');
+    s3.push('첫째는 ' + P[1] + ' 둘째는 ' + B[1]);
+    s3.push('알아채는 신호는 간단해요. 그 사람과 30분 이야기하고 나서 "내가 왜 이렇게 피곤하지" 싶으면 그 사람이에요. 나쁜 사람이라서가 아니라, 내 힘이 새는 방향으로 말하기 때문이에요.');
+    s3.push('상사 쪽도 정해져 있어요. ' + BS[0] + '이에요. ' + BS[1]);
+    out.push(sumItem(s3.join(' '),
+      '→ 누구를 곁에 두고 누구를 멀리할지, 그 두 유형에게 그대로 쓰는 문장 3개는 3장에 있어요. 끊지 않고 선 긋는 말투 3단계는 5장에 있어요.'));
+
+    /* 4. 소진·약한 곳(사주 + 수비학) */
+    var s4 = [];
+    var careEl = c.lacking.length ? c.lacking[0] : c.minEl;
+    var overCare = (el8[careEl] || 0) >= 3;
+    s4.push('지치는 방식은 ' + c.bt1 + '이에요. ' + c.d1.mean + iraneun(c.d1.mean) + ' 뜻이에요.');
+    s4.push('몸과 멘탈이 무너질 때 제일 먼저 신호가 오는 곳도 정해져 있어요. ' + (overCare ? WARM_CARE[careEl].over : WARM_CARE[careEl].lack));
+    s4.push('생일 숫자 ' + c.lp + '(' + c.lpInfo[0] + ')도 같은 곳을 가리켜요. ' + String(WARM_LIFE[c.lp] || '').split('. ')[0] + '.');
+    out.push(sumItem(s4.join(' '),
+      '→ 스위치 세 개와 신호 아홉 개, 5분·30분·주말 회복 루틴은 4장에 있어요. 올해 조심할 시기와 오행·수비학 취약점 관리는 4장 "약한 곳"에 같이 적어 뒀어요.'));
+
+    /* 5. 대운·삼재·분기점 */
+    var s5 = [];
+    var theme = C.TEN_GOD_YEAR[findGroup(c.cur.stemTenGod)] || C.TEN_GOD_YEAR['비겁'];
+    s5.push('지금은 ' + c.cur.startAge + '~' + c.cur.endAge + '세, ' + c.cur.kor + ' 흐름이에요. 이 10년의 주제는 "' + theme[0] + '"' + josaIE(theme[0]) + '.');
+    s5.push('이 10년에 잘 풀리는 일은 "' + theme[2] + '"이고, 비용도 같은 자리에서 나와요.');
+    if (c.samshae.active) {
+      s5.push('삼재가 ' + c.samshae.active.phase + '(' + c.samshae.active.range[0] + '~' + c.samshae.active.range[2] + '년)에 걸려 있어요. ' + C.SAMSHAE.phase[c.samshae.active.phase][1]);
+      s5.push('지금은 크게 벌이는 때가 아니라 버티면서 쌓는 때예요.');
+    } else {
+      s5.push('삼재는 ' + (c.samshae.past ? c.samshae.past.end + '년에 끝났고, ' : '') +
+        '다음이 ' + (c.samshae.next ? c.samshae.next.start + '년' : '한참 뒤') + '이에요. 지금이 벌일 때라는 뜻이에요. 다만 지금 벌인 일이 3년 뒤 삼재를 버텨 줄 수 있어야 해요.');
+    }
+    if (c.peak) {
+      s5.push('힘이 제일 크게 돌아오는 구간은 ' +
+        (c.peak.startAge === c.peak.endAge ? c.peak.startAge + '세' : c.peak.startAge + '~' + c.peak.endAge + '세') +
+        '이고, 그때 무엇을 손에 들고 서 있는지가 다음 10년을 갈라요.');
+    }
+    out.push(sumItem(s5.join(' '),
+      '→ 지금이 버틸 때인지 치고 나갈 때인지, 삼재에 절대 하면 안 되는 다섯 가지와 2027~2030년 해마다 할 일은 6장에 표로 있어요.'));
+
+    /* 6. 궁합·결제 직행 */
+    var s6 = [];
+    var mp = C.MONEY_PATH[c.money.primary] || C.MONEY_PATH['월급'];
+    s6.push('내 사주만 보면 반쪽이에요. 돈이 트이는 길은 ' + mp.name + ' 쪽이에요.');
+    s6.push('그런데 이 사주는 사람을 통해 일이 들어오는 구조라서, 같이 일하는 사람 한 명에 따라 같은 실력이 두 배가 되기도, 반이 되기도 해요.');
+    s6.push('연인·배우자도 따로 봐야 해요. 좋은 사람인데 부딪히는 지점이 정해져 있고, 그건 내 사주만 봐서는 안 보여요.');
+    out.push(sumItem(s6.join(' '),
+      '→ 6장 전체와 PDF는 2단계(5,900원)에서 열리고, 두 사람 여덟 글자를 맞대는 2인 정밀 궁합은 3단계(9,900원)에서 열려요. 무료로 보는 건 여기까지예요.'));
+    return out;
   }
 
   /* ── 1~6장에 넣는 '당장 뜯어고칠 것' (약한 힘에 맞춰) ─────── */

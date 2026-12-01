@@ -295,6 +295,7 @@
     S.report = null;
     if (!$('#screenPreview').hidden) {
       $('#summaryList').innerHTML = S.summary.map(summaryItemHtml).join('');
+      renderSumBridge();
     }
     if (!$('#screenReport').hidden && $('#screenReport')) { openReport(); }
   }
@@ -582,9 +583,11 @@
     var box = $('#planSection');
     if (!box) return;
     var credit = creditsFor(S.calc);
-    var html = '<div class="sec-head"><h2>요금제 — 필요한 만큼만</h2><span class="hint">1건 기준 · 이 브라우저에 유지</span></div>' +
+    var html = '<div class="sec-head"><h2>' +
+        (S.tier === 0 && !S.freePass ? '무료는 여기까지 — 답은 1~6장에' : '요금제 — 필요한 만큼만') +
+        '</h2><span class="hint">1건 기준</span></div>' +
       free30MiniHtml() +
-      '<div class="free-strip"><b>무료</b> 여덟 글자 · 오행 분포 · 6가지 직설 요약 <span class="free-state">' +
+      '<div class="free-strip"><b>무료</b> 여덟 글자 · 오행 분포 · 6가지 요약 <span class="free-state">' +
         (S.tier === 0 && !S.freePass ? '지금 이용 중' : '포함') + '</span></div>' +
       '<div class="plans">';
     PLANS.forEach(function (p) {
@@ -626,8 +629,9 @@
       btn.textContent = '내 사주 6장 + 궁합 열기';
       if (note) note.innerHTML = '<b>선착순 무료 전체 체험</b>이 열려 있습니다. 이 브라우저에서는 사주 6장·2인 궁합·PDF까지 전부 무료입니다.';
     } else if (S.tier === 0) {
-      btn.textContent = '리포트 구성 보기 (잠긴 장 확인)';
-      if (note) note.innerHTML = '무료로는 여덟 글자·오행·6가지 요약까지입니다. 리포트를 열면 잠긴 장이 <b>맛보기</b>와 함께 보입니다. 리포트는 <b>이 사주 1건</b> 기준입니다.';
+      btn.textContent = '잠긴 장 맛보기부터 보기';
+      if (note) note.innerHTML = '무료는 여기까지예요. 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있습니다. ' +
+        '<b>2단계(5,900원)</b>에서 6장 전체와 PDF가, <b>3단계(9,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.';
     } else if (S.tier >= 2) {
       btn.textContent = '내 리포트 + 궁합 열기';
       if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(9,900원)에서 열립니다.';
@@ -642,6 +646,24 @@
   }
 
   /* ── 무료 요약 화면 ───────────────────────────────────── */
+  /* 요약 바로 아래 다리 — "여기까지가 무료"를 한 번 더 못 박고 결제로 넘긴다 */
+  function renderSumBridge() {
+    var box = $('#sumBridge');
+    if (!box) return;
+    if (S.freePass) {
+      box.innerHTML = '<b>선착순 무료 체험 중</b>이라 지금은 1~6장 전체와 2인 궁합, PDF까지 열려 있어요. ' +
+        '아래 <b>리포트 열기</b>를 누르면 바로 나옵니다.';
+      return;
+    }
+    if (S.tier > 0) {
+      box.innerHTML = '<b>' + TIERS[S.tier].label + '</b>가 열려 있어요. 아래 <b>리포트 열기</b>로 이 사주의 답을 바로 보세요.';
+      return;
+    }
+    box.innerHTML = '<b>위 6가지는 어디가 문제인지까지만 짚었어요.</b> ' +
+      '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
+      '<br><b>2단계(5,900원)</b>를 열면 6장 전체와 PDF가 한 번에 나오고, ' +
+      '<b>3단계(9,900원)</b>는 여기에 두 사람 궁합까지 붙습니다.';
+  }
   function summaryItemHtml(s) {
     var hookAt = s.indexOf('→ ');
     var body = hookAt >= 0 ? s.slice(0, hookAt).trim() : s;
@@ -657,6 +679,7 @@
   function renderPreview(calc, summary) {
     renderPerson(calc);
     $('#summaryList').innerHTML = summary.map(summaryItemHtml).join('');
+    renderSumBridge();
     renderToneBar();
     renderPlans();
     updateCta();
