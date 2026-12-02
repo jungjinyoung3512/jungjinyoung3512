@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>천기누설 사주명리학 · 오늘 내 사주와 월요일 운세 (강연 참여)</title>
+<meta name="description" content="생년월일만 고르면 내 사주 여덟 글자와 이번 주 월~토 운세 6줄이 바로 나옵니다. 원하면 매주 월요일 아침 메일로 받아 볼 수 있어요. 스마일브라더 · 강연 크리에이터 정진영." />
+<meta name="theme-color" content="#0a0814" />
+<meta name="robots" content="noindex, nofollow" />
+<style>
+:root{
+  --ink:#f4f0fb; --sub:#bcb2d6; --muted:#8d82a8;
+  --gold:#e6c27a; --gold-l:#f8e6bd; --gold-d:#c99a45;
+  --purple:#9d84f5; --violet:#6f55c9;
+  --bg:#0a0814; --card:rgba(28,21,54,.80); --card2:rgba(20,15,40,.92);
+  --line:rgba(230,194,122,.28); --line2:rgba(255,255,255,.10);
+  --ok:#7ddcae; --warn:#f0b36a; --bad:#ff8f8f;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:18px; line-height:1.72; -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(circle at 12% 4%, rgba(92,62,184,.34) 0%, transparent 46%),
+    radial-gradient(circle at 88% 22%, rgba(168,118,224,.18) 0%, transparent 50%),
+    radial-gradient(circle at 50% 98%, rgba(230,194,122,.13) 0%, transparent 55%);
+  background-attachment:fixed; overflow-x:hidden;
+}
+.wrap{max-width:600px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+@media(min-width:1000px){ .wrap{max-width:720px;padding:32px 24px 72px} }
+
+/* ── 머리 ─────────────────────────────── */
+.brand{font-size:15px;color:var(--gold);letter-spacing:.06em;font-weight:700}
+.brand span{color:var(--sub);font-weight:500;letter-spacing:0}
+h1{font-size:29px;line-height:1.32;margin:10px 0 8px;letter-spacing:-.02em}
+h1 b{color:var(--gold-l)}
+.lead{font-size:18px;color:var(--sub);margin:0 0 4px}
+.lead b{color:var(--ink)}
+
+/* ── 카드 ─────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);padding:20px 18px;margin:18px 0;
+  box-shadow:0 10px 34px rgba(0,0,0,.32)}
+.card.gold{border-color:var(--line)}
+.card h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.card h2 small{font-size:15px;color:var(--muted);font-weight:500;margin-left:6px}
+
+/* ── 입력 ─────────────────────────────── */
+.field{margin:16px 0 0}
+.field > label{display:block;font-size:17px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.field .hint{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
+input[type=text],input[type=email],select{
+  width:100%;min-height:58px;padding:0 14px;font-size:20px;font-family:inherit;
+  color:var(--ink);background:var(--card2);border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;appearance:none;-webkit-appearance:none;display:block;
+}
+input[type=text]:focus,input[type=email]:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(230,194,122,.18)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 26px,calc(100% - 14px) 26px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
+.seg{display:flex;gap:8px;margin-bottom:10px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.18);background:var(--card2);font-size:17px;font-weight:700;color:var(--sub)}
+.seg input:checked + span{background:linear-gradient(180deg,var(--gold-l),var(--gold));border-color:var(--gold-l);color:#241a06;font-weight:800;box-shadow:0 4px 14px rgba(230,194,122,.25)}
+.ymd{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
+.ymd select{font-size:19px;padding:0 8px}
+
+/* ── 동의 ─────────────────────────────── */
+.consent{margin:22px 0 0;padding:16px;border-radius:16px;background:rgba(157,132,245,.10);border:1px solid rgba(157,132,245,.32)}
+.consent label{display:flex;gap:12px;align-items:flex-start;font-size:17.5px;font-weight:700;line-height:1.6;cursor:pointer}
+.consent input[type=checkbox]{flex:0 0 auto;width:28px;height:28px;margin:2px 0 0;accent-color:#e6c27a;border-radius:8px}
+.consent .why{font-size:15.5px;color:var(--sub);font-weight:500;margin:10px 0 0;line-height:1.65}
+.consent .why b{color:var(--gold-l)}
+
+details.notice{margin:14px 0 0;border-top:1px solid var(--line2);padding-top:12px}
+details.notice summary{font-size:16px;color:var(--sub);font-weight:700;cursor:pointer;list-style:none}
+details.notice summary::-webkit-details-marker{display:none}
+details.notice summary::before{content:"＋ ";color:var(--gold)}
+details.notice[open] summary::before{content:"－ "}
+details.notice .body{font-size:15.5px;color:var(--sub);line-height:1.75;margin-top:10px}
+details.notice .body ul{margin:8px 0 0;padding-left:20px}
+details.notice .body li{margin:6px 0}
+
+/* ── 버튼 ─────────────────────────────── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;
+  font-size:21px;font-weight:800;font-family:inherit;color:#1a1206;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold-l),var(--gold));border:0;border-radius:16px;
+  box-shadow:0 8px 22px rgba(230,194,122,.28);text-decoration:none;padding:0 16px}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.6}
+.btn-ghost{background:transparent;color:var(--gold-l);border:1.5px solid var(--line);box-shadow:none;font-size:18px;min-height:58px}
+.btn-quiet{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line2);box-shadow:none;font-size:17px;min-height:52px}
+.actions{margin:22px 0 0}
+.err{margin:14px 0 0;font-size:16px;color:var(--bad);font-weight:700;min-height:0}
+.hidden{display:none !important}
+
+/* ── 결과 ─────────────────────────────── */
+#result{margin-top:12px;scroll-margin-top:12px}
+.res-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.res-name{font-size:24px;font-weight:800;color:var(--gold-l)}
+.res-meta{font-size:15.5px;color:var(--muted)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.pillar{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:12px 6px;text-align:center}
+.pillar .k{font-size:14px;color:var(--muted);font-weight:700}
+.pillar .v{font-size:26px;font-weight:800;color:var(--gold-l);letter-spacing:.06em;line-height:1.3}
+.pillar .e{font-size:14px;color:var(--sub)}
+.tip{font-size:15.5px;color:var(--muted);margin:10px 0 0;line-height:1.65}
+.elems{margin:14px 0 0;display:grid;gap:8px}
+.el-row{display:grid;grid-template-columns:40px 1fr 34px;align-items:center;gap:10px;font-size:16px}
+.el-row .n{color:var(--sub);font-weight:700}
+.el-row .c{color:var(--muted);text-align:right;font-size:15px}
+.bar{height:12px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--gold-d))}
+.bar.zero i{background:rgba(255,255,255,.20)}
+.strength{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:rgba(230,194,122,.09);border:1px solid var(--line);font-size:16.5px;line-height:1.7}
+.strength b{color:var(--gold-l)}
+
+/* 이번 주 6줄 */
+.week{margin:20px 0 0}
+.week h3{font-size:19px;margin:0 0 2px}
+.week .sub{font-size:15px;color:var(--muted);margin:0 0 12px}
+.week-sum{font-size:17px;color:var(--gold-l);background:rgba(157,132,245,.12);border:1px solid rgba(157,132,245,.3);
+  border-radius:14px;padding:12px 14px;margin:0 0 12px;line-height:1.65}
+.day{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--line2)}
+.day:first-of-type{border-top:0}
+.day .d{font-size:16px;font-weight:800;color:var(--gold)}
+.day .d small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.day .t{font-size:16.5px;line-height:1.65}
+.day.need .t,.day.harmony .t,.day.rest .t{color:var(--ink)}
+.day.clash .t,.day.sharp .t,.day.friction .t{color:#f0e0e8}
+
+/* 저장 상태 */
+.saved{margin:18px 0 0;padding:16px;border-radius:16px;font-size:16.5px;line-height:1.7}
+.saved.on{background:rgba(125,220,174,.12);border:1px solid rgba(125,220,174,.4);color:#c9f4e0}
+.saved.off{background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--sub)}
+.saved.bad{background:rgba(255,143,143,.10);border:1px solid rgba(255,143,143,.4);color:#ffd5d5}
+.saved b{color:#fff}
+
+/* 푸터 */
+footer{margin:34px 0 0;padding:18px 0 0;border-top:1px solid var(--line2);font-size:14px;color:var(--muted);line-height:1.8}
+footer b{color:var(--sub)}
+footer a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">천기누설 사주명리학 <span>· 스마일브라더</span></div>
+  <h1>오늘 내 사주 <b>여덟 글자</b><br />그리고 월요일 운세</h1>
+  <p class="lead">생년월일만 고르면 <b>바로</b> 나와요. 30초면 끝나요.</p>
+
+  <form id="form" class="card gold" autocomplete="off" novalidate>
+    <h2>내 정보<small>이름과 생년월일만 있으면 바로 나와요</small></h2>
+
+    <div class="field">
+      <label for="name">이름 또는 닉네임</label>
+      <input type="text" id="name" name="name" placeholder="예: 진영" maxlength="20" inputmode="text" />
+    </div>
+
+    <div class="field">
+      <label>생년월일 <span class="hint">양력·음력 확인해 주세요</span></label>
+      <div class="seg cal" role="radiogroup" aria-label="양력·음력 선택">
+        <label><input type="radio" name="cal" value="solar" checked /><span>양력</span></label>
+        <label><input type="radio" name="cal" value="lunar" /><span>음력</span></label>
+        <label><input type="radio" name="cal" value="lunarLeap" /><span>음력 윤달</span></label>
+      </div>
+      <div class="ymd">
+        <select id="by" aria-label="태어난 해"><option value="">해</option></select>
+        <select id="bm" aria-label="태어난 달"><option value="">달</option></select>
+        <select id="bd" aria-label="태어난 날"><option value="">일</option></select>
+      </div>
+      <div class="tip" id="birthHelp"></div>
+    </div>
+
+    <div class="field">
+      <label for="email">이메일 <span class="hint">운세 메일 받을 주소 (선택)</span></label>
+      <input type="email" id="email" name="email" placeholder="예: hong@naver.com" inputmode="email"
+             autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="80" />
+    </div>
+
+    <div class="consent">
+      <label for="agree">
+        <input type="checkbox" id="agree" name="agree" />
+        <span>매주 월요일 아침, 내 사주로 만든 <b>월~토 운세 6줄</b>을 메일로 받겠습니다. <span style="color:var(--sub);font-weight:500">(선택)</span></span>
+      </label>
+      <p class="why">체크하지 않아도 사주는 그대로 볼 수 있어요. 체크하시면 <b>그만 받으실 때까지 매주 월요일</b> 보내 드리고, 받다가 싫으면 메일 아래 <b>수신거부</b> 한 번이면 끝나요.</p>
+
+      <details class="notice">
+        <summary>개인정보 수집·이용 안내 (꼭 읽어 주세요)</summary>
+        <div class="body">
+          <ul>
+            <li><b>받는 사람</b> 스마일브라더 (대표 정진영)</li>
+            <li><b>목적</b> 강연 후속 주간 운세(월~토) 메일 발송</li>
+            <li><b>항목</b> 이름(또는 닉네임)·생년월일(양력/음력)·이메일·동의 시각</li>
+            <li><b>보유기간</b> 동의를 철회하실 때까지 (수신거부 전까지 매주 월요일 발송, 철회하면 즉시 파기)</li>
+            <li><b>거부 권리</b> 동의는 선택이에요. 거부해도 사주 보기와 서비스 이용에 아무 불이익이 없어요.</li>
+            <li><b>파기 방법</b> 수신거부를 누르면 다음 발송부터 빠지고, 요청하면 기록을 지웁니다.</li>
+            <li><b>문의</b> smile_brother@naver.com</li>
+          </ul>
+          <p style="margin:10px 0 0">생년월일과 이메일은 <b>암호화해서</b> 보관하며, 사주 계산은 휴대폰 안에서만 하고 계산 결과는 서버로 보내지 않아요. 운세 내용은 재미로 보는 참고용이고, 의료·투자·법률 판단의 근거가 아니에요.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn" id="submitBtn">내 사주 보기 →</button>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div class="card hidden" id="result">
+    <div class="res-head">
+      <div class="res-name" id="resName"></div>
+      <div class="res-meta" id="resMeta"></div>
+    </div>
+    <div class="pillars" id="pillars"></div>
+    <div class="tip" id="birthTip"></div>
+    <div class="elems" id="elems"></div>
+    <div class="strength" id="strength"></div>
+
+    <div class="week">
+      <h3>월요일부터 토요일까지, 6줄</h3>
+      <p class="sub" id="weekSub">매주 월요일 아침에 이렇게 6줄을 보내 드려요.</p>
+      <p class="week-sum" id="weekSum"></p>
+      <div id="days"></div>
+    </div>
+
+    <div class="saved off" id="savedBox">—</div>
+
+    <div class="actions">
+      <a class="btn" id="appLink" href="./index.html">사주 6장 자세히 보기 →</a>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-quiet" id="shareBtn">친구에게 이 테스트 보내기</button>
+    </div>
+  </div>
+
+  <footer>
+    <b>스마일브라더</b> · 대표 정진영 · 사업자등록번호 661-48-00393 · 통신판매업신고번호 제2026-서울중랑-0639호<br />
+    서울특별시 중랑구 동일로129길 35, 2층 215-212호 · 고객문의 smile_brother@naver.com<br />
+    이 서비스는 사주명리학을 재미로 풀어 드리는 참고용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아닙니다.
+  </footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="saju-engine.js?v=20261201r"></script>
+<script src="saju-daily.js?v=20261202a"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var LU = window.SajuLunar, SD = window.SajuDaily;
+  var THIS_YEAR = new Date().getFullYear();
+
+  /* ── 여기서만 쓰는 공개키(암호화 전용). 개인키는 이 페이지에 없다. ── */
+  var PUB_B64 = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzIsroQkLQ6Z7KIxXAkkQ0+mfswHkBI1JXNBb/+hpMa4U+1tOrNB1tLT8ys4/CsJE7xX4wNSQ0467AHtk5Cydh7GfJWGCxnTtf7ZAzuiGWEHDYViDr8o0CWXhWsd/ll5uMn+utjBhTyPpU33xLR7gCjTiXeUIEru0PcOQhyW8SDfdqMYN46bXVp3tT0IthwQZQ64WPjDT6HC76wUhOpowWsaYiV94k1YzZWu7xT9ThMYRQ9jmuhNrE8TFk+8g/gyxzXHUd6NXq+pjLmWZ36iMA0XboT3Y8KKKtyyd405BOsD8/3Wzoq61vcrujwA7T3Vo6EwayfAcY/vUaLZae38x2QIDAQAB';
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA',
+    authDomain: 'jy-run-100m.firebaseapp.com',
+    databaseURL: 'https://jy-run-100m-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'jy-run-100m',
+    storageBucket: 'jy-run-100m.firebasestorage.app',
+    messagingSenderId: '977342156141',
+    appId: '1:977342156141:web:f9842fcc67a819ce621e64'
+  };
+  var FB_SIGNUP = 'rooms/saju_weekly/signups';
+  var FB_UNSUB = 'rooms/saju_weekly/unsub';
+  var FB_RESUB = 'rooms/saju_weekly/resub';
+  var SHARE_URL = 'https://jungjinyoung3512.github.io/jungjinyoung3512/saju/join.html';
+
+  var st = { cal: 'solar', y: '', m: '', d: '', last: null };
+
+  /* ── 생년월일 칸 ─────────────────────────── */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+  function maxDay() {
+    var y = +st.y, m = +st.m;
+    if (!y || !m) return 31;
+    if (st.cal === 'solar') return new Date(Date.UTC(y, m, 0)).getUTCDate();
+    if (st.cal === 'lunarLeap' && !LU.hasLeap(y, m)) return LU.lunarDim(y, m, false);
+    return LU.lunarDim(y, m, st.cal === 'lunarLeap');
+  }
+  function fillDays() {
+    var sel = $('#bd'), max = maxDay(), keep = +sel.value || 0, out = '<option value="">일</option>';
+    for (var d = 1; d <= max; d++) out += '<option value="' + d + '"' + (d === keep ? ' selected' : '') + '>' + d + '</option>';
+    sel.innerHTML = out;
+    if (keep > max) sel.value = '';
+    st.d = sel.value;
+  }
+  function mountBirth() {
+    var ys = '<option value="">해</option>';
+    for (var y = THIS_YEAR; y >= 1920; y--) ys += '<option value="' + y + '">' + y + '</option>';
+    var ms = '<option value="">달</option>';
+    for (var m = 1; m <= 12; m++) ms += '<option value="' + m + '">' + m + '</option>';
+    $('#by').innerHTML = ys;
+    $('#bm').innerHTML = ms;
+    fillDays();
+    $('#by').addEventListener('change', function () { st.y = this.value; st.d = ''; fillDays(); help(); });
+    $('#bm').addEventListener('change', function () { st.m = this.value; st.d = ''; fillDays(); help(); });
+    $('#bd').addEventListener('change', function () { st.d = this.value; help(); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=cal]'), function (r) {
+      r.addEventListener('change', function () {
+        st.cal = this.value;
+        help();
+        fillDays();
+      });
+    });
+  }
+  function help() {
+    var el = $('#birthHelp');
+    el.textContent = '';
+    if (st.cal === 'solar' || !st.y || !st.m) { if (st.cal !== 'solar') el.textContent = '음력은 받은 달력 그대로 넣어 주세요.'; return; }
+    if (st.cal === 'lunarLeap' && !LU.hasLeap(+st.y, +st.m)) {
+      el.textContent = st.y + '년 음력 ' + st.m + '월에는 윤달이 없어요. 윤달이 아닌 달을 고르셨는지 확인해 주세요.';
+      el.style.color = 'var(--warn)';
+    } else { el.textContent = st.y + '년 음력 ' + st.m + '월은 윤달이 ' + (LU.hasLeap(+st.y, +st.m) ? '있어요.' : '없어요.'); el.style.color = 'var(--muted)'; }
+  }
+
+  /* ── 암호화 (AES-GCM + 공개키) ──────────────── */
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function seal(obj) {
+    var subtle = (window.crypto && window.crypto.subtle) || null;
+    if (!subtle) return Promise.reject(new Error('이 브라우저에서는 암호화를 쓸 수 없어요'));
+    var pub = subtle.importKey('spki', b64ToBytes(PUB_B64), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+    var aes = subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+    return Promise.all([pub, aes]).then(function (k) {
+      var iv = window.crypto.getRandomValues(new Uint8Array(12));
+      var data = new TextEncoder().encode(JSON.stringify(obj));
+      return Promise.all([
+        subtle.exportKey('raw', k[1]),
+        subtle.encrypt({ name: 'AES-GCM', iv: iv }, k[1], data)
+      ]).then(function (r) {
+        return subtle.encrypt({ name: 'RSA-OAEP' }, k[0], r[0]).then(function (wk) {
+          return { v: 1, k: bytesToB64(wk), iv: bytesToB64(iv), c: bytesToB64(r[1]) };
+        });
+      });
+    });
+  }
+  function sha256hex(s) {
+    var subtle = (window.crypto && window.crypto.subtle) || null;
+    if (!subtle) return Promise.resolve('');
+    return subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  /* ── Firebase ─────────────────────────────── */
+  var db = null;
+  function initFB() {
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) return null;
+    if (db) return db;
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      db = firebase.database();
+    } catch (e) { db = null; }
+    return db;
+  }
+  function saveSignup(payload) {
+    var d = initFB();
+    if (!d) return Promise.reject(new Error('연결 실패'));
+    return seal(payload).then(function (sealed) {
+      sealed.ts = firebase.database.ServerValue.TIMESTAMP;
+      var key = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      return new Promise(function (resolve, reject) {
+        var timer = setTimeout(function () { reject(new Error('응답이 없어요')); }, 12000);
+        d.ref(FB_SIGNUP + '/' + key).set(sealed).then(function () { clearTimeout(timer); resolve(key); },
+          function (err) { clearTimeout(timer); reject(err || new Error('저장 실패')); });
+      });
+    }).then(function (key) {
+      // 다시 신청하면 '수신거부' 표시를 지운다(새 동의). 이메일 자체는 여기에 남기지 않고 해시만 쓴다.
+      return sha256hex((payload.e || '').trim().toLowerCase()).then(function (h) {
+        if (!h) return key;
+        var d2 = initFB();
+        if (!d2) return key;
+        return d2.ref(FB_RESUB + '/' + h).set({ ts: firebase.database.ServerValue.TIMESTAMP }).then(function () { return key; },
+          function () { return key; });
+      });
+    });
+  }
+
+  /* ── 결과 그리기 ──────────────────────────── */
+  function bar(count, max) {
+    var pct = max > 0 ? Math.round(count / max * 100) : 0;
+    return '<div class="bar' + (count === 0 ? ' zero' : '') + '"><i style="width:' + Math.max(count === 0 ? 4 : 8, pct) + '%"></i></div>';
+  }
+  function render(calc, ctx) {
+    var P = calc.pillars;
+    $('#resName').textContent = (ctx.name || '이름 없음') + '님';
+    $('#resMeta').textContent = ctx.solarLine;
+    var keys = [['year', '태어난 해'], ['month', '태어난 달'], ['day', '태어난 날']];
+    $('#pillars').innerHTML = keys.map(function (k) {
+      var p = P[k[0]];
+      return '<div class="pillar"><div class="k">' + k[1] + '</div><div class="v">' + (p ? p.kor : '—') + '</div>' +
+        '<div class="e">' + (p ? p.stemEl + '·' + p.branchEl : '') + '</div></div>';
+    }).join('');
+    $('#birthTip').textContent = '태어난 시간까지 넣으면 두 글자가 더 나와요. 지금은 여섯 글자로 봤어요.';
+
+    var cnt = calc.elements8, max = 0;
+    ['목', '화', '토', '금', '수'].forEach(function (e) { if (cnt[e] > max) max = cnt[e]; });
+    $('#elems').innerHTML = ['목', '화', '토', '금', '수'].map(function (e) {
+      return '<div class="el-row"><span class="n">' + e + '</span>' + bar(cnt[e], max) + '<span class="c">' + cnt[e] + '</span></div>';
+    }).join('');
+
+    var s = calc.strength;
+    var need = SD.needOf(calc.elements8);
+    $('#strength').innerHTML = '내 힘은 <b>' + s.inBi + '%</b> (' + s.label + '). 여덟 글자에서 <b>' +
+      need[0] + '</b>·<b>' + need[1] + '</b> 기운이 가장 적어서, 그 기운이 들어오는 날을 좋은 날로 봐요.';
+
+    // 이번 주 미리보기 — 메일 생성기와 같은 파일(saju-daily.js)로 만든다
+    var profile = {
+      seed: (ctx.name || '') + '|' + ctx.birthISO,
+      meEl: calc.engine.dayStemEl,
+      dayBranch: P.day.branch,
+      need: need
+    };
+    var dates = SD.weekDates();
+    var rows = SD.weekLines(profile, dates);
+    var sum = SD.summary(rows, ctx.name);
+    $('#weekSub').textContent = (ctx.agreed ? '등록하셨어요. 첫 메일은 다가오는 월요일 아침에 이렇게 갑니다.' : '체크하시면 이렇게 매주 월요일 아침에 보내 드려요.');
+    $('#weekSum').textContent = sum.text;
+    $('#days').innerHTML = rows.map(function (r) {
+      return '<div class="day ' + r.tone + '"><div class="d">' + r.dow + '요일<small>' + r.md + '</small></div>' +
+        '<div class="t">' + r.line + '</div></div>';
+    }).join('');
+  }
+
+  /* ── 제출 ─────────────────────────────────── */
+  var busy = false;
+  function setErr(msg, ok) { var e = $('#err'); e.textContent = msg || ''; e.style.color = ok ? 'var(--ok)' : 'var(--bad)'; }
+  function onType() {
+    // 생년월일을 넣는 순간 이메일 칸 라벨을 살짝 강조 (체크 유도 아님 — 그냥 존재를 알린다)
+  }
+  function submit(ev) {
+    if (ev) ev.preventDefault();
+    if (busy) return;
+    setErr('');
+    var name = ($('#name').value || '').trim();
+    var email = ($('#email').value || '').trim();
+    var agree = $('#agree').checked;
+
+    if (!st.y || !st.m || !st.d) { setErr('생년월일을 골라 주세요. (해·달·날)'); return; }
+    if (!name) { setErr('이름이나 닉네임을 넣어 주세요.'); $('#name').focus(); return; }
+    if (agree && !email) { setErr('메일로 받으려면 이메일 주소를 넣어 주세요. 받지 않으려면 체크를 풀면 돼요.'); $('#email').focus(); return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)) { setErr('이메일 주소를 다시 확인해 주세요.'); $('#email').focus(); return; }
+    if (st.cal === 'lunarLeap' && !LU.hasLeap(+st.y, +st.m)) { setErr(st.y + '년 음력 ' + st.m + '월에는 윤달이 없어요. 달을 다시 골라 주세요.'); return; }
+
+    var y = +st.y, m = +st.m, d = +st.d;
+    var solar = { y: y, m: m, d: d }, lunarTxt = '';
+    if (st.cal !== 'solar') {
+      var conv = LU.lunarToSolar(y, m, d, st.cal === 'lunarLeap');
+      if (!conv) { setErr('그 날짜를 달력에서 찾지 못했어요. 양력으로 다시 넣어 주세요.'); return; }
+      solar = conv;
+      lunarTxt = ' (음력 ' + y + '.' + pad2(m) + '.' + pad2(d) + (st.cal === 'lunarLeap' ? ' 윤달' : '') + ')';
+    }
+    if (new Date(solar.y + '-' + pad2(solar.m) + '-' + pad2(solar.d)) > new Date()) { setErr('생년월일이 오늘보다 뒤예요.'); return; }
+
+    var calc;
+    try {
+      calc = window.SajuEngine.compute({
+        name: name, y: solar.y, m: solar.m, d: solar.d, h: -1, minute: 0,
+        gender: 'male',   // 성별은 대운 방향에만 쓰인다. 이 화면과 메일은 대운을 쓰지 않는다.
+        timeKnown: false
+      });
+    } catch (err) {
+      setErr('계산에 실패했어요: ' + (err && err.message ? err.message : '다시 시도해 주세요'));
+      return;
+    }
+
+    var ctx = {
+      name: name,
+      birthISO: iso(solar.y, solar.m, solar.d),
+      solarLine: '양력 ' + solar.y + '.' + pad2(solar.m) + '.' + pad2(solar.d) + lunarTxt,
+      agreed: agree
+    };
+    st.last = { ctx: ctx, email: email, agree: agree };
+
+    render(calc, ctx);
+    var box = $('#result');
+    box.classList.remove('hidden');
+    $('#submitBtn').textContent = '다시 보기';
+    setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+
+    // ── 저장: 동의한 경우에만, 암호화해서 ──
+    if (!agree) {
+      saved('off', '<b>메일 주소는 저장하지 않았어요.</b> 체크하지 않으면 아무것도 저장되지 않아요. 이번 주 운세는 위에서 눈으로만 보세요.');
+      return;
+    }
+    busy = true;
+    $('#submitBtn').disabled = true;
+    saved('off', '등록하는 중…');
+    saveSignup({
+      n: name, b: ctx.birthISO, c: st.cal, ob: st.cal === 'solar' ? '' : (y + '-' + pad2(m) + '-' + pad2(d)),
+      e: email, ct: new Date().toISOString(), p: 'join-v1'
+    }).then(function () {
+      busy = false; $('#submitBtn').disabled = false;
+      saved('on', '<b>등록됐어요.</b> ' + esc(email) + ' 으로 <b>월요일 아침</b>에 첫 운세를 보내 드리고, 그만 받으실 때까지 매주 월요일 계속 보내 드려요. ' +
+        '메일이 안 보이면 스팸함도 한 번 봐 주세요. 받기 싫어지면 메일 아래 <b>수신거부</b>를 누르면 돼요.');
+    }, function (err) {
+      busy = false; $('#submitBtn').disabled = false;
+      var why = (err && err.message) ? err.message : '연결 실패';
+      saved('bad', '<b>자동 등록이 안 됐어요</b> (' + esc(why) + '). 화면은 그대로 볼 수 있어요. ' +
+        '잠시 뒤 <b>다시 보기</b>를 한 번 더 눌러 주세요. 계속 안 되면 smile_brother@naver.com 으로 연락 주세요.');
+    });
+  }
+  function saved(kind, html) {
+    var b = $('#savedBox');
+    b.className = 'saved ' + kind;
+    b.innerHTML = html;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ── 공유 ─────────────────────────────────── */
+  function share() {
+    var text = '내 사주 소름 돋게 잘 맞네… 너도 한번 봐봐! (강연에서 받은 무료 사주 테스트)';
+    if (navigator.share) {
+      navigator.share({ title: '천기누설 사주명리학', text: text, url: SHARE_URL }).catch(function () { copy(); });
+    } else { copy(); }
+  }
+  function copy() {
+    var val = SHARE_URL;
+    var done = function () { toast('링크가 복사됐어요! 카톡에 붙여넣기 하세요'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(done, fallback);
+    else fallback();
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = val; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('주소: ' + val); }
+      document.body.removeChild(t);
+    }
+  }
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c1536;color:#f8e6bd;' +
+      'padding:14px 18px;border-radius:14px;font-size:16px;z-index:99;border:1px solid rgba(230,194,122,.4);max-width:90%;text-align:center';
+    document.body.appendChild(d);
+    setTimeout(function () { d.style.opacity = '0'; d.style.transition = 'opacity .4s'; }, 2200);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2800);
+  }
+
+  mountBirth();
+  $('#form').addEventListener('submit', submit);
+  $('#shareBtn').addEventListener('click', share);
+})();
+</script>
+</body>
+</html>

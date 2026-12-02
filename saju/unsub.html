@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>천기누설 사주명리학 · 운세 메일 수신거부</title>
+<meta name="theme-color" content="#0a0814" />
+<meta name="robots" content="noindex, nofollow" />
+<style>
+:root{--ink:#f4f0fb;--sub:#bcb2d6;--muted:#8d82a8;--gold:#e6c27a;--gold-l:#f8e6bd;
+  --bg:#0a0814;--card:rgba(28,21,54,.82);--line:rgba(230,194,122,.28);--line2:rgba(255,255,255,.10);
+  --ok:#7ddcae;--bad:#ff8f8f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 20% 0%,rgba(92,62,184,.32) 0%,transparent 46%),radial-gradient(circle at 80% 90%,rgba(230,194,122,.12) 0%,transparent 55%);
+  background-attachment:fixed}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom))}
+.brand{font-size:15px;color:var(--gold);font-weight:700;letter-spacing:.05em}
+h1{font-size:26px;line-height:1.35;margin:10px 0 14px}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:22px 18px;margin:16px 0;box-shadow:0 10px 34px rgba(0,0,0,.32)}
+.card.gold{border-color:var(--line)}
+p{margin:0 0 12px}
+.big{font-size:21px;font-weight:800;color:var(--gold-l);margin:0 0 10px}
+.muted{color:var(--sub);font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;font-size:19px;font-weight:800;
+  color:#1a1206;background:linear-gradient(180deg,var(--gold-l),var(--gold));border:0;border-radius:16px;text-decoration:none;
+  box-shadow:0 8px 22px rgba(230,194,122,.26);margin-top:8px}
+.btn.ghost{background:transparent;color:var(--gold-l);border:1.5px solid var(--line);box-shadow:none;font-size:17px;min-height:54px}
+.ok{color:var(--ok);font-weight:800}
+.bad{color:var(--bad);font-weight:800}
+footer{margin:30px 0 0;padding-top:16px;border-top:1px solid var(--line2);font-size:13.5px;color:var(--muted);line-height:1.8}
+footer b{color:var(--sub)}
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">천기누설 사주명리학 · 스마일브라더</div>
+  <h1>운세 메일 수신거부</h1>
+
+  <div class="card gold" id="box">
+    <p class="big" id="title">확인하는 중…</p>
+    <p class="muted" id="msg"></p>
+  </div>
+
+  <div class="card hidden" id="again">
+    <p class="muted" style="margin:0 0 4px">마음이 바뀌면 언제든 다시 받을 수 있어요. 다음 강연에서 다시 신청하시거나 아래에서 새로 신청해 주세요.</p>
+    <a class="btn ghost" href="./join.html">다시 신청하기</a>
+  </div>
+
+  <a class="btn" href="./index.html">사주 앱 열기</a>
+
+  <footer>
+    <b>스마일브라더</b> · 대표 정진영 · 사업자등록번호 661-48-00393<br />
+    서울특별시 중랑구 동일로129길 35, 2층 215-212호 · smile_brother@naver.com
+  </footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+(function () {
+  'use strict';
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA',
+    authDomain: 'jy-run-100m.firebaseapp.com',
+    databaseURL: 'https://jy-run-100m-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'jy-run-100m',
+    storageBucket: 'jy-run-100m.firebasestorage.app',
+    messagingSenderId: '977342156141',
+    appId: '1:977342156141:web:f9842fcc67a819ce621e64'
+  };
+  var FB_UNSUB = 'rooms/saju_weekly/unsub';
+  var titleEl = document.getElementById('title'), msgEl = document.getElementById('msg');
+
+  function token() {
+    var m = /[?&]t=([^&#]+)/.exec(location.search + location.hash);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function sha256hex(s) {
+    var subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return Promise.resolve('');
+    return subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function done() {
+    titleEl.textContent = '수신거부 됐어요';
+    titleEl.className = 'big ok';
+    msgEl.textContent = '다음 발송부터 이 메일 주소로는 운세 메일이 가지 않아요. 이미 받은 메일은 그대로 남습니다. 불편을 드려 죄송해요.';
+    document.getElementById('again').classList.remove('hidden');
+  }
+  function fail(text) {
+    titleEl.textContent = '처리하지 못했어요';
+    titleEl.className = 'big bad';
+    msgEl.textContent = text;
+  }
+
+  var t = token();
+  if (!t) {
+    titleEl.textContent = '주소가 올바르지 않아요';
+    msgEl.textContent = '메일에 있는 [수신거부] 링크를 그대로 눌러 주세요. 링크가 안 열리면 smile_brother@naver.com 으로 메일 주소만 알려 주시면 바로 빼 드릴게요.';
+    return;
+  }
+  if (!(window.crypto && window.crypto.subtle)) {
+    fail('이 브라우저에서는 처리할 수 없어요. smile_brother@naver.com 으로 [수신거부]라고 보내 주시면 바로 빼 드릴게요.');
+    return;
+  }
+  if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+    fail('연결이 잠시 끊겼어요. 잠시 뒤에 다시 눌러 주세요.');
+    return;
+  }
+  try {
+    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+    sha256hex(t).then(function (h) {
+      if (!h) { fail('처리하지 못했어요. smile_brother@naver.com 으로 알려 주세요.'); return; }
+      firebase.database().ref(FB_UNSUB + '/' + h).set({ ts: firebase.database.ServerValue.TIMESTAMP })
+        .then(done, function () { fail('저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'); });
+    });
+  } catch (e) {
+    fail('연결이 잠시 끊겼어요. 잠시 뒤에 다시 눌러 주세요.');
+  }
+})();
+</script>
+</body>
+</html>
