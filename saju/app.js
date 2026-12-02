@@ -18,6 +18,10 @@
   /* 선착순 30명 무료 전체 체험 */
   var FREE_PASS_KEY = 'saju_free_pass_v1';
   var FREE_MAX = 30;
+  /* 선착순 30명 무료 체험 수동 마감 (2026-12-02 진영님 지시).
+   * 이미 참여한 브라우저(S.freePass)는 그대로 열리고, 새 참여만 막는다.
+   * 다시 열려면 이 값을 false로 바꿔 배포하면 된다. */
+  var FREE30_MANUAL_CLOSED = true;
   var FB_FREE30 = 'rooms/saju_beta/free30';
   /* ui_test 전용 갈고리 — 실제 배포본에서는 undefined 라 Firebase를 그대로 쓴다 */
   var FREE30_MOCK = (typeof window !== 'undefined' && window.__SAJU_FREE30_MOCK__) || null;
@@ -364,8 +368,8 @@
    */
   var SHARE_URL = 'https://jungjinyoung3512.github.io/jungjinyoung3512/saju/';
   var SHARE_TEXT = {
-    saju: '내 사주 소름 돋게 잘 맞네… 너도 한번 봐봐! (지금 선착순 무료 체험 중)',
-    compat: '우리 궁합 소름 돋게 잘 맞네… 너도 한번 봐봐! (지금 선착순 무료 체험 중)'
+    saju: '내 사주 소름 돋게 잘 맞네… 너도 한번 봐봐! (무료로 6줄 요약부터)',
+    compat: '우리 궁합 소름 돋게 잘 맞네… 너도 한번 봐봐! (무료로 궁합 맛보기부터)'
   };
   function shareCopy(text, onDone) {
     copyText(text).then(function () {
@@ -1313,6 +1317,7 @@
 
   function free30Status() {
     if (S.freePass) return 'claimed';
+    if (FREE30_MANUAL_CLOSED) return 'full';
     if (F30.count === null) return 'unknown';
     return F30.count >= FREE_MAX ? 'full' : 'open';
   }
@@ -1336,7 +1341,7 @@
     if (st === 'full') {
       return '<div class="free30 on-full">' +
         '<div class="f30-top"><b>선착순 30명 무료 체험이 마감되었습니다</b></div>' +
-        '<div class="f30-sub">30자리가 모두 찼습니다. 지금부터는 건당 결제(1단계 5,900원 · 2단계 9,900원 · 3단계 12,900원)로 열리며, 강연장에서 받은 패스 코드도 그대로 쓸 수 있습니다.</div>' +
+        '<div class="f30-sub">지금부터는 건당 결제(1단계 5,900원 · 2단계 9,900원 · 3단계 12,900원)로 열리며, 강연장에서 받은 패스 코드도 그대로 쓸 수 있습니다.</div>' +
         '</div>';
     }
     return '<div class="free30">' +
@@ -1405,6 +1410,7 @@
   /* 자리 1개를 잡는다. 실패(오프라인·차단·시간초과)해도 에러 없이 이 기기에서만 열어 준다. */
   function claimFree30() {
     return new Promise(function (resolve) {
+      if (FREE30_MANUAL_CLOSED) { resolve({ full: true, count: FREE_MAX }); return; }
       var uidv = uid();
       if (FREE30_MOCK && typeof FREE30_MOCK.claim === 'function') {
         try {
