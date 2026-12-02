@@ -163,7 +163,7 @@ const LECTURE_CLOSED = false;
   .net.on{color:#FFEFC0;border-color:rgba(255,210,74,.34);background:rgba(255,210,74,.10)}
   .net.on i{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 
-  /* ---------- 상단 제한시간 바 (26초) ---------- */
+  /* ---------- 상단 제한시간 바 (진행자가 고른 50·40·30·20·10·5초) ---------- */
   .app.timing{padding-top:calc(env(safe-area-inset-top,0px) + 62px)}
   .timerbar{
     position:fixed;left:0;right:0;top:0;z-index:25;display:none;
@@ -386,7 +386,7 @@ const LECTURE_CLOSED = false;
 <div class="timerbar" id="timerbar">
   <div class="tb-row">
     <span class="tb-k">⏱ 남은 시간</span>
-    <span class="tb-v"><b id="tbNum">26</b><small>초</small></span>
+    <span class="tb-v"><b id="tbNum">30</b><small>초</small></span>
   </div>
   <div class="tb-gauge"><i id="tbBar"></i></div>
 </div>
@@ -470,7 +470,7 @@ const LECTURE_CLOSED = false;
       <div class="timebox">
         <div class="tx">⏱</div>
         <b>시간 종료!</b>
-        <p>26초가 끝나 번호 입력이 마감되었습니다.<br>결과를 기다려 주세요.</p>
+        <p><b id="timeupSec">30</b>초가 끝나 번호 입력이 마감되었습니다.<br>결과를 기다려 주세요.</p>
         <div class="badge">제출하지 못했어요 · 다음 판에 도전!</div>
       </div>
     </section>
@@ -623,8 +623,8 @@ const LECTURE_CLOSED = false;
     paintTimer();
   }
 
-  /* ---------- 26초 제한시간 ---------- */
-  const DURATION = 26000;
+  /* ---------- 제한시간 (진행자 선택: 50·40·30·20·10·5초) ---------- */
+  const DURATION = 30000;
   function serverNow(){ return Date.now() + (S.offset || 0); }
   function timerInfo(){
     const endsAt = Number(S.meta.endsAt || 0);
@@ -653,6 +653,10 @@ const LECTURE_CLOSED = false;
     bar.classList.toggle("hot", t.left <= 5000);
   }
   let tickOn = false;
+  function roundSec(){
+    const ms = Number(S.meta.duration || 0);
+    return ms > 0 ? Math.round(ms / 1000) : Math.round(DURATION / 1000);
+  }
   function tick(){
     paintTimer();
     const over = timeOver();
@@ -660,7 +664,7 @@ const LECTURE_CLOSED = false;
       tickOn = true;
       if(S.phase === "voting" && S.myVote == null){
         if(navigator.vibrate) navigator.vibrate([30, 60, 30]);
-        toast("⏱ 26초 종료! 입력이 마감되었습니다");
+        toast("⏱ " + roundSec() + "초 종료! 입력이 마감되었습니다");
       }
       render();
     }else if(!over && tickOn && S.phase === "voting"){
@@ -691,6 +695,7 @@ const LECTURE_CLOSED = false;
         $("pickedNum").textContent = String(S.myVote);
         show("picked");
       }else{
+        $("timeupSec").textContent = String(roundSec());
         show("timeup");
       }
       return;

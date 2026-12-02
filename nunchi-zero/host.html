@@ -56,7 +56,7 @@
   .snd:hover{background:rgba(255,210,74,.17)}
   .snd.muted{color:#93A4AE;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
 
-  /* 26초 제한시간 칩 */
+  /* 제한시간 칩 */
   .tchip{display:none;align-items:center;gap:10px;padding:5px 14px;border-radius:999px;
     border:1px solid rgba(255,210,74,.32);background:rgba(255,210,74,.10);white-space:nowrap}
   .tchip.on{display:flex}
@@ -107,6 +107,22 @@
   .btn[disabled]{opacity:.34;pointer-events:none}
   .btn small{font-size:10px;font-weight:800;opacity:.6;letter-spacing:0}
   .half{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  /* 제한시간 선택 (50·40·30·20·10·5초) */
+  .durpick{flex:0 0 auto;border:1px solid rgba(255,210,74,.16);border-radius:13px;padding:9px 10px 10px;
+    background:rgba(255,210,74,.05);display:flex;flex-direction:column;gap:7px}
+  .durpick .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:10px;font-weight:900;letter-spacing:.10em;color:#8B7A3E;white-space:nowrap}
+  .durpick .dh b{font-size:11.5px;font-weight:900;letter-spacing:-0.01em;color:#FFE07A}
+  .durs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .durs button{font-family:var(--sans);cursor:pointer;padding:8px 0;border-radius:9px;
+    font-size:12px;font-weight:900;letter-spacing:-0.02em;white-space:nowrap;color:#C9D8E2;
+    border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);
+    transition:background .18s,border-color .18s,color .18s,transform .1s;user-select:none}
+  .durs button:hover{background:rgba(255,210,74,.14);border-color:rgba(255,210,74,.34);color:#FFF3CE}
+  .durs button:active{transform:scale(.95)}
+  .durs button.on{background:linear-gradient(135deg,#FFE07A,#FFB81F);border-color:#FFD24A;color:#231801;
+    box-shadow:0 6px 18px rgba(255,184,31,.30)}
 
   .qrbox{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:11px;background:rgba(255,255,255,.026);
     display:flex;gap:11px;align-items:center}
@@ -304,7 +320,7 @@
     <div class="hspacer"></div>
     <div class="tchip" id="tchip">
       <span class="tl">⏱ 제한</span>
-      <span class="tv"><b id="tchipNum">26</b><small>초</small></span>
+      <span class="tv"><b id="tchipNum">30</b><small>초</small></span>
       <span class="tbar"><i id="tchipBar"></i></span>
     </div>
     <div class="chip room" id="roomChip">ROOM JY66</div>
@@ -328,6 +344,18 @@
         <div class="half">
           <button class="btn ghost" id="btnNext" type="button">🔄 다음 판 <small>N</small></button>
           <button class="btn danger" id="btnClear" type="button">🧹 참가자 비우기 <small>C</small></button>
+        </div>
+      </div>
+
+      <div class="durpick" id="durPick">
+        <div class="dh"><span>⏱ 제한시간</span><b id="durNow">30초</b></div>
+        <div class="durs" id="durBtns">
+          <button type="button" data-sec="50">50초</button>
+          <button type="button" data-sec="40">40초</button>
+          <button type="button" data-sec="30">30초</button>
+          <button type="button" data-sec="20">20초</button>
+          <button type="button" data-sec="10">10초</button>
+          <button type="button" data-sec="5">5초</button>
         </div>
       </div>
 
@@ -358,6 +386,7 @@
             지금 <b id="readyEntered">0</b>명 입장 · 최대 <b>96</b>명
           </div>
           <div class="steps">
+            <span class="step">0 · ⏱ 제한시간 선택</span>
             <span class="step">1 · ▶ 게임 시작</span>
             <span class="step">2 · 제출 수만 카운트</span>
             <span class="step">3 · 🏆 결과보기</span>
@@ -372,7 +401,7 @@
           <div class="vtop">
             <div class="l"><b id="bigVotes">0</b><span>명 제출 완료</span></div>
             <div class="r">
-              <div class="btime" id="btime"><b id="btimeNum">26</b><span>초 남음</span></div>
+              <div class="btime" id="btime"><b id="btimeNum">30</b><span>초 남음</span></div>
               <div class="lockline" id="vLock"><span class="pulse"></span>실시간 집계 중 · 결과 잠김 🔒</div>
               <div class="kv">참여 <b id="vPlayers">0</b> / 96명</div>
             </div>
@@ -434,7 +463,8 @@
   const $ = id => document.getElementById(id);
   const QS = new URLSearchParams(location.search);
   const ROOM = (QS.get("room") || "JY66").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "JY66";
-  const NUMS = 66, MAX_PLAYERS = 96, DURATION = 26000;
+  const NUMS = 66, MAX_PLAYERS = 96, DEFAULT_SEC = 30;
+  let durSec = DEFAULT_SEC;   // 진행자가 고른 제한시간(초) — [▶ 게임 시작] 때마다 새로 적용
 
   const FB_CONFIG = {
     apiKey: "AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA",
@@ -715,12 +745,16 @@
     }
   }
 
-  /* ================= 26초 제한시간 ================= */
+  /* ================= 제한시간 (50·40·30·20·10·5초) ================= */
   function serverNow(){ return Date.now() + (S.offsetMs || 0); }
+  function roundSec(){                 // 이번 판 제한시간(초) — 서버 메타 기준, 없으면 현재 선택값
+    const ms = Number(S.meta.duration || 0);
+    return ms > 0 ? Math.round(ms / 1000) : durSec;
+  }
   function tRemain(){
     const endsAt = Number(S.meta.endsAt || 0);
     if(!endsAt) return null;
-    const dur = Number(S.meta.duration || 0) || DURATION;
+    const dur = Number(S.meta.duration || 0) || (durSec * 1000);
     const left = Math.max(0, endsAt - serverNow());
     return { left:left, sec:Math.ceil(left / 1000), pct:Math.max(0, Math.min(1, left / dur)) };
   }
@@ -747,7 +781,7 @@
       if(roomRef) roomRef.child("meta").update({ phase:"closed", closedAt:serverNow(), ts:Date.now() }).catch(()=>{});
       Sound.stopBgm();
       Sound.alarm();
-      toast("⏱ 26초 종료 · 입력을 마감했습니다 · [🏆 결과보기]");
+      toast("⏱ " + roundSec() + "초 종료 · 입력을 마감했습니다 · [🏆 결과보기]");
       applyPhase("closed");
     }
   }
@@ -921,15 +955,16 @@
     closeTop5();
     const rid = newRid();
     const t0 = serverNow();
+    const ms = durSec * 1000;
     roomRef.child("votes").remove().catch(()=>{});
     roomRef.child("meta").update({ phase:"voting", rid:rid, ts:Date.now(), result:null, submitted:0,
-      startedAt:t0, endsAt:t0 + DURATION, duration:DURATION }).catch(()=>{});
+      startedAt:t0, endsAt:t0 + ms, duration:ms }).catch(()=>{});
     S.votes = {}; S.lastVoteCount = 0; S.revealing = false;
     S.closedFor = null; S.warned5 = false; S.t5Shown = [false,false,false,false,false];
     applyPhase("voting");
     $("cntVotes").textContent = "0"; $("bigVotes").textContent = "0";
     Sound.startBgm();
-    toast("▶ 게임 시작! 청중 폰에 26초 제한시간이 걸립니다");
+    toast("▶ 게임 시작! 청중 폰에 " + durSec + "초 제한시간이 걸립니다");
   }
 
   function reveal(){
@@ -1030,6 +1065,31 @@
   }
 
   /* ================= 이벤트 ================= */
+  /* 제한시간 선택 — 다음 라운드부터 적용 */
+  const durBtns = $("durBtns");
+  function paintDur(){
+    Array.prototype.forEach.call(durBtns.children, b => {
+      b.classList.toggle("on", Number(b.dataset.sec) === durSec);
+    });
+    $("durNow").textContent = durSec + "초";
+  }
+  durBtns.addEventListener("click", e => {
+    const b = e.target.closest ? e.target.closest("button[data-sec]") : null;
+    if(!b) return;
+    const sec = Number(b.dataset.sec);
+    if(!sec) return;
+    durSec = sec;
+    paintDur();
+    b.blur();   // 포커스가 남으면 SPACE로 시작할 때 버튼이 한 번 더 눌린다
+    Sound.lockBtn();
+    if(S.phase === "voting" || S.phase === "closed"){
+      toast("⏱ 다음 판부터 " + sec + "초 · 이번 판은 " + roundSec() + "초로 진행 중");
+    }else{
+      toast("⏱ 제한시간 " + sec + "초 선택 · [▶ 게임 시작]을 누르면 적용");
+    }
+  });
+  paintDur();
+
   $("btnStart").addEventListener("click", startGame);
   $("btnResult").addEventListener("click", reveal);
   $("btnTop5").addEventListener("click", toggleTop5);
