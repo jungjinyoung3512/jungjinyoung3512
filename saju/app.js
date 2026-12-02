@@ -403,7 +403,7 @@
     var compat = kind === 'compat';
     return '<div class="share-box no-print">' +
       '<button class="btn btn-share" type="button" data-share="' + (compat ? 'compat' : 'saju') + '">' +
-        (compat ? '💌 상대방에게 이 결과/테스트 보내기' : '💌 친구한테도 사주 봐주라고 공유하기') + '</button>' +
+        (compat ? '💌 상대방에게 이 결과/테스트 보내기' : '💌 친구한테도 사주 맛보기 보내주기') + '</button>' +
       '<div class="help">' +
         (compat ? '카카오톡·문자로 보내면 상대방도 바로 궁합을 볼 수 있어요.' : '카카오톡·문자로 보내면 친구도 바로 사주를 볼 수 있어요.') +
       '</div></div>';
