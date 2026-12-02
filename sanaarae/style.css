@@ -3,6 +3,14 @@
    팔레트 A 「한지 먹빛」 : 음식 사진을 살리는 따뜻한 종이 바탕 + 짙은 먹 글씨
    - 외부 CDN 없음 (폰트·아이콘 모두 로컬/시스템)
    ========================================================= */
+@font-face {
+  font-family: "Sanaarae Serif";
+  src: url("sanaarae-serif.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* 바탕 : 한지 오프화이트 */
   --paper:      #FAF5EC;
@@ -29,8 +37,8 @@
   --shadow-md:  0 2px 6px rgba(50, 38, 25, .07), 0 14px 34px rgba(50, 38, 25, .09);
   --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
           "맑은 고딕", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
-  --serif: "AppleMyungjo", "Nanum Myeongjo", "Batang", "바탕", "Noto Serif KR",
-           "Times New Roman", serif;
+  --serif: "Sanaarae Serif", "AppleMyungjo", "Nanum Myeongjo", "Batang", "바탕",
+           "Noto Serif KR", "Times New Roman", serif;
   --wrap: 1140px;
 }
 
@@ -73,6 +81,12 @@ ul { margin: 0; padding: 0; list-style: none; }
   margin-right: 8px; vertical-align: 1px;
 }
 .notice-bar strong { color: #fff; }
+.notice-bar .n-short { display: none; }
+@media (max-width: 680px) {
+  .notice-bar { font-size: 12.5px; padding: 8px 12px; }
+  .notice-bar .n-full { display: none; }
+  .notice-bar .n-short { display: inline; }
+}
 
 /* ---------- 헤더 ---------- */
 .site-header {
@@ -122,7 +136,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (min-width: 640px) { .btn-tel { display: inline-flex; } }
 .btn-book {
   background: var(--brick); color: #fff; padding: 10px 17px; font-size: 14.5px;
-  box-shadow: 0 4px 12px rgba(166, 61, 43, .24);
+  box-shadow: 0 4px 12px rgba(166, 61, 43, .24); white-space: nowrap; flex: 0 0 auto;
+}
+@media (max-width: 420px) {
+  .header-inner { padding: 0 14px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-name { font-size: 18.5px; letter-spacing: .12em; }
+  .brand-sub { display: none; }
+  .btn-book { padding: 9px 13px; font-size: 14px; }
+  .seal { width: 36px; height: 36px; font-size: 11.5px; }
 }
 .btn-book:hover { background: var(--brick-dark); }
 .burger {
@@ -144,16 +166,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* ---------- 히어로 ---------- */
 .hero { position: relative; overflow: hidden; background: #2A211A; }
 .hero-media { position: absolute; inset: 0; }
+.hero-media picture { display: block; width: 100%; height: 100%; }
 .hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
+/* 사진의 색을 살리려고 어둡게만 깔지 않고, 글자가 앉는 가운데에만 스크림을 준다 */
 .hero-media::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(24, 18, 12, .50) 0%, rgba(24, 18, 12, .42) 40%, rgba(24, 18, 12, .72) 100%),
-    radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0) 35%, rgba(24, 18, 12, .45) 100%);
+    radial-gradient(72% 58% at 50% 47%, rgba(20, 14, 9, .46) 0%, rgba(20, 14, 9, .28) 55%, rgba(20, 14, 9, 0) 100%),
+    linear-gradient(180deg, rgba(24, 18, 12, .42) 0%, rgba(24, 18, 12, .18) 34%, rgba(24, 18, 12, .30) 62%, rgba(24, 18, 12, .72) 100%);
 }
 .hero-body {
   position: relative; z-index: 1; max-width: var(--wrap); margin: 0 auto;
-  padding: 84px 20px 96px; color: #FFF9EF; text-align: center;
+  padding: 76px 20px 92px; color: #FFF9EF; text-align: center;
 }
 @media (min-width: 768px) { .hero-body { padding: 128px 32px 124px; } }
 .hero-eyebrow {
@@ -168,6 +192,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   text-shadow: 0 2px 18px rgba(20, 14, 8, .5); letter-spacing: -.005em;
 }
 .hero h1 em { font-style: normal; color: #F6D9B8; }
+.m-only { display: none; }
+@media (max-width: 700px) { .m-only { display: inline; } .d-only { display: none; } }
 .hero p.lead {
   font-size: clamp(15px, 2.5vw, 18.5px); line-height: 1.85; color: rgba(255, 249, 239, .93);
   max-width: 620px; margin: 0 auto; text-shadow: 0 1px 10px rgba(20, 14, 8, .45);
