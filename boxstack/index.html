@@ -729,7 +729,7 @@ const LECTURE_CLOSED = false;
       if (st.duration) S.dur = st.duration;
       if (st.ramp) S.ramp = st.ramp;
       S.retryOn = !!st.retry;
-      $("lobbyDur").textContent = TITLE_DUR[S.dur] || (Math.round(S.dur / 1000) + "초");
+      $("lobbyDur").textContent = TITLE_DUR[Math.round(S.dur / 1000)] || (Math.round(S.dur / 1000) + "초");
       $("lobbyRamp").textContent = (RAMPS[S.ramp] || RAMPS.normal).label;
 
       if (st.phase === "running" && st.roundId && st.roundId !== S.roundId) {
@@ -959,7 +959,7 @@ const LECTURE_CLOSED = false;
 
       const st = (await ROOMREF.child("state").get()).val() || {};
       S.dur = st.duration || 60000; S.ramp = st.ramp || "normal"; S.retryOn = !!st.retry;
-      $("lobbyDur").textContent = TITLE_DUR[S.dur] || (Math.round(S.dur / 1000) + "초");
+      $("lobbyDur").textContent = TITLE_DUR[Math.round(S.dur / 1000)] || (Math.round(S.dur / 1000) + "초");
       $("lobbyRamp").textContent = (RAMPS[S.ramp] || RAMPS.normal).label;
     } catch (e) {
       NET = false; S.offline = true;
