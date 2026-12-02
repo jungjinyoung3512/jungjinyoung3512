@@ -1975,7 +1975,7 @@
     if (!state || !stats) return;
     var left = Math.max(0, FREE_MAX - n);
     state.innerHTML = '선착순 무료 체험 참여 <b>' + n + ' / ' + FREE_MAX + '명</b> · 남은 자리 <b>' + left + '명</b>' +
-      (n >= FREE_MAX ? ' · <b>마감</b>' : ' · 참여 가능');
+      (FREE30_MANUAL_CLOSED ? ' · <b>수동 마감</b>(신규 참여 막힘)' : (n >= FREE_MAX ? ' · <b>마감</b>' : ' · 참여 가능'));
     stats.innerHTML =
       '<div class="stat"><b>' + n + '</b><span>참여</span></div>' +
       '<div class="stat"><b>' + left + '</b><span>남은 자리</span></div>' +
@@ -1986,7 +1986,8 @@
   function resetAdminFree() {
     var state = $('#adminFreeState');
     function done() {
-      if (state) state.innerHTML = '카운터를 <b>0</b>으로 되돌렸습니다. 남은 자리 <b>' + FREE_MAX + '명</b>.';
+      if (state) state.innerHTML = '카운터를 <b>0</b>으로 되돌렸습니다. 남은 자리 <b>' + FREE_MAX + '명</b>.' +
+        (FREE30_MANUAL_CLOSED ? ' 다만 수동 마감(FREE30_MANUAL_CLOSED)이 켜져 있어 신규 참여는 계속 막힙니다.' : '');
       F30.count = 0;
       refreshFree30Slots();
     }
