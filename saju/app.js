@@ -357,6 +357,58 @@
     }
     return '';
   }
+  /* ── 친구 추천 · 공유 ───────────────────────────────────
+   * 모바일(공유 지원 브라우저)에서는 시스템 공유창(카카오톡·문자 등)을 띄우고,
+   * PC 등 미지원 환경에서는 링크가 담긴 문구를 클립보드에 복사한 뒤 토스트로 알린다.
+   * 공유 문구에는 이름·생년월일·점수 같은 개인 정보를 넣지 않는다(링크만 나간다).
+   */
+  var SHARE_URL = 'https://jungjinyoung3512.github.io/jungjinyoung3512/saju/';
+  var SHARE_TEXT = {
+    saju: '내 사주 소름 돋게 잘 맞네… 너도 한번 봐봐! (지금 선착순 무료 체험 중)',
+    compat: '우리 궁합 소름 돋게 잘 맞네… 너도 한번 봐봐! (지금 선착순 무료 체험 중)'
+  };
+  function shareCopy(text, onDone) {
+    copyText(text).then(function () {
+      toast('링크가 복사됐어요! 카톡에 붙여넣기 하세요');
+      if (onDone) onDone(true);
+    }, function () {
+      toast('복사가 막혔습니다. 주소창의 링크를 길게 눌러 복사해 주세요');
+      if (onDone) onDone(false);
+    });
+  }
+  function shareApp(kind) {
+    var text = SHARE_TEXT[kind] || SHARE_TEXT.saju;
+    var full = text + '\n' + SHARE_URL;
+    /* 공유 창을 지원하면 시스템 공유(카톡·문자·메일)로 보낸다 */
+    if (typeof navigator.share === 'function') {
+      var payload = { title: PRODUCT, text: text, url: SHARE_URL };
+      if (typeof navigator.canShare === 'function') {
+        try { if (!navigator.canShare(payload)) { shareCopy(full); return; } } catch (e) { /* 무시하고 공유 시도 */ }
+      }
+      try {
+        navigator.share(payload).then(function () {
+          /* 공유 완료 — 토스트는 띄우지 않는다(공유창이 이미 알려 준다) */
+        }, function (err) {
+          var n = err && err.name;
+          if (n === 'AbortError') return;            /* 사용자가 닫음 */
+          shareCopy(full);                            /* 권한 거부·미지원 → 복사로 */
+        });
+        return;
+      } catch (e2) { /* 동기 실패 → 복사로 */ }
+    }
+    shareCopy(full);
+  }
+  /* 공유 버튼 묶음 — 어느 화면에 넣어도 같은 모양 */
+  function shareBoxHtml(kind) {
+    var compat = kind === 'compat';
+    return '<div class="share-box no-print">' +
+      '<button class="btn btn-share" type="button" data-share="' + (compat ? 'compat' : 'saju') + '">' +
+        (compat ? '💌 상대방에게 이 결과/테스트 보내기' : '💌 친구한테도 사주 봐주라고 공유하기') + '</button>' +
+      '<div class="help">' +
+        (compat ? '카카오톡·문자로 보내면 상대방도 바로 궁합을 볼 수 있어요.' : '카카오톡·문자로 보내면 친구도 바로 사주를 볼 수 있어요.') +
+      '</div></div>';
+  }
+
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     return new Promise(function (resolve, reject) {
@@ -1168,7 +1220,8 @@
         '</div>' +
         compatTeaser(d.me, d.other, c) +
         '<div class="free-note">내 정보·상대방 정보는 <b>서버로 전송되지 않고</b> 이 브라우저 안에서만 계산했습니다. 페이지를 닫으면 남지 않습니다.</div>' +
-      '</div>';
+      '</div>' +
+      shareBoxHtml('compat');
     if (open) {
       html += '<article class="report compat-report" id="compatBodyMain"></article>';
       if (S.tier >= 1) {
@@ -2318,6 +2371,13 @@
   $$('[data-legal]').forEach(function (b) {
     if (b.closest('#legalFoot')) b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
   });
+  /* 공유 버튼 — 화면 어디서든 같은 동작(리포트 안에 동적으로 그려지는 버튼 포함) */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-share]') : null;
+    if (!t) return;
+    e.preventDefault();
+    shareApp(t.getAttribute('data-share'));
+  });
   /* 선착순 무료 체험 버튼 — 화면 어디서든 같은 동작 */
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-free30]') : null;
@@ -2358,6 +2418,11 @@
     S.tier = 0;
     S.tone = readTone();
     renderBirthSlots();
+    /* 공유 버튼 — 무료 요약 아래 · 리포트 위/아래 */
+    ['sharePreviewSlot', 'shareTopSlot', 'shareBottomSlot'].forEach(function (id) {
+      var el = $('#' + id);
+      if (el) el.innerHTML = shareBoxHtml('saju');
+    });
     setTone(S.tone);
     /* 입력 화면의 설명 스타일 토글 */
     $$('input[name=tone]').forEach(function (r) {
