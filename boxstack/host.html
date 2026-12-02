@@ -231,8 +231,9 @@
 
     <div class="sect" style="display:flex;gap:8px;align-items:center">
       <button class="btn ghost" id="retryToggle" type="button" style="flex:1">🔄 재도전 — 꺼짐</button>
-      <span class="tip" style="margin:0;flex:1">붕괴 후 남은 시간에 한 번 더 (기본 꺼짐)</span>
+      <button class="btn ghost" id="lateToggle" type="button" style="flex:1">🚪 늦은 입장 — 꺼짐</button>
     </div>
+    <p class="tip" style="margin:5px 2px 0">재도전: 붕괴 후 남은 시간에 한 번 더 · 늦은 입장: 진행 중인 판에 합류 허용 (둘 다 기본 꺼짐)</p>
 
     <div class="qrbox">
       <img id="qrImg" src="qr-join.png" alt="참가 QR">
@@ -323,7 +324,7 @@
   const DUR_LABEL = { 30000: "30초", 60000: "1분", 90000: "1분 30초", 120000: "2분" };
 
   let db = null, ROOMREF = null, NET = false;
-  const St = { phase: "idle", roundId: 0, duration: 60000, ramp: "normal", retry: false, startAt: 0, endAt: 0 };
+  const St = { phase: "idle", roundId: 0, duration: 60000, ramp: "normal", retry: false, allowLate: false, startAt: 0, endAt: 0 };
   let players = {};            // key -> {name, score, state, round, ts}
   let serverOffset = 0, endedHandled = false, lastBest = 0, pollTimer = null;
 
@@ -405,7 +406,7 @@
       const st = room.state || {};
       if (st.phase) {
         St.phase = st.phase; St.roundId = st.roundId || 0; St.duration = st.duration || St.duration;
-        St.ramp = st.ramp || St.ramp; St.retry = !!st.retry; St.startAt = st.startAt || 0; St.endAt = st.endAt || 0;
+        St.ramp = st.ramp || St.ramp; St.retry = !!st.retry; St.allowLate = !!st.allowLate; St.startAt = st.startAt || 0; St.endAt = st.endAt || 0;
       }
       players = room.players || {};
       // 시간이 다 됐는데 진행 중이면 종료 처리 (진행자 쪽이 기준)
@@ -479,6 +480,7 @@
     Array.from($("durSeg").children).forEach(b => b.classList.toggle("on", parseInt(b.dataset.dur, 10) === St.duration));
     Array.from($("rampSeg").children).forEach(b => b.classList.toggle("on", b.dataset.ramp === St.ramp));
     $("retryToggle").textContent = "🔄 재도전 — " + (St.retry ? "켜짐" : "꺼짐");
+    $("lateToggle").textContent = "🚪 늦은 입장 — " + (St.allowLate ? "켜짐" : "꺼짐");
     const ended = St.phase === "ended";
     ["top3Btn", "last3Btn", "boardBtn"].forEach(id => $(id).classList.toggle("on", ended));
 
@@ -599,7 +601,7 @@
     const roundId = (St.roundId || 0) + 1;
     const startAt = serverNow() + 3800;
     const endAt = startAt + St.duration;
-    await writeState({ phase: "running", roundId: roundId, duration: St.duration, ramp: St.ramp, retry: St.retry, startAt: startAt, endAt: endAt });
+    await writeState({ phase: "running", roundId: roundId, duration: St.duration, ramp: St.ramp, retry: St.retry, allowLate: St.allowLate, startAt: startAt, endAt: endAt });
     lastBest = 0;
     if (typeof BXAudio !== "undefined") {
       BXAudio.setMode("play"); BXAudio.setTempo(1.28); BXAudio.setTension(0.55);
@@ -678,6 +680,12 @@
     if (NET) { try { await ROOMREF.child("state").update({ retry: St.retry, ts: Date.now() }); } catch (e) {} }
     render();
     toast(St.retry ? "재도전 허용 — 붕괴 후 남은 시간에 한 번 더" : "재도전 꺼짐 — 붕괴 시 기록 확정", 2600);
+  });
+  $("lateToggle").addEventListener("click", async () => {
+    St.allowLate = !St.allowLate;
+    if (NET) { try { await ROOMREF.child("state").update({ allowLate: St.allowLate, ts: Date.now() }); } catch (e) {} }
+    render();
+    toast(St.allowLate ? "늦은 입장 허용 — 진행 중에도 합류할 수 있습니다" : "늦은 입장 차단 — 다음 판부터 참여", 2800);
   });
   $("boardBtn").addEventListener("click", () => openRes("all"));
   $("top3Btn").addEventListener("click", () => openRes("top3"));

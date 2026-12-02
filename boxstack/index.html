@@ -741,13 +741,16 @@ const LECTURE_CLOSED = false;
         if (!S.joined) return;                       // 아직 입장 전 — 시작 화면 유지
         if (S.playing) return;                       // 이미 플레이 중이면 무시
         const endAt = (st.endAt || 0) - S.serverOffset;
-        if (endAt - Date.now() < 5000) {
-          show("lobby");
-          $("lobbyTitle").textContent = "이번 판은 마감!";
-          $("lobbySub").innerHTML = "곧 다음 판이 열립니다.<br>진행자의 <b>다음 판</b>을 기다려 주세요.";
-          return;
-        }
-        beginCountdown(endAt);
+        const lead = (st.startAt || 0) - serverNow();
+        const freshStart = lead > -800;              // 방송된 지 얼마 안 된 새 판
+        const lateOk = !!st.allowLate && endAt - Date.now() > 5000;
+        if (freshStart || lateOk) { beginCountdown(endAt); return; }
+        // 늦게 입장 → 기본은 다음 판 대기
+        show("lobby");
+        $("lobbyTitle").textContent = "이번 판은 이미 시작!";
+        $("lobbySub").innerHTML = "다음 판이 열리면 함께 시작합니다.<br>진행자의 <b>[🔁 한 번 더]</b>를 기다려 주세요.";
+        $("lobbyNote").textContent = "지금은 대기 · 다음 판 자동 참여";
+        music("lobby");
       } else if (st.phase === "ended") {
         if (S.view === "result" && NET) setTimeout(() => { if (S.view === "result") loadBoard(G.count); }, 700);
       } else if (st.phase === "idle") {
@@ -965,6 +968,18 @@ const LECTURE_CLOSED = false;
       S.dur = st.duration || 60000; S.ramp = st.ramp || "normal"; S.retryOn = !!st.retry;
       $("lobbyDur").textContent = TITLE_DUR[Math.round(S.dur / 1000)] || (Math.round(S.dur / 1000) + "초");
       $("lobbyRamp").textContent = (RAMPS[S.ramp] || RAMPS.normal).label;
+      if (st.phase === "running") {
+        const endAt = (st.endAt || 0) - S.serverOffset;
+        if (st.allowLate && endAt - Date.now() > 5000) {
+          S.roundId = st.roundId || 0;
+          beginCountdown(endAt);
+        } else {
+          S.roundId = st.roundId || 0;
+          $("lobbyTitle").textContent = "이번 판은 이미 시작!";
+          $("lobbySub").innerHTML = "다음 판이 열리면 함께 시작합니다.<br>진행자의 <b>[🔁 한 번 더]</b>를 기다려 주세요.";
+          $("lobbyNote").textContent = "지금은 대기 · 다음 판 자동 참여";
+        }
+      }
     } catch (e) {
       NET = false; S.offline = true;
       $("lobbyTitle").textContent = "연결이 지연되고 있습니다";
