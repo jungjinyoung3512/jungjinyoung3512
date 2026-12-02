@@ -733,6 +733,8 @@ const LECTURE_CLOSED = false;
           return;
         }
         beginCountdown(endAt);
+      } else if (st.phase === "ended") {
+        if (S.view === "result" && NET) setTimeout(() => { if (S.view === "result") loadBoard(G.count); }, 700);
       } else if (st.phase === "idle") {
         const rid = st.roundId || 0;
         if (S.joined && !S.playing && (rid !== S.roundId || S.view !== "lobby")) {
@@ -831,6 +833,7 @@ const LECTURE_CLOSED = false;
     vibrate(collapsed ? [40, 60, 120] : [20, 40, 20]);
     setTimeout(() => loadBoard(score), 700);
 
+    setTimeout(() => { if (S.view === "result" && NET) loadBoard(score); }, 6000);
     const left = S.endAt - Date.now();
     const rb = $("retryBtn");
     if (S.retryOn && left > 4000) {

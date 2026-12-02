@@ -486,7 +486,7 @@
         ? "3초마다 갱신 · 남은 " + Math.ceil(Math.max(0, (St.endAt - serverNow()) / 1000)) + "초"
         : "최종 순위 · 결과 버튼으로 발표 화면을 띄우세요";
     } else {
-      list = currentRoundList().sort((a, b) => a.name.localeCompare(b.name));
+      list = currentRoundList().sort((a, b) => (a.ts || 0) - (b.ts || 0));
       $("boardSub").textContent = "참가자 " + total + "명 대기 중 · 시작을 누르면 3·2·1 후 시작";
     }
     if (!list.length) {
@@ -526,7 +526,8 @@
     if (!top.length) {
       podium.innerHTML = '<div class="empty" style="grid-column:1/-1">이번 판 기록이 없습니다.</div>';
     } else {
-      const order = [1, 0, 2]; // 2위, 1위, 3위 배치
+      const order = top.length >= 3 ? [1, 0, 2] : (top.length === 2 ? [0, 1] : [0]);
+      podium.style.gridTemplateColumns = "repeat(" + Math.max(1, top.length) + ", 1fr)";
       podium.innerHTML = order.map(i => {
         const p = top[i];
         if (!p) return '<div class="pcard void"></div>';
