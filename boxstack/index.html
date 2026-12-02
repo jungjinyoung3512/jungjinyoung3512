@@ -337,7 +337,7 @@ const LECTURE_CLOSED = false;
 
   const S = {
     joined: false, offline: false, dur: 60000, ramp: "normal", retryOn: false,
-    roundId: 0, endAt: 0, serverOffset: 0, playing: false, lastSent: 0, maxScore: 0
+    roundId: 0, endAt: 0, serverOffset: 0, playing: false, lastSent: 0, maxScore: 0, vol: 0.7
   };
   let db = null, ROOMREF = null, MYREF = null, NET = false, name = "";
   try { name = localStorage.getItem("bx_name") || ""; } catch (e) {}
@@ -360,7 +360,7 @@ const LECTURE_CLOSED = false;
   function audioBoot() {
     if (typeof BXAudio === "undefined") return;
     BXAudio.unlock();
-    BXAudio.setVolume(0.7);
+    BXAudio.setVolume(S.vol);
     BXAudio.setMuted(!audioOn);
     paintMute();
   }
@@ -729,6 +729,10 @@ const LECTURE_CLOSED = false;
       if (st.duration) S.dur = st.duration;
       if (st.ramp) S.ramp = st.ramp;
       S.retryOn = !!st.retry;
+      if (typeof st.vol === "number") {
+        S.vol = Math.max(0, Math.min(1, st.vol / 100));
+        if (typeof BXAudio !== "undefined" && BXAudio.ready()) BXAudio.setVolume(S.vol);
+      }
       $("lobbyDur").textContent = TITLE_DUR[Math.round(S.dur / 1000)] || (Math.round(S.dur / 1000) + "초");
       $("lobbyRamp").textContent = (RAMPS[S.ramp] || RAMPS.normal).label;
 

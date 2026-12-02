@@ -353,11 +353,18 @@
     if (St.phase === "idle") BXAudio && BXAudio.setMode("lobby");
     document.removeEventListener("pointerdown", once);
   }, { once: true });
+  let volTimer = null;
   $("volRange").addEventListener("input", e => {
     vol = (parseInt(e.target.value, 10) || 0) / 100;
     if (typeof BXAudio !== "undefined") { BXAudio.unlock(); BXAudio.setVolume(vol); BXAudio.setMuted(muted); }
     $("volVal").textContent = String(Math.round(vol * 100));
     try { localStorage.setItem("bx_host_vol", String(vol)); } catch (err) {}
+    // 참가자 폰 음량도 함께 (0.4초 디바운스)
+    clearTimeout(volTimer);
+    volTimer = setTimeout(() => {
+      if (!NET) return;
+      ROOMREF.child("state").update({ vol: Math.round(vol * 100), ts: Date.now() }).catch(() => {});
+    }, 400);
   });
   $("muteBtn").addEventListener("click", () => {
     muted = !muted;
