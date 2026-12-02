@@ -17,17 +17,18 @@
     -webkit-font-smoothing:antialiased;word-break:keep-all;user-select:none;
     background:radial-gradient(120% 80% at 50% -20%,#17213C 0%,#0A1020 45%,#050811 100%);
   }
-  .wrap{display:grid;grid-template-columns:minmax(360px,26vw) 1fr;height:100vh;gap:16px;padding:16px 20px 18px}
+  .wrap{display:grid;grid-template-columns:minmax(340px,23vw) 1fr;height:100vh;gap:14px;padding:12px 14px 14px}
   @media (max-width:1000px){ .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto} }
 
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px;min-height:0}
-  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px 15px;min-height:0}
+  .panel.side{display:flex;flex-direction:column;overflow-y:auto;gap:0}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
   .brand{font-size:11px;font-weight:800;letter-spacing:.22em;color:#8FA9C8}
   .brand b{color:var(--gold);letter-spacing:.12em}
   .room{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:800;letter-spacing:.18em;
         color:#FFD874;border:1px solid rgba(245,185,66,.35);background:rgba(245,185,66,.08);border-radius:99px;padding:6px 12px}
   h1{margin:0;font-size:clamp(19px,1.5vw,26px);font-weight:900;letter-spacing:-.04em;display:flex;align-items:center;gap:9px}
-  .status{display:flex;align-items:center;gap:9px;margin:10px 0 14px;padding:11px 14px;border-radius:14px;
+  .status{display:flex;align-items:center;gap:9px;margin:8px 0 10px;padding:9px 13px;border-radius:13px;
           background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13.5px;font-weight:800}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:0 0 auto}
   .status.idle .dot{background:var(--gold);box-shadow:0 0 0 5px rgba(245,185,66,.12)}
@@ -40,17 +41,21 @@
   .btn{border:0;border-radius:14px;font-family:inherit;font-weight:900;cursor:pointer;transition:transform .1s}
   .btn:active{transform:scale(.985)}
   .btn:disabled{opacity:.4;cursor:default}
-  .big{width:100%;padding:20px 18px;font-size:clamp(18px,1.5vw,23px);letter-spacing:-.01em}
+  .big{width:100%;padding:16px 14px;font-size:clamp(16px,1.25vw,21px);letter-spacing:-.01em}
   .start{background:linear-gradient(180deg,#8CF0B4,#34D399 55%,#12A46E);color:#042016;
          box-shadow:0 14px 34px -14px rgba(52,211,153,.8),inset 0 1px 0 rgba(255,255,255,.45)}
   .again{background:linear-gradient(180deg,#FFD874,#F5B942 60%,#D99A22);color:#241503;
-         box-shadow:0 12px 28px -14px rgba(245,185,66,.7),inset 0 1px 0 rgba(255,255,255,.45);margin-top:10px}
-  .clear{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#FCA5B5;margin-top:10px;padding:15px}
+         box-shadow:0 10px 24px -14px rgba(245,185,66,.7),inset 0 1px 0 rgba(255,255,255,.45)}
+  .clear{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#FCA5B5}
+  .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .headright{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .resbtn{padding:11px 16px;border-radius:12px;border:1px solid rgba(245,185,66,.4);background:rgba(245,185,66,.12);
+    color:#FFD874;font-family:inherit;font-size:clamp(12px,1vw,15px);font-weight:900;cursor:pointer;opacity:.35;pointer-events:none}
+  .resbtn.on{opacity:1;pointer-events:auto}
+  .resbtn.on:hover{background:rgba(245,185,66,.22)}
   .ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#DCE6F4;padding:12px 14px;font-size:13px;font-weight:800}
-  .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-  .stat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;padding:10px 8px;text-align:center}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+  .stat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
   .stat .k{font-size:9.5px;font-weight:800;letter-spacing:.12em;color:#8395AE}
   .stat b{display:block;font-size:clamp(18px,1.6vw,24px);font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
   .stat b small{font-size:11px;color:#8FA9C8;font-weight:800}
@@ -58,10 +63,10 @@
   .stat.run b{color:var(--mint)}
   .stat.done b{color:var(--blue)}
 
-  .sect{margin-top:14px}
-  .sect .lbl{font-size:10px;font-weight:800;letter-spacing:.16em;color:#8395AE;margin:0 0 7px 2px}
+  .sect{margin-top:10px}
+  .sect .lbl{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:#8395AE;margin:0 0 5px 2px}
   .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-  .seg button{padding:11px 4px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  .seg button{padding:9px 3px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);
     color:#C7D3E4;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
   .seg button.on{background:rgba(245,185,66,.17);border-color:rgba(245,185,66,.55);color:#FFD874}
   .volRow{display:flex;align-items:center;gap:10px}
@@ -94,9 +99,9 @@
   .empty b{color:#C7D3E4}
 
   /* ── QR ── */
-  .qrbox{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.03);border:1px solid var(--line);
-         border-radius:14px;padding:11px;margin-top:12px}
-  .qrbox img{width:96px;height:96px;border-radius:9px;background:#fff;padding:5px;flex:0 0 auto}
+  .qrbox{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.03);border:1px solid var(--line);
+         border-radius:13px;padding:9px;margin-top:10px}
+  .qrbox img{width:82px;height:82px;border-radius:9px;background:#fff;padding:5px;flex:0 0 auto}
   .qrbox .meta{min-width:0;flex:1}
   .qrbox .meta b{display:block;font-size:12.5px;font-weight:900;margin-bottom:5px}
   .qrbox .meta code{display:block;font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#8FA9C8;
@@ -124,14 +129,15 @@
   .resSub{text-align:center;font-size:clamp(12px,1.1vw,17px);color:#93A4BC;margin:0 0 26px}
 
   /* 포디움 */
-  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:clamp(10px,1.4vw,26px);max-width:1100px;margin:0 auto}
-  .pcard{text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;
-         padding:clamp(14px,1.6vw,26px) clamp(8px,1vw,18px);min-height:0}
-  .pcard .medal{font-size:clamp(30px,3.4vw,58px);line-height:1}
-  .pcard .nm{font-size:clamp(17px,2vw,34px);font-weight:900;margin:8px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pcard .fl{font-size:clamp(22px,2.6vw,44px);font-weight:900;color:#FFD874;font-variant-numeric:tabular-nums}
+  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:clamp(12px,1.6vw,32px);max-width:1500px;margin:0 auto}
+  .pcard{text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:20px;
+         padding:clamp(18px,2vw,34px) clamp(10px,1.2vw,22px);min-height:clamp(200px,30vh,380px);
+         display:flex;flex-direction:column;justify-content:center}
+  .pcard .medal{font-size:clamp(38px,4.6vw,86px);line-height:1}
+  .pcard .nm{font-size:clamp(22px,2.6vw,52px);font-weight:900;margin:10px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pcard .fl{font-size:clamp(30px,3.4vw,68px);font-weight:900;color:#FFD874;font-variant-numeric:tabular-nums}
   .pcard .fl small{font-size:.42em;color:#C7B18A;margin-left:3px}
-  .pcard .tag{display:inline-block;margin-top:8px;font-size:clamp(10px,.9vw,14px);font-weight:800;color:#93A4BC}
+  .pcard .tag{display:inline-block;margin-top:10px;font-size:clamp(11px,1vw,17px);font-weight:800;color:#93A4BC}
   .p1card{background:linear-gradient(180deg,rgba(245,185,66,.22),rgba(245,185,66,.04));border-color:rgba(245,185,66,.45);
           padding-bottom:clamp(26px,3vw,46px)}
   .p2card{background:rgba(203,213,225,.08)}
@@ -143,9 +149,9 @@
   .lrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(10px,1.4vw,22px);
         padding:clamp(12px,1.4vw,22px) clamp(16px,1.6vw,28px);border-radius:16px;background:rgba(255,255,255,.04);
         border:1px solid var(--line)}
-  .lrow .em{font-size:clamp(22px,2.2vw,38px)}
-  .lrow .nm{font-size:clamp(17px,1.8vw,30px);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .lrow .fl{font-size:clamp(18px,1.8vw,30px);font-weight:900;color:#93A4BC;font-variant-numeric:tabular-nums}
+  .lrow .em{font-size:clamp(24px,2.4vw,44px)}
+  .lrow .nm{font-size:clamp(19px,2vw,34px);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lrow .fl{font-size:clamp(20px,2.1vw,36px);font-weight:900;color:#93A4BC;font-variant-numeric:tabular-nums}
   .lrow .fl small{font-size:.5em;margin-left:2px}
 
   /* 전체 순위 */
@@ -168,7 +174,7 @@
 
 <div class="wrap">
   <!-- ══ 왼쪽: 진행 컨트롤 ══ -->
-  <section class="panel" style="display:flex;flex-direction:column;overflow-y:auto">
+  <section class="panel side">
     <div class="brandrow">
       <div class="brand"><b>강연 크리에이터 · 정진영</b></div>
       <div class="room" id="roomTag">JY60</div>
@@ -183,10 +189,15 @@
 
     <button class="btn big start" id="startBtn" type="button">🚀 시작</button>
 
+    <div class="rowbtns">
+      <button class="btn big again" id="againBtn" type="button" style="margin-top:0">🔁 한 번 더</button>
+      <button class="btn big clear" id="clearBtn" type="button" style="margin-top:0">🧹 방 비우기</button>
+    </div>
+
     <div class="stats">
       <div class="stat cap"><span class="k">참가</span><b id="stCap">0<small>/96</small></b></div>
-      <div class="stat run"><span class="k">플레이 중</span><b id="stRun">0</b></div>
-      <div class="stat done"><span class="k">기록 완료</span><b id="stDone">0</b></div>
+      <div class="stat run"><span class="k">플레이</span><b id="stRun">0</b></div>
+      <div class="stat done"><span class="k">기록</span><b id="stDone">0</b></div>
       <div class="stat"><span class="k">대기</span><b id="stWait">0</b></div>
     </div>
 
@@ -207,36 +218,24 @@
         <button data-ramp="normal" class="on" type="button">보통</button>
         <button data-ramp="fast" type="button">빠르게</button>
       </div>
-      <p class="tip" id="rampTip">1층은 천천히 · 높아질수록 빨라집니다 (사람이 10~20층까지 가능한 상한)</p>
     </div>
 
     <div class="sect">
-      <p class="lbl">사운드 (강연장 스피커)</p>
+      <p class="lbl">사운드 · 음량 <span style="letter-spacing:0;color:#7E8FA8;font-weight:700">입장 밝은 톤 → 시작 긴박 → 종료</span></p>
       <div class="volRow">
         <button id="muteBtn" type="button" title="음소거">🔊</button>
         <input id="volRange" type="range" min="0" max="100" value="75">
-        <span id="volVal" style="font-size:12px;font-weight:800;color:#C7D3E4;width:34px;text-align:right">75</span>
+        <span id="volVal" style="font-size:12px;font-weight:800;color:#C7D3E4;width:30px;text-align:right">75</span>
       </div>
-      <p class="tip">입장·대기: 밝은 톤 → 시작: 3·2·1 후 긴박한 톤 → 종료: 마무리 음악</p>
     </div>
 
-    <div class="sect">
-      <p class="lbl">진행 옵션</p>
-      <button class="btn ghost" id="retryToggle" type="button" style="width:100%">🔄 재도전 허용 — 꺼짐</button>
-      <p class="tip">켜면 탑이 무너진 참가자가 남은 시간에 한 번 더 도전할 수 있습니다 (기본 꺼짐).</p>
+    <div class="sect" style="display:flex;gap:8px;align-items:center">
+      <button class="btn ghost" id="retryToggle" type="button" style="flex:1">🔄 재도전 — 꺼짐</button>
+      <span class="tip" style="margin:0;flex:1">붕괴 후 남은 시간에 한 번 더 (기본 꺼짐)</span>
     </div>
-
-    <div class="rowbtns">
-      <button class="btn ghost" id="boardBtn" type="button">📊 전체 순위</button>
-      <button class="btn ghost" id="top3Btn" type="button">🏆 TOP 3</button>
-      <button class="btn ghost" id="last3Btn" type="button">🙃 꼴찌 3</button>
-      <button class="btn ghost" id="nextBtn" type="button">🔁 한 번 더</button>
-    </div>
-    <button class="btn big again" id="againBtn" type="button">🔁 한 번 더 게임</button>
-    <button class="btn big clear" id="clearBtn" type="button">🧹 방 비우기 (기록·참가자 초기화)</button>
 
     <div class="qrbox">
-      <img id="qrImg" alt="참가 QR">
+      <img id="qrImg" src="qr-join.png" alt="참가 QR">
       <div class="meta">
         <b>참가자 QR · 방 JY60</b>
         <code id="joinUrl"></code>
@@ -252,10 +251,10 @@
         <h2>🏅 실시간 리더보드</h2>
         <p id="boardSub">참가자가 입장하면 이름이 뜹니다 · 3초마다 갱신</p>
       </div>
-      <div class="legend">
-        <span><i style="background:#F5B942"></i>1위</span>
-        <span><i style="background:#4ADE80"></i>플레이 중</span>
-        <span><i style="background:#60A5FA"></i>기록 완료</span>
+      <div class="headright">
+        <button class="resbtn" id="top3Btn" type="button">🏆 TOP 3</button>
+        <button class="resbtn" id="last3Btn" type="button">🙃 꼴찌 3</button>
+        <button class="resbtn" id="boardBtn" type="button">📊 전체 순위</button>
       </div>
     </div>
     <div class="board" id="board">
@@ -472,7 +471,9 @@
     // 설정 버튼 상태
     Array.from($("durSeg").children).forEach(b => b.classList.toggle("on", parseInt(b.dataset.dur, 10) === St.duration));
     Array.from($("rampSeg").children).forEach(b => b.classList.toggle("on", b.dataset.ramp === St.ramp));
-    $("retryToggle").textContent = "🔄 재도전 허용 — " + (St.retry ? "켜짐" : "꺼짐");
+    $("retryToggle").textContent = "🔄 재도전 — " + (St.retry ? "켜짐" : "꺼짐");
+    const ended = St.phase === "ended";
+    ["top3Btn", "last3Btn", "boardBtn"].forEach(id => $(id).classList.toggle("on", ended));
 
     drawBoard(total);
   }
@@ -631,7 +632,6 @@
     toast("다음 판 준비 완료 · [🚀 시작]을 누르면 3·2·1 후 시작합니다", 3200);
     poll();
   });
-  $("nextBtn").addEventListener("click", () => $("againBtn").click());
 
   $("clearBtn").addEventListener("click", async () => {
     if (!confirm("방을 비웁니다.\n참가자 명단과 모든 기록이 삭제됩니다. 계속할까요?")) return;
