@@ -723,6 +723,7 @@ const LECTURE_CLOSED = false;
 
       if (st.phase === "running" && st.roundId && st.roundId !== S.roundId) {
         S.roundId = st.roundId;
+        if (!S.joined) return;                       // 아직 입장 전 — 시작 화면 유지
         if (S.playing) return;                       // 이미 플레이 중이면 무시
         const endAt = (st.endAt || 0) - S.serverOffset;
         if (endAt - Date.now() < 5000) {
@@ -734,7 +735,7 @@ const LECTURE_CLOSED = false;
         beginCountdown(endAt);
       } else if (st.phase === "idle") {
         const rid = st.roundId || 0;
-        if (!S.playing && (rid !== S.roundId || S.view !== "lobby")) {
+        if (S.joined && !S.playing && (rid !== S.roundId || S.view !== "lobby")) {
           const changed = rid !== S.roundId;
           S.roundId = rid;
           show("lobby");
