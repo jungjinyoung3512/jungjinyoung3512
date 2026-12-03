@@ -26,6 +26,16 @@
   /* ui_test 전용 갈고리 — 실제 배포본에서는 undefined 라 Firebase를 그대로 쓴다 */
   var FREE30_MOCK = (typeof window !== 'undefined' && window.__SAJU_FREE30_MOCK__) || null;
 
+  /* ── 베타 무료 체험판 전체 오픈 스위치 (2026-12-03 진영님 지시) ──────────
+   * true  : 접속하는 모든 사람에게 결제·선착순·패스 코드 없이
+   *         사주 1~6장 전체·보통맛/매운맛·2인 정밀 궁합·PDF를 전부 열어 준다.
+   * false : 정식 유료·결제 모드. 위 선착순 30명 기록과 요금제(PLANS)·결제창(PASSCODES)이
+   *         그대로 살아나므로, 유료 전환은 이 값만 false로 바꿔 배포하면 된다.
+   */
+  var BETA_FREE_TRIAL = true;
+  function betaTrial() { return BETA_FREE_TRIAL === true; }
+  var BETA_LINE = '🎁 무료 체험판 전체 오픈 중 — 지금은 사주 6장 · 2인 궁합 · PDF까지 결제 없이 전부 이용하실 수 있어요';
+
   var TIERS = {
     0: { key: 0, name: '무료', label: '무료', price: 0, chapters: [], pdf: false, compat: false },
     1: { key: 1, name: '1단계 · 핵심 리포트', label: '1단계', price: 5900, chapters: [1, 2, 3, 4], pdf: true, compat: false },
@@ -666,10 +676,12 @@
   function renderPlans() {
     var box = $('#planSection');
     if (!box) return;
+    var beta = betaTrial();
     var credit = creditsFor(S.calc);
     var html = '<div class="sec-head"><h2>' +
-        (S.tier === 0 && !S.freePass ? '무료는 여기까지 — 답은 1~6장에' : '요금제 — 필요한 만큼만') +
-        '</h2><span class="hint">1건 기준</span></div>' +
+        (beta ? '무료 체험판 — 지금은 전부 무료'
+          : (S.tier === 0 && !S.freePass ? '무료는 여기까지 — 답은 1~6장에' : '요금제 — 필요한 만큼만')) +
+        '</h2><span class="hint">' + (beta ? 'BETA · 결제 없음' : '1건 기준') + '</span></div>' +
       free30MiniHtml() +
       '<div class="free-strip"><b>무료</b> 여덟 글자 · 오행 분포 · 6가지 요약 <span class="free-state">' +
         (S.tier === 0 && !S.freePass ? '지금 이용 중' : '포함') + '</span></div>' +
@@ -681,24 +693,31 @@
           : won(p.price) + (S.tier > 0 && p.tier <= 2 ? ' 업그레이드' : '으로 열기'));
       html += '<div class="plan' + (p.reco ? ' reco' : '') + (owned ? ' owned' : '') + '">' +
         (p.reco && !owned ? '<div class="p-badge">추천 · 주력</div>' : '') +
-        (p.reco && owned && !S.freePass ? '<div class="p-badge owned-badge">이용 중</div>' : '') +
-        (S.freePass ? '<div class="p-badge owned-badge">무료 체험</div>' : (owned && !p.reco ? '<div class="p-badge owned-badge">이용 중</div>' : '')) +
+        (beta
+          ? '<div class="p-badge owned-badge">무료 체험판</div>'
+          : (p.reco && owned && !S.freePass ? '<div class="p-badge owned-badge">이용 중</div>' : '') +
+            (S.freePass ? '<div class="p-badge owned-badge">무료 체험</div>' : (owned && !p.reco ? '<div class="p-badge owned-badge">이용 중</div>' : ''))) +
         '<div class="p-tier">' + p.tier + '단계</div>' +
         '<h3>' + esc(p.name) + '</h3>' +
-        '<div class="amount">' + p.price.toLocaleString('ko-KR') + '<small>원</small></div>' +
-        '<div class="help" style="margin:2px 0 0">' + esc(p.desc) + '</div>' +
+        (beta
+          ? '<div class="amount">0<small>원</small></div>' +
+            '<div class="help" style="margin:2px 0 0">' + esc(p.desc) + ' · 정식 오픈 시 ' + p.price.toLocaleString('ko-KR') + '원</div>'
+          : '<div class="amount">' + p.price.toLocaleString('ko-KR') + '<small>원</small></div>' +
+            '<div class="help" style="margin:2px 0 0">' + esc(p.desc) + '</div>') +
         '<ul>' + p.features.map(function (f) {
           return '<li><i class="' + (f[1] ? 'ok' : 'no') + '">' + (f[1] ? '✓' : '✕') + '</i>' + esc(f[0]) + '</li>';
         }).join('') + '</ul>' +
         '<div class="p-foot">' +
           (owned
-            ? '<div class="cur">열려 있습니다</div>'
+            ? '<div class="cur">' + (beta ? '무료 체험판 이용 중' : '열려 있습니다') + '</div>'
             : '<button class="btn ' + (p.reco ? 'btn-main' : 'btn-ghost') + '" type="button" data-buy="' + p.tier + '">' + label + '</button>') +
         '</div></div>';
     });
     html += '</div>' +
-      '<div class="help" style="margin-top:9px">이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계).' +
-      ' 다른 사람의 사주나 새로운 상대방과의 궁합은 <b>건당 새로 결제</b>합니다.</div>';
+      '<div class="help" style="margin-top:9px">' + (beta
+        ? '지금은 <b>무료 체험판</b>이라 사람 수와 관계없이 <b>사주 1~6장 · 2인 정밀 궁합 · PDF</b>를 모두 무료로 보실 수 있습니다. 정식 오픈 후에는 1건(1인 사주 또는 2인 조합 1건) 기준으로 바뀝니다.'
+        : '이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계).' +
+          ' 다른 사람의 사주나 새로운 상대방과의 궁합은 <b>건당 새로 결제</b>합니다.') + '</div>';
     box.innerHTML = html;
     $$('[data-buy]', box).forEach(function (b) {
       b.onclick = function () { openPay(parseInt(b.getAttribute('data-buy'), 10)); };
@@ -709,7 +728,13 @@
     var btn = $('#openFull');
     if (!btn) return;
     var note = $('#priceNote');
-    if (S.freePass) {
+    var pb = $('#openBox .price b'), ps = $('#openBox .price span');
+    if (betaTrial()) {
+      btn.textContent = '내 사주 6장 리포트 열기';
+      if (note) note.innerHTML = BETA_LINE;
+      if (pb) pb.textContent = '내 사주 6장 리포트';
+      if (ps) ps.textContent = '무료 체험판 · 1~6장 · 2인 궁합 · PDF 전부 무료';
+    } else if (S.freePass) {
       btn.textContent = '내 사주 6장 + 궁합 열기';
       if (note) note.innerHTML = '<b>선착순 무료 전체 체험</b>이 열려 있습니다. 이 브라우저에서는 사주 6장·2인 궁합·PDF까지 전부 무료입니다.';
     } else if (S.tier === 0) {
@@ -724,9 +749,10 @@
       if (note) note.innerHTML = '1단계가 열려 있습니다. <b>5·6장</b>은 2단계에서 열립니다.';
     }
     var sub = $('#stickySub');
-    if (sub) sub.textContent = S.freePass ? '무료 전체 체험'
-      : (S.tier === 0 ? '6장 · 5,900원부터' : (TIERS[S.tier].label + ' 열림'));
-    $('#topPill').textContent = S.freePass ? '무료 체험' : TIERS[S.tier].label;
+    if (sub) sub.textContent = betaTrial() ? '무료 체험판'
+      : (S.freePass ? '무료 전체 체험'
+        : (S.tier === 0 ? '6장 · 5,900원부터' : (TIERS[S.tier].label + ' 열림')));
+    $('#topPill').textContent = betaTrial() ? '무료 체험판' : (S.freePass ? '무료 체험' : TIERS[S.tier].label);
   }
 
   /* ── 무료 요약 화면 ───────────────────────────────────── */
@@ -734,8 +760,12 @@
   function renderSumBridge() {
     var box = $('#sumBridge');
     if (!box) return;
+    if (betaTrial()) {
+      box.innerHTML = '🎁 <b>무료 체험판</b>이라 지금은 1~6장 전체와 2인 궁합, PDF까지 전부 열려 있어요. ' +
+        '아래 <b>리포트 열기</b>를 누르면 바로 나옵니다.';
+      return;
+    }
     if (S.freePass) {
-      box.innerHTML = '<b>선착순 무료 체험 중</b>이라 지금은 1~6장 전체와 2인 궁합, PDF까지 열려 있어요. ' +
         '아래 <b>리포트 열기</b>를 누르면 바로 나옵니다.';
       return;
     }
@@ -866,7 +896,7 @@
     meta.push('<span class="chip">' + esc(birthLine(calc)) + (calc.birthTime ? ' ' + esc(calc.birthTime) : '') + '</span>');
     meta.push('<span class="chip">' + rep.total_chars.toLocaleString('ko-KR') + '자</span>');
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
-      (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) + '</span>');
+      (betaTrial() ? '무료 체험판' : (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name)) + '</span>');
     if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 설명</span>');
     if (S.tier >= 1) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
@@ -990,7 +1020,7 @@
     }
     var rels = [['couple', '연인·배우자'], ['family', '가족(부모·자녀)'], ['work', '직장동료·상사']];
     return '<div class="sec-head"><h2>2인 정밀 궁합</h2><span class="tag">' +
-        (open ? '3단계 열림' : '3단계 · 건당') + '</span><span class="hint">상대방 정보도 기기 안에서만</span></div>' +
+        (open ? (betaTrial() ? '무료 체험판' : '3단계 열림') : '3단계 · 건당') + '</span><span class="hint">상대방 정보도 기기 안에서만</span></div>' +
       '<div class="card compat-form no-print">' +
         '<div class="field"><label>관계 유형 (필수)</label><div class="seg rel" role="radiogroup" aria-label="관계 유형">' +
           rels.map(function (r) {
@@ -1077,11 +1107,13 @@
       '<div data-free30-slot class="no-print"></div>';
     if (S.compatOther && S.compatReport) {
       html += open ? compatResultHtml() : compatTeaserCardHtml();
-    } else if (S.freePass || creditsFor(S.calc) > 0) {
+    } else if (betaTrial() || S.freePass || creditsFor(S.calc) > 0) {
       html += '<div class="card no-print"><div class="help" style="margin:0">' +
-        (S.freePass
-          ? '무료 전체 체험이 열려 있습니다. 상대방 정보를 입력하면 <b>정밀 궁합</b>이 바로 열립니다.'
-          : '보관 중인 <b>궁합 이용권 1건</b>이 있습니다. 상대방 정보를 입력하면 이 조합에 바로 쓰입니다.') +
+        (betaTrial()
+          ? '🎁 무료 체험판이라 상대방 정보를 입력하면 <b>정밀 궁합</b>이 바로 열립니다. 사람 수·조합 수와 관계없이 결제 없이 보실 수 있어요.'
+          : (S.freePass
+            ? '무료 전체 체험이 열려 있습니다. 상대방 정보를 입력하면 <b>정밀 궁합</b>이 바로 열립니다.'
+            : '보관 중인 <b>궁합 이용권 1건</b>이 있습니다. 상대방 정보를 입력하면 이 조합에 바로 쓰입니다.')) +
         ' 두 사람 여덟 글자·오행 비교·점수는 무료로 먼저 보여 드려요.</div></div>';
     } else {
       html += pairLockHtml(null, null);
@@ -1209,9 +1241,9 @@
     var c = d.compat;
     var open = compatOpen(d.me, d.other, d.rel);
     var html = '<div class="sec-head"><h2>2인 궁합 결과</h2>' +
-      '<span class="tag">' + (open ? '3단계 열림' : '무료 맛보기') + '</span>' +
+      '<span class="tag">' + (open ? (betaTrial() ? '무료 체험판' : '3단계 열림') : '무료 맛보기') + '</span>' +
       '<span class="hint">' + esc(REL_LABEL[d.rel] || '') + ' · ' +
-        (open ? '이 조합 1건 열림' : '이 조합은 아직 잠김') + '</span></div>' +
+        (open ? (betaTrial() ? '무료 체험판 · 전부 열림' : '이 조합 1건 열림') : '이 조합은 아직 잠김') + '</span></div>' +
       '<div data-free30-slot class="no-print"></div>' +
       '<div class="card">' +
         '<div class="pair">' + pairCard(d.me, '나') + pairCard(d.other, '상대') + '</div>' +
@@ -1316,6 +1348,7 @@
   var F30 = { count: null, local: false, listening: false, timedOut: false };
 
   function free30Status() {
+    if (betaTrial()) return 'beta';
     if (S.freePass) return 'claimed';
     if (FREE30_MANUAL_CLOSED) return 'full';
     if (F30.count === null) return 'unknown';
@@ -1331,6 +1364,12 @@
   }
   function free30BarHtml() {
     var st = free30Status();
+    if (st === 'beta') {
+      return '<div class="free30 on-beta">' +
+        '<div class="f30-top"><b>🎁 무료 체험판 전체 오픈 중</b><span class="f30-count">BETA</span></div>' +
+        '<div class="f30-sub">지금은 <b>사주 6장 · 2인 궁합 · PDF</b>까지 결제 없이 전부 이용하실 수 있어요. 회원가입도, 결제도 필요 없습니다.</div>' +
+        '</div>';
+    }
     if (st === 'claimed') {
       return '<div class="free30 on-claimed">' +
         '<div class="f30-top"><b>무료 전체 체험 열림</b><span class="f30-count">참여 완료</span></div>' +
@@ -1352,6 +1391,7 @@
   }
   function free30MiniHtml() {
     var st = free30Status();
+    if (st === 'beta') return '<div class="free30-mini on-beta">🎁 무료 체험판 전체 오픈 중 — 사주 6장·2인 궁합·PDF 전부 무료</div>';
     if (st === 'claimed') return '<div class="free30-mini on-claimed">무료 전체 체험 열림 — 사주 6장·궁합·PDF 전부 무료</div>';
     if (st === 'full') return '';
     return '<button class="free30-mini" type="button" data-free30>선착순 30명 무료 전체 체험 열기 · ' + free30CountText() + '</button>';
@@ -1370,6 +1410,8 @@
   }
 
   function startFree30() {
+    /* 베타 체험판 기간에는 자리 세기(Firebase 읽기)도 하지 않는다. 기존 22건 기록은 그대로 둔다. */
+    if (betaTrial()) { F30.count = null; refreshFree30Slots(); return; }
     var pass = readFreePass();
     if (pass) { S.freePass = true; F30.local = pass.mode === 'local'; }
     if (FREE30_MOCK && typeof FREE30_MOCK.get === 'function') {
@@ -1477,6 +1519,7 @@
   }
 
   function openFree() {
+    if (betaTrial()) { toast('무료 체험판이라 사주 6장·궁합·PDF가 이미 전부 열려 있습니다'); return; }
     if (S.freePass) { toast('이미 무료 전체 체험이 열려 있습니다'); return; }
     var st = free30Status();
     if (st === 'full') { toast('선착순 30명 무료 체험이 마감되었습니다'); return; }
@@ -1667,7 +1710,7 @@
       '<h4>제3조 (이용 단위 — 1건 기준)</h4><p>각 단계는 <b>1건</b> 단위 이용권입니다. “1건”은 ① 입력한 <b>1인</b>의 사주(1·2단계) 또는 ② <b>2인 조합 1건</b>의 궁합(3단계)을 말합니다. 다른 사람의 사주를 보거나 다른 상대방과의 궁합을 보려면 해당 건에 대해 <b>별도로 결제</b>해야 합니다. 같은 사람(같은 이름·생년월일·태어난 시간·성별)이나 같은 2인 조합·같은 관계 유형을 다시 조회할 때는 이미 열린 단계가 그 브라우저에 유지됩니다.</p>' +
       '<h4>제4조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
       '<h4>제5조 (결제)</h4><p>현재 카드 결제(PG)는 오픈 준비 중이며 회사는 카드 정보를 수집하지 않습니다. 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
-      '<h4>제6조 (선착순 무료 체험)</h4><p>회사는 기간을 정해 <b>선착순 30명</b>에게 3단계(사주 6장·2인 궁합·PDF) 전체를 무료로 제공할 수 있습니다. 무료 체험은 브라우저 1개당 1회이며, 30명이 차면 자동으로 마감되고 이후에는 정상 가격으로 제공됩니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
+      '<h4>제6조 (무료 체험 — 베타 오픈)</h4><p>회사는 <b>2026년 12월 3일부터 베타 오픈 기간</b> 동안 모든 이용자에게 3단계(사주 6장·2인 궁합·PDF) 전체를 <b>인원 제한 없이 무료</b>로 제공합니다. 베타 기간에는 결제가 필요 없고 카드 정보를 받지 않습니다. 베타 종료와 정상 가격(1단계 5,900원·2단계 9,900원·3단계 12,900원) 전환은 이 페이지에서 미리 안내합니다. 종전의 선착순 30명 무료 체험은 마감되었습니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
       '<h4>제7조 (청약철회 및 환불)</h4><p>본 콘텐츠는 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내에 청약철회(전액 환불)가 가능하며, 콘텐츠의 열람·제공이 개시된 이후에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 세부 사항은 환불규정에 따릅니다.</p>' +
       '<h4>제8조 (콘텐츠의 성격과 한계)</h4><p>전통 명리학에 기반한 자기이해·엔터테인먼트용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아니며, 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다. 콘텐츠를 근거로 한 이용자의 결정과 그 결과에 대한 책임은 이용자에게 있습니다.</p>' +
       '<h4>제9조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
@@ -1680,7 +1723,7 @@
     return '<h4>1. 서버로 보내지 않는 정보</h4>' +
       '<p>이름, 생년월일, 태어난 시간, 성별(내 정보와 <b>궁합 상대방 정보</b> 포함)은 <b>서버로 전송되거나 저장되지 않습니다.</b> 모두 이용자의 브라우저 안에서 즉시 계산에만 쓰이고, 페이지를 닫으면 남지 않습니다. 회사가 이 정보를 보관하지 않으므로 열람·정정·삭제를 요청할 대상 자체가 없습니다.</p>' +
       '<h4>2. 브라우저에만 저장되는 정보</h4><p>이용 단계(잠금 해제 상태)와 후기 작성 여부를 기억하기 위해 브라우저의 로컬 저장소(localStorage)에 값이 저장됩니다. 잠금 해제 상태는 입력하신 이름·생년월일·태어난 시간·성별로 만든 <b>식별값(해시)</b>별로 저장되며, 이름·생년월일 원문은 저장되지 않습니다. 서버로 전송되지 않으며, 브라우저 저장소를 지우면 함께 삭제됩니다.</p>' +
-      '<h4>3. 선착순 무료 체험에 참여할 때</h4><p>무료 체험을 열면 이 브라우저에 무작위로 만든 <b>식별값</b>과 <b>참여 시각</b>이 Google LLC의 Firebase Realtime Database에 저장됩니다. 이름·생년월일·태어난 시간·성별은 전송되지 않으며, 사주·궁합 계산 결과도 전송되지 않습니다. 식별값은 참여 인원을 세고 같은 사람이 중복 참여하지 않게 하는 목적으로만 쓰고, 서비스 종료 또는 삭제 요청 시 파기합니다.</p>' +
+      '<h4>3. 무료 체험 참여 기록</h4><p>현재 <b>베타 무료 체험판</b> 기간에는 참여 기록을 저장하지 않습니다. 종전 선착순 무료 체험을 열었을 때는 이 브라우저에 무작위로 만든 <b>식별값</b>과 <b>참여 시각</b>이 Google LLC의 Firebase Realtime Database에 저장됩니다. 이름·생년월일·태어난 시간·성별은 전송되지 않으며, 사주·궁합 계산 결과도 전송되지 않습니다. 식별값은 참여 인원을 세고 같은 사람이 중복 참여하지 않게 하는 목적으로만 쓰고, 서비스 종료 또는 삭제 요청 시 파기합니다.</p>' +
       '<h4>4. 수집하는 정보 (후기를 남길 때만)</h4><ul>' +
       '<li>수집 항목: 이름, 구매 의향, 한 줄 평</li>' +
       '<li>수집 목적: 다음 판 개선 및 서비스 품질 확인</li>' +
@@ -2403,13 +2446,14 @@
   $('#tierReset').addEventListener('click', function () {
     ls(STORE_KEY, '');
     ls(FREE_PASS_KEY, '');
-    S.freePass = false;
-    S.tier = 0;
+    S.freePass = betaTrial();
+    S.tier = S.calc ? effectiveTier(S.calc) : 0;
     S.compatOther = null; S.compat = null; S.compatReport = null;
     F30.local = false;
     updateCta();
     refreshFree30Slots();
-    $('#adminTier').innerHTML = '이 브라우저의 잠금 해제(사주·궁합)와 무료 체험을 모두 지웠습니다.';
+    $('#adminTier').innerHTML = '이 브라우저의 잠금 해제(사주·궁합)와 무료 체험을 모두 지웠습니다.' +
+      (betaTrial() ? ' 지금은 무료 체험판이라 결제 없이 다시 전부 열려 있습니다.' : '');
     toast('이 브라우저 잠금 해제를 초기화했습니다');
   });
   $('#adminFreeReload').addEventListener('click', loadAdminFree);
@@ -2421,7 +2465,7 @@
   /* ── 시작 ─────────────────────────────────────────────── */
   (function boot() {
     var qs = new URLSearchParams(location.search);
-    S.freePass = !!readFreePass();
+    S.freePass = betaTrial() || !!readFreePass();
     S.tier = 0;
     S.tone = readTone();
     renderBirthSlots();
