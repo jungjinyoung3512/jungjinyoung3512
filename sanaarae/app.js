@@ -11,8 +11,9 @@
      endpoint 를 비워 두면 "전화 예약 안내" 모드로 동작합니다.
      서버(예: Cloudflare Worker)를 붙일 때 주소만 넣으면
      아래 폼이 그 주소로 예약 내용을 POST 합니다.
-     ※ 사장님 휴대폰 번호는 절대 이 파일(공개)이나 화면에 넣지 않습니다.
-        번호는 서버 쪽 비밀값(환경변수)으로만 보관합니다.
+     ※ 예약 알림 발송에 쓰는 서버 쪽 설정(발신번호·API 키·수신 설정)은
+        이 파일(공개)에 넣지 않고 서버 쪽 비밀값(환경변수)으로만 보관합니다.
+        매장 전화·사장님 휴대폰 번호는 홈페이지에 안내용으로 표시합니다.
   --------------------------------------------------------- */
   var RESERVATION = {
     endpoint: '',
@@ -20,6 +21,7 @@
   };
 
   var STORE_TEL = '063-242-0108';
+  var STORE_MOBILE = '010-5227-7520';
 
   /* ---------------- 모바일 메뉴 ---------------- */
   var burger = document.getElementById('burger');
@@ -163,7 +165,7 @@
   dateEl.addEventListener('change', function () {
     if (!dateEl.value) return;
     if (weekdayKo(dateEl.value) === '수') {
-      showStatus('warn', '<strong>매주 수요일은 정기 휴무일입니다.</strong><br>다른 날짜를 선택해 주세요. 급하시면 매장(' + STORE_TEL + ')으로 문의해 주세요.');
+      showStatus('warn', '<strong>매주 수요일은 정기 휴무일입니다.</strong><br>다른 날짜를 선택해 주세요. 급하시면 매장(' + STORE_TEL + ')이나 휴대폰(' + STORE_MOBILE + ')으로 문의해 주세요.');
     } else if (statusEl.classList.contains('warn')) {
       statusEl.className = 'form-status';
       statusEl.innerHTML = '';
@@ -199,7 +201,8 @@
         '아래 내용을 매장에 알려 주시면 바로 확인해 드립니다. 전화가 가장 빠릅니다.' +
         '<div class="summary">' + summary.replace(/</g, '&lt;') + '</div>' +
         '<div class="status-actions">' +
-          '<a class="btn btn-small solid" href="tel:' + STORE_TEL + '">' + STORE_TEL + ' 전화하기</a>' +
+          '<a class="btn btn-small solid" href="tel:' + STORE_TEL + '">' + STORE_TEL + '</a>' +
+          '<a class="btn btn-small solid" href="tel:' + STORE_MOBILE + '">' + STORE_MOBILE + '</a>' +
           '<button type="button" class="btn btn-small" id="copy-summary">예약 내용 복사</button>' +
         '</div>' +
         '<p class="form-note" style="margin-top:10px">온라인 접수(문자 알림)는 준비 중입니다. 준비되면 이 화면에서 바로 신청하실 수 있습니다.</p>'
@@ -241,16 +244,17 @@
       showStatus('ok',
         '<strong>예약 신청이 접수되었습니다.</strong><br>매장에서 확인한 뒤 남겨 주신 번호로 연락드립니다.' +
         '<div class="summary">' + summary.replace(/</g, '&lt;') + '</div>' +
-        '<p class="form-note" style="margin-top:10px">확인이 늦어지면 ' + STORE_TEL + '로 전화 주세요.</p>'
+        '<p class="form-note" style="margin-top:10px">확인이 늦어지면 ' + STORE_TEL + ' · ' + STORE_MOBILE + '로 전화 주세요.</p>'
       );
       form.reset();
     }).catch(function (err) {
       clearTimeout(timer);
       showStatus('warn',
-        '<strong>지금은 온라인 접수가 어렵습니다.</strong><br>번거롭지만 ' + STORE_TEL + '로 전화해 주시면 바로 예약해 드립니다.' +
+        '<strong>지금은 온라인 접수가 어렵습니다.</strong><br>번거롭지만 ' + STORE_TEL + ' 또는 ' + STORE_MOBILE + '로 전화해 주시면 바로 예약해 드립니다.' +
         '<div class="summary">' + summary.replace(/</g, '&lt;') + '</div>' +
         '<div class="status-actions">' +
-          '<a class="btn btn-small solid" href="tel:' + STORE_TEL + '">전화하기</a>' +
+          '<a class="btn btn-small solid" href="tel:' + STORE_TEL + '">' + STORE_TEL + '</a>' +
+          '<a class="btn btn-small solid" href="tel:' + STORE_MOBILE + '">' + STORE_MOBILE + '</a>' +
           '<button type="button" class="btn btn-small" id="copy-summary2">예약 내용 복사</button>' +
         '</div>'
       );

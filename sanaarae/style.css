@@ -111,14 +111,23 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: inset 0 0 0 1px rgba(166, 61, 43, .22); background: rgba(255, 252, 246, .5);
 }
 .brand-name { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: .16em; line-height: 1.1; }
-.brand-sub { display: block; font-size: 11.5px; color: var(--muted); letter-spacing: .04em; line-height: 1.4; }
+.brand-sub { display: block; font-size: 11.5px; color: var(--muted); letter-spacing: .04em; line-height: 1.4; white-space: nowrap; }
 
 .nav { display: none; }
 @media (min-width: 1024px) {
   .nav { display: flex; align-items: center; gap: 26px; font-size: 15px; color: var(--ink-2); }
-  .nav a { padding: 6px 0; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+  .nav a { padding: 6px 0; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; white-space: nowrap; }
   .nav a:hover { color: var(--brick); border-bottom-color: var(--brick); }
   .nav a.is-current { color: var(--ink); border-bottom-color: var(--ink); }
+}
+/* 1024~1199 : 메뉴가 두 줄로 깨지지 않게 간격·글자를 조금 줄인다 */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nav { gap: 15px; font-size: 13.8px; }
+  .header-inner { gap: 12px; }
+  .brand-sub { font-size: 10.5px; }
+  .header-tels { padding: 6px 10px; }
+  .header-tel-list { font-size: 12.8px; }
+  .btn-book { padding: 9px 14px; font-size: 14px; }
 }
 
 .header-actions { display: flex; align-items: center; gap: 8px; }
@@ -133,7 +142,28 @@ ul { margin: 0; padding: 0; list-style: none; }
   border: 1px solid var(--line-strong); padding: 9px 15px; font-size: 14.5px;
 }
 .btn-tel:hover { background: #fff; }
-@media (min-width: 640px) { .btn-tel { display: inline-flex; } }
+
+/* 헤더 전화 : 매장 063 · 휴대폰 010 두 번호를 한 덩어리로 */
+.header-tels {
+  display: none; align-items: center; gap: 8px;
+  background: var(--paper-3); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  padding: 7px 12px;
+}
+.header-tels svg { flex: 0 0 auto; color: var(--brick); }
+.header-tel-list {
+  display: flex; flex-direction: column; align-items: flex-start;
+  font-size: 13.5px; font-weight: 700; line-height: 1.34; letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+}
+.header-tel-list a { color: var(--ink); white-space: nowrap; transition: color .15s; }
+.header-tel-list a:hover { color: var(--brick); }
+.header-tel-sep { display: none; }
+@media (min-width: 640px) { .header-tels { display: inline-flex; } }
+@media (min-width: 1200px) {
+  .header-tel-list { flex-direction: row; align-items: center; gap: 6px; font-size: 14.5px; line-height: 1.2; }
+  .header-tel-sep { display: inline; color: var(--muted); font-weight: 400; }
+}
 .btn-book {
   background: var(--brick); color: #fff; padding: 10px 17px; font-size: 14.5px;
   box-shadow: 0 4px 12px rgba(166, 61, 43, .24); white-space: nowrap; flex: 0 0 auto;
@@ -381,7 +411,11 @@ section { scroll-margin-top: 84px; }
 .dish-body p.desc { font-size: 15px; color: var(--ink-2); line-height: 1.8; }
 .dish-foot {
   border-top: 1px solid var(--line); padding: 11px 20px; font-size: 12.5px; color: var(--muted);
-  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  display: flex; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .dish-foot { flex-direction: column; align-items: flex-start; }
+  .dish-foot span:first-child { white-space: nowrap; }
 }
 
 .price-list { display: grid; gap: 10px; margin-top: 22px; }
@@ -447,9 +481,16 @@ section { scroll-margin-top: 84px; }
 .aside-card { background: var(--paper-3); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); }
 .aside-card.tel { background: var(--ink); color: #F7EFE0; border-color: transparent; }
 .aside-card.tel .label { font-size: 12.5px; color: rgba(247, 239, 224, .72); letter-spacing: .06em; }
-.aside-card.tel a.num { display: block; font-family: var(--serif); font-size: 28px; font-weight: 700; color: #fff; margin: 4px 0 12px; letter-spacing: .01em; }
+.aside-card.tel .tel-nums { margin: 6px 0 14px; }
+.aside-card.tel .tel-nums a {
+  display: block; font-family: var(--serif); font-size: 25px; font-weight: 700; color: #fff;
+  line-height: 1.32; letter-spacing: .01em; font-variant-numeric: tabular-nums;
+}
+.aside-card.tel .tel-nums a:hover { color: #F0B49F; }
 .aside-card.tel .btn { width: 100%; background: var(--brick); color: #fff; padding: 12px; font-size: 15.5px; }
 .aside-card.tel .btn:hover { background: var(--brick-dark); }
+.aside-card.tel .btn.btn-alt { margin-top: 8px; background: rgba(255, 252, 246, .1); color: #F7EFE0; border: 1px solid rgba(255, 252, 246, .3); }
+.aside-card.tel .btn.btn-alt:hover { background: rgba(255, 252, 246, .2); }
 .aside-card h3 { font-size: 17px; margin-bottom: 10px; }
 .aside-list li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-2); padding: 7px 0; line-height: 1.7; }
 .aside-list li svg { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 5px; color: var(--pine); }
@@ -493,6 +534,9 @@ section { scroll-margin-top: 84px; }
 .info-block h3 { font-family: var(--sans); font-size: 13.5px; font-weight: 700; color: #fff; margin-bottom: 4px; letter-spacing: .03em; }
 .info-block p, .info-block address { font-style: normal; font-size: 14.5px; line-height: 1.8; color: rgba(246, 238, 223, .9); }
 .info-block .big { font-family: var(--serif); font-size: 21px; font-weight: 700; color: #fff; }
+.info-block .big a { color: inherit; }
+.info-block .big a:hover { color: #F0B49F; }
+.info-block .big.big-sub { margin-top: -2px; font-size: 19px; }
 .info-block .warn { color: #F0B49F; font-weight: 700; font-size: 13.5px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .btn-copy, .btn-tel2 {
@@ -526,6 +570,9 @@ section { scroll-margin-top: 84px; }
 
 /* ---------- 푸터 ---------- */
 .site-footer { background: #171310; color: rgba(246, 238, 223, .62); padding: 34px 0 28px; font-size: 13px; }
+.footer-brand a { color: rgba(246, 238, 223, .86); }
+.footer-brand a:hover { color: #fff; }
+.footer-tel { white-space: nowrap; }
 .footer-inner { display: flex; flex-direction: column; gap: 18px; }
 @media (min-width: 760px) { .footer-inner { flex-direction: row; justify-content: space-between; align-items: center; } }
 .footer-brand { display: flex; align-items: center; gap: 12px; }
@@ -543,7 +590,8 @@ section { scroll-margin-top: 84px; }
   box-shadow: 0 -6px 20px rgba(50, 38, 25, .10);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.mobile-cta .btn { flex: 1; padding: 14px 10px; font-size: 15.5px; }
+.mobile-cta .btn { flex: 1; padding: 14px 6px; font-size: 15px; }
+.mobile-cta .btn.btn-primary { flex: 1.15; }
 .mobile-cta .call { background: var(--paper-3); border: 1px solid var(--line-strong); color: var(--ink); }
 @media (min-width: 1024px) { .mobile-cta { display: none; } }
 @media (max-width: 1023px) { body { padding-bottom: 76px; } }
