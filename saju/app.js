@@ -319,9 +319,21 @@
   }
   function toneSummary(calc) {
     if (!calc) return [];
-    if (S.tone === 'spicy' && window.SajuTone) return window.SajuTone.freeSummary(calc);
-    if (window.SajuTone && window.SajuTone.warmSummary) return window.SajuTone.warmSummary(calc);
-    return window.SajuEngine.freeSummary(calc);
+    var list;
+    if (S.tone === 'spicy' && window.SajuTone) list = window.SajuTone.freeSummary(calc);
+    else if (window.SajuTone && window.SajuTone.warmSummary) list = window.SajuTone.warmSummary(calc);
+    else list = window.SajuEngine.freeSummary(calc);
+    /* 무료 체험판 기간에는 마지막 요약의 '결제 단계 안내' 훅을 무료 안내로 바꾼다.
+       (요금제 문구 자체는 saju-tone.js 에 그대로 보존 — BETA_FREE_TRIAL=false 면 원래 문구가 나온다) */
+    if (betaTrial()) {
+      list = list.map(function (item) {
+        if (typeof item !== 'string' || item.indexOf('무료로 보는 건 여기까지') < 0) return item;
+        var at = item.indexOf('→ ');
+        return (at >= 0 ? item.slice(0, at) : item) +
+          '→ 1~6장 전체, 두 사람을 맞대는 2인 정밀 궁합, PDF 저장까지 지금은 무료 체험판이라 결제 없이 바로 열려요.';
+      });
+    }
+    return list;
   }
   /* 말투만 바꿔 다시 그린다(계산값은 그대로) */
   function retone() {
