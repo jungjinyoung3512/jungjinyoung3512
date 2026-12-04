@@ -360,6 +360,22 @@
     t.textContent = msg; t.classList.add('on');
     clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 3000);
   }
+
+  /* ── 인앱 브라우저 감지 ───────────────────────────────────
+   * 카카오톡 인앱 브라우저는 blob: 파일 내려받기를 막는다. 그래서 jsPDF의 doc.save()를 부르면
+   * 아무것도 저장되지 않고 "지원하지 않는 파일 형식입니다"만 뜨고 끝난다(2026-12-04 제보).
+   * 카톡은 확실히 잡고, 인스타·페이스북·네이버 앱 안 브라우저도 같은 방식으로 안내한다.
+   */
+  function inAppKind() {
+    var ua = navigator.userAgent || '';
+    if (/KAKAOTALK/i.test(ua)) return 'kakao';
+    if (/Instagram|FBAN|FBAV/i.test(ua)) return 'sns';
+    if (/NAVER\(inapp/i.test(ua)) return 'naver';
+    return '';
+  }
+  function isKakaoInApp() { return inAppKind() === 'kakao'; }
+  function isIosDevice() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ''); }
+  function isAndroidDevice() { return /Android/i.test(navigator.userAgent || ''); }
   function fmtBirth(iso) {
     if (!iso) return '';
     var p = iso.split('-');
@@ -446,6 +462,30 @@
         resolve();
       } catch (e) { reject(e); }
     });
+  }
+  /* 클립보드 복사 — 클립보드 API가 막힌 인앱 브라우저에서도 되도록 두 단계로 시도한다 */
+  function copyPlainText(text) {
+    function manual() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ta.setSelectionRange(0, text.length); } catch (e) { /* 무시 */ }
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return 'ok'; },
+        function () { return manual() ? 'ok' : 'manual'; }
+      );
+    }
+    return Promise.resolve(manual() ? 'ok' : 'manual');
   }
   function ls(key, val) {
     try {
@@ -974,9 +1014,12 @@
         bottom.disabled = false;
         bottom.textContent = withCompat ? 'PDF로 저장하기 (사주 6장 + 궁합)' : 'PDF로 저장하기';
         bottom.onclick = savePdf;
-        $('#pdfHelp').innerHTML = withCompat
-          ? '버튼을 누르면 <b>사주 6장과 궁합 리포트가 한 파일</b>로 만들어져 바로 내려받아집니다(20~40초).'
-          : '버튼을 누르면 화면을 한 장씩 그려 <b>실제 PDF 파일</b>로 만들어 바로 내려받습니다. 휴대폰·앱 안 브라우저에서도 됩니다(20~40초).';
+        var inApp = inAppKind();
+        $('#pdfHelp').innerHTML = inApp
+          ? ('지금은 <b>' + (inApp === 'kakao' ? '카카오톡' : '앱') + ' 안 브라우저</b>라 PDF 파일 저장이 막혀 있습니다. 버튼을 누르면 크롬·사파리로 여는 방법을 안내해 드립니다.')
+          : (withCompat
+            ? '버튼을 누르면 <b>사주 6장과 궁합 리포트가 한 파일</b>로 만들어져 바로 내려받아집니다(20~40초).'
+            : '버튼을 누르면 화면을 한 장씩 그려 <b>실제 PDF 파일</b>로 만들어 바로 내려받습니다. 휴대폰·앱 안 브라우저에서도 됩니다(20~40초).');
       } else {
         bottom.disabled = false;
         bottom.textContent = 'PDF로 저장 · 잠김 (1단계부터)';
@@ -2116,6 +2159,8 @@
     $('#pdfMsg').innerHTML = msg || '';
     $('#pdfSub').textContent = sub || '';
     $('#pdfBarFill').style.width = '0%';
+    var bar = m.querySelector('.pdf-bar');
+    if (bar) bar.style.display = '';
     $('#pdfExtra').innerHTML = '';
     m.classList.add('on');
   }
@@ -2138,6 +2183,96 @@
     if (p) p.onclick = function () { $('#pdfModal').classList.remove('on'); try { window.print(); } catch (e) {} };
     var c = $('#pdfClose');
     if (c) c.onclick = function () { $('#pdfModal').classList.remove('on'); };
+  }
+
+  /* ── 인앱 브라우저용 PDF 저장 안내 ──────────────────────
+   * 카톡·인스타·네이버 앱 안에서는 PDF 파일 다운로드가 막혀 있다. 여기서는 렌더링도, doc.save()도
+   * 하지 않고 크롬·사파리로 넘어가는 길(그리고 입력값을 그대로 이어 주는 링크)만 안내한다.
+   */
+  function pdfInAppGuide() {
+    var kind = inAppKind();
+    var m = $('#pdfModal');
+    if (!m) return;
+    var kakao = kind === 'kakao';
+    var appName = kakao ? '카카오톡' : (kind === 'naver' ? '네이버 앱' : '이 앱');
+    var url = handoffUrl();
+    var title = kakao ? '카카오톡 안에서는 PDF 저장이 막혀 있어요' : appName + ' 안에서는 PDF 저장이 막혀 있어요';
+    var msg = '지금 여는 화면은 <b>' + appName + ' 안 브라우저</b>라서 PDF 파일 내려받기가 막혀 있습니다.<br />'
+      + '그래서 저장을 누르면 <b>“지원하지 않는 파일 형식입니다”</b>만 뜨고 파일은 만들어지지 않습니다.<br />'
+      + '크롬·사파리에서 열면 같은 리포트를 <b>PDF 파일</b>로 저장해 카카오톡으로 보낼 수 있습니다.';
+    var extra = '';
+    if (isAndroidDevice()) {
+      extra += '<button class="btn btn-main" type="button" id="pdfOpenChrome">크롬(Chrome)으로 바로 열기</button>';
+      extra += '<button class="btn btn-ghost" type="button" id="pdfCopyLink">링크 복사하기</button>';
+      extra += '<div class="pdf-note">크롬이 안 열리면 <b>링크 복사하기</b>를 누른 뒤 크롬 주소창에 붙여넣어 주세요.</div>';
+    } else if (isIosDevice()) {
+      extra += '<ul class="pdf-guide">'
+        + '<li>화면 오른쪽 아래 <b>···</b> (또는 공유 아이콘)를 누릅니다</li>'
+        + '<li><b>「Safari로 열기」</b>를 누릅니다</li>'
+        + '<li>Safari에서 리포트가 다시 열리면 맨 아래 <b>PDF로 저장하기</b>를 누릅니다</li>'
+        + '</ul>'
+        + '<button class="btn btn-ghost" type="button" id="pdfCopyLink">링크 복사하기</button>';
+      extra += '<div class="pdf-note">··· 메뉴가 안 보이면 링크를 복사해 Safari 주소창에 붙여넣어 주세요.</div>';
+    } else {
+      extra += '<button class="btn btn-main" type="button" id="pdfOpenNew">새 창에서 열기</button>';
+      extra += '<button class="btn btn-ghost" type="button" id="pdfCopyLink">링크 복사하기</button>';
+    }
+    extra += '<div class="pdf-note">열면 입력하신 <b>이름·생년월일·시간·성별</b>이 그대로 채워지고 리포트가 다시 열립니다.</div>';
+    extra += '<button class="btn btn-quiet" type="button" id="pdfGuideClose" style="margin-top:8px">닫기</button>';
+
+    $('#pdfTitle').textContent = title;
+    $('#pdfMsg').innerHTML = msg;
+    $('#pdfSub').textContent = '';
+    $('#pdfBarFill').style.width = '0%';
+    var bar = m.querySelector('.pdf-bar');
+    if (bar) bar.style.display = 'none';
+    $('#pdfExtra').innerHTML = extra;
+    m.classList.add('on');
+
+    /* 안드로이드: 크롬을 intent:// 로 바로 띄운다 */
+    var openBtn = $('#pdfOpenChrome');
+    if (openBtn) {
+      openBtn.onclick = function () {
+        var target = 'intent://' + url.replace(/^https?:\/\//i, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+        try { location.href = target; } catch (e) { /* 아래 안내로 대신한다 */ }
+        setTimeout(function () {
+          var sub = $('#pdfSub');
+          if (sub) sub.textContent = '크롬이 안 열렸다면 링크 복사하기를 눌러 크롬 주소창에 붙여넣어 주세요.';
+        }, 1600);
+      };
+    }
+    /* PC·기타: 새 창 */
+    var newBtn = $('#pdfOpenNew');
+    if (newBtn) newBtn.onclick = function () { try { window.open(url, '_blank'); } catch (e) { /* 무시 */ } };
+
+    /* 링크 복사 — 두 단계, 둘 다 막히면 주소를 직접 선택할 수 있게 보여 준다 */
+    var copyBtn = $('#pdfCopyLink');
+    if (copyBtn) {
+      copyBtn.onclick = function () {
+        copyPlainText(url).then(function (how) {
+          if (how === 'manual') { showHandoffUrl(url); return; }
+          toast('링크를 복사했어요');
+          var sub = $('#pdfSub');
+          if (sub) sub.textContent = '크롬(Safari) 주소창에 붙여넣으면 같은 리포트가 열립니다.';
+        }, function () { showHandoffUrl(url); });
+      };
+    }
+    var closeBtn = $('#pdfGuideClose');
+    if (closeBtn) closeBtn.onclick = function () { m.classList.remove('on'); };
+  }
+
+  /* 복사가 막혔을 때: 주소를 직접 볼 수 있게 띄운다(길게 눌러 전체 선택 → 복사) */
+  function showHandoffUrl(url) {
+    var box = $('#pdfExtra');
+    if (!box) return;
+    if ($('#pdfUrlBox')) { var old = $('#pdfUrlBox'); old.parentNode.removeChild(old); }
+    var wrap = document.createElement('div');
+    wrap.id = 'pdfUrlBox';
+    wrap.innerHTML = '<div class="pdf-note">복사가 막혔습니다. 아래 주소를 <b>길게 눌러 전체 선택 → 복사</b>한 뒤 크롬(Safari) 주소창에 붙여넣어 주세요.</div><input class="pdf-url" type="text" readonly />';
+    box.insertBefore(wrap, box.firstChild);
+    var inp = wrap.querySelector('input');
+    inp.value = url;
+    setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { /* 무시 */ } }, 30);
   }
 
   function loadScript(src) {
@@ -2321,6 +2456,9 @@
     if (PDF.busy) return;
     if (!S.report) { toast('리포트를 먼저 열어 주세요'); return; }
     if (S.tier < 2) { openPay(2); return; }
+    /* 인앱(카카오톡·인스타·네이버 앱) 브라우저는 blob: 다운로드를 막는다.
+       여기서 doc.save()를 부르면 "지원하지 않는 파일 형식입니다"만 뜨고 끝나므로 아예 부르지 않는다. */
+    if (inAppKind()) { pdfInAppGuide(); return; }
     PDF.busy = true;
     pdfModal('PDF를 만들고 있습니다',
       '리포트를 한 장씩 그려서 PDF 파일로 묶는 중입니다.<br />쪽수가 많으면 20~40초 걸립니다. 화면을 닫지 마세요.',
@@ -2474,12 +2612,138 @@
     resetAdminFree();
   });
 
+  /* ── 카톡 → 크롬·사파리 넘김(handoff) ───────────────────
+   * 카톡 안에서는 PDF를 저장할 수 없으니, 지금 입력값을 주소에 담아 다른 브라우저로 넘긴다.
+   * 받는 쪽은 폼을 그대로 채우고 같은 리포트를 다시 열어 준다.
+   */
+  function handoffUrl() {
+    var p = [];
+    function add(k, v) {
+      if (v === undefined || v === null || v === '') return;
+      p.push(k + '=' + encodeURIComponent(v));
+    }
+    var nameEl = $('#name');
+    var name = (nameEl && nameEl.value ? nameEl.value : '').trim();
+    if (!name && S.calc) name = S.calc.name || '';
+    add('n', name);
+    var by = BIRTH.me.y, bm = BIRTH.me.m, bd = BIRTH.me.d;
+    if (!by && S.calc && S.calc.birth) {
+      by = S.calc.birth.slice(0, 4);
+      bm = Number(S.calc.birth.slice(5, 7));
+      bd = Number(S.calc.birth.slice(8, 10));
+    }
+    add('by', by); add('bm', bm); add('bd', bd);
+    add('bc', BIRTH.me.cal || 'solar');
+    var btSel = $('#birthTimeSelect');
+    add('bt', (btSel && btSel.value) ? btSel.value : 'unknown');
+    var gEl = $('#inputForm input[name=gender]:checked');
+    add('g', gEl ? gEl.value : (S.calc ? S.calc.gender : ''));
+    add('t', S.tone);
+    add('h', '1');
+    /* 2인 궁합까지 보고 있었다면 상대방 정보도 같이 넘긴다 */
+    if (S.mode === 'compat' || S.compatOther) {
+      var pNameEl = $('#pName');
+      var pn = (pNameEl && pNameEl.value ? pNameEl.value : '').trim();
+      if (!pn && S.compatOther) pn = S.compatOther.name || '';
+      add('md', 'compat'); add('pn', pn);
+      add('py', BIRTH.other.y); add('pm', BIRTH.other.m); add('pd', BIRTH.other.d);
+      add('pc', BIRTH.other.cal || 'solar');
+      var ptSel = $('#pTime');
+      add('pt', (ptSel && ptSel.value) ? ptSel.value : 'unknown');
+      var pgEl = $('#compatFields input[name=pGender]:checked');
+      add('pg', pgEl ? pgEl.value : '');
+      var relEl = $('#compatFields input[name=mRel]:checked');
+      add('rel', relEl ? relEl.value : (S.compatRel || 'couple'));
+    }
+    return location.origin + location.pathname + (p.length ? '?' + p.join('&') : '');
+  }
+
+  function readCal(qs, key, fallback) {
+    var v = qs.get(key);
+    return (v === 'solar' || v === 'lunar' || v === 'lunarLeap') ? v : fallback;
+  }
+  /* handoff 주소의 값을 폼에 그대로 채운다(계산은 부트 뒤 한 번 더 돌린다) */
+  function applyHandoff(qs) {
+    if (!qs || !qs.get('by') || !qs.get('n')) return null;
+    var me = BIRTH.me;
+    me.cal = readCal(qs, 'bc', 'solar');
+    me.y = Number(qs.get('by')) || '';
+    me.m = Number(qs.get('bm')) || '';
+    me.d = Number(qs.get('bd')) || '';
+    if (!me.y || !me.m || !me.d) return null;
+    var nameEl = $('#name');
+    if (nameEl) nameEl.value = String(qs.get('n')).slice(0, 20);
+    var btSel = $('#birthTimeSelect');
+    if (btSel) {
+      var bt = qs.get('bt') || 'unknown';
+      var has = false;
+      for (var i = 0; i < btSel.options.length; i++) { if (btSel.options[i].value === bt) { has = true; break; } }
+      btSel.value = has ? bt : 'unknown';
+    }
+    var g = qs.get('g');
+    if (g === 'male' || g === 'female') {
+      var gr = $('#inputForm input[name=gender][value="' + g + '"]');
+      if (gr) gr.checked = true;
+    }
+    var t = qs.get('t');
+    if (t === 'spicy' || t === 'normal') S.tone = t;
+    /* 궁합 상대 */
+    var compat = qs.get('md') === 'compat' && !!qs.get('py');
+    if (compat) {
+      var ot = BIRTH.other;
+      ot.cal = readCal(qs, 'pc', 'solar');
+      ot.y = Number(qs.get('py')) || '';
+      ot.m = Number(qs.get('pm')) || '';
+      ot.d = Number(qs.get('pd')) || '';
+      var pNameEl = $('#pName');
+      if (pNameEl && qs.get('pn')) pNameEl.value = String(qs.get('pn')).slice(0, 20);
+      var ptSel = $('#pTime');
+      if (ptSel && qs.get('pt')) {
+        for (var j = 0; j < ptSel.options.length; j++) {
+          if (ptSel.options[j].value === qs.get('pt')) { ptSel.value = qs.get('pt'); break; }
+        }
+      }
+      var pg = qs.get('pg');
+      if (pg === 'male' || pg === 'female') {
+        var pgr = $('#compatFields input[name=pGender][value="' + pg + '"]');
+        if (pgr) pgr.checked = true;
+      }
+      var rel = qs.get('rel');
+      if (rel) {
+        var rr = $('#compatFields input[name=mRel][value="' + rel + '"]');
+        if (rr) rr.checked = true;
+      }
+    }
+    return { compat: compat };
+  }
+
+  /* 받은 값을 그대로 계산해 같은 리포트까지 다시 연다 */
+  function resumeHandoff(hd) {
+    setTimeout(function () {
+      var form = $('#inputForm');
+      if (!form) return;
+      if (hd.compat) setMode('compat');
+      try {
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      } catch (e) {
+        form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+      setTimeout(function () {
+        if (!S.calc) return;   /* 날짜가 잘못됐으면 폼 오류 문구만 남긴다 */
+        openReport();
+        toast('입력하신 정보 그대로 리포트를 다시 열었습니다 · 맨 아래 ‘PDF로 저장하기’를 눌러 주세요');
+      }, 320);
+    }, 220);
+  }
+
   /* ── 시작 ─────────────────────────────────────────────── */
   (function boot() {
     var qs = new URLSearchParams(location.search);
     S.freePass = betaTrial() || !!readFreePass();
     S.tier = 0;
     S.tone = readTone();
+    var handoff = applyHandoff(qs);   /* renderBirthSlots 전에 넣어야 연·월·일이 선택된 채로 그려진다 */
     renderBirthSlots();
     /* 공유 버튼 — 무료 요약 아래 · 리포트 위/아래 */
     ['sharePreviewSlot', 'shareTopSlot', 'shareBottomSlot'].forEach(function (id) {
@@ -2499,5 +2763,6 @@
     $$('[data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
     });
+    if (handoff) resumeHandoff(handoff);
   })();
 })();
