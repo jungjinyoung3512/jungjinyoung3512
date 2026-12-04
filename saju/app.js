@@ -2159,6 +2159,7 @@
     $('#pdfMsg').innerHTML = msg || '';
     $('#pdfSub').textContent = sub || '';
     $('#pdfBarFill').style.width = '0%';
+    $('#pdfMsg').style.textAlign = '';
     var bar = m.querySelector('.pdf-bar');
     if (bar) bar.style.display = '';
     $('#pdfExtra').innerHTML = '';
@@ -2222,6 +2223,7 @@
 
     $('#pdfTitle').textContent = title;
     $('#pdfMsg').innerHTML = msg;
+    $('#pdfMsg').style.textAlign = 'left';   /* 여러 줄 안내는 왼쪽 정렬이 읽기 좋다 */
     $('#pdfSub').textContent = '';
     $('#pdfBarFill').style.width = '0%';
     var bar = m.querySelector('.pdf-bar');
