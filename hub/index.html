@@ -265,7 +265,67 @@
     .panel-head{align-items:flex-start}
     .openall{width:100%;text-align:center}
   }
-  @media print{body{background:#fff;color:#000} .tabs,.actions,.openall{display:none}}
+  /* ══ 관리자 모드 (실시간 ON/OFF) ══ */
+  .adminbtn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--mute);
+    border:1px solid var(--line2);background:rgba(20,31,56,.6);padding:6px 11px;border-radius:999px;cursor:pointer;transition:.15s}
+  .adminbtn:hover{color:var(--ink);border-color:var(--line)}
+  .adminbtn.on{color:#052E1E;background:var(--ok);border-color:transparent}
+  body.admin{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+
+  .pinwrap{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,18,.8);backdrop-filter:blur(6px)}
+  .pinwrap[hidden]{display:none}
+  .pinbox{width:100%;max-width:330px;background:linear-gradient(180deg,#182642,#121C33);border:1px solid var(--line);border-radius:20px;padding:24px 20px 18px;box-shadow:0 30px 70px -30px #000;text-align:center}
+  .pinbox h3{margin:0 0 6px;font-size:16px;letter-spacing:-.3px}
+  .pinbox p{margin:0 0 14px;font-size:11.8px;color:var(--mute)}
+  .pinbox input{width:100%;text-align:center;letter-spacing:.45em;font-size:22px;font-weight:800;padding:12px 6px;border-radius:12px;border:1px solid var(--line2);background:rgba(11,17,32,.85);color:var(--ink);outline:none;font-family:ui-monospace,Menlo,monospace}
+  .pinbox input:focus{border-color:var(--amber)}
+  .pinerr{min-height:16px;font-size:11.5px;color:#FCA5A5;margin:7px 0 0}
+  .pinrows{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .pinrows button{padding:10px;border-radius:11px;border:1px solid var(--line2);background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;cursor:pointer}
+  .pinrows button.main{background:linear-gradient(135deg,var(--amber-l),var(--amber));color:#0B1120;border-color:transparent}
+
+  .adminbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:7px;flex-wrap:wrap;align-items:center;
+    padding:9px clamp(10px,2vw,20px) calc(9px + env(safe-area-inset-bottom));
+    background:rgba(9,14,26,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(52,211,153,.4);box-shadow:0 -18px 40px -26px #000}
+  body.admin .adminbar{display:flex}
+  .adminbar .ab-live{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--ok)}
+  .adminbar .ab-live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+  .adminbar .ab-cnt{font-size:11.5px;color:var(--mute)}
+  .adminbar .ab-cnt b{color:var(--ink)}
+  .adminbar .ab-cnt .onc{color:#6EE7B7}
+  .adminbar .ab-cnt .offc{color:#FCA5A5}
+  .adminbar .ab-sp{flex:1 1 10px}
+  .adbtn{font-size:11.8px;font-weight:700;padding:7px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;white-space:nowrap}
+  .adbtn:hover{border-color:var(--line)}
+  .adbtn.on{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:#A7F3D0}
+  .adbtn.off{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.45);color:#FECACA}
+  .adbtn.sel{background:rgba(148,163,184,.13)}
+  .adbtn:disabled{opacity:.42;cursor:not-allowed}
+  .adbtn.grp{margin-left:6px}
+
+  .row .rk{display:none;flex:none;width:15px;height:15px;accent-color:#34D399;cursor:pointer;margin:0}
+  body.admin .row .rk{display:inline-block}
+  .row .rsw{display:none;flex:none;width:34px;height:19px;border-radius:999px;border:1px solid var(--line2);background:rgba(248,113,113,.45);position:relative;cursor:pointer;transition:.15s;padding:0}
+  body.admin .row .rsw{display:inline-block}
+  .row .rsw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.15s}
+  .row .rsw.on{background:#34D399;border-color:transparent}
+  .row .rsw.on::after{left:17px}
+  body.admin .row.sel{background:rgba(52,211,153,.08)}
+
+  .cardadm{display:none;align-items:center;gap:8px;justify-content:flex-end;margin:0 0 9px;padding-bottom:8px;border-bottom:1px dashed var(--line2)}
+  body.admin .cardadm{display:flex}
+  .cardadm .rk{width:16px;height:16px;accent-color:#34D399;cursor:pointer;margin:0}
+  .cardadm .rsw{width:38px;height:21px;border-radius:999px;border:1px solid var(--line2);background:rgba(248,113,113,.45);position:relative;cursor:pointer;padding:0;transition:.15s}
+  .cardadm .rsw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s}
+  .cardadm .rsw.on{background:#34D399;border-color:transparent}
+  .cardadm .rsw.on::after{left:19px}
+  .cardadm .lb{font-size:11px;color:var(--mute2);margin-right:2px}
+
+  @media (max-width:560px){
+    .adminbar .ab-cnt{order:9;width:100%}
+    .adbtn{font-size:11px;padding:6px 8px}
+  }
+  @media print{body{background:#fff;color:#000} .tabs,.actions,.openall,.adminbar,.adminbtn{display:none}}
 </style>
 </head>
 <body>
@@ -276,6 +336,7 @@
   </div>
   <div class="top-right">
     <span class="kbd-hint">코스 전환 <kbd>0</kbd><kbd>5</kbd><kbd>6</kbd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span>
+    <button class="adminbtn" id="adminBtn" type="button" aria-haspopup="dialog">🔒 관리자 모드</button>
     <a class="home" href="../">홈페이지</a>
   </div>
 </header>
@@ -304,7 +365,7 @@
         <div class="panel-head">
           <div>
             <h2><span class="pico">🌐</span>전체 보기 · 모든 앱 한눈에 <span class="tag" id="tagApps">35종 + 사이트</span></h2>
-            <p class="panel-sub">지금은 <b>강연 종료 상태</b> — 열려 있는 앱은 <b>🎨 12색 소통 · 📞 합법적 자리 탈출기 · 🔋 멘탈 배터리 · 🔮 천기누설 사주</b> 4개뿐이고, 나머지 강연 앱은 잠금(강연 종료 안내 화면)입니다.</p>
+            <p class="panel-sub" id="liveSub">앱마다 지금 <b>열림/잠금</b>이 실시간으로 표시됩니다 — 진행자 허브의 <b>🔒 관리자 모드</b>에서 한 번에 바꿀 수 있습니다.</p>
           </div>
         </div>
 
@@ -937,6 +998,35 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 관리자 비밀번호 입력 -->
+<div class="pinwrap" id="pinWrap" hidden aria-hidden="true">
+  <div class="pinbox" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <h3 id="pinTitle">🔐 관리자 모드</h3>
+    <p>비밀번호 4자리를 입력하세요</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="관리자 비밀번호">
+    <div class="pinerr" id="pinErr" role="alert"></div>
+    <div class="pinrows">
+      <button type="button" id="pinCancel">취소</button>
+      <button type="button" class="main" id="pinOk">열기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 하단 통제 바 (관리자 모드에서만 보임) -->
+<div class="adminbar" id="adminBar" role="toolbar" aria-label="실시간 ON/OFF 통제">
+  <span class="ab-live"><i aria-hidden="true"></i>실시간</span>
+  <span class="ab-cnt" id="abCnt">ON <b class="onc">–</b> / OFF <b class="offc">–</b></span>
+  <span class="ab-sp"></span>
+  <button class="adbtn sel" type="button" id="abAllSel">✅ 전체 선택</button>
+  <button class="adbtn sel" type="button" id="abNoneSel">⬜ 선택 해제</button>
+  <button class="adbtn on" type="button" id="abSelOn">🟢 선택 ON</button>
+  <button class="adbtn off" type="button" id="abSelOff">🔴 선택 OFF</button>
+  <button class="adbtn on grp" type="button" id="abAllOn">🚀 전체 ON</button>
+  <button class="adbtn off" type="button" id="abAllOff">🛑 전체 OFF</button>
+  <button class="adbtn on" type="button" id="abTabOn">🟢 현재 탭 ON</button>
+  <button class="adbtn off" type="button" id="abTabOff">🔴 현재 탭 OFF</button>
+</div>
 
 <script>
 (function(){
@@ -1688,16 +1778,39 @@
 
   var rows = document.getElementById("rowsApps");
   HUB_APPS.forEach(function(app, i){
+    var slug = (app.links && app.links[0] && app.links[0][1]) ? String(app.links[0][1]).split("/")[0] : "";
     var row = el("div", "row");
+    row.setAttribute("data-slug", slug);
     row.appendChild(el("span", "num", String(i + 1)));
+    var rk = document.createElement("input");
+    rk.type = "checkbox";
+    rk.className = "rk";
+    rk.setAttribute("aria-label", app.name + " 선택");
+    row.appendChild(rk);
     row.appendChild(el("span", "rowico", app.ico));
     row.appendChild(el("span", "rowname", app.name));
     row.appendChild(el("span", "mini-code" + (app.code ? "" : " none"), app.code || "단독"));
-    row.appendChild(el("span", "st " + (app.open ? "open" : "lock"), app.open ? "열림" : "잠금"));
+    var st = el("span", "st " + (app.open ? "open" : "lock"), app.open ? "열림" : "잠금");
+    st.setAttribute("data-st", "");
+    row.appendChild(st);
+    var sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "rsw" + (app.open ? " on" : "");
+    sw.setAttribute("data-sw", "");
+    sw.setAttribute("aria-label", app.name + " 켜기/끄기");
+    row.appendChild(sw);
     var box = el("span", "rowlinks");
     (app.links || []).forEach(function(l){ box.appendChild(link(BASE + l[1], l[0])); });
     row.appendChild(box);
     rows.appendChild(row);
+  });
+
+  /* 관리자 모드(허브 아래 스크립트)가 쓰는 데이터 */
+  window.__HUB_APPS = HUB_APPS.map(function(app){
+    return {
+      slug: (app.links && app.links[0] && app.links[0][1]) ? String(app.links[0][1]).split("/")[0] : "",
+      name: app.name
+    };
   });
 
   var siteBox = document.getElementById("siteGridSites");
@@ -1738,6 +1851,7 @@
     "강연 게임 " + HUB_APPS.length + "종 + 공식 홈페이지·가게 사이트 — 앱마다 지금 열림/잠금 상태 표시";
 })();
 </script>
+<script src="hub-admin.js"></script>
 
 </body>
 </html>
