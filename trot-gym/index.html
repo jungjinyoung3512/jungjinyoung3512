@@ -4,15 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#140812">
-<script>
-  /* ──────────────────────────────────────────────────────────
-     강연 종료 잠금 스위치 (LECTURE_CLOSED)
-     · 지금은 열린 상태(false) — 12/07 보훈공단 등 강연에서 바로 사용합니다.
-     · 강연이 끝나면 work/lecture-lock/toggle.py 로 true 로 바꿔 재배포합니다.
-     ────────────────────────────────────────────────────────── */
-  const LECTURE_CLOSED = false;
-  if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
-</script>
 <title>🚨 트로트 건강 눈치체조 | 강연 크리에이터 · 정진영</title>
 <meta name="description" content="노래에 맞춰 7가지 동작을 따라 하고, 단속반이 뜨면 3초 얼음! — 강연장 큰 화면 하나로 어르신 전원이 함께하는 시니어 건강체조.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -301,6 +292,20 @@
   html:not(.lecture-open) #app{display:none !important}
   html.lecture-open .closedWrap{display:none !important}
 </style>
+<!-- ══════════════════════════════════════════════════════════════
+     강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
+     · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
+     · 지금 상태는 허브 '🌐 전체 보기'에서 실시간으로 바꿀 수 있습니다.
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+window.__HUB_LOCK = { slug: "trot-gym", closed: false, mode: "inline" };
+/* 최근에 확인된 실시간 값이 있으면 그 값으로 부팅 (상태 전환 시 새로고침 1회로 정확히 반영) */
+var __hubBoot = null;
+try { __hubBoot = JSON.parse(sessionStorage.getItem("hubLockState:" + window.__HUB_LOCK.slug) || "null"); } catch (e) {}
+const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Date.now() - __hubBoot.t < 120000) ? __hubBoot.closed : false;
+if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
+</script>
+<script src="../hub-lock.js"></script>
 </head>
 <body>
 
