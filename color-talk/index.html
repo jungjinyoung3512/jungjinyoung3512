@@ -461,7 +461,10 @@
      ══════════════════════════════════════════════════════════════ -->
 <script>
 window.__HUB_LOCK = { slug: "color-talk", closed: false, mode: "inline" };
-const LECTURE_CLOSED = false;   /* 폴백 값 — 서버가 응답하면 그 값이 우선 */
+/* 최근에 확인된 실시간 값이 있으면 그 값으로 부팅 (상태 전환 시 새로고침 1회로 정확히 반영) */
+var __hubBoot = null;
+try { __hubBoot = JSON.parse(sessionStorage.getItem("hubLockState:" + window.__HUB_LOCK.slug) || "null"); } catch (e) {}
+const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Date.now() - __hubBoot.t < 120000) ? __hubBoot.closed : false;
 if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
 </script>
 <script src="../hub-lock.js"></script>
