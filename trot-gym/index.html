@@ -147,7 +147,7 @@
   #learnPos{font-size:15px;font-weight:900;color:var(--gold);min-width:64px;text-align:center}
 
   /* 단속반 */
-  .freeze{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  .freeze{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
           background:radial-gradient(75% 75% at 50% 50%, #5C000C 0%, #1B0004 100%);
           border:16px solid var(--red);animation:fzborder .5s infinite alternate}
   .freeze.on{display:flex}
@@ -167,7 +167,7 @@
   @keyframes cnt{0%{transform:scale(1.5);opacity:.2}40%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:1}}
 
   /* 통과 */
-  .pass{position:absolute;inset:0;z-index:21;display:none;align-items:center;justify-content:center;gap:22px;
+  .pass{position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;gap:22px;
         pointer-events:none;background:radial-gradient(60% 60% at 50% 50%, #0B4433 0%, #041A14 100%)}
   .pass.on{display:flex;animation:passIn .35s ease-out}
   .pass span{font-family:var(--emoji);font-size:clamp(70px,min(18vh,15vw),200px);line-height:1}
@@ -522,7 +522,7 @@ const DRIVE_TRACKS = [
 ];
 const TRACKS = DRIVE_TRACKS
   .map((t, i) => ({kind:"drive", id:t.id, title:t.title, artist:t.artist, fb:i % SONGS.length}))
-  .concat(SONGS.map((s, i) => ({kind:"synth", synth:i, title:s.name, artist:"자동 연주"})));
+  .concat(SONGS.map((s, i) => ({kind:"synth", synth:i, title:s.name, artist:""})));
 const SYNTH_START = DRIVE_TRACKS.length;
 
 /* ══════════════════════ 사운드 엔진 ══════════════════════ */
