@@ -6,16 +6,6 @@
 <meta name="theme-color" content="#070B16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>
-  /* ──────────────────────────────────────────────────────────
-     강연 종료 잠금 스위치 (LECTURE_CLOSED)
-     · 지금은 잠금 상태(true) — 접속하면 "오늘 강연이 종료되었습니다" 화면만 나옵니다.
-     · 다음 강연에서 다시 열 때는 아래 true 를 false 로 한 글자만 바꾸면 됩니다.
-     · 주소(URL) 파라미터로는 풀리지 않는 단일 스위치입니다.
-     ────────────────────────────────────────────────────────── */
-  const LECTURE_CLOSED = false;
-  if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
-</script>
 <title>💌 마음편지 | 강연 크리에이터 · 정진영</title>
 <meta name="description" content="마음편지 — 이름 없이 마음만 보태는 익명 고마움 전광판, 따뜻한 한 줄을 남겨 주세요">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -303,6 +293,20 @@
   .closedFoot{margin:18px 0 0;text-align:center;font-size:11.5px;color:#7C8BA3;letter-spacing:-.01em}
 
 </style>
+<!-- ══════════════════════════════════════════════════════════════
+     강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
+     · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
+     · 지금 상태는 허브 '🌐 전체 보기'에서 실시간으로 바꿀 수 있습니다.
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+window.__HUB_LOCK = { slug: "thank-wall", closed: true, mode: "inline" };
+/* 최근에 확인된 실시간 값이 있으면 그 값으로 부팅 (상태 전환 시 새로고침 1회로 정확히 반영) */
+var __hubBoot = null;
+try { __hubBoot = JSON.parse(sessionStorage.getItem("hubLockState:" + window.__HUB_LOCK.slug) || "null"); } catch (e) {}
+const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Date.now() - __hubBoot.t < 120000) ? __hubBoot.closed : true;
+if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
+</script>
+<script src="../hub-lock.js"></script>
 </head>
 <body>
 
