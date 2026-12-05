@@ -21,7 +21,15 @@
 
   var current = FALLBACK;
   var booted = true;                        /* 아직 첫 판정 전 */
-  var painted = null;
+
+  /* 페이지가 박아 둔 부팅값 (없으면 FALLBACK) */
+  var BOOT = FALLBACK;
+  try { if (typeof LECTURE_CLOSED === 'boolean') BOOT = LECTURE_CLOSED; } catch (e) {}
+  current = BOOT;
+
+  function storeCache(closed) {
+    try { sessionStorage.setItem('hubLockState:' + SLUG, JSON.stringify({ closed: closed, t: Date.now() })); } catch (e) {}
+  }
 
   /* ── 잠금 화면 (overlay 방식 앱용) ─────────────────────────────── */
   var CSS = ''
@@ -107,7 +115,6 @@
 
   /* ── 화면에 반영 ───────────────────────────────────────────────── */
   function paint(closed) {
-    painted = closed;
     if (MODE === 'inline') {
       document.documentElement.classList.toggle('lecture-open', !closed);
       if (closed) { try { document.title = '오늘 강연이 종료되었습니다 | 강연 크리에이터 · 정진영'; } catch (e) {} }
@@ -119,12 +126,19 @@
   /* ── 상태 적용 (부팅 시 첫 판정 vs. 이후 실시간 변화) ───────────── */
   function apply(closed, first) {
     closed = closed === true;
-    if (first) { current = closed; paint(closed); booted = false; return; }
+    if (first) {
+      current = closed;
+      booted = false;
+      storeCache(closed);
+      paint(closed);
+      /* 서버가 알려준 값이 부팅값과 다르면 한 번 새로고침해 상태를 확실히 맞춥니다 */
+      if (closed !== BOOT) reloadOnce();
+      return;
+    }
     if (closed === current) return;
     current = closed;
+    storeCache(closed);
     paint(closed);
-    /* 앱이 이미 한쪽 상태로 초기화됐다면, 반대 상태로 넘어갈 때는
-       새 화면이 처음부터 제대로 뜨도록 한 번만 새로고침합니다. */
     reloadOnce();
   }
 
@@ -148,8 +162,8 @@
   }
 
   /* ── 1) 부팅: 기본값을 먼저 반영 (잠긴 앱은 내용이 새지 않게) ───── */
-  if (MODE === 'overlay' && FALLBACK) showOverlay();
-  else paint(FALLBACK);
+  if (MODE === 'overlay' && BOOT) showOverlay();
+  else paint(BOOT);
 
   /* ── 2) 서버 값 1회 조회 (0.2~1초) ─────────────────────────────── */
   var settled = false;
