@@ -95,9 +95,10 @@
   .wait.off{opacity:0;pointer-events:none}
   .waitKicker{font-size:13px;font-weight:800;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
   .wait h1{font-family:var(--emoji),var(--sans);font-size:clamp(38px,min(9.4vh,6.6vw),110px);font-weight:900;
-          margin:2px 0 0;letter-spacing:-.035em;line-height:1.02;
-          background:linear-gradient(180deg,#FFF9EC 30%,#FFD35A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+          margin:2px 0 0;letter-spacing:-.035em;line-height:1.02;color:#FFF8EE;
           filter:drop-shadow(0 6px 30px rgba(255,120,60,.28))}
+  .wait h1 .grad{background:linear-gradient(180deg,#FFF9EC 26%,#FFD35A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .wait h1 .emo{-webkit-text-fill-color:initial;color:#FFF8EE}
   .waitSub{font-size:clamp(15px,2.1vh,26px);font-weight:700;color:var(--muted);margin:6px 0 0}
   .waitFlow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
   .waitFlow span{font-size:clamp(12px,1.7vh,18px);font-weight:800;color:var(--text);background:rgba(255,255,255,.06);
@@ -119,14 +120,15 @@
   }
   .cardTag.ev{background:linear-gradient(135deg,#FFA8C4,var(--pink));color:#2A0410;box-shadow:0 6px 22px rgba(255,77,125,.34)}
   .cardTag.fz{background:linear-gradient(135deg,#FF8A93,var(--red));color:#2A0206;box-shadow:0 6px 22px rgba(255,45,63,.4)}
-  .cardIcon{font-family:var(--emoji);font-size:clamp(110px,min(34vh,26vw),330px);line-height:.94;
+  .cardIcon{font-family:var(--emoji);font-size:clamp(100px,min(31vh,24vw),310px);line-height:1;
             filter:drop-shadow(0 14px 46px rgba(0,0,0,.55));animation:pop .34s cubic-bezier(.2,1.5,.4,1)}
   .card.ev .cardIcon{filter:drop-shadow(0 14px 46px rgba(255,77,125,.4))}
-  .cardName{font-size:clamp(34px,min(9.6vh,7vw),165px);font-weight:900;letter-spacing:-.035em;line-height:1.04;
-            margin-top:clamp(6px,1.4vh,20px);max-width:96vw;text-wrap:balance;
+  .cardName{font-size:clamp(36px,min(10.2vh,7.4vw),170px);font-weight:900;letter-spacing:-.035em;line-height:1.05;
+            margin:clamp(10px,2.4vh,34px) 0 0;max-width:96vw;text-wrap:balance;
             text-shadow:0 6px 0 rgba(0,0,0,.22), 0 0 70px rgba(255,201,60,.16)}
   .card.ev .cardName{color:#FFE6EE;text-shadow:0 6px 0 rgba(0,0,0,.22), 0 0 70px rgba(255,77,125,.3)}
-  .cardSub{margin-top:clamp(4px,1.3vh,16px);font-size:clamp(14px,2.3vh,32px);font-weight:800;color:var(--muted)}
+  .cardSub{margin:clamp(6px,1.6vh,20px) 0 0;font-size:clamp(14px,2.3vh,32px);font-weight:800;color:var(--muted)}
+  .cardSub:empty{margin:0}
   .cardChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:clamp(8px,1.8vh,22px)}
   .cardChips .chip{font-size:clamp(13px,2.1vh,28px);font-weight:800;color:#FFF3E6;background:rgba(255,255,255,.08);
                    border:1px solid var(--line2);border-radius:999px;padding:7px 16px}
@@ -146,7 +148,7 @@
 
   /* 단속반 */
   .freeze{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
-          background:radial-gradient(75% 75% at 50% 50%, rgba(90,0,10,.94) 0%, rgba(30,0,6,.985) 100%);
+          background:radial-gradient(75% 75% at 50% 50%, #5C000C 0%, #1B0004 100%);
           border:16px solid var(--red);animation:fzborder .5s infinite alternate}
   .freeze.on{display:flex}
   @keyframes fzborder{
@@ -165,11 +167,11 @@
   @keyframes cnt{0%{transform:scale(1.5);opacity:.2}40%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:1}}
 
   /* 통과 */
-  .pass{position:absolute;inset:0;z-index:21;display:none;align-items:center;justify-content:center;gap:16px;
-        pointer-events:none;background:radial-gradient(60% 60% at 50% 50%, rgba(6,60,44,.82), rgba(6,30,24,.55))}
+  .pass{position:absolute;inset:0;z-index:21;display:none;align-items:center;justify-content:center;gap:22px;
+        pointer-events:none;background:radial-gradient(60% 60% at 50% 50%, #0B4433 0%, #041A14 100%)}
   .pass.on{display:flex;animation:passIn .35s ease-out}
   .pass span{font-family:var(--emoji);font-size:clamp(70px,min(18vh,15vw),200px);line-height:1}
-  .pass{font-size:clamp(48px,min(14vh,10vw),190px);font-weight:900;color:#8BFFD8;
+  .pass{font-size:clamp(48px,min(14vh,10vw),190px);font-weight:900;line-height:1;color:#8BFFD8;
         text-shadow:0 0 50px rgba(55,230,192,.8),0 8px 0 rgba(0,0,0,.28)}
   @keyframes passIn{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 
@@ -251,7 +253,9 @@
          background:rgba(255,77,125,.14);color:#FFD3DE;font-size:15px;cursor:pointer}
   .edDel:hover{background:rgba(255,77,125,.3)}
   .btn.add{margin-top:8px;height:40px;background:rgba(255,201,60,.14);border-color:rgba(255,201,60,.45);color:var(--gold2)}
-  .modalFoot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  .modalCard{overscroll-behavior:contain}
+  .modalFoot{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;margin-top:16px;
+             padding:14px 0 2px;flex-wrap:wrap;background:linear-gradient(rgba(30,12,24,0), #1E0C18 38%)}
   .modalFoot .btn{height:44px;padding:0 18px}
   .modalFoot .btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2A1408;border-color:transparent}
 
@@ -298,7 +302,7 @@
 
     <section class="wait" id="wait">
       <div class="waitKicker">시니어 건강 체조 · 진행자 화면</div>
-      <h1>🚨 트로트 눈치 체조</h1>
+      <h1><span class="emo">🚨</span> <span class="grad">트로트 눈치 체조</span></h1>
       <p class="waitSub">노래에 맞춰 신나게 몸을 흔들고, 단속반이 뜨면 3초 얼음!</p>
       <div class="waitFlow">
         <span>📖 1단계 · 7가지 동작 설명</span>
@@ -841,6 +845,7 @@ function startPlay(step){
 }
 function showNextCard(first){
   if (mode !== "play2" && mode !== "play3") return;
+  if (frozen) return;
   const c = pickCard();
   if (!c) return;
   const is3 = mode === "play3";
@@ -1036,12 +1041,25 @@ function refreshPoseSel(){
     sel.value = prev;
   }
 }
+let pausedByEditor = false;
 function openEditor(){
+  if (!frozen && (mode === "play2" || mode === "play3")){
+    pausedByEditor = true; clearTimeout(advanceTO); progStop();
+  } else if (!frozen && mode === "learn" && learnAuto){
+    pausedByEditor = true; clearTimeout(learnTO); progStop();
+  }
   buildEditor();
   refreshPoseSel();
   $("editor").classList.add("on");
 }
-function closeEditor(){ $("editor").classList.remove("on"); }
+function closeEditor(){
+  $("editor").classList.remove("on");
+  if (pausedByEditor){
+    pausedByEditor = false;
+    if (mode === "play2" || mode === "play3") showNextCard();
+    else if (mode === "learn" && learnAuto) showLearn(true);
+  }
+}
 
 /* ══════════════════════ 이벤트 연결 ══════════════════════ */
 $("btnLearn").addEventListener("click", () => { audio(); startLearn(); });
