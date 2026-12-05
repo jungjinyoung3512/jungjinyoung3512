@@ -166,37 +166,20 @@
 </head>
 <body>
 
+<!-- ══════════════════════════════════════════════════════════════
+     강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
+     · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
+     · 지금 상태는 허브 '🌐 전체 보기'에서 실시간으로 바꿀 수 있습니다.
+     ══════════════════════════════════════════════════════════════ -->
 <script>
-/* ══════════════════════════════════════════════════════════════
-   강연 종료 잠금 스위치 (LECTURE_CLOSED)
-   · 배포 시 잠금 해제(false) — 강연 현장에서 바로 사용합니다.
-   · 강연이 끝나면 true 로 바꾸면 "강연이 종료되었습니다" 화면만 나옵니다.
-   ══════════════════════════════════════════════════════════════ */
-const LECTURE_CLOSED = true;
-(function () {
-  if (!LECTURE_CLOSED) return;
-  var C = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;'
-    + 'padding:24px;background:radial-gradient(120% 70% at 50% -10%,#17213C 0%,#0A1020 45%,#050811 100%);'
-    + 'font-family:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#F1F5F9;text-align:center;word-break:keep-all;';
-  function go(){
-    var d = document.createElement('div'); d.style.cssText = C;
-    d.innerHTML = '<div style="max-width:420px;border:1px solid rgba(245,158,11,.22);border-radius:26px;padding:38px 22px 26px;'
-      + 'background:linear-gradient(180deg,rgba(26,39,67,.96),rgba(21,32,58,.96))">'
-      + '<div style="font-size:26px">🔒</div>'
-      + '<p style="margin:12px 0;font-size:10.5px;font-weight:800;letter-spacing:.22em;color:#F59E0B">강연 크리에이터 · 정진영</p>'
-      + '<h1 style="margin:0 0 14px;font-size:25px;font-weight:800">강연이 종료되었습니다</h1>'
-      + '<p style="margin:0;font-size:13.5px;line-height:1.8;color:#C9D5E4">오늘의 강연 참여 체험은 종료되었습니다.<br>함께해 주셔서 감사합니다!</p>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:22px">'
-      + '<a href="https://www.instagram.com/_j_jin0/" style="padding:12px 6px;border-radius:13px;background:rgba(255,255,255,.06);color:#E8EEF7;font-size:12.5px;font-weight:700;text-decoration:none">📸 인스타</a>'
-      + '<a href="https://www.threads.com/@_j_jin0" style="padding:12px 6px;border-radius:13px;background:rgba(255,255,255,.06);color:#E8EEF7;font-size:12.5px;font-weight:700;text-decoration:none">🧵 스레드</a>'
-      + '<a href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" style="padding:12px 6px;border-radius:13px;background:rgba(245,158,11,.14);color:#FCD34D;font-size:12.5px;font-weight:700;text-decoration:none">🌙 1월 리셋밤</a>'
-      + '<a href="https://kmong.com/gig/536319" style="padding:12px 6px;border-radius:13px;background:rgba(99,179,237,.12);color:#BFDBFE;font-size:12.5px;font-weight:700;text-decoration:none">📘 책 보러가기</a>'
-      + '</div></div>';
-    document.body.appendChild(d);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
-})();
+window.__HUB_LOCK = { slug: "boxstack", closed: true, mode: "overlay" };
+/* 최근에 확인된 실시간 값이 있으면 그 값으로 부팅 (상태 전환 시 새로고침 1회로 정확히 반영) */
+var __hubBoot = null;
+try { __hubBoot = JSON.parse(sessionStorage.getItem("hubLockState:" + window.__HUB_LOCK.slug) || "null"); } catch (e) {}
+const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Date.now() - __hubBoot.t < 120000) ? __hubBoot.closed : true;
 </script>
+<script src="../hub-lock.js"></script>
+
 
 <div id="app">
   <p class="brand"><b>강연 크리에이터 · 정진영</b></p>
