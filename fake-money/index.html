@@ -5,66 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0F1A">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>💵</text></svg>">
-<!-- ══════════════════════════════════════════════════════════════
-     강연 종료 잠금 스위치 (LECTURE_CLOSED)
-     · 지금은 열림 상태(false) — 강연에서 바로 사용합니다.
-     · 강연이 끝나면 work/lecture-lock/toggle.py 로 닫습니다.
-     ══════════════════════════════════════════════════════════════ -->
-<script>
-const LECTURE_CLOSED = false;
-(function () {
-  if (!LECTURE_CLOSED) return;
-  var root = document.documentElement;
-  root.classList.add('lecture-closed');
-  var CSS = ''
-    + 'html.lecture-closed,html.lecture-closed body{overflow:hidden !important;background:#050811 !important;}'
-    + 'html.lecture-closed body>*:not(#lectureClosedView){display:none !important;}'
-    + '#lectureClosedView{position:fixed;inset:0;z-index:2147483647;overflow-y:auto;display:flex;align-items:center;justify-content:center;'
-    + 'padding:26px 18px calc(26px + env(safe-area-inset-bottom));box-sizing:border-box;'
-    + 'background:radial-gradient(120% 70% at 50% -10%,#17213C 0%,#0A1020 45%,#050811 100%);'
-    + 'font-family:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;'
-    + 'color:#F1F5F9;word-break:keep-all;-webkit-text-size-adjust:100%;}'
-    + '#lectureClosedView *{box-sizing:border-box;}'
-    + '#lectureClosedView .lcCard{width:100%;max-width:420px;text-align:center;border:1px solid rgba(245,196,81,.22);'
-    + 'background:linear-gradient(180deg,rgba(26,39,67,.96),rgba(21,32,58,.96));border-radius:26px;padding:38px 22px 26px;}'
-    + '#lectureClosedView .lcIcon{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 18px;border-radius:20px;font-size:26px;'
-    + 'background:radial-gradient(120% 130% at 50% 0%,rgba(245,196,81,.24),rgba(245,196,81,.06));border:1px solid rgba(245,196,81,.32);}'
-    + '#lectureClosedView .lcKicker{margin:0 0 12px;font-size:10.5px;font-weight:800;letter-spacing:.22em;color:#F5C451;}'
-    + '#lectureClosedView .lcTitle{margin:0 0 14px;font-size:25px;line-height:1.35;font-weight:800;color:#fff;}'
-    + '#lectureClosedView .lcMsg{margin:0;font-size:13.5px;line-height:1.8;color:#C9D5E4;}'
-    + '#lectureClosedView .lcDivider{height:1px;background:rgba(255,255,255,.10);margin:24px 0 16px;}'
-    + '#lectureClosedView .lcLinks{display:grid;grid-template-columns:1fr 1fr;gap:9px;}'
-    + '#lectureClosedView .lcLinks a{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 6px;border-radius:13px;'
-    + 'background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);color:#E8EEF7 !important;font-size:12.5px;font-weight:700;text-decoration:none !important;}'
-    + '#lectureClosedView .lcLinks a.hot{background:rgba(245,196,81,.14);border-color:rgba(245,196,81,.36);color:#FBD87A !important;}'
-    + '#lectureClosedView .lcLinks a.book{background:rgba(99,179,237,.12);border-color:rgba(99,179,237,.34);color:#BFDBFE !important;}'
-    + '#lectureClosedView .lcFoot{margin:16px 0 0;font-size:11px;color:#7C8BA3;}';
-  var HTML = ''
-    + '<div class="lcCard"><div class="lcIcon" aria-hidden="true">🔒</div>'
-    + '<p class="lcKicker">강연 크리에이터 · 정진영</p>'
-    + '<h1 class="lcTitle">강연이 종료되었습니다</h1>'
-    + '<p class="lcMsg">오늘의 감별단 체험은 종료되었습니다.<br>함께해 주셔서 감사합니다!</p>'
-    + '<div class="lcDivider"></div><div class="lcLinks">'
-    + '<a href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📸</span>인스타</a>'
-    + '<a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🧵</span>스레드</a>'
-    + '<a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🌙</span>1월 리셋밤</a>'
-    + '<a class="book" href="https://bookk.co.kr/bookStore/6b0e81b140b6198d847832c5" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📘</span>책 보러가기</a>'
-    + '<a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(245,158,11,.16));border-color:rgba(167,139,250,.45);color:#EDE0FF !important;"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>'
-    + '</div><p class="lcFoot">다음 강연에서 다시 만나요 🎤</p></div>';
-  function render() {
-    if (document.getElementById('lectureClosedView')) return;
-    var d = document.createElement('div');
-    d.id = 'lectureClosedView';
-    d.innerHTML = HTML;
-    document.body.appendChild(d);
-    var st = document.createElement('style');
-    st.textContent = CSS;
-    document.head.appendChild(st);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
-  else render();
-})();
-</script>
 <title>💵 암시장 위조지폐 감별단 | 강연 크리에이터 정진영</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -232,6 +172,19 @@ const LECTURE_CLOSED = false;
     font-size:15px;font-weight:800;color:#EAF1FA;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
   .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
+<!-- ══════════════════════════════════════════════════════════════
+     강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
+     · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
+     · 지금 상태는 허브 '🌐 전체 보기'에서 실시간으로 바꿀 수 있습니다.
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+window.__HUB_LOCK = { slug: "fake-money", closed: false, mode: "overlay" };
+/* 최근에 확인된 실시간 값이 있으면 그 값으로 부팅 (상태 전환 시 새로고침 1회로 정확히 반영) */
+var __hubBoot = null;
+try { __hubBoot = JSON.parse(sessionStorage.getItem("hubLockState:" + window.__HUB_LOCK.slug) || "null"); } catch (e) {}
+const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Date.now() - __hubBoot.t < 120000) ? __hubBoot.closed : false;
+</script>
+<script src="../hub-lock.js"></script>
 </head>
 <body>
 <div class="wrap">
