@@ -5,15 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B0A12">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>
-  /* ──────────────────────────────────────────────────────────
-     강연 종료 잠금 스위치 (LECTURE_CLOSED)
-     · 지금은 열림(false) — 강연에서 바로 사용합니다.
-     · 강연이 끝나면 work/lecture-lock/toggle.py 로 true 로 바꿉니다.
-     ────────────────────────────────────────────────────────── */
-  const LECTURE_CLOSED = false;
-  if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
-</script>
 <title>보이스피싱 역관광 챌린지 | 강연 크리에이터 · 정진영</title>
 <meta name="description" content="사기꾼의 말에 통쾌하게 역관광을 먹이는 시니어 사기예방 체험 게임 — 강연 크리에이터 · 정진영">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🕵️</text></svg>">
@@ -188,6 +179,20 @@
   .closedMsg{font-size:13.5px;color:#C9D5E4;line-height:1.78;margin:0}
   .closedNote{font-size:11.5px;color:#94A3B8;line-height:1.75;margin:18px 0 0}
 </style>
+<!-- ══════════════════════════════════════════════════════════════
+     강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
+     · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
+     · 지금 상태는 허브 '🌐 전체 보기'에서 실시간으로 바꿀 수 있습니다.
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+window.__HUB_LOCK = { slug: "phishing-counter", closed: false, mode: "inline" };
+/* 최근에 확인된 실시간 값이 있으면 그 값으로 부팅 (상태 전환 시 새로고침 1회로 정확히 반영) */
+var __hubBoot = null;
+try { __hubBoot = JSON.parse(sessionStorage.getItem("hubLockState:" + window.__HUB_LOCK.slug) || "null"); } catch (e) {}
+const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Date.now() - __hubBoot.t < 120000) ? __hubBoot.closed : false;
+if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
+</script>
+<script src="../hub-lock.js"></script>
 </head>
 <body>
 <div class="wrap">
