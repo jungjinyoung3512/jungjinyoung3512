@@ -89,8 +89,17 @@
     var obj;
     try { obj = JSON.parse(ev.data); } catch (e) { return; }
     if (!obj || !obj.path) return;
+    var isPatch = ev.type === "patch";
     if (obj.path === "/") {
-      state = obj.data || {};
+      if (isPatch && obj.data && typeof obj.data === "object") {
+        /* 부분 변경: 바뀐 키만 덮어쓰고 나머지는 그대로 둔다 */
+        Object.keys(obj.data).forEach(function (k) {
+          if (obj.data[k] === null) delete state[k];
+          else state[k] = obj.data[k];
+        });
+      } else {
+        state = obj.data || {};
+      }
     } else {
       var seg = String(obj.path).replace(/^\//, "").split("/")[0];
       if (!seg) return;
