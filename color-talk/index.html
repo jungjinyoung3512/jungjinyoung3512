@@ -5,16 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0F172A">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>
-  /* ──────────────────────────────────────────────────────────
-     강연 종료 잠금 스위치 (LECTURE_CLOSED)
-     · 지금은 잠금 상태(true) — 접속하면 "오늘 강연이 종료되었습니다" 화면만 나옵니다.
-     · 다음 강연에서 다시 열 때는 아래 true 를 false 로 한 글자만 바꾸면 됩니다.
-     · 주소(URL) 파라미터로는 풀리지 않는 단일 스위치입니다.
-     ────────────────────────────────────────────────────────── */
-  const LECTURE_CLOSED = false;
-  if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
-</script>
 <title>나의 소통 컬러 찾기 | 강연 크리에이터 · 정진영</title>
 <meta name="description" content="색깔을 거울 삼아 보는 나의 소통 본색과 사회생활 무기 — 12가지 색 소통 스타일 체험">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -464,6 +454,17 @@
   .closedNote{font-size:11.8px;color:#94A3B8;line-height:1.75;margin:0;letter-spacing:-.02em}
   .closedFoot{margin:18px 0 0;text-align:center;font-size:11.5px;color:#7C8BA3;letter-spacing:-.01em}
 </style>
+<!-- ══════════════════════════════════════════════════════════════
+     강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
+     · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
+     · 지금 상태는 허브 '🌐 전체 보기'에서 실시간으로 바꿀 수 있습니다.
+     ══════════════════════════════════════════════════════════════ -->
+<script>
+window.__HUB_LOCK = { slug: "color-talk", closed: false, mode: "inline" };
+const LECTURE_CLOSED = false;   /* 폴백 값 — 서버가 응답하면 그 값이 우선 */
+if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
+</script>
+<script src="../hub-lock.js"></script>
 </head>
 <body>
 <div class="shell">
