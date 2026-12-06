@@ -75,6 +75,18 @@
   /* 강연장·테스트용 패스 코드 — 화면에는 절대 노출하지 않는다 */
   var PASSCODES = { 'JJ5900': 1, 'JJ9900': 2, 'JJ12900': 3 };
 
+  /* ── 유료 맞춤 해석(AI) — 2026-12-07 ─────────────────────────
+   * 무료 요약·무료 체험판에서는 절대 호출하지 않는다.
+   * 패스 코드로 유료 단계가 열린 사주에만, 그 사주의 계산값을 보내
+   * 장마다 '이 사주만의 맞춤 해석' 블록을 받아 기존 본문 위에 얹는다.
+   */
+  var AI_API_URL = 'https://saju-payment.saju-jungjinyoung.workers.dev/api/saju-ai-report';
+  var AI_CACHE_PREFIX = 'saju_ai_v1:';
+  var AI_CACHE_MS = 1000 * 60 * 60 * 24 * 30;
+  var AI = { key: '', chapters: {}, busy: false, failed: false, applying: false };
+  var AI_COMPAT_PREFIX = 'saju_ai_compat_v1:';
+  var AIC = { key: '', busy: false, failed: false };
+
   var PLANS = [
     {
       tier: 1, name: '핵심 리포트', price: 5900,
@@ -541,6 +553,7 @@
     if (!o.p || typeof o.p !== 'object') o.p = {};
     if (!o.c || typeof o.c !== 'object') o.c = {};
     if (!o.k || typeof o.k !== 'object') o.k = {};
+    if (!o.x || typeof o.x !== 'object') o.x = {};
     return o;
   }
   function writeStore(o) { ls(STORE_KEY, JSON.stringify(o)); }
@@ -560,6 +573,166 @@
     return (v >= 0 && v <= 2) ? v : 0;
   }
   function effectiveTier(calc) { return S.freePass ? 2 : storedTier(calc); }
+
+  /* ── 유료 맞춤 해석(AI) 도우미 ──────────────────────────── */
+  function unlockCodeOf(calc) {
+    if (!calc) return '';
+    var x = readStore().x || {};
+    return x[hashPerson(calc)] || '';
+  }
+  function saveUnlockCode(calc, code) {
+    if (!calc || !code) return;
+    var st = readStore();
+    st.x[hashPerson(calc)] = String(code).toUpperCase();
+    writeStore(st);
+  }
+  function aiCacheKey(calc, tone) {
+    return AI_CACHE_PREFIX + hashPerson(calc) + ':' + (tone === 'spicy' ? 'spicy' : 'warm');
+  }
+  function aiLoadCache(key) {
+    var out = {};
+    try {
+      var o = JSON.parse(ls(key) || 'null');
+      if (!o || !o.chapters || !o.ts) return out;
+      if (Date.now() - o.ts > AI_CACHE_MS) return out;
+      Object.keys(o.chapters).forEach(function (no) {
+        var t = o.chapters[no];
+        if (typeof t === 'string' && t.length > 200) out[no] = t;
+      });
+    } catch (e) {}
+    return out;
+  }
+  function aiSaveCache(key) {
+    try { ls(key, JSON.stringify({ ts: Date.now(), chapters: AI.chapters })); } catch (e) {}
+  }
+  function aiNeeded() {
+    if (!S.calc || S.tier < 1) return [];
+    return TIERS[S.tier].chapters.slice();
+  }
+  /* 기존 본문의 장 제목 바로 아래에 AI 맞춤 해석 블록을 끼워 넣는다. */
+  function aiMergeMarkdown(base, chapters) {
+    var out = [];
+    String(base || '').split('\n').forEach(function (line) {
+      out.push(line);
+      var m = line.match(/^## (\d)장\./);
+      if (!m) return;
+      var ai = chapters[parseInt(m[1], 10)];
+      if (!ai) return;
+      var body = String(ai).replace(/^#{1,3}[^\n]*\n?/, '').trim();
+      if (!body) return;
+      out.push('');
+      out.push('### ✦ 이 사주만의 맞춤 해석');
+      out.push('');
+      out.push(body);
+      out.push('');
+    });
+    return out.join('\n');
+  }
+  function renderAiChip() {
+    var el = $('#aiChip');
+    if (!el) return;
+    var need = aiNeeded();
+    var got = need.filter(function (no) { return !!AI.chapters[no]; }).length;
+    if (AI.busy) {
+      el.innerHTML = '✦ AI 맞춤 해석 생성 중 ' + got + '/' + need.length;
+      el.style.color = '#e9d8a6';
+    } else if (got) {
+      el.innerHTML = '✦ AI 맞춤 해석 ' + got + '개 장';
+      el.style.color = '#a7e9c9';
+    } else if (AI.failed) {
+      el.innerHTML = '기본 해석으로 표시 · AI 재시도 예정';
+      el.style.color = '#e9d8a6';
+    } else {
+      el.innerHTML = '✦ AI 맞춤 해석 준비';
+      el.style.color = '#e9d8a6';
+    }
+  }
+  function aiApply() {
+    if (!S.report) return;
+    if (!S.report.__aiBase) S.report.__aiBase = S.report.markdown;
+    var merged = aiMergeMarkdown(S.report.__aiBase, AI.chapters);
+    if (merged === S.report.markdown) return;
+    S.report.markdown = merged;
+    S.report.total_chars = merged.length;
+    if ($('#screenReport') && !$('#screenReport').hidden) {
+      AI.applying = true;
+      S.keepScroll = true;
+      renderReport(S.report);
+      AI.applying = false;
+    }
+  }
+  function aiFetchBatch(code, tier, chapters) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
+    return fetch(AI_API_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code: code, tier: tier, tone: S.tone, chapters: chapters, calc: S.calc }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (b) {
+      if (!b || !b.ok || !Array.isArray(b.chapters)) throw new Error((b && b.code) || 'AI 응답 오류');
+      var name = (S.calc && S.calc.name) || '';
+      var out = {};
+      b.chapters.forEach(function (c) {
+        var md = String(c.markdown || '');
+        if (name) md = md.split('고객').join(name);
+        out[c.no] = md;
+      });
+      return out;
+    }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+  function aiRun(runKey) {
+    if (AI.busy) return;
+    var code = unlockCodeOf(S.calc);
+    if (!code) return;
+    var missing = aiNeeded().filter(function (no) { return !AI.chapters[no]; });
+    if (!missing.length) return;
+    AI.busy = true;
+    AI.failed = false;
+    renderAiChip();
+    var i = 0;
+    function next() {
+      if (AI.key !== runKey) { AI.busy = false; return; }
+      if (i >= missing.length) { AI.busy = false; renderAiChip(); return; }
+      var batch = missing.slice(i, i + 3);
+      i += 3;
+      aiFetchBatch(code, S.tier, batch).then(function (got) {
+        if (AI.key !== runKey) { AI.busy = false; return; }
+        Object.keys(got).forEach(function (no) { AI.chapters[no] = got[no]; });
+        aiSaveCache(runKey);
+        aiApply();
+        renderAiChip();
+        next();
+      }).catch(function (e) {
+        if (AI.key !== runKey) { AI.busy = false; return; }
+        AI.failed = true;
+        AI.busy = false;
+        renderAiChip();
+        if (window.console) console.warn('[saju] AI 맞춤 해석 실패:', e && e.message);
+      });
+    }
+    next();
+  }
+  /* 리포트를 그릴 때마다 부른다. 무료(단계 0)·무료 체험판이면 즉시 끝난다. */
+  function aiEnsure() {
+    if (AI.applying) return;
+    if (!S.calc) return;
+    if (betaTrial() || S.freePass || S.tier < 1) return;
+    if (!unlockCodeOf(S.calc)) return;
+    var key = aiCacheKey(S.calc, S.tone);
+    if (AI.key !== key) {
+      AI.key = key;
+      AI.chapters = aiLoadCache(key);
+      AI.failed = false;
+    }
+    aiApply();
+    renderAiChip();
+    var missing = aiNeeded().filter(function (no) { return !AI.chapters[no]; });
+    if (missing.length && !AI.busy) aiRun(key);
+  }
   function compatOpen(me, other, rel) {
     if (!me || !other) return false;
     if (S.freePass) return true;
@@ -1008,6 +1181,7 @@
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
       (betaTrial() ? '무료 체험판' : (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name)) + '</span>');
     if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 설명</span>');
+    if (S.tier >= 1 && !betaTrial() && !S.freePass) meta.push('<span class="chip" id="aiChip">✦ AI 맞춤 해석 준비</span>');
     if (S.tier >= 1) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
     } else {
@@ -1096,7 +1270,93 @@
     if (S.tier >= 1) renderFeedback(rep); else $('#fbSection').innerHTML = '';
 
     show('report');
-    $('#reportBody').scrollIntoView({ block: 'start' });
+    if (!S.keepScroll) $('#reportBody').scrollIntoView({ block: 'start' });
+    S.keepScroll = false;
+    aiEnsure();
+  }
+
+  /* ── 3단계 2인 궁합 맞춤 해석 ────────────────────────── */
+  function aiCompatKey() {
+    return AI_COMPAT_PREFIX + compatKeyOf(S.calc, S.compatOther, S.compatRel) + ':' + S.tone;
+  }
+  function aiCompatApply(md) {
+    var rep = S.compatReport;
+    if (!rep || !md) return;
+    if (!rep.__aiBase) rep.__aiBase = rep.markdown;
+    var lines = String(rep.__aiBase).split('\n');
+    var out = [];
+    var inserted = false;
+    for (var i = 0; i < lines.length; i++) {
+      out.push(lines[i]);
+      if (!inserted && /^## /.test(lines[i])) {
+        var body = String(md).replace(/^#{1,3}[^\n]*\n?/, '').trim();
+        if (body) {
+          out.push('');
+          out.push('### ✦ 두 사람만의 맞춤 궁합');
+          out.push('');
+          out.push(body);
+          out.push('');
+        }
+        inserted = true;
+      }
+    }
+    var merged = out.join('\n');
+    if (merged === rep.markdown) return;
+    rep.markdown = merged;
+    rep.total_chars = merged.length;
+    var el = $('#compatBody') || $('#compatBodyMain');
+    if (el) el.innerHTML = mdToHtml(merged);
+  }
+  function aiFetchCompat(code) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
+    return fetch(AI_API_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'compat', code: code, tier: 3, tone: S.tone,
+        calc: S.calc, other: S.compatOther, compat: S.compat
+      }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (b) {
+      if (!b || !b.ok || typeof b.markdown !== 'string') throw new Error((b && b.code) || 'AI 응답 오류');
+      var md = b.markdown;
+      var me = (S.calc && S.calc.name) || '';
+      var you = (S.compatOther && S.compatOther.name) || '';
+      if (me) md = md.split('고객A').join(me);
+      if (you) md = md.split('고객B').join(you);
+      return md;
+    }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+  function aiCompatEnsure() {
+    if (!S.calc || !S.compatOther || !S.compatReport) return;
+    if (betaTrial() || S.freePass) return;
+    /* 2인 맞춤 궁합은 3단계(12,900원) 코드로 열린 조합에만 붙인다. */
+    if (unlockCodeOf(S.calc) !== 'JJ12900') return;
+    var key = aiCompatKey();
+    if (AIC.key !== key) { AIC.key = key; AIC.busy = false; AIC.failed = false; }
+    var cached = '';
+    try {
+      var o = JSON.parse(ls(key) || 'null');
+      if (o && o.md && o.ts && Date.now() - o.ts < AI_CACHE_MS) cached = o.md;
+    } catch (e) {}
+    if (cached) { aiCompatApply(cached); return; }
+    if (AIC.busy || AIC.failed) return;
+    var code = unlockCodeOf(S.calc);
+    AIC.busy = true;
+    aiFetchCompat(code).then(function (md) {
+      AIC.busy = false;
+      if (AIC.key !== key) return;
+      try { ls(key, JSON.stringify({ ts: Date.now(), md: md })); } catch (e) {}
+      aiCompatApply(md);
+    }).catch(function (e) {
+      AIC.busy = false;
+      AIC.failed = true;
+      if (window.console) console.warn('[saju] 궁합 AI 맞춤 해석 실패:', e && e.message);
+    });
   }
 
   /* ── 2인 궁합 ─────────────────────────────────────────── */
@@ -1154,7 +1414,7 @@
         '</div>' +
         '<div class="err" id="compatErr" role="alert" style="margin-top:8px"></div>' +
         '<button class="btn btn-main" type="button" id="compatSubmit" style="margin-top:6px">궁합 보기</button>' +
-        '<div class="help" style="margin-top:8px">상대방 이름·생년월일·시간·성별은 <b>서버로 전송되지 않고</b> 이 브라우저 안에서만 계산됩니다. 저장되지 않습니다. ' +
+        '<div class="help" style="margin-top:8px">상대방 이름·생년월일·시간·성별은 <b>서버에 저장되지 않고</b> 이 브라우저 안에서 계산됩니다. 3단계 맞춤 궁합을 만들 때는 두 사람의 <b>여덟 글자 계산값만</b> 생성 서비스로 전송되며, 이름·생년월일은 전송하지 않습니다. ' +
           '<button class="linklike" type="button" data-legal="privacy">개인정보처리방침</button></div>' +
       '</div>';
   }
@@ -1206,6 +1466,23 @@
     nav.innerHTML = '<span class="nav-lab">바로가기</span><div class="nav-scroll">' + items.join('') + '</div>';
   }
 
+  /* AI 맞춤 해석이 도착해 리포트를 다시 그릴 때, 궁합 폼에 치던 값을 잃지 않게 한다 */
+  function compatDraftCapture() {
+    var d = {};
+    var n = $('#cName'); if (n) d.name = n.value;
+    var t = $('#cTime'); if (t) d.time = t.value;
+    var g = $('input[name=cGender]:checked'); if (g) d.gender = g.value;
+    var r = $('input[name=relType]:checked'); if (r) d.rel = r.value;
+    return d;
+  }
+  function compatDraftRestore(d) {
+    if (!d) return;
+    if (d.name) { var n = $('#cName'); if (n) n.value = d.name; }
+    if (d.time) { var t = $('#cTime'); if (t) t.value = d.time; }
+    if (d.gender) { var g = $('input[name=cGender][value="' + d.gender + '"]'); if (g) g.checked = true; }
+    if (d.rel) { var r = $('input[name=relType][value="' + d.rel + '"]'); if (r) r.checked = true; }
+  }
+
   function renderCompatSection() {
     var box = $('#compatSection');
     if (!box) return;
@@ -1215,6 +1492,7 @@
       var bp = S.compatOther.birth.split('-');
       BIRTH.cother.y = String(Number(bp[0])); BIRTH.cother.m = String(Number(bp[1])); BIRTH.cother.d = String(Number(bp[2]));
     }
+    var draft = compatDraftCapture();
     var open = !!(S.compatOther && compatOpen(S.calc, S.compatOther, S.compatRel));
     var html = compatFormHtml(open) +
       '<div data-free30-slot class="no-print"></div>';
@@ -1233,6 +1511,7 @@
     }
     box.innerHTML = html;
     mountBirth('cother', box);
+    compatDraftRestore(draft);
     var submit = $('#compatSubmit');
     if (submit) submit.onclick = submitCompat;
     $$('#compatSection [data-legal]').forEach(function (b) {
@@ -1241,6 +1520,7 @@
     if (open && S.compatReport) {
       var body = $('#compatBody');
       if (body) body.innerHTML = mdToHtml(S.compatReport.markdown);
+      aiCompatEnsure();
     }
     $$('#compatSection [data-need]').forEach(function (b) {
       b.onclick = function () { openPay(parseInt(b.getAttribute('data-need'), 10)); };
@@ -1806,6 +2086,7 @@
     var got = PASSCODES[raw];
     if (!got) { err.textContent = '코드가 맞지 않습니다. 강연장에서 안내한 코드를 다시 확인해 주세요.'; return; }
     var asked = S.payTarget;
+    saveUnlockCode(S.calc, raw);
     grantTier(got, got === 3 ? S.payPair : null);
     closePay();
     if (got < asked) {
@@ -1873,6 +2154,8 @@
   LEGAL.privacy = function () {
     return '<h4>1. 서버로 보내지 않는 정보</h4>' +
       '<p>이름, 생년월일, 태어난 시간, 성별(내 정보와 <b>궁합 상대방 정보</b> 포함)은 <b>서버로 전송되거나 저장되지 않습니다.</b> 모두 이용자의 브라우저 안에서 즉시 계산에만 쓰이고, 페이지를 닫으면 남지 않습니다. 회사가 이 정보를 보관하지 않으므로 열람·정정·삭제를 요청할 대상 자체가 없습니다.</p>' +
+      '<h4>1-1. 유료 맞춤 해석(AI)을 만들 때</h4>' +
+      '<p>패스 코드나 결제로 유료 단계를 열면, 그 사주의 <b>여덟 글자·오행 개수·다섯 힘·지금 10년·해마다 기운·나이·성별</b> 같은 <b>계산 결과만</b> 생성 서비스(OpenAI)로 전송해 장별 맞춤 해석을 만듭니다. <b>이름과 생년월일은 전송하지 않으며</b>, 이름 자리는 <b>‘고객’</b>으로 바꿔 보냅니다. 생성된 문장은 다시 만들 때의 중복 과금을 막기 위해 <b>이름·생년월일을 해시한 값과 함께 서버에 30일간</b> 보관되며, 이름·생년월일 원문은 저장하지 않습니다. <b>무료 요약과 무료 체험판에서는 AI를 호출하지 않습니다.</b></p>' +
       '<h4>2. 브라우저에만 저장되는 정보</h4><p>이용 단계(잠금 해제 상태)와 후기 작성 여부를 기억하기 위해 브라우저의 로컬 저장소(localStorage)에 값이 저장됩니다. 잠금 해제 상태는 입력하신 이름·생년월일·태어난 시간·성별로 만든 <b>식별값(해시)</b>별로 저장되며, 이름·생년월일 원문은 저장되지 않습니다. 서버로 전송되지 않으며, 브라우저 저장소를 지우면 함께 삭제됩니다.</p>' +
       '<h4>3. 무료 체험 참여 기록</h4><p>현재 <b>베타 무료 체험판</b> 기간에는 참여 기록을 저장하지 않습니다. 종전 선착순 무료 체험을 열었을 때는 이 브라우저에 무작위로 만든 <b>식별값</b>과 <b>참여 시각</b>이 Google LLC의 Firebase Realtime Database에 저장됩니다. 이름·생년월일·태어난 시간·성별은 전송되지 않으며, 사주·궁합 계산 결과도 전송되지 않습니다. 식별값은 참여 인원을 세고 같은 사람이 중복 참여하지 않게 하는 목적으로만 쓰고, 서비스 종료 또는 삭제 요청 시 파기합니다.</p>' +
       '<h4>4. 수집하는 정보 (후기를 남길 때만)</h4><ul>' +
