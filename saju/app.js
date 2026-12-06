@@ -583,7 +583,12 @@
   function saveUnlockCode(calc, code) {
     if (!calc || !code) return;
     var st = readStore();
-    st.x[hashPerson(calc)] = String(code).toUpperCase();
+    var k = hashPerson(calc);
+    var rank = { JJ5900: 1, JJ9900: 2, JJ12900: 3 };
+    var fresh = String(code).toUpperCase();
+    /* 더 낮은 단계 코드를 나중에 넣어도, 저장된 코드는 높은 단계를 유지한다
+       (안 그러면 3단계 궁합 AI가 2단계 코드로 바뀌어 403이 난다). */
+    if (!st.x[k] || (rank[fresh] || 0) >= (rank[st.x[k]] || 0)) st.x[k] = fresh;
     writeStore(st);
   }
   function aiCacheKey(calc, tone) {
