@@ -32,9 +32,21 @@
    * false : 정식 유료·결제 모드. 위 선착순 30명 기록과 요금제(PLANS)·결제창(PASSCODES)이
    *         그대로 살아나므로, 유료 전환은 이 값만 false로 바꿔 배포하면 된다.
    */
-  var BETA_FREE_TRIAL = true;
+  var BETA_FREE_TRIAL = false;
   function betaTrial() { return BETA_FREE_TRIAL === true; }
   var BETA_LINE = '🎁 무료 체험판 전체 오픈 중 — 지금은 사주 6장 · 2인 궁합 · PDF까지 결제 없이 전부 이용하실 수 있어요';
+
+  /* ── 무료만 오픈 · 유료 잠금 (2026-12-07 진영님 지시) ────────────────────
+   * "사주 무료만 풀어놓고 다른 건 막아줘"
+   * true  : 무료 영역(여덟 글자 · 6가지 요약 · 건강 핵심)만 열고, 유료 1~3단계(5,900/9,900/12,900원)는
+   *         카드 결제(PG) 오픈 전이라 잠근다. 일반 클릭·결제창으로는 절대 열리지 않는다.
+   *         강연장 패스 코드(JJ5900·JJ9900·JJ12900)는 결제창 안에서만 수동으로 열 수 있다.
+   * false : 카드 결제(PG) 오픈. 이 값만 false로 바꿔 배포하면 결제창이 실제로 열린다.
+   */
+  var CARD_PAY_OPEN = false;
+  function payOpen() { return CARD_PAY_OPEN === true; }
+  var FREE_ONLY_LINE = '지금은 무료 요약만 열려 있어요 · 카드 결제(PG) 오픈 준비 중이에요';
+  var PAY_SOON_NOTE = '카드 결제(PG)는 지금 심사·준비 중이라 아직 열지 않았어요. 정식 오픈 때 이 단계가 열리고, 그때까지는 강연장에서 받은 패스 코드로만 볼 수 있어요.';
 
   var TIERS = {
     0: { key: 0, name: '무료', label: '무료', price: 0, chapters: [], pdf: false, compat: false },
@@ -360,6 +372,7 @@
     S.report = null;
     if (!$('#screenPreview').hidden) {
       $('#summaryList').innerHTML = S.summary.map(summaryItemHtml).join('');
+      renderHealthCard(S.calc);
       renderSumBridge();
     }
     if (!$('#screenReport').hidden && $('#screenReport')) { openReport(); }
@@ -759,8 +772,9 @@
     PLANS.forEach(function (p) {
       var owned = planOwned(p);
       var label = owned ? '열려 있음'
-        : (p.tier === 3 && credit > 0 ? '궁합 이용권으로 열기 · ' + won(p.price)
-          : won(p.price) + (S.tier > 0 && p.tier <= 2 ? ' 업그레이드' : '으로 열기'));
+        : (!payOpen() ? '잠김 · ' + won(p.price) + ' · PG 준비 중'
+          : (p.tier === 3 && credit > 0 ? '궁합 이용권으로 열기 · ' + won(p.price)
+            : won(p.price) + (S.tier > 0 && p.tier <= 2 ? ' 업그레이드' : '으로 열기')));
       html += '<div class="plan' + (p.reco ? ' reco' : '') + (owned ? ' owned' : '') + '">' +
         (p.reco && !owned ? '<div class="p-badge">추천 · 주력</div>' : '') +
         (beta
@@ -780,14 +794,17 @@
         '<div class="p-foot">' +
           (owned
             ? '<div class="cur">' + (beta ? '무료 체험판 이용 중' : '열려 있습니다') + '</div>'
-            : '<button class="btn ' + (p.reco ? 'btn-main' : 'btn-ghost') + '" type="button" data-buy="' + p.tier + '">' + label + '</button>') +
+            : '<button class="btn ' + (!payOpen() ? 'btn-ghost btn-locked' : (p.reco ? 'btn-main' : 'btn-ghost')) + '" type="button" data-buy="' + p.tier + '">' + label + '</button>') +
         '</div></div>';
     });
     html += '</div>' +
       '<div class="help" style="margin-top:9px">' + (beta
         ? '지금은 <b>무료 체험판</b>이라 사람 수와 관계없이 <b>사주 1~6장 · 2인 정밀 궁합 · PDF</b>를 모두 무료로 보실 수 있습니다. 정식 오픈 후에는 1건(1인 사주 또는 2인 조합 1건) 기준으로 바뀝니다.'
-        : '이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계).' +
-          ' 다른 사람의 사주나 새로운 상대방과의 궁합은 <b>건당 새로 결제</b>합니다.') + '</div>';
+        : (!payOpen()
+          ? '<b>지금은 무료 요약만 열려 있어요.</b> 위 세 단계는 <b>카드 결제(PG) 오픈 준비 중</b>이라 잠겨 있고, 일반 결제로는 열리지 않습니다. ' +
+            '강연장에서 받은 <b>패스 코드</b>가 있으면 단계를 눌러 코드로 열 수 있어요. 카드 결제는 PG 심사·계약이 끝나면 이 페이지에서 엽니다.'
+          : '이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계).' +
+            ' 다른 사람의 사주나 새로운 상대방과의 궁합은 <b>건당 새로 결제</b>합니다.')) + '</div>';
     box.innerHTML = html;
     $$('[data-buy]', box).forEach(function (b) {
       b.onclick = function () { openPay(parseInt(b.getAttribute('data-buy'), 10)); };
@@ -812,8 +829,12 @@
       if (note) note.innerHTML = '<b>선착순 무료 전체 체험</b>이 열려 있습니다. 이 브라우저에서는 사주 6장·2인 궁합·PDF까지 전부 무료입니다.';
     } else if (S.tier === 0) {
       btn.textContent = '잠긴 장 맛보기부터 보기';
-      if (note) note.innerHTML = '무료는 여기까지예요. 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있습니다. ' +
-        '<b>1단계(5,900원)</b>에서 1~4장과 PDF가, <b>2단계(9,900원)</b>에서 6장 전체, <b>3단계(12,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.';
+      if (note) note.innerHTML = (payOpen()
+        ? '무료는 여기까지예요. 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있습니다. ' +
+          '<b>1단계(5,900원)</b>에서 1~4장과 PDF가, <b>2단계(9,900원)</b>에서 6장 전체, <b>3단계(12,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.'
+        : '<b>지금은 무료 요약만 열려 있어요.</b> 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있고, 그 리포트는 <b>1단계 5,900원</b>부터입니다. ' +
+          '카드 결제(PG)가 아직 <b>오픈 준비 중</b>이라 지금은 잠겨 있어요. 강연장에서 받은 <b>패스 코드</b>로만 열 수 있습니다.');
+      if (ps) ps.textContent = payOpen() ? '1건 기준' : '무료 요약 오픈 · 유료 리포트는 PG 준비 중';
     } else if (S.tier >= 2) {
       btn.textContent = '내 리포트 + 궁합 열기';
       if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(12,900원)에서 열립니다.';
@@ -824,7 +845,7 @@
     var sub = $('#stickySub');
     if (sub) sub.textContent = betaTrial() ? '무료 체험판'
       : (S.freePass ? '무료 전체 체험'
-        : (S.tier === 0 ? '6장 · 5,900원부터' : (TIERS[S.tier].label + ' 열림')));
+        : (S.tier === 0 ? (payOpen() ? '6장 · 5,900원부터' : '무료 요약 · 유료 준비 중') : (TIERS[S.tier].label + ' 열림')));
     $('#topPill').textContent = betaTrial() ? '무료 체험판' : (S.freePass ? '무료 체험' : TIERS[S.tier].label);
   }
 
@@ -847,9 +868,13 @@
       return;
     }
     box.innerHTML = '<b>위 6가지는 어디가 문제인지까지만 짚었어요.</b> ' +
-      '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
-      '<br><b>1단계(5,900원)</b>를 열면 1~4장과 PDF가 한 번에 나오고, ' +
-      '<b>2단계(9,900원)</b>는 5·6장까지, <b>3단계(12,900원)</b>는 두 사람 궁합까지 붙습니다.';
+      (payOpen()
+        ? '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
+          '<br><b>1단계(5,900원)</b>를 열면 1~4장과 PDF가 한 번에 나오고, ' +
+          '<b>2단계(9,900원)</b>는 5·6장까지, <b>3단계(12,900원)</b>는 두 사람 궁합까지 붙습니다.'
+        : '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
+          '<br><b>지금은 무료 요약만 열려 있어요.</b> 카드 결제(PG)가 <b>오픈 준비 중</b>이라 1~6장 리포트·궁합·PDF는 아직 잠겨 있고, ' +
+          '강연장에서 받은 <b>패스 코드</b>가 있으면 열 수 있습니다. 지금 보실 수 있는 건 <b>여덟 글자 · 6가지 요약 · 몸에서 약한 곳</b>까지예요.');
   }
   function summaryItemHtml(s) {
     var hookAt = s.indexOf('→ ');
@@ -863,9 +888,17 @@
       (hook ? '<span class="sum-hook">' + esc(hook) + '</span>' : '') + '</li>';
   }
 
+  function renderHealthCard(calc) {
+    var box = $('#healthCard');
+    if (!box) return;
+    if (!calc || !window.SajuHealth) { box.innerHTML = ''; return; }
+    box.innerHTML = window.SajuHealth.cardHtml(calc);
+  }
+
   function renderPreview(calc, summary) {
     renderPerson(calc);
     $('#summaryList').innerHTML = summary.map(summaryItemHtml).join('');
+    renderHealthCard(calc);
     renderSumBridge();
     renderToneBar();
     renderPlans();
@@ -954,8 +987,12 @@
         (t1 ? '<p class="teaser">' + esc(t1) + '</p>' : '') +
         (t2 ? '<p class="fade">' + esc(t2) + '</p>' : '') +
       '</div>' +
-      '<div class="lock-cta"><button class="btn btn-main" type="button" data-need="' + need + '">' + t.name + '로 열기 · ' + won(t.price) + '</button>' +
-      '<div class="help" style="text-align:center">' + (need === 1 ? '1단계를 열면 1~4장과 PDF가 바로 열립니다.' : '2단계를 열면 5·6장이 함께 열립니다.') + '</div></div>' +
+      '<div class="lock-cta"><button class="btn ' + (payOpen() ? 'btn-main' : 'btn-ghost btn-locked') + '" type="button" data-need="' + need + '">' +
+        (payOpen() ? (t.name + '로 열기 · ' + won(t.price))
+          : ('잠김 · ' + t.label + ' ' + won(t.price) + ' (PG 준비 중)')) + '</button>' +
+      '<div class="help" style="text-align:center">' + (!payOpen()
+        ? '지금은 무료 요약만 열려 있어요. 카드 결제(PG) 오픈 준비 중이고, 강연장에서 받은 패스 코드로만 열 수 있어요.'
+        : (need === 1 ? '1단계를 열면 1~4장과 PDF가 바로 열립니다.' : '2단계를 열면 5·6장이 함께 열립니다.')) + '</div></div>' +
     '</div>';
   }
 
@@ -975,8 +1012,7 @@
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
     } else {
       meta.push('<button class="chip chip-btn" type="button" data-need="1">PDF 저장 · 잠김 (1단계)</button>');
-    }
-    meta.push('<button class="chip chip-btn" id="copyReport" type="button">텍스트 복사</button>');
+    }    meta.push('<button class="chip chip-btn" id="copyReport" type="button">텍스트 복사</button>');
     $('#reportMeta').innerHTML = meta.join('');
     $$('#reportMeta [data-need]').forEach(function (b) {
       b.onclick = function () { openPay(parseInt(b.getAttribute('data-need'), 10)); };
@@ -1016,8 +1052,9 @@
       var tail = S.tier === 0 ? '1~4장과 PDF가'
         : (S.tier === 1 ? '5·6장이'
           : '이 사주와 상대방 1명의 궁합이');
-      bar.innerHTML = '<span>지금 <b>' + (S.tier ? TIERS[S.tier].name : '무료') + '</b>입니다. 다음 단계에서 ' + tail + ' 열립니다.</span>' +
-        '<button class="btn btn-ghost" type="button" data-need="' + next.key + '">' + next.name + ' · ' + won(next.price) + '</button>';
+      bar.innerHTML = '<span>지금 <b>' + (S.tier ? TIERS[S.tier].name : '무료') + '</b>입니다. 다음 단계에서 ' + tail + ' 열립니다.' +
+        (payOpen() ? '' : ' <b>카드 결제(PG) 준비 중</b> — 패스 코드로만 열 수 있어요.') + '</span>' +
+        '<button class="btn btn-ghost" type="button" data-need="' + next.key + '">' + next.name + ' · ' + won(next.price) + (payOpen() ? '' : ' · 잠김') + '</button>';
       $('[data-need]', bar).onclick = function () { openPay(next.key); };
     }
 
@@ -1426,6 +1463,7 @@
   function free30Status() {
     if (betaTrial()) return 'beta';
     if (S.freePass) return 'claimed';
+    if (!payOpen()) return 'paidsoon';
     if (FREE30_MANUAL_CLOSED) return 'full';
     if (F30.count === null) return 'unknown';
     return F30.count >= FREE_MAX ? 'full' : 'open';
@@ -1444,6 +1482,14 @@
       return '<div class="free30 on-beta">' +
         '<div class="f30-top"><b>🎁 무료 체험판 전체 오픈 중</b><span class="f30-count">BETA</span></div>' +
         '<div class="f30-sub">지금은 <b>사주 6장 · 2인 궁합 · PDF</b>까지 결제 없이 전부 이용하실 수 있어요. 회원가입도, 결제도 필요 없습니다.</div>' +
+        '</div>';
+    }
+    if (st === 'paidsoon') {
+      return '<div class="free30 on-locked">' +
+        '<div class="f30-top"><b>🔒 지금은 무료 요약만 열려 있어요</b><span class="f30-count">무료 오픈</span></div>' +
+        '<div class="f30-sub">여덟 글자 · 6가지 요약 · <b>몸에서 약한 곳까지 무료</b>입니다. ' +
+        '1~6장 리포트 · 2인 정밀 궁합 · PDF는 <b>카드 결제(PG) 오픈 준비 중</b>이라 지금은 잠겨 있어요. ' +
+        '강연장에서 받은 패스 코드가 있으면 잠금 화면에서 바로 열 수 있습니다.</div>' +
         '</div>';
     }
     if (st === 'claimed') {
@@ -1468,6 +1514,7 @@
   function free30MiniHtml() {
     var st = free30Status();
     if (st === 'beta') return '<div class="free30-mini on-beta">🎁 무료 체험판 전체 오픈 중 — 사주 6장·2인 궁합·PDF 전부 무료</div>';
+    if (st === 'paidsoon') return '<div class="free30-mini on-locked">🔒 무료 요약까지 오픈 · 유료 리포트는 카드 결제(PG) 준비 중</div>';
     if (st === 'claimed') return '<div class="free30-mini on-claimed">무료 전체 체험 열림 — 사주 6장·궁합·PDF 전부 무료</div>';
     if (st === 'full') return '';
     return '<button class="free30-mini" type="button" data-free30>선착순 30명 무료 전체 체험 열기 · ' + free30CountText() + '</button>';
@@ -1480,7 +1527,9 @@
     var price = TIERS[t].price.toLocaleString('ko-KR') + '원';
     var sub = betaTrial()
       ? '지금은 <b>무료 체험판</b>이라 이 리포트(사주 1~6장 전체)를 결제 없이 바로 보실 수 있습니다. 정식 오픈 가격은 ' + price + '입니다.'
-      : '아래에 생년월일을 넣고 <b>결과 보기</b>를 누르면 <b>' + price + '</b> 결제창으로 바로 이어집니다.';
+      : (payOpen()
+        ? '아래에 생년월일을 넣고 <b>결과 보기</b>를 누르면 <b>' + price + '</b> 결제창으로 바로 이어집니다.'
+        : '무료 요약(여덟 글자·6가지·건강 핵심)은 바로 보실 수 있습니다. 이 리포트는 <b>' + price + '</b> 단계이고, 지금은 <b>카드 결제(PG) 오픈 준비 중</b>입니다.');
     return '<div class="eb-top"><span class="eb-badge">주간 사주 특별 연결</span><span class="eb-price">' + price + '</span></div>' +
       '<div class="eb-title">' + esc(entryTierName(t)) + '</div>' +
       '<div class="eb-sub">' + sub + '</div>';
@@ -1507,6 +1556,9 @@
   function startFree30() {
     /* 베타 체험판 기간에는 자리 세기(Firebase 읽기)도 하지 않는다. 기존 22건 기록은 그대로 둔다. */
     if (betaTrial()) { F30.count = null; refreshFree30Slots(); return; }
+    /* 무료만 오픈(2026-12-07): PG 오픈 전에는 옛 무료 패스를 되살리지 않는다.
+       안 그러면 12/2 선착순 참여 브라우저에서 유료 리포트가 그대로 열려 "무료만" 잠금이 깨진다. */
+    if (!payOpen()) { F30.count = null; refreshFree30Slots(); return; }
     var pass = readFreePass();
     if (pass) { S.freePass = true; F30.local = pass.mode === 'local'; }
     if (FREE30_MOCK && typeof FREE30_MOCK.get === 'function') {
@@ -1674,15 +1726,18 @@
     var what = t === 3
       ? (pair ? '<b>' + esc(pair.me.name) + ' 님 ↔ ' + esc(pair.other.name) + ' 님</b> 궁합 1건' : '<b>궁합 1건</b> (상대를 정하면 처음 계산한 조합에 쓰입니다)')
       : '<b>' + esc(S.calc ? S.calc.name : '입력한 분') + ' 님</b> 사주 1건';
-    return '<div class="pay-plan"><b>' + T.name + '</b><span>' + won(T.price) + '</span></div>' +
+    return '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
+        '<span><b>카드 결제(PG) 오픈 준비 중</b>입니다. 일반 결제로는 이 단계가 열리지 않아요. ' +
+        '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>' +
+      '<div class="pay-plan"><b>' + T.name + '</b><span>' + won(T.price) + '</span></div>' +
       '<div class="pay-unit">이용권 <b>1건</b> · ' + what + '</div>' +
       (features ? '<ul class="pay-list">' + features.features.filter(function (f) { return f[1]; }).map(function (f) {
         return '<li><i class="ok">✓</i>' + esc(f[0]) + '</li>';
       }).join('') + '</ul>' : '') +
       '<div class="pay-note">' +
-        '<b>지금은 실제 카드 결제(PG)를 열기 전입니다.</b><br />' +
-        '카드 정보를 받지 않습니다. 강연장에서 안내한 <b>패스 코드</b>로 지금 바로 열 수 있습니다. ' +
-        '카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.' +
+        (payOpen()
+          ? '<b>지금은 실제 카드 결제(PG)를 열기 전입니다.</b><br />카드 정보를 받지 않습니다. 강연장에서 안내한 <b>패스 코드</b>로 지금 바로 열 수 있습니다.'
+          : '카드 정보를 받지 않습니다. <b>패스 코드</b>로만 열리고, 카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.') +
       '</div>' +
       '<div class="pay-note2">' +
         '<b>1건 기준 안내</b> — 이용권은 <b>1건</b>입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. ' +
@@ -1729,7 +1784,7 @@
     }
     S.payTarget = t;
     S.payPair = (t === 3) ? pendingPair() : null;
-    $('#payTitle').textContent = TIERS[t].name + ' 열기';
+    $('#payTitle').textContent = payOpen() ? (TIERS[t].name + ' 열기') : (TIERS[t].label + ' · 오픈 준비 중');
     $('#payBody').innerHTML = payBodyHtml(t);
     $('#payModal').classList.add('on');
     $$('#payBody [data-legal]').forEach(function (b) {
@@ -2568,6 +2623,7 @@
     if (!t || S.entryTierDone) return;
     S.entryTierDone = true;
     if (betaTrial()) return;                 /* 무료 체험판에서는 결제창을 열지 않는다 */
+    if (!payOpen()) return;                  /* PG 오픈 전에는 결제창을 자동으로 열지 않는다(안내 배지만) */
     if (t <= S.tier) return;                 /* 이미 열려 있으면 결제창 없이 그대로 본다 */
     setTimeout(function () { openPay(t); }, 260);
   }
@@ -2794,7 +2850,7 @@
   /* ── 시작 ─────────────────────────────────────────────── */
   (function boot() {
     var qs = new URLSearchParams(location.search);
-    S.freePass = betaTrial() || !!readFreePass();
+    S.freePass = betaTrial();
     S.tier = 0;
     S.entryTier = parseEntryTier(qs);   /* ?tier=9900 — 주간 사주 메일 링크 */
     S.tone = readTone();

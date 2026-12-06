@@ -658,6 +658,18 @@
     ch.push(
       name + ' 님, 이 장이 이 사주에서 제일 중요한 부분이에요. 여기 나오는 세 가지 스위치는 짐작이 아니라 여덟 글자의 배치에서 나온 것이에요. ' +
       '책임지는 힘이 가장 세고, ' + elName(lackingEl) + ' 기운이 비어 있는 사주라서 스위치가 켜지는 순서도 이렇게 정해졌어요.');
+    /* 몸에서 약한 곳 — 2026-12-07 진영님 지시로 4장 앞머리에 본격적으로 넣는다.
+       (오행 과다·부족 + 생일 숫자 → 약한 부위·아프기 쉬운 신호·관리 루틴. 진단이 아닌 경향으로만 말한다.) */
+    var healthLines = [];
+    try {
+      if (root.SajuHealth && root.SajuHealth.reportLines) healthLines = root.SajuHealth.reportLines(calc, 'normal');
+      else if (root.SajuTone && root.SajuTone.careLines) healthLines = root.SajuTone.careLines(calc, 'warm');
+    } catch (e) { healthLines = []; }
+    if (healthLines.length) {
+      ch.push(healthLines.join('\n\n'));
+      ch.push('위 내용은 여덟 글자의 기운과 생일 숫자를 생활 습관으로 바꿔 본 참고 내용이에요. **의학적 진단·치료의 근거가 아니에요.** ' +
+        '통증·불면·소화 문제가 이어지면 병원에 가야 해요. 여기 적힌 건 병원 대신이 아니라, 병원에 가기 전에 바꿔 볼 습관이에요.');
+    }
     var sw1 = d1.switches[0];
     ch.push(
       '**첫 번째 스위치, ' + sw1.label + '.** ' + d1.definition + ' 근거는 ' + cop(sw1.from) + '. ' +
@@ -770,15 +782,6 @@
       '**무너진 뒤엔 신뢰를 먼저 회복하세요.** 일을 다시 시작할 때 제일 어려운 건 업무가 아니라 관계예요. ' +
       '밀린 일은 짧게 알리고, 약속은 작게 잡고, 지킨 약속은 기록으로 남기세요. 이 셋만 하면 신뢰는 돌아와요. ' +
       '이 사주는 미안함을 오래 품는데, 상대는 미안함이 아니라 다음 약속을 봐요.');
-    if (root.SajuTone && root.SajuTone.careLines) {
-      var careLines = [];
-      try { careLines = root.SajuTone.careLines(calc, 'warm'); } catch (e) { careLines = []; }
-      if (careLines.length) {
-        ch.push('### 약한 곳 — 다섯 기운과 생일 숫자로 본 몸 관리\n\n' + careLines.join('\n\n'));
-        ch.push('다섯 기운(나무·불·흙·쇠·물)과 생일 숫자를 생활 습관으로 바꾼 참고 내용이에요. **의학적 진단·치료의 근거가 아니에요.** ' +
-          '통증·불면·소화 문제가 이어지면 병원에 가야 해요. 여기 적힌 건 병원 대신이 아니라, 병원에 가기 전에 바꿔 볼 습관이에요.');
-      }
-    }
     ch.push(
       '**오늘 할 일.** ' + d1.rule + ' 그리고 오늘 잠들기 전, 내일 넘길 일 하나를 종이에 적으세요. 적는 것만으로 스위치 하나는 꺼져요.');
     parts.push(ch.join('\n\n') + '\n');
