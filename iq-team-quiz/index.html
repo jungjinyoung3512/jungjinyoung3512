@@ -551,7 +551,10 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       $("opts").style.display = "grid";
       $("subBox").style.display = "none";
       $("prompt").textContent = q.prompt;
-      if ($("board").dataset.qi !== String(qi)) { $("board").innerHTML = q.board || ""; $("board").dataset.qi = String(qi); }
+      if ($("board").dataset.qid !== (S.plan && S.plan.createdAt ? S.plan.createdAt + ':' : '') + q.id) {
+        $("board").innerHTML = q.board || "";
+        $("board").dataset.qid = (S.plan && S.plan.createdAt ? S.plan.createdAt + ':' : '') + q.id;
+      }
 
       var picked = mine && typeof mine.c === "number" ? mine.c : -1;
       var html = "";
