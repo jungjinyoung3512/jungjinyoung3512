@@ -656,7 +656,20 @@ details.inline summary{display:inline;cursor:pointer;color:var(--gold-l);text-de
   padding:9px 10px;margin:8px 0 10px;line-height:1.72}
 .pay-note2 b{color:#cfc4e8}
 .free30-mini-wrap:empty{display:none}
-@media print{ .free30,.free30-mini,.free30-slot,.free30-mini-wrap{display:none !important} }
+/* ── 주간 사주 메일 CTA(?tier=9900) 안내 배지 ── */
+.entry-bar{margin:0 0 12px;border:1px solid rgba(157,132,245,.62);border-radius:16px;
+  background:linear-gradient(155deg,rgba(58,42,112,.72),rgba(20,15,40,.92) 72%);
+  padding:13px 14px 14px;box-shadow:0 18px 44px -28px rgba(157,132,245,.9)}
+.entry-bar:empty{display:none}
+.eb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eb-badge{font-size:10.5px;font-weight:800;color:#1d1630;background:linear-gradient(150deg,#f8e6bd,#e6c27a);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.eb-price{margin-left:auto;font-size:11px;font-weight:800;color:#efe7ff;white-space:nowrap}
+.eb-title{font-size:14.5px;font-weight:800;color:#efe7ff;letter-spacing:-.01em;margin-top:7px;line-height:1.45}
+.eb-sub{font-size:11.4px;color:#c3b7e6;line-height:1.7;margin-top:5px}
+.eb-sub b{color:var(--gold-l)}
+.entry-note{color:#c3b7e6}
+.entry-note b{color:var(--gold-l)}
+@media print{ .free30,.free30-mini,.free30-slot,.free30-mini-wrap,.entry-bar{display:none !important} }
 
 /* ── 문의 → 전화 안내 강조 (화면: 다크 배경 파랑 / 인쇄: 흰 배경 진한 파랑) ── */
 .tel-cta{color:#60a5fa;font-weight:700}
@@ -828,6 +841,8 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
   <!-- ══ 1. 입력 ══════════════════════════════════════════ -->
   <section id="screenInput">
+    <!-- 주간 사주 메일 CTA(?tier=9900) 안내 배지 — app.js가 그린다 -->
+    <div id="entryBar" class="entry-bar no-print"></div>
     <!-- 무료 체험판/선착순 배너 (app.js가 상태에 따라 그린다. BETA_FREE_TRIAL=true → 무료 체험판 안내) -->
     <div id="free30Bar" class="no-print"></div>
 
@@ -1188,6 +1203,6 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   <script src="saju-engine.js?v=20261203b"></script>
   <script src="saju-report.js?v=20261203b"></script>
   <script src="saju-tone.js?v=20261203b"></script>
-  <script src="app.js?v=20261204b"></script>
+  <script src="app.js?v=20261206a"></script>
 </body>
 </html>

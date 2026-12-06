@@ -43,6 +43,23 @@
     3: { key: 3, name: '3단계 · 맥스 풀패키지', label: '3단계', price: 12900, chapters: [1, 2, 3, 4, 5, 6], pdf: true, compat: true }
   };
 
+  /* ── 주간 사주 메일 CTA(?tier=...) 진입 (2026-12-06 진영님 지시) ───────────
+   * 주간 메일 끝의 ...?tier=9900&utm_source=weekly_mail 링크로 들어온 사람은
+   * 입력 화면 맨 위에서 'A4 28장 · 15,000자 심층 대운 리포트(9,900원)' 안내를 본다.
+   * 정식 유료 모드(BETA_FREE_TRIAL = false)에서는 결과를 계산한 직후
+   * 그 단계 결제창이 바로 열린다. 무료 체험판 기간에는 결제창을 열지 않고 안내만 띄운다.
+   */
+  var ENTRY_TIER_BY_CODE = { '1': 1, '2': 2, '3': 3, '5900': 1, '9900': 2, '12900': 3 };
+  function parseEntryTier(qs) {
+    if (!qs || !qs.get) return 0;
+    var code = String(qs.get('tier') || '').replace(/[^0-9]/g, '');
+    var t = ENTRY_TIER_BY_CODE[code];
+    return (t >= 1 && t <= 3) ? t : 0;
+  }
+  function entryTierName(t) {
+    return (t === 2) ? 'A4 28장 · 15,000자 심층 대운 리포트' : TIERS[t].name;
+  }
+
   /* 강연장·테스트용 패스 코드 — 화면에는 절대 노출하지 않는다 */
   var PASSCODES = { 'JJ5900': 1, 'JJ9900': 2, 'JJ12900': 3 };
 
@@ -119,7 +136,8 @@
     tier: 0, payTarget: 1, payPair: null, mode: 'me',
     compatOther: null, compat: null, compatReport: null, compatRel: 'couple',
     mainCompat: null, freePass: false, tone: 'normal',
-    fb: null, answered: false, adminRows: null
+    fb: null, answered: false, adminRows: null,
+    entryTier: 0, entryTierDone: false
   };
 
   var REL_LABEL = { couple: '연인·배우자', family: '가족', work: '직장동료' };
@@ -782,9 +800,12 @@
     var note = $('#priceNote');
     var pb = $('#openBox .price b'), ps = $('#openBox .price span');
     if (betaTrial()) {
-      btn.textContent = '내 사주 6장 리포트 열기';
-      if (note) note.innerHTML = BETA_LINE;
-      if (pb) pb.textContent = '내 사주 6장 리포트';
+      var et = S.entryTier;
+      btn.textContent = et ? entryTierName(et) + ' 열기' : '내 사주 6장 리포트 열기';
+      if (note) note.innerHTML = BETA_LINE + (et
+        ? '<br><span class="entry-note">주간 사주에서 오셨어요 — 지금은 무료 체험판이라 <b>' + esc(entryTierName(et)) + '</b>까지 결제 없이 바로 보실 수 있습니다.</span>'
+        : '');
+      if (pb) pb.textContent = et ? entryTierName(et) : '내 사주 6장 리포트';
       if (ps) ps.textContent = '무료 체험판 · 1~6장 · 2인 궁합 · PDF 전부 무료';
     } else if (S.freePass) {
       btn.textContent = '내 사주 6장 + 궁합 열기';
@@ -1451,9 +1472,28 @@
     if (st === 'full') return '';
     return '<button class="free30-mini" type="button" data-free30>선착순 30명 무료 전체 체험 열기 · ' + free30CountText() + '</button>';
   }
+  /* ── 주간 사주 메일 CTA(?tier=...) 안내 배지 ───────────────── */
+  function entryBarHtml() {
+    var t = S.entryTier;
+    if (!t) return '';
+    if (!betaTrial() && t <= S.tier) return '';   /* 이미 열려 있으면 안내를 지운다 */
+    var price = TIERS[t].price.toLocaleString('ko-KR') + '원';
+    var sub = betaTrial()
+      ? '지금은 <b>무료 체험판</b>이라 이 리포트(사주 1~6장 전체)를 결제 없이 바로 보실 수 있습니다. 정식 오픈 가격은 ' + price + '입니다.'
+      : '아래에 생년월일을 넣고 <b>결과 보기</b>를 누르면 <b>' + price + '</b> 결제창으로 바로 이어집니다.';
+    return '<div class="eb-top"><span class="eb-badge">주간 사주 특별 연결</span><span class="eb-price">' + price + '</span></div>' +
+      '<div class="eb-title">' + esc(entryTierName(t)) + '</div>' +
+      '<div class="eb-sub">' + sub + '</div>';
+  }
+  function renderEntryBar() {
+    var el = $('#entryBar');
+    if (el) el.innerHTML = entryBarHtml();
+  }
+
   function refreshFree30Slots() {
     var bar = $('#free30Bar');
     if (bar) bar.innerHTML = free30BarHtml();
+    renderEntryBar();
     $$('[data-free30-slot]').forEach(function (el) { el.innerHTML = free30MiniHtml(); });
     var wrap = $('#payBody .free30-mini-wrap');
     if (wrap) wrap.innerHTML = free30MiniHtml();
@@ -1746,6 +1786,7 @@
   /* 잠금 해제가 바뀌었을 때 화면 다시 그리기 */
   function refreshUnlockViews() {
     updateCta();
+    renderEntryBar();
     if (!$('#screenPreview').hidden) renderPlans();
     if (!$('#screenReport').hidden && S.report) renderReport(S.report);
     else renderCompatExit();
@@ -2518,6 +2559,17 @@
     S.fbDone = false;
     renderPreview(calc, summary);
     refreshFree30Slots();
+    enterTierFlow();
+  }
+
+  /* ?tier=... 로 들어온 사람 — 결과를 계산한 직후 그 단계 결제창으로 직행 */
+  function enterTierFlow() {
+    var t = S.entryTier;
+    if (!t || S.entryTierDone) return;
+    S.entryTierDone = true;
+    if (betaTrial()) return;                 /* 무료 체험판에서는 결제창을 열지 않는다 */
+    if (t <= S.tier) return;                 /* 이미 열려 있으면 결제창 없이 그대로 본다 */
+    setTimeout(function () { openPay(t); }, 260);
   }
 
   /* ── 이벤트 ───────────────────────────────────────────── */
@@ -2744,6 +2796,7 @@
     var qs = new URLSearchParams(location.search);
     S.freePass = betaTrial() || !!readFreePass();
     S.tier = 0;
+    S.entryTier = parseEntryTier(qs);   /* ?tier=9900 — 주간 사주 메일 링크 */
     S.tone = readTone();
     var handoff = applyHandoff(qs);   /* renderBirthSlots 전에 넣어야 연·월·일이 선택된 채로 그려진다 */
     renderBirthSlots();
@@ -2762,6 +2815,8 @@
     updateCta();
     setMode('me');
     startFree30();
+    renderEntryBar();
+    if (S.entryTier && !betaTrial()) document.title = entryTierName(S.entryTier) + ' · 천기누설 사주명리학';
     $$('[data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
     });
