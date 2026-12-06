@@ -773,7 +773,8 @@
       $("gmain").classList.remove("sub");
       $("gsub").classList.remove("on");
       $("gtext").textContent = q.prompt;
-      if ($("gboard").dataset.qi !== String(n)) { $("gboard").innerHTML = q.board || ""; $("gboard").dataset.qi = String(n); }
+      var bkey = (S.plan && S.plan.createdAt ? S.plan.createdAt : 0) + ':' + n + ':' + (q.id || '');
+      if ($("gboard").dataset.bkey !== bkey) { $("gboard").innerHTML = q.board || ""; $("gboard").dataset.bkey = bkey; }
       renderOpts(n, q, revealed);
       $("hintline").textContent = revealed ? "정답 공개 · [⏭ 다음 문제]로 넘어가세요" : "제한시간 " + Math.round((m.qMs || 46000) / 1000) + "초 · 정답을 고르면 즉시 점수가 계산됩니다";
     }
