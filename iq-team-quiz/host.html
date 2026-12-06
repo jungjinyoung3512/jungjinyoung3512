@@ -665,7 +665,24 @@
     stopTick();
     S.root.child("meta").update({ state: "revealed", revealAt: now() });
     fanfare();
-    settle(S.meta.qIndex);
+    settleNow(S.meta.qIndex);
+    /* 늦게 도착한 답안까지 반영: 0.9초 뒤 한 번 더 서버에서 읽어 재집계 */
+    var qi0 = S.meta.qIndex;
+    setTimeout(function () {
+      if (!S.meta || S.meta.qIndex !== qi0 || S.meta.state !== "revealed") return;
+      S.root.child("answers").once("value").then(function (snap) {
+        S.answers = snap.val() || {};
+        settleNow(qi0);
+        renderGame(); renderCounts();
+      }).catch(function () {});
+    }, 900);
+  }
+  function settleNow(qi) {
+    S.root.child("answers").once("value").then(function (snap) {
+      S.answers = snap.val() || {};
+      settle(qi);
+      renderGame(); renderCounts();
+    }).catch(function () { settle(qi); });
   }
   function endGame() {
     stopTick();
