@@ -51,6 +51,7 @@
   .stage{flex:1 1 auto;min-height:0;position:relative}
   .view{position:absolute;inset:0;display:none;flex-direction:column;gap:10px;min-height:0}
   .view.on{display:flex}
+  #vEntry{justify-content:center;overflow-y:auto}
 
   /* ── 입장 ── */
   .hero{flex:0 0 auto;text-align:center;padding:2px 0 0}
@@ -215,7 +216,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         <p id="entrySub">매 판 새 문제 · 6지선다 도형 추리</p>
         <div class="spec"><span>6지선다</span><span>4문제마다 넌센스</span><span>빠를수록 고득점</span></div>
       </div>
-      <div class="card" style="margin-top:auto">
+      <div class="card" style="margin-top:6px">
         <div class="moderow">
           <span class="k">참가 방식</span>
           <span class="v" id="modeTxt">단체전 · 개인</span>
@@ -430,7 +431,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       if (v) {
         S.me = v; S.joined = true;
         S.team = Number(v.team || 0);
-        if (S.view === "entry") showWait();
+        if (S.view === "entry") { showWait(); render(); }
         renderScore();
       } else if (S.joined) {
         S.joined = false; S.me = null; S.myAnswer = null;
@@ -439,8 +440,8 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     });
     S.root.child("answers").on("value", function (snap) {
       S.answers = snap.val() || {};
-      var qi = (S.meta && S.meta.qIndex) || 0;
-      if (qi && S.answers[qi] && S.answers[qi][UID]) S.myAnswer = S.answers[qi][UID];
+      var qi0 = (S.meta && S.meta.qIndex) || 0;
+      if (qi0 && S.answers[qi0] && S.answers[qi0][UID]) S.myAnswer = Object.assign({ qi: qi0 }, S.answers[qi0][UID]);
       if (S.view === "quiz") renderQuiz();
     });
   }
@@ -519,7 +520,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       return;
     }
     var revealed = m.state === "revealed";
-    var mine = (S.answers && S.answers[qi] && S.answers[qi][UID]) || S.myAnswer || null;
+    var mine = (S.answers && S.answers[qi] && S.answers[qi][UID]) || (S.myAnswer && S.myAnswer.qi === qi ? S.myAnswer : null);
 
     if (q.type === "sub") {
       $("lvl").style.display = "none";
@@ -538,6 +539,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         inp.disabled = true; btn.disabled = true; btn.textContent = "마감";
       } else {
         inp.disabled = false; btn.disabled = false; btn.textContent = "제출";
+        $("quizFoot").textContent = "띄어쓰기·특수문자는 채점에서 무시돼요";
         if (document.activeElement !== inp) inp.value = "";
       }
     } else {
@@ -584,7 +586,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       $("resIcon").textContent = ok ? "🎉" : (mine ? "😅" : "⌛");
       $("resTitle").textContent = ok ? "정답입니다!" : (mine ? "아쉬워요!" : "제출하지 못했어요");
       $("resSub").textContent = "정답 · " + q.answers.slice(0, 2).join(" / ");
-      $("resGain").textContent = (S.me && S.me.score != null) ? fmt(S.me.score) : "-";
+      var lim2 = Number((S.meta && S.meta.qMs) || 46000);
+      var g2 = ok ? 1000 + Math.round(1000 * Math.max(0, Math.min(lim2, Number(mine.ms || 0))) / lim2) : 0;
+      $("resGain").textContent = "+" + g2.toLocaleString("ko-KR");
       return;
     }
     if (!mine) {
@@ -692,7 +696,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     var correct = (i === q.a);
     var gain = correct ? (1000 + Math.round(1000 * (ms / limit))) : 0;
 
-    S.myAnswer = { c: i, at: now(), ms: Math.round(ms), gain: gain };
+    S.myAnswer = { qi: m.qIndex, c: i, at: now(), ms: Math.round(ms), gain: gain };
     renderQuiz();
 
     S.root.child("answers/" + m.qIndex + "/" + UID).transaction(function (cur) {
@@ -712,7 +716,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     if (!val) { toast("정답을 입력해 주세요"); $("ansInput").focus(); return; }
     var remain = (m.qEndAt || 0) - now();
     if (remain <= 0) { toast("시간이 끝났어요"); return; }
-    S.myAnswer = { t: val, at: now(), ms: Math.round(Math.max(0, remain)) };
+    S.myAnswer = { qi: m.qIndex, t: val, at: now(), ms: Math.round(Math.max(0, remain)) };
     $("ansInput").disabled = true; $("subBtn").disabled = true; $("subBtn").textContent = "제출 완료";
     $("quizFoot").textContent = "제출 완료 — 정답 공개를 기다려 주세요";
     S.root.child("answers/" + m.qIndex + "/" + UID).transaction(function (cur) {
