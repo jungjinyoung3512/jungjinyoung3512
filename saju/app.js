@@ -839,7 +839,7 @@
       return;
     }
     if (S.freePass) {
-        '아래 <b>리포트 열기</b>를 누르면 바로 나옵니다.';
+      box.innerHTML = '<b>무료 전체 체험</b>이 열려 있어요. 아래 <b>리포트 열기</b>를 누르면 1~6장과 PDF가 바로 나옵니다.';
       return;
     }
     if (S.tier > 0) {
