@@ -141,23 +141,25 @@
   .qcard .qt{font-size:clamp(19px,2.1vw,27px);font-weight:900;line-height:1.3;letter-spacing:-.03em;color:#F7FFFD;margin:0}
 
   .gmain{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:8px}
+  .gmain.sub{grid-template-columns:minmax(0,1fr);flex:0 0 auto}
+  .gmain.sub .gboard{display:none}
   .gleft{display:flex;flex-direction:column;min-height:0;gap:10px;min-width:0}
   .gboard{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;min-width:0}
   .gboard svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
 
   .gopts{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:9px;min-height:0;min-width:0}
   .go{position:relative;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:13px;overflow:hidden;
-    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);min-height:70px}
-  .go .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(124,231,196,.14);transition:width .35s ease}
+    border:1px solid rgba(255,255,255,.1);background:#F7F9FB;min-height:70px}
+  .go .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(124,231,196,.18);transition:width .35s ease}
   .go .fig{position:relative;z-index:2;width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
   .go .fig svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
   .go .ab{position:relative;z-index:3;flex:0 0 auto;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
-    font-size:11px;font-weight:900;color:#D7FFF2;background:rgba(124,231,196,.16);border:1px solid rgba(124,231,196,.26);position:absolute;left:6px;top:6px}
-  .go .cnt{position:absolute;right:7px;bottom:5px;z-index:3;font-family:var(--mono);font-size:11px;font-weight:800;color:#9FB3BE}
-  .go .cnt b{font-size:15px;color:#F3FFFB}
-  .go.ok{border-color:rgba(67,224,139,.75);background:rgba(67,224,139,.14);box-shadow:0 0 0 2px rgba(67,224,139,.14) inset}
-  .go.ok .ab{background:rgba(67,224,139,.24);border-color:rgba(67,224,139,.5);color:#C7FFE2}
-  .go.dim{opacity:.42}
+    font-size:11px;font-weight:900;color:#05261C;background:rgba(124,231,196,.9);position:absolute;left:6px;top:6px}
+  .go .cnt{position:absolute;right:7px;bottom:5px;z-index:3;font-family:var(--mono);font-size:11px;font-weight:800;color:#6B7A85}
+  .go .cnt b{font-size:15px;color:#1F2937}
+  .go.ok{background:#E9FAF0;border-color:rgba(67,224,139,.85);box-shadow:0 0 0 2px rgba(67,224,139,.2) inset}
+  .go.ok .ab{background:#2FBF74;color:#05261C}
+  .go.dim{opacity:.4}
   .go .chk{position:absolute;right:8px;top:6px;z-index:3;font-size:15px}
 
   .gsub{flex:1 1 auto;min-height:0;display:none;flex-direction:column;gap:8px;margin-top:10px;overflow:auto}  .gsub.on{display:flex}
@@ -752,7 +754,7 @@
     if (q.type === "sub") {
       $("glvl").style.display = "none";
       $("gtype").style.display = "inline-block";
-      $("gmain").style.display = "none";
+      $("gmain").classList.add("sub");
       $("gsub").classList.add("on");
       $("gtext").textContent = q.prompt;
       $("gsubAns").textContent = revealed ? q.answers.slice(0, 3).join(" / ") : "정답 공개 전";
@@ -763,7 +765,7 @@
       $("glvl").textContent = (q.level || "") + " 난이도";
       $("glvl").classList.toggle("h", q.level === "상");
       $("gtype").style.display = "none";
-      $("gmain").style.display = "grid";
+      $("gmain").classList.remove("sub");
       $("gsub").classList.remove("on");
       $("gtext").textContent = q.prompt;
       if ($("gboard").dataset.qi !== String(n)) { $("gboard").innerHTML = q.board || ""; $("gboard").dataset.qi = String(n); }
