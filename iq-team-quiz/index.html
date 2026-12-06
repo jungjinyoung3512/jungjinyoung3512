@@ -416,7 +416,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       tickTimer();
     });
     S.root.child("plan").on("value", function (snap) {
+      var prevAt = S.plan && S.plan.createdAt;
       S.plan = snap.val() || null;
+      if (S.plan && S.plan.createdAt !== prevAt) { S.myAnswer = null; }   /* 새 판 → 이전 답안 잔상 제거 */
       if (S.view === "quiz") renderQuiz();
     });
     S.root.child("players").on("value", function (snap) {
