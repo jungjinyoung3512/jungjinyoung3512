@@ -336,7 +336,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     meta: { state: "idle", mode: "solo", total: 20 },
     plan: null, players: {}, answers: {}, me: null, joined: false,
     team: 0, view: "entry", raf: 0, lastQi: 0, myAnswer: null, submitting: false,
-    lastState: "", lastTotal: 0
+    lastState: "", lastTotal: 0, round: -1
   };
   var $ = function (id) { return document.getElementById(id); };
   function now() { return Date.now() + S.offset; }
@@ -406,6 +406,19 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     S.root.child("meta").on("value", function (snap) {
       var m = snap.val();
       S.meta = m || { state: "idle", mode: "solo", total: 20 };
+      /* 새 판(라운드 변경)이면 문제·답안을 서버에서 다시 읽어 이전 판 잔상을 지운다 */
+      var rd = Number((S.meta && S.meta.round) || 0);
+      if (rd !== S.round) {
+        S.round = rd;
+        S.myAnswer = null;
+        S.root.child("plan").once("value").then(function (s) {
+          S.plan = s.val() || null;
+          if (S.view === "quiz") renderQuiz();
+        }).catch(function () {});
+        S.root.child("answers").once("value").then(function (s) {
+          S.answers = s.val() || {};
+        }).catch(function () {});
+      }
       if (S.view === "entry") {
         $("modeTxt").textContent = modeLabel();
         $("teamWrap").style.display = isTeam() ? "block" : "none";
