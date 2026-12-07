@@ -304,7 +304,11 @@
     trees.frustumCulled = false; treeTops.frustumCulled = false;
     scene.add(trees); scene.add(treeTops);
 
-    /* 장애물 — 종류별 InstancedMesh */
+    /* 장애물 — 종류별 InstancedMesh · 카메라 바로 앞에 오면 사라지게(펭귄 가림 방지) */
+    const fadeGroups = [];
+    function trackFade(mesh, items, baseMatrices) {
+      fadeGroups.push({ mesh: mesh, items: items, bases: baseMatrices, cur: items.map(() => 1) });
+    }
     const obs = LAYOUT.obstacles;
     const cars = obs.filter((o) => o.type === "car");
     const snowmen = obs.filter((o) => o.type === "snowman");
@@ -320,16 +324,20 @@
       const roofs = new THREE.InstancedMesh(roofGeo, mat.glass, cars.length);
       const wheels = new THREE.InstancedMesh(wheelGeo, mat.dark, cars.length);
       const carCols = [0xe4572e, 0x3d7ea6, 0xf2c14e, 0x9b5de5, 0x2ec4b6, 0xef476f];
+      const carBases = [[], [], []];
       cars.forEach((o, i) => {
         const x = laneX(o.lane, o.z), yaw = Math.atan2(courseSlope(o.z), 1) + o.rot;
         dm.rotation.set(0, yaw, 0);
         dm.scale.set(o.s, o.s, o.s);
-        dm.position.set(x, 0.55 * o.s, o.z); dm.updateMatrix(); bodies.setMatrixAt(i, dm.matrix);
-        dm.position.set(x - Math.sin(yaw) * 0.1 * o.s, 1.14 * o.s, o.z - Math.cos(yaw) * 0.1 * o.s); dm.updateMatrix(); roofs.setMatrixAt(i, dm.matrix);
-        dm.position.set(x, 0.22 * o.s, o.z); dm.updateMatrix(); wheels.setMatrixAt(i, dm.matrix);
+        dm.position.set(x, 0.55 * o.s, o.z); dm.updateMatrix(); bodies.setMatrixAt(i, dm.matrix); carBases[0].push(dm.matrix.clone());
+        dm.position.set(x - Math.sin(yaw) * 0.1 * o.s, 1.14 * o.s, o.z - Math.cos(yaw) * 0.1 * o.s); dm.updateMatrix(); roofs.setMatrixAt(i, dm.matrix); carBases[1].push(dm.matrix.clone());
+        dm.position.set(x, 0.22 * o.s, o.z); dm.updateMatrix(); wheels.setMatrixAt(i, dm.matrix); carBases[2].push(dm.matrix.clone());
         cTmp.setHex(carCols[i % carCols.length]);
         bodies.setColorAt(i, cTmp);
       });
+      trackFade(bodies, cars, carBases[0]);
+      trackFade(roofs, cars, carBases[1]);
+      trackFade(wheels, cars, carBases[2]);
       bodies.frustumCulled = roofs.frustumCulled = wheels.frustumCulled = false;
       scene.add(bodies); scene.add(roofs); scene.add(wheels);
       /* 앞유리 눈 */
@@ -347,19 +355,26 @@
       const b3 = new THREE.InstancedMesh(s3, mat.white, snowmen.length);
       const noses = new THREE.InstancedMesh(nose, mat.carrot, snowmen.length);
       const eyes = new THREE.InstancedMesh(eye, mat.coal, snowmen.length * 2);
+      const snBases = [[], [], [], [], []];
       snowmen.forEach((o, i) => {
         const x = laneX(o.lane, o.z), yaw = Math.atan2(courseSlope(o.z), 1) + o.rot;
         const s = o.s;
         dm.rotation.set(0, yaw, 0); dm.scale.set(s, s, s);
-        dm.position.set(x, 0.58 * s, o.z); dm.updateMatrix(); b1.setMatrixAt(i, dm.matrix);
-        dm.position.set(x, 1.32 * s, o.z); dm.updateMatrix(); b2.setMatrixAt(i, dm.matrix);
-        dm.position.set(x, 1.95 * s, o.z); dm.updateMatrix(); b3.setMatrixAt(i, dm.matrix);
+        dm.position.set(x, 0.58 * s, o.z); dm.updateMatrix(); b1.setMatrixAt(i, dm.matrix); snBases[0].push(dm.matrix.clone());
+        dm.position.set(x, 1.32 * s, o.z); dm.updateMatrix(); b2.setMatrixAt(i, dm.matrix); snBases[1].push(dm.matrix.clone());
+        dm.position.set(x, 1.95 * s, o.z); dm.updateMatrix(); b3.setMatrixAt(i, dm.matrix); snBases[2].push(dm.matrix.clone());
         dm.rotation.set(Math.PI / 2, 0, 0);
-        dm.position.set(x, 1.95 * s, o.z + 0.34 * s); dm.updateMatrix(); noses.setMatrixAt(i, dm.matrix);
+        dm.position.set(x, 1.95 * s, o.z + 0.34 * s); dm.updateMatrix(); noses.setMatrixAt(i, dm.matrix); snBases[3].push(dm.matrix.clone());
         dm.rotation.set(0, 0, 0);
         dm.position.set(x - 0.12 * s, 2.05 * s, o.z + 0.26 * s); dm.updateMatrix(); eyes.setMatrixAt(i * 2, dm.matrix);
         dm.position.set(x + 0.12 * s, 2.05 * s, o.z + 0.26 * s); dm.updateMatrix(); eyes.setMatrixAt(i * 2 + 1, dm.matrix);
+        snBases[4].push(dm.matrix.clone(), dm.matrix.clone());
       });
+      trackFade(b1, snowmen, snBases[0]);
+      trackFade(b2, snowmen, snBases[1]);
+      trackFade(b3, snowmen, snBases[2]);
+      trackFade(noses, snowmen, snBases[3]);
+      trackFade(eyes, snowmen.flatMap((o) => [o, o]), snBases[4]);
       [b1, b2, b3, noses, eyes].forEach((m) => { m.frustumCulled = false; scene.add(m); });
     }
 
@@ -367,6 +382,7 @@
     if (rocks.length) {
       const rGeo = new THREE.IcosahedronGeometry(0.75, 0);
       const rocksM = new THREE.InstancedMesh(rGeo, mat.rock, rocks.length);
+      const rockBases = [];
       rocks.forEach((o, i) => {
         const x = laneX(o.lane, o.z);
         dm.position.set(x, 0.4 * o.s, o.z);
@@ -374,7 +390,9 @@
         dm.scale.set(o.s * 1.1, o.s * 0.85, o.s * 1.15);
         dm.updateMatrix();
         rocksM.setMatrixAt(i, dm.matrix);
+        rockBases.push(dm.matrix.clone());
       });
+      trackFade(rocksM, rocks, rockBases);
       rocksM.frustumCulled = false;
       scene.add(rocksM);
     }
@@ -520,7 +538,28 @@
     G.layout = LAYOUT;
     G.sun = sun;
 
+    const fadeM = new THREE.Matrix4();
     G.update = function (dt, camPos) {
+      /* 카메라 바로 앞(펭귄과 카메라 사이)에 걸린 장애물은 서서히 사라지게 */
+      for (let g = 0; g < fadeGroups.length; g++) {
+        const fg = fadeGroups[g];
+        let dirty = false;
+        for (let i = 0; i < fg.items.length; i++) {
+          const dz = camPos.z - fg.items[i].z;
+          const want = dz < 4.6 ? 0 : dz < 6.4 ? Math.min(1, (dz - 4.6) / 1.8) : 1;
+          if (Math.abs(want - fg.cur[i]) > 0.02) {
+            fg.cur[i] = want;
+            if (want <= 0) fg.mesh.setMatrixAt(i, new THREE.Matrix4().makeScale(0.0001, 0.0001, 0.0001));
+            else {
+              fadeM.makeScale(want, want, want);
+              fadeM.multiply(fg.bases[i]);
+              fg.mesh.setMatrixAt(i, fadeM);
+            }
+            dirty = true;
+          }
+        }
+        if (dirty) fg.mesh.instanceMatrix.needsUpdate = true;
+      }
       const p = sPos;
       const hx = box.x / 2, hz = box.z / 2, hy = box.y;
       for (let i = 0; i < snowN; i++) {
