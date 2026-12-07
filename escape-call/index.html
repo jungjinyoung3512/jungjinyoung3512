@@ -122,6 +122,14 @@
   .soc.ig{border-color:rgba(255,94,148,.35);background:rgba(255,94,148,.09)}
   .soc.th{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.07)}
 
+  /* ── 첫 화면 하단 채널 CTA 5종 · 탈출 완료 화면(#done)과 같은 2열+전체폭 ── */
+  .foot .socials{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .foot .fbtn{padding:13px 8px;font-size:12.5px;font-weight:800;line-height:1.2;text-align:center;border-radius:14px}
+  .foot .fbtn svg{width:17px;height:17px;flex:none}
+  .foot .fbtn.hot{background:linear-gradient(135deg,#FFE49A,#FFD24A 60%,#FFB01F);color:#141005;
+    box-shadow:0 10px 26px rgba(255,210,74,.22)}
+  .foot .fbtn.book{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.26)}
+
   /* ───────────────────────── 대기 화면 */
   #wait{background:radial-gradient(700px 420px at 50% 12%,#16202e,#05070c 70%);align-items:center;justify-content:center;padding:24px}
   .wait-box{width:100%;max-width:440px;text-align:center;display:flex;flex-direction:column;align-items:center}
@@ -325,13 +333,25 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     <footer class="foot">
       <span class="fb">강연 크리에이터 · 정진영</span>
       <div class="socials">
-        <a class="soc ig" href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener">
+        <a class="fbtn ig" href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.6.23 1 .5 1.4.9.4.4.7.8.9 1.4.17.4.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.23.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42-.6-.23-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.17-.4-.36-1-.42-2.2C2.21 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.23-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.17 1-.36 2.2-.42C8.4 2.21 8.8 2.2 12 2.2zm0 3.3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 10.7a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm6.8-11a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
           인스타그램
         </a>
-        <a class="soc th" href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener">
+        <a class="fbtn th" href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2C7 2 3.6 5.9 3.6 12s3.4 10 8.9 10c4.4 0 7.3-2.3 7.3-5.5 0-2.9-2.1-4.7-5.3-4.9-.4-1.9-1.6-3-3.5-3-1.6 0-2.9.9-3.3 2.2l1.8.6c.2-.7.8-1.1 1.5-1.1.9 0 1.4.5 1.5 1.5-2.9.1-4.7 1.4-4.7 3.6 0 1.9 1.6 3.2 3.8 3.2 2 0 3.4-.9 4-2.3.4.5.6 1.1.6 1.9 0 2.1-1.8 3.6-4.6 3.6-4.2 0-6.9-3-6.9-7.8S7.6 4.2 12.4 4.2c3.4 0 5.6 1.4 6.6 3.9l1.8-.8C19.4 4.1 16.5 2 12.5 2zm-.6 12.5c-1.2 0-2.1-.6-2.1-1.5 0-1 1-1.6 2.9-1.7.1 2-.4 3.2-.8 3.2z"/></svg>
           스레드
+        </a>
+        <a class="fbtn hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">🌙</span>
+          1월 리셋밤
+        </a>
+        <a class="fbtn book" href="https://bookk.co.kr/bookStore/6b0e81b140b6198d847832c5" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">📘</span>
+          책 보러가기
+        </a>
+        <a class="fbtn saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(245,158,11,.20));border-color:rgba(167,139,250,.5);color:#EDE0FF;font-weight:900">
+          <span aria-hidden="true">🔮</span>
+          천기누설 사주팔자
         </a>
       </div>
     </footer>
