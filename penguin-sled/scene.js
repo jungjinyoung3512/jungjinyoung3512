@@ -35,7 +35,7 @@
   function courseSlope(z) {
     return (courseX(z + 0.6) - courseX(z - 0.6)) / 1.2;
   }
-  function laneX(lane, z) { return courseX(z) + lane * HALF; }
+  function laneX(lane, z) { return courseX(z) - lane * HALF; }  /* lane +1 = 화면 오른쪽 */
 
   /* 시작 줄에서 겹치지 않게 — uid 해시로 시작 레인을 나눕니다 */
   function startLane(uid) {

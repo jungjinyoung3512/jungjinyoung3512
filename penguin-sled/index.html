@@ -530,13 +530,13 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         inner.rotation.x = S.boostUntil > now ? -0.12 : (S.hitUntil > now ? 0.14 : 0);
       }
       const cz = z - 7.1;
-      const tx = PS.courseX(cz) + S.lane * HALF * 0.30;
+      const tx = PS.courseX(cz) - S.lane * HALF * 0.78;
       const tz = cz;
       camSmooth.x += (tx - camSmooth.x) * Math.min(1, dt * 4.2);
       camSmooth.y += (4.75 + jumpY * 0.35 - camSmooth.y) * Math.min(1, dt * 4);
       camSmooth.z += (tz - camSmooth.z) * Math.min(1, dt * 6);
       camera.position.set(camSmooth.x, camSmooth.y, camSmooth.z);
-      camera.lookAt(PS.courseX(z + 9) + S.lane * HALF * 0.16, 1.0 + jumpY * 0.5, z + 9);
+      camera.lookAt(PS.courseX(z + 9) - S.lane * HALF * 0.95, 1.0 + jumpY * 0.5, z + 9);
     }
     /* 부스트 잔상 */
     const speedFx = S.phase === "race" && S.boostUntil > now;
