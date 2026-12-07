@@ -136,9 +136,11 @@
   .hudbox.rank .v{color:#FDE68A}
   .hudbox.time{min-width:96px}
   .hudbox.time .v{color:#E4F3FF;font-size:17px}
-  .pbar{margin-top:7px;height:9px;border-radius:99px;background:rgba(6,20,32,.8);border:1px solid var(--line);overflow:hidden;position:relative}
+  .pbarrow{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .pbar{flex:1;height:9px;border-radius:99px;background:rgba(6,20,32,.8);border:1px solid var(--line);overflow:hidden}
   .pbar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#38BDF8,#A7F3D0);transition:width .12s linear}
-  .pbar b{position:absolute;right:6px;top:-1px;font-size:8px;color:#0A2130;font-weight:900;z-index:2}
+  #pNum{flex:none;min-width:34px;text-align:right;font-size:10.5px;font-weight:900;color:#C6DCEC;font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 8px rgba(4,16,28,.9)}
   .top5{margin-top:7px;border:1px solid var(--line);border-radius:13px;background:rgba(8,24,38,.74);backdrop-filter:blur(8px);padding:6px 9px 7px}
   .top5 .h{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;font-weight:900;letter-spacing:.08em;color:#8FA8BF;margin-bottom:3px}
   .top5 .h .live{display:inline-flex;align-items:center;gap:3px;color:#7DD3FC}
@@ -154,7 +156,7 @@
 
   .spacer{flex:1}
   /* 하단 조작 */
-  .ctrl{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:auto;margin-top:8px}
+  .ctrl{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:auto}
   .pad{appearance:none;border:1px solid rgba(125,211,252,.32);border-radius:18px;flex-direction:column;gap:0;line-height:1;
     background:linear-gradient(180deg,rgba(19,52,78,.86),rgba(9,28,44,.9));
     color:#DCF1FF;font-family:inherit;font-size:26px;font-weight:900;height:76px;cursor:pointer;
@@ -162,8 +164,8 @@
     box-shadow:0 10px 26px -18px #000;backdrop-filter:blur(6px);touch-action:none}
   .pad small{font-size:10px;font-weight:800;color:#9CC4DC;letter-spacing:.06em;margin-top:5px}
   .pad.on{background:linear-gradient(180deg,rgba(56,189,248,.42),rgba(14,116,144,.5));border-color:rgba(186,230,253,.6);transform:scale(.97)}
-  .ctrlhint{flex:none;margin:7px 0 2px;text-align:center;font-size:10px;color:#A6BCCD;line-height:1.4;
-    text-shadow:0 1px 8px rgba(4,16,28,.85)}
+  .ctrlhint{flex:none;margin:0 0 7px;text-align:center;font-size:10px;color:#B6CAD9;line-height:1.4;
+    text-shadow:0 1px 8px rgba(4,16,28,.9)}
 
   /* ===== 카운트다운 ===== */
   .cd{position:fixed;inset:0;z-index:8;display:none;place-items:center;pointer-events:none}
@@ -318,18 +320,18 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
           <div class="v"><span id="timeNow">0.00</span><small>초</small></div>
         </div>
       </div>
-      <div class="pbar"><i id="pFill"></i><b id="pNum" style="opacity:.85">0%</b></div>
+      <div class="pbarrow"><div class="pbar"><i id="pFill"></i></div><span id="pNum">0%</span></div>
       <div class="top5">
         <div class="h"><span>실시간 TOP 5</span><span class="live"><i></i>LIVE</span></div>
         <ol id="top5List"><li class="empty" style="grid-column:1/-1">친구들이 눈길을 내려가는 중…</li></ol>
       </div>
     </div>
     <div class="spacer"></div>
+    <p class="ctrlhint" id="ctrlHint">폰을 기울이거나 버튼을 누르세요</p>
     <div class="ctrl">
       <button class="pad" id="padL" type="button" aria-label="왼쪽으로">◀ <small>좌</small></button>
       <button class="pad" id="padR" type="button" aria-label="오른쪽으로"><small>우</small> ▶</button>
     </div>
-    <p class="ctrlhint" id="ctrlHint">폰을 기울이거나 버튼을 누르세요</p>
   </section>
 
   <!-- ═══ 결과 ═══ -->
@@ -527,13 +529,14 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         inner.rotation.z = lean * 0.6;
         inner.rotation.x = S.boostUntil > now ? -0.12 : (S.hitUntil > now ? 0.14 : 0);
       }
-      const tz = z - 8.6;
-      const tx = PS.courseX(z - 8.6) + S.lane * HALF * 0.34;
+      const cz = z - 7.1;
+      const tx = PS.courseX(cz) + S.lane * HALF * 0.30;
+      const tz = cz;
       camSmooth.x += (tx - camSmooth.x) * Math.min(1, dt * 4.2);
-      camSmooth.y += (3.55 + jumpY * 0.35 - camSmooth.y) * Math.min(1, dt * 4);
+      camSmooth.y += (4.75 + jumpY * 0.35 - camSmooth.y) * Math.min(1, dt * 4);
       camSmooth.z += (tz - camSmooth.z) * Math.min(1, dt * 6);
       camera.position.set(camSmooth.x, camSmooth.y, camSmooth.z);
-      camera.lookAt(PS.courseX(z + 10) + S.lane * HALF * 0.2, 1.5 + jumpY * 0.5, z + 11);
+      camera.lookAt(PS.courseX(z + 9) + S.lane * HALF * 0.16, 1.0 + jumpY * 0.5, z + 9);
     }
     /* 부스트 잔상 */
     const speedFx = S.phase === "race" && S.boostUntil > now;

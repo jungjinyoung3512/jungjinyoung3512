@@ -551,8 +551,8 @@
   }
   const penguinParts = [
     { key: "tube", color: "racer", geo: () => geo("tube", () => new THREE.TorusGeometry(0.62, 0.25, 10, 24)), p: [0, 0.30, 0.02], r: [-Math.PI / 2, 0, 0], s: [1, 1.02, 1], rough: 0.42, metal: 0.25 },
-    { key: "cap", color: "racer", geo: () => geo("cap", () => new THREE.SphereGeometry(0.278, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56)), p: [0, 1.17, 0.02], r: [0, 0, 0], s: [1.02, 0.95, 1.02], rough: 0.68 },
-    { key: "pom", color: "white", geo: () => geo("pom", () => new THREE.SphereGeometry(0.075, 8, 8)), p: [0, 1.45, 0.02], r: [0, 0, 0], s: [1, 1, 1] },
+    { key: "cap", color: "racer", geo: () => geo("cap", () => new THREE.SphereGeometry(0.285, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52)), p: [0, 1.33, 0.02], r: [0, 0, 0], s: [1.04, 0.9, 1.04], rough: 0.68 },
+    { key: "pom", color: "white", geo: () => geo("pom", () => new THREE.SphereGeometry(0.072, 8, 8)), p: [0, 1.60, 0.02], r: [0, 0, 0], s: [1, 1, 1] },
     { key: "belly", color: "white", geo: () => geo("belly", () => new THREE.SphereGeometry(0.34, 16, 14)), p: [0, 0.74, 0.18], r: [0, 0, 0], s: [1, 1.16, 0.72] },
     { key: "body", color: "black", geo: () => geo("body", () => new THREE.SphereGeometry(0.42, 16, 14)), p: [0, 0.74, 0], r: [0, 0, 0], s: [1, 1.08, 0.94] },
     { key: "head", color: "black", geo: () => geo("head", () => new THREE.SphereGeometry(0.265, 16, 14)), p: [0, 1.20, 0.02], r: [0, 0, 0], s: [1, 1, 1] },
