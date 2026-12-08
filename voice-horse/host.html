@@ -92,7 +92,9 @@
 
   /* ══ 가운데 트랙 ══ */
   .main{display:flex;flex-direction:column;padding:10px 12px 12px;min-width:0;overflow:hidden}
-  .mainhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex:none}
+  .mainhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex:none}
+  .headrow{display:flex;align-items:center;gap:6px;flex:none;margin-bottom:8px;min-width:0}
+  .headrow .headbtns{margin-left:auto}
   .mainhead .left{display:flex;align-items:baseline;gap:10px;min-width:0}
   .mainhead h2{margin:0;font-size:clamp(15px,1.3vw,22px);font-weight:900;letter-spacing:-.04em;white-space:nowrap}
   .live{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#7DE8A8;
@@ -105,7 +107,10 @@
   .timer{font-family:var(--mono);font-size:clamp(20px,2vw,34px);font-weight:900;color:#FFDA8A;font-variant-numeric:tabular-nums;
     letter-spacing:-.02em;text-shadow:0 0 26px rgba(255,197,61,.35)}
   .timer.warn{color:#FB7185;text-shadow:0 0 26px rgba(251,113,133,.5)}
-  .headbtns{display:flex;gap:6px;flex:none}
+  .headbtns{display:flex;gap:6px;flex:none;align-items:center}
+  .seg.mini{display:inline-grid;grid-auto-flow:column;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:rgba(255,255,255,.04)}
+  .seg.mini button{padding:8px 11px;border:0;border-radius:0;background:transparent;font-size:11px;white-space:nowrap}
+  .seg.mini button.on{background:rgba(255,197,61,.2);color:#FFDA8A;box-shadow:inset 0 0 0 1px rgba(255,197,61,.45)}
   .hbtn{padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);
     color:#DCE6F4;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
   .hbtn.gold{border-color:rgba(255,197,61,.45);background:rgba(255,197,61,.13);color:#FFDA8A}
@@ -335,12 +340,18 @@ const LECTURE_CLOSED = false;
         <h2 id="trackTitle">🏇 10팀 결승전</h2>
         <span class="live off" id="liveTag"><i></i>LIVE</span>
       </div>
+      <div class="timerbox"><span class="timer" id="timer">30.0</span></div>
+    </div>
+    <div class="headrow">
+      <div class="seg mini" id="inputSegTop" title="참가자 조작 방식 — 연타 버튼을 숨기려면 [소리만]">
+        <button data-input="both" class="on" type="button">🎤👆 소리+연타</button>
+        <button data-input="voice" type="button">🎤 소리만</button>
+      </div>
       <div class="headbtns">
         <button class="hbtn" id="qrBigBtn" type="button">🔍 QR 크게</button>
         <button class="hbtn gold" id="top3Btn" type="button" disabled>🏆 1~3등 발표</button>
         <button class="hbtn gold" id="last3Btn" type="button" disabled>🐢 뒤에서 1~3등</button>
       </div>
-      <div class="timerbox"><span class="timer" id="timer">30.0</span></div>
     </div>
     <div class="track">
       <div class="lanes" id="lanes"></div>
@@ -696,6 +707,7 @@ const LECTURE_CLOSED = false;
   function paintControls() {
     Array.from($("modeSeg").children).forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
     Array.from($("inputSeg").children).forEach((b) => b.classList.toggle("on", b.dataset.input === S.inputMode));
+    Array.from($("inputSegTop").children).forEach((b) => b.classList.toggle("on", b.dataset.input === S.inputMode));
     Array.from($("durSeg").children).forEach((b) => b.classList.toggle("on", Number(b.dataset.dur) === S.dur));
     $("modeNote").textContent = S.mode === "team" ? "팀당 대표 1명이 폰 1대로 응원" : "각자 폰으로 참여";
     $("inputNote").textContent = S.inputMode === "both" ? "마이크+연타" : "마이크만";
@@ -849,13 +861,22 @@ const LECTURE_CLOSED = false;
   });
   $("inputSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-input]"); if (!b) return;
-    S.inputMode = b.dataset.input;
+    setInputMode(b.dataset.input);
+  });
+  $("inputSegTop").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-input]"); if (!b) return;
+    setInputMode(b.dataset.input);
+  });
+  function setInputMode(m) {
+    if (m !== "voice" && m !== "both") return;
+    if (S.inputMode === m) return;
+    S.inputMode = m;
     push("config", { inputMode: S.inputMode });
     paintControls();
     toast(S.inputMode === "both"
       ? "참가자 폰: 목소리 + 연타 버튼 모두 사용"
       : "참가자 폰: 목소리만 (연타 버튼 숨김) · 마이크 권한 필요", 3200);
-  });
+  }
   $("durSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-dur]"); if (!b) return;
     S.dur = Number(b.dataset.dur);
