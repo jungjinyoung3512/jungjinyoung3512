@@ -1,7 +1,7 @@
 /* app.js — 천기누설 사주명리학
  * 3단계 유료 구조(5,900 / 9,900 / 12,900원) + 2인 정밀 궁합 + PDF.
  * 정적 웹앱: 계산은 전부 이 브라우저 안에서 끝난다.
- * 서버로 나가는 것은 후기(동의한 경우)뿐이고, 그마저 이름·의향·한 줄 평만 보낸다.
+ * 다른 서비스로 나가는 것은 유료 맞춤 해석(AI) 생성 요청뿐이고, 그마저 계산 결과만 보낸다.
  */
 (function () {
   'use strict';
@@ -1292,7 +1292,6 @@
 
     renderCompatSection();
     renderAsk(rep);
-    if (S.tier >= 1) renderFeedback(rep); else $('#fbSection').innerHTML = '';
 
     show('report');
     if (!S.keepScroll) $('#reportBody').scrollIntoView({ block: 'start' });
@@ -1485,7 +1484,6 @@
     items.push('<a href="#compatSection">궁합</a>');
     if (S.tier >= 1 || S.freePass) items.push('<a href="#pdfBox">PDF</a>');
     items.push('<a href="#askSection">추가 질문</a>');
-    items.push('<a href="#fbSection">후기</a>');
     var nav = $('#chapterNav');
     if (!nav) return;
     nav.innerHTML = '<span class="nav-lab">바로가기</span><div class="nav-scroll">' + items.join('') + '</div>';
@@ -2383,91 +2381,6 @@
     '</div>';
   }
 
-  /* ── 후기 (동의 기반, 최소 수집) ───────────────────────── */
-  function feedbackText(payload) {
-    return '[천기누설 사주명리학 후기]\n' +
-      '이름: ' + payload.name + '\n' +
-      '구매의향: ' + (payload.wouldBuy ? '살 것 같아요' : '지금은 안 살 것 같아요') + '\n' +
-      '한 줄 평: ' + (payload.comment || '(없음)') + '\n' +
-      '소진 유형: ' + payload.burnout + ' · 리포트 ' + payload.chars + '자 · ' + payload.when;
-  }
-
-  function renderFeedback(rep) {
-    var box = $('#fbSection');
-    if (S.fbDone) { box.innerHTML = fbThanksHtml(S.fbCount); return; }
-    var key = 'saju_beta_fb_' + S.reportId;
-    if (ls(key)) { S.fbDone = true; box.innerHTML = fbThanksHtml(null); return; }
-
-    box.innerHTML =
-      '<div class="sec-head"><h2>이 리포트 어땠나요</h2><span class="tag">1분</span></div>' +
-      '<div class="card fb">' +
-        '<div class="help" style="margin:0">다음 판단에만 씁니다. 솔직하게 알려 주세요.</div>' +
-        '<div class="seg" role="radiogroup" aria-label="구매 의향">' +
-          '<label><input type="radio" name="wouldBuy" value="1" checked /><span>유료여도 살 것 같아요</span></label>' +
-          '<label><input type="radio" name="wouldBuy" value="0" /><span>지금은 안 살 것 같아요</span></label>' +
-        '</div>' +
-        '<textarea id="fbComment" maxlength="500" placeholder="한 줄 평 (예: 4장 스위치 2가 정확했습니다 / 5장 문장이 너무 일반적이었습니다)"></textarea>' +
-        '<label class="consent"><input type="checkbox" id="fbAgree" />' +
-          '<span><b>[필수]</b> 개인정보 수집·이용에 동의합니다. <b>수집 항목</b> 이름·구매의향·한 줄 평 / <b>목적</b> 다음 판 개선 / <b>보유·파기</b> 수집일로부터 1년 또는 삭제 요청 시 즉시 / <b>동의 거부권</b> 동의하지 않으면 후기를 남길 수 없습니다.</span></label>' +
-        '<div class="err" id="fbErr"></div>' +
-        '<button class="btn btn-main" id="fbSubmit" type="button">후기 보내기</button>' +
-        '<div class="help">저장되는 것은 <b>이름 · 구매의향 · 한 줄 평</b>뿐입니다. 리포트 본문과 생년월일은 저장하지 않습니다. ' +
-          '<button class="linklike" type="button" data-legal="privacy">개인정보처리방침</button></div>' +
-      '</div>';
-
-    $('#fbSubmit').onclick = submitFeedback;
-    $$('#fbSection [data-legal]').forEach(function (b) {
-      b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
-    });
-  }
-
-  function fbThanksHtml(count) {
-    var n = (count == null) ? '' : ' 지금까지 <b>' + count + '명</b>이 응답해 주셨습니다.';
-    return '<div class="thanks">후기를 남겨 주셔서 고맙습니다.' + n + '<br />남겨 주신 한 줄은 다음 판에 반영됩니다.</div>';
-  }
-
-  function submitFeedback() {
-    var err = $('#fbErr');
-    err.textContent = '';
-    if (!$('#fbAgree').checked) {
-      err.innerHTML = '개인정보 수집·이용에 <b>동의</b>해야 후기를 보낼 수 있습니다. 동의하지 않으셔도 콘텐츠 이용에는 영향이 없습니다.';
-      return;
-    }
-    var btn = $('#fbSubmit');
-    var payload = {
-      name: S.calc.name,
-      wouldBuy: $('input[name=wouldBuy]:checked').value === '1',
-      comment: $('#fbComment').value.trim(),
-      burnout: S.calc.signature.burnoutType.join('·'),
-      chars: S.report ? S.report.total_chars : 0,
-      when: new Date().toLocaleString('ko-KR'),
-      reportId: S.reportId,
-      ts: Date.now()
-    };
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>보내는 중';
-
-    sendFeedback(payload).then(function (count) {
-      ls('saju_beta_fb_' + S.reportId, '1');
-      S.fbDone = true;
-      S.fbCount = count;
-      $('#fbSection').innerHTML = fbThanksHtml(count);
-    }).catch(function (err2) {
-      $('#fbErr').innerHTML = '전송에 실패했습니다(' + esc(err2.message) + '). 아래 <b>후기 복사</b>로 보내 주셔도 됩니다.';
-      btn.disabled = false;
-      btn.textContent = '다시 보내기';
-      var row = document.createElement('div');
-      row.className = 'btn-row';
-      row.innerHTML = '<button class="btn btn-ghost" type="button" id="fbCopy">후기 복사</button>' +
-        '<a class="btn btn-quiet" href="sms:?&body=' + encodeURIComponent(feedbackText(payload)) + '">문자로 보내기</a>';
-      err.parentNode.insertBefore(row, err.nextSibling);
-      $('#fbCopy').onclick = function () {
-        copyText(feedbackText(payload)).then(function () { toast('후기를 복사했습니다'); },
-          function () { toast('복사가 막혔습니다'); });
-      };
-    });
-  }
-
   /* ── Firebase RTDB ────────────────────────────────────── */
   var FB_CONFIG = {
     apiKey: 'AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA',
@@ -2498,32 +2411,6 @@
     }
     return String(u);
   }
-  function sendFeedback(p) {
-    return new Promise(function (resolve, reject) {
-      var database = initFB();
-      if (!database) { reject(new Error('연결 없음')); return; }
-      var timer = setTimeout(function () { reject(new Error('응답 없음')); }, 8000);
-      database.ref(FB_PATH + '/' + uid()).set({
-        name: p.name,
-        wouldBuy: p.wouldBuy ? 1 : 0,
-        comment: p.comment,
-        burnout: p.burnout,
-        chars: p.chars,
-        reportId: p.reportId,
-        ts: p.ts
-      }).then(function () {
-        clearTimeout(timer);
-        database.ref(FB_PATH).once('value').then(function (snap) {
-          var v = snap.val() || {};
-          resolve(Object.keys(v).length);
-        }, function () { resolve(null); });
-      }, function (err) {
-        clearTimeout(timer);
-        reject(new Error(err && err.code ? err.code : 'network'));
-      });
-    });
-  }
-
   /* ── 관리자 ───────────────────────────────────────────── */
   function showAdmin() {
     show('admin');
@@ -3007,7 +2894,6 @@
     S.tier = effectiveTier(calc);
     S.report = null;
     S.compatOther = null; S.compat = null; S.compatReport = null;
-    S.fbDone = false;
     renderPreview(calc, summary);
     refreshFree30Slots();
     enterTierFlow();
