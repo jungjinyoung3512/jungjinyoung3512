@@ -48,6 +48,26 @@
   var FREE_ONLY_LINE = '지금은 무료 요약만 열려 있어요 · 카드 결제(PG) 오픈 준비 중이에요';
   var PAY_SOON_NOTE = '카드 결제(PG)는 지금 심사·준비 중이라 아직 열지 않았어요. 정식 오픈 때 이 단계가 열리고, 그때까지는 강연장에서 받은 패스 코드로만 볼 수 있어요.';
 
+  /* ── 포트원 V2 카드 결제 (2026-12-08 진영님 지시) ───────────────────────
+   * PG 심사(이지페이·KICC) 담당자가 결제 페이지에서 [카드로 결제하기]를 눌러
+   * 테스트 결제창이 뜨는 것을 확인할 수 있게 실제 결제창을 띄운다.
+   *
+   *   PAY_STORE_ID / PAY_CHANNEL_KEY : 포트원 관리자콘솔 스마일브라더 상점의
+   *                                    이지페이(KICC) '테스트' 채널(공용 테스트 MID T0009331).
+   *   KICC_TEST_PAY : 심사용 테스트 결제 단계. true 인 동안에는
+   *                   - 카드 버튼이 열려 테스트 결제창이 실제로 뜨고
+   *                   - 테스트 결제가 끝나도 유료 잠금은 절대 풀지 않는다(안내만).
+   *   CARD_PAY_OPEN=true(정식 오픈) 이 되면 서버 검증(verify-payment)을 거친 결제만
+   *   grantTier()로 연다. 그때는 KICC_TEST_PAY 를 false 로 바꿔 배포한다.
+   */
+  var PAY_STORE_ID = 'store-1884eb8a-c506-4d95-af9c-c3e742cbd981';
+  var PAY_CHANNEL_KEY = 'channel-key-f743d7d0-dc93-48e8-872f-5cee37aed7f8';
+  var PAY_VERIFY_URL = 'https://saju-payment.saju-jungjinyoung.workers.dev/verify-payment';
+  var KICC_TEST_PAY = true;
+  var PAY_TEST_DONE_MSG = '테스트 결제가 확인되었습니다. 정식 결제 오픈 후 이용 가능합니다.';
+  function testPayMode() { return !payOpen() && KICC_TEST_PAY === true; }
+  function cardPayEnabled() { return payOpen() || KICC_TEST_PAY === true; }
+
   var TIERS = {
     0: { key: 0, name: '무료', label: '무료', price: 0, chapters: [], pdf: false, compat: false },
     1: { key: 1, name: '1단계 · 핵심 리포트', label: '1단계', price: 5900, chapters: [1, 2, 3, 4], pdf: true, compat: false },
@@ -1011,8 +1031,8 @@
         ? '무료는 여기까지예요. 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있습니다. ' +
           '<b>1단계(5,900원)</b>에서 1~4장과 PDF가, <b>2단계(9,900원)</b>에서 6장 전체, <b>3단계(12,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.'
         : '<b>지금은 무료 요약만 열려 있어요.</b> 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있고, 그 리포트는 <b>1단계 5,900원</b>부터입니다. ' +
-          '카드 결제(PG)가 아직 <b>오픈 준비 중</b>이라 지금은 잠겨 있어요. 강연장에서 받은 <b>패스 코드</b>로만 열 수 있습니다.');
-      if (ps) ps.textContent = payOpen() ? '1건 기준' : '무료 요약 오픈 · 유료 리포트는 PG 준비 중';
+          '카드 결제는 지금 <b>이지페이(KICC) 테스트(심사용)</b> 단계라, 테스트 결제를 마쳐도 리포트는 <b>정식 오픈 후</b>에 열립니다. 강연장에서 받은 <b>패스 코드</b>는 지금 바로 쓸 수 있습니다.');
+      if (ps) ps.textContent = payOpen() ? '1건 기준' : '무료 요약 오픈 · 유료 리포트는 카드 결제 준비 중';
     } else if (S.tier >= 2) {
       btn.textContent = '내 리포트 + 궁합 열기';
       if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(12,900원)에서 열립니다.';
@@ -1799,7 +1819,7 @@
   function free30MiniHtml() {
     var st = free30Status();
     if (st === 'beta') return '<div class="free30-mini on-beta">🎁 무료 체험판 전체 오픈 중 — 사주 6장·2인 궁합·PDF 전부 무료</div>';
-    if (st === 'paidsoon') return '<div class="free30-mini on-locked">🔒 무료 요약까지 오픈 · 유료 리포트는 카드 결제(PG) 준비 중</div>';
+    if (st === 'paidsoon') return '<div class="free30-mini on-locked">🔒 무료 요약까지 오픈 · 유료 리포트는 카드 결제 테스트 중</div>';
     if (st === 'claimed') return '<div class="free30-mini on-claimed">무료 전체 체험 열림 — 사주 6장·궁합·PDF 전부 무료</div>';
     if (st === 'full') return '';
     return '<button class="free30-mini" type="button" data-free30>선착순 30명 무료 전체 체험 열기 · ' + free30CountText() + '</button>';
@@ -2011,9 +2031,18 @@
     var what = t === 3
       ? (pair ? '<b>' + esc(pair.me.name) + ' 님 ↔ ' + esc(pair.other.name) + ' 님</b> 궁합 1건' : '<b>궁합 1건</b> (상대를 정하면 처음 계산한 조합에 쓰입니다)')
       : '<b>' + esc(S.calc ? S.calc.name : '입력한 분') + ' 님</b> 사주 1건';
-    return '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
-        '<span><b>카드 결제(PG) 오픈 준비 중</b>입니다. 일반 결제로는 이 단계가 열리지 않아요. ' +
-        '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>' +
+    var soonHtml = payOpen()
+      ? '<div class="pay-soon"><b>' + esc(T.name) + ' 열기</b>' +
+        '<span>카드로 결제하면 이 단계가 바로 열립니다. 결제는 <b>이지페이(KICC)</b> 결제창에서 안전하게 진행됩니다.</span></div>'
+      : (testPayMode()
+        ? '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
+          '<span>카드 결제는 <b>이지페이(KICC) 테스트(심사용)</b>입니다. 아래 <b>카드로 결제하기</b>를 누르면 테스트 결제창이 열리고, ' +
+          '테스트 결제를 마쳐도 유료 리포트는 <b>정식 오픈 전까지 열리지 않습니다.</b> ' +
+          '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>'
+        : '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
+          '<span><b>카드 결제(PG) 오픈 준비 중</b>입니다. 일반 결제로는 이 단계가 열리지 않아요. ' +
+          '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>');
+    return soonHtml +
       '<div class="pay-plan"><b>' + T.name + '</b><span>' + won(T.price) + '</span></div>' +
       '<div class="pay-unit">이용권 <b>1건</b> · ' + what + '</div>' +
       (features ? '<ul class="pay-list">' + features.features.filter(function (f) { return f[1]; }).map(function (f) {
@@ -2021,8 +2050,10 @@
       }).join('') + '</ul>' : '') +
       '<div class="pay-note">' +
         (payOpen()
-          ? '<b>지금은 실제 카드 결제(PG)를 열기 전입니다.</b><br />카드 정보를 받지 않습니다. 강연장에서 안내한 <b>패스 코드</b>로 지금 바로 열 수 있습니다.'
-          : '카드 정보를 받지 않습니다. <b>패스 코드</b>로만 열리고, 카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.') +
+          ? '결제 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. 결제가 확인되면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 바로 열립니다.'
+          : (testPayMode()
+            ? '<b>심사용 테스트 결제</b>입니다. 실제 돈이 나가지 않습니다. 결제를 마쳐도 이 단계는 <b>정식 오픈 후</b>에 열리고, <b>패스 코드</b>가 있으면 지금 바로 열립니다.'
+            : '카드 정보를 받지 않습니다. <b>패스 코드</b>로만 열리고, 카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.')) +
       '</div>' +
       '<div class="pay-note2">' +
         '<b>1건 기준 안내</b> — 이용권은 <b>1건</b>입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. ' +
@@ -2040,7 +2071,9 @@
       '<div class="code-row"><input type="text" id="payCode" placeholder="패스 코드" autocomplete="off" maxlength="20" />' +
         '<button class="btn btn-main" type="button" id="payApply">열기</button></div>' +
       '<div class="err" id="payErr" role="alert"></div>' +
-      '<button class="btn btn-ghost" type="button" id="payCard" disabled style="margin-top:8px">카드로 결제하기 (PG 오픈 준비 중)</button>' +
+      (cardPayEnabled()
+        ? '<button class="btn btn-main" type="button" id="payCard" style="margin-top:8px">카드로 결제하기' + (testPayMode() ? ' (이지페이·KICC 테스트)' : '') + '</button>'
+        : '<button class="btn btn-ghost" type="button" id="payCard" disabled style="margin-top:8px">카드로 결제하기 (PG 오픈 준비 중)</button>') +
       '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA + ' (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
   }
 
@@ -2069,7 +2102,8 @@
     }
     S.payTarget = t;
     S.payPair = (t === 3) ? pendingPair() : null;
-    $('#payTitle').textContent = payOpen() ? (TIERS[t].name + ' 열기') : (TIERS[t].label + ' · 오픈 준비 중');
+    $('#payTitle').textContent = payOpen() ? (TIERS[t].name + ' 열기')
+      : (testPayMode() ? (TIERS[t].name + ' · 테스트 결제') : (TIERS[t].label + ' · 오픈 준비 중'));
     $('#payBody').innerHTML = payBodyHtml(t);
     $('#payModal').classList.add('on');
     $$('#payBody [data-legal]').forEach(function (b) {
@@ -2077,6 +2111,8 @@
     });
     $('#payApply').onclick = applyCode;
     $('#payCode').onkeydown = function (e) { if (e.key === 'Enter') applyCode(); };
+    var cardBtn = $('#payCard');
+    if (cardBtn && cardPayEnabled()) cardBtn.onclick = function () { payByCard(t); };
     setTimeout(function () { var c = $('#payCode'); if (c) c.focus(); }, 120);
   }
   function closePay() { $('#payModal').classList.remove('on'); }
@@ -2101,6 +2137,77 @@
     } else {
       toast(TIERS[got].label + '가 열렸습니다. 잠긴 장이 바로 풀립니다.');
     }
+  }
+
+  /* ── 카드 결제 — 포트원 V2 브라우저 SDK ─────────────────
+   * 심사용 테스트(KICC_TEST_PAY)에서는 결제창만 띄우고 유료 잠금은 절대 열지 않는다.
+   * 정식 오픈(payOpen())에서는 결제창 → 서버 검증 → grantTier 순서로만 연다.
+   */
+  function payByCard(t) {
+    t = parseInt(t, 10);
+    if (!(t >= 1 && t <= 3)) t = 1;
+    var err = $('#payErr');
+    var agree = $('#payAgree');
+    if (err) err.textContent = '';
+    if (!agree || !agree.checked) {
+      if (err) err.innerHTML = '이용약관 및 환불 규정에 <b>동의</b>해야 결제할 수 있습니다.';
+      return;
+    }
+    if (typeof PortOne === 'undefined' || !PortOne.requestPayment) {
+      if (err) err.textContent = '결제 모듈을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.';
+      return;
+    }
+    var btn = $('#payCard');
+    if (btn) btn.disabled = true;
+    var paymentId = 'saju-' + t + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    PortOne.requestPayment({
+      storeId: PAY_STORE_ID,
+      channelKey: PAY_CHANNEL_KEY,
+      paymentId: paymentId,
+      orderName: PRODUCT + ' · ' + TIERS[t].label + ' (1건)',
+      totalAmount: TIERS[t].price,
+      currency: 'CURRENCY_KRW',
+      payMethod: 'CARD'
+      /* 이름·생년월일은 결제사로도 보내지 않는다 — 개인정보처리방침 1절과 같은 원칙 */
+    }).then(function (res) {
+      if (btn) btn.disabled = false;
+      if (!res || res.code) {
+        if (err) err.innerHTML = '결제가 완료되지 않았습니다. ' + esc(res && res.message ? res.message : '결제창을 닫으셨다면 다시 시도해 주세요.');
+        return;
+      }
+      if (testPayMode()) {
+        /* 심사용 테스트 결제 — 유료 잠금은 절대 열지 않는다 */
+        if (err) err.innerHTML = '<b>' + PAY_TEST_DONE_MSG + '</b>';
+        toast(PAY_TEST_DONE_MSG);
+        return;
+      }
+      verifyCardPayment(paymentId, t);
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      if (err) err.textContent = '결제창을 여는 중 문제가 생겼습니다. ' + (e && e.message ? e.message : '잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  /* 정식 오픈용 — 서버가 포트원에서 결제를 다시 조회해 확인한 뒤에만 연다 */
+  function verifyCardPayment(paymentId, t) {
+    var err = $('#payErr');
+    if (err) err.innerHTML = '<span class="spinner"></span>결제를 확인하는 중…';
+    fetch(PAY_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ paymentId: paymentId, tier: t })
+    }).then(function (r) { return r.json(); }).then(function (vb) {
+      if (!vb || !vb.ok) {
+        if (err) err.innerHTML = '결제는 됐는데 확인에 실패했습니다. 고객문의 ' + esc(BIZ.mail) + ' 로 알려 주세요.' + (vb && vb.code ? ' (' + esc(vb.code) + ')' : '');
+        return;
+      }
+      var got = parseInt(vb.tier, 10) || t;
+      closePay();
+      grantTier(got, got === 3 ? S.payPair : null);
+      toast(TIERS[got].label + '가 열렸습니다.');
+    }).catch(function () {
+      if (err) err.innerHTML = '결제는 됐는데 확인에 실패했습니다. 고객문의 ' + esc(BIZ.mail) + ' 로 알려 주세요.';
+    });
   }
 
   /* t단계를 이 사주 1건(+궁합 조합 1건)에 적용한다 */
@@ -2146,7 +2253,7 @@
       '<p>표시 가격은 부가가치세를 포함한 금액입니다.</p>' +
       '<h4>제3조 (이용 단위 — 1건 기준)</h4><p>각 단계는 <b>1건</b> 단위 이용권입니다. “1건”은 ① 입력한 <b>1인</b>의 사주(1·2단계) 또는 ② <b>2인 조합 1건</b>의 궁합(3단계)을 말합니다. 다른 사람의 사주를 보거나 다른 상대방과의 궁합을 보려면 해당 건에 대해 <b>별도로 결제</b>해야 합니다. 같은 사람(같은 이름·생년월일·태어난 시간·성별)이나 같은 2인 조합·같은 관계 유형을 다시 조회할 때는 이미 열린 단계가 그 브라우저에 유지됩니다.</p>' +
       '<h4>제4조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
-      '<h4>제5조 (결제)</h4><p>현재 카드 결제(PG)는 오픈 준비 중이며 회사는 카드 정보를 수집하지 않습니다. 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
+      '<h4>제5조 (결제)</h4><p>카드 결제는 이지페이(KICC) 결제창으로 이루어집니다. 현재는 <b>테스트 결제(심사용)</b> 단계로, 실제 대금이 청구되지 않으며 테스트 결제를 완료해도 콘텐츠는 정식 오픈 후에 열립니다. 회사는 카드 정보를 직접 수집·보관하지 않고, 결제는 결제대행사(이지페이·KICC, 포트원)가 처리합니다. 정식 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
       '<h4>제6조 (무료 체험 — 베타 오픈)</h4><p>회사는 <b>2026년 12월 3일부터 베타 오픈 기간</b> 동안 모든 이용자에게 3단계(사주 6장·2인 궁합·PDF) 전체를 <b>인원 제한 없이 무료</b>로 제공합니다. 베타 기간에는 결제가 필요 없고 카드 정보를 받지 않습니다. 베타 종료와 정상 가격(1단계 5,900원·2단계 9,900원·3단계 12,900원) 전환은 이 페이지에서 미리 안내합니다. 종전의 선착순 30명 무료 체험은 마감되었습니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
       '<h4>제7조 (청약철회 및 환불)</h4><p>본 콘텐츠는 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내에 청약철회(전액 환불)가 가능하며, 콘텐츠의 열람·제공이 개시된 이후에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 세부 사항은 환불규정에 따릅니다.</p>' +
       '<h4>제8조 (콘텐츠의 성격과 한계)</h4><p>전통 명리학에 기반한 자기이해·엔터테인먼트용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아니며, 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다. 콘텐츠를 근거로 한 이용자의 결정과 그 결과에 대한 책임은 이용자에게 있습니다.</p>' +
@@ -2169,6 +2276,7 @@
       '<li>보유·파기: 수집일로부터 1년 또는 삭제 요청 시 즉시 파기</li>' +
       '<li>동의 거부권: 동의하지 않을 수 있으며, 이 경우 후기 등록만 제한되고 콘텐츠 이용에는 영향이 없습니다</li>' +
       '<li>처리 위탁: Google LLC의 Firebase Realtime Database에 저장됩니다. 전송 과정에서 해당 서비스의 접속 기록(IP 등)이 생성될 수 있습니다</li></ul>' +
+      '<h4>4-1. 결제할 때</h4><p>카드 결제는 결제대행사 <b>이지페이(KICC)</b>와 결제 연동 서비스 <b>포트원(PortOne)</b>이 처리합니다. 카드번호·유효기간 같은 결제 정보는 회사로 오지 않고 결제대행사가 직접 처리하며, 회사는 결제번호·금액·승인 결과만 받습니다. 현재는 테스트 결제(심사용) 단계로 실제 대금이 청구되지 않습니다. 결제 과정에는 결제대행사와 포트원의 개인정보 처리방침이 함께 적용됩니다.</p>' +
       '<h4>5. 만 14세 미만 아동</h4><p>만 14세 미만 아동의 개인정보는 수집하지 않습니다. 후기 작성은 만 14세 이상만 해 주세요.</p>' +
       '<h4>6. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.mail + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
       '<h4>7. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 ' + TEL_CTA + ')</p>' +
