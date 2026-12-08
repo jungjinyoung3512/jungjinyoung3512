@@ -148,18 +148,18 @@
 
   .runwrap{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;position:relative}
   .bigpct{text-align:center;line-height:1;padding:2px 0}
-  .bigpct b{font-family:var(--mono);font-size:56px;font-weight:900;letter-spacing:-.04em;color:#FFE7A8;
+  .bigpct b{font-family:var(--mono);font-size:64px;font-weight:900;letter-spacing:-.04em;color:#FFE7A8;
     text-shadow:0 0 34px rgba(255,197,61,.45);font-variant-numeric:tabular-nums}
   .bigpct span{font-size:22px;font-weight:900;color:#C8DED0;margin-left:1px}
   .bigpct small{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.14em;color:#8FA9A0}
-  .trackmini{position:relative;height:96px;border-radius:16px;border:1px solid rgba(140,220,170,.2);overflow:hidden;
+  .trackmini{position:relative;height:112px;border-radius:16px;border:1px solid rgba(140,220,170,.2);overflow:hidden;
     background:linear-gradient(180deg,rgba(46,125,79,.28),rgba(20,60,38,.34))}
   .trackmini .lane{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 44px)}
   .trackmini .gate{position:absolute;left:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(180deg,#E7E9EC 0 5px,#25303A 5px 10px);opacity:.6}
   .trackmini .fin{position:absolute;right:0;top:0;bottom:0;width:12px;
     background:repeating-conic-gradient(#F5F7FA 0% 25%,#1A2430 0% 50%) 0 0/10px 10px;opacity:.9}
-  .trackmini .rider{position:absolute;top:50%;left:calc(var(--p,0) * (100% - 84px) + 12px);transform:translateY(-50%);
-    font-size:40px;line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6));transition:left .12s linear;z-index:2}
+  .trackmini .rider{position:absolute;top:50%;left:calc(var(--p,0) * (100% - 92px) + 12px);transform:translateY(-50%);
+    font-size:46px;line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6));transition:left .12s linear;z-index:2}
   .trackmini .rider .em{display:block;transform-origin:50% 80%}
   .trackmini .rider.gallop .em{animation:gal .3s infinite ease-in-out}
   @keyframes gal{0%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}100%{transform:translateY(0) rotate(-3deg)}}
@@ -171,12 +171,12 @@
   .glabel{display:flex;justify-content:space-between;margin-top:4px;font-size:9.5px;font-weight:800;color:#8FA9A0;letter-spacing:.04em}
 
   .shoutwrap{position:relative;flex:none}
-  #spec{width:100%;height:84px;display:block;border-radius:14px;border:1px solid var(--line);background:rgba(6,18,12,.7)}
+  #spec{width:100%;height:96px;display:block;border-radius:14px;border:1px solid var(--line);background:rgba(6,18,12,.7)}
   .shoutbig{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:15px;font-weight:900;
     color:rgba(255,231,168,.92);text-shadow:0 2px 14px rgba(0,0,0,.9);letter-spacing:-.02em;text-align:center;line-height:1.3}
 
   .tapzone{flex:none;display:flex;flex-direction:column;gap:6px;padding-bottom:2px}
-  .tap{appearance:none;width:100%;height:104px;border-radius:20px;border:1px solid rgba(255,197,61,.45);
+  .tap{appearance:none;width:100%;height:112px;border-radius:20px;border:1px solid rgba(255,197,61,.45);
     background:linear-gradient(180deg,rgba(255,197,61,.28),rgba(180,120,10,.32));color:#FFF3CF;
     font-family:inherit;font-size:26px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;
@@ -780,7 +780,7 @@ const LECTURE_CLOSED = false;
       $("gFill").style.width = S.p.toFixed(1) + "%";
       $("pnum").textContent = Math.round(S.p) + "%";
       $("bigPct").textContent = String(Math.round(S.p));
-      $("bigPctSub").textContent = S.fin ? "🏁 완주!" : "결승선까지";
+      $("bigPctSub").textContent = S.fin ? "🏁 완주!" : (S.cfg.mode === "team" ? S.team + "팀 · 결승선까지" : "결승선까지");
       $("gTxt").textContent = S.fin ? "🏁 완주!" : "결승선 100%";
       const left = S.st.endAt ? Math.max(0, (S.st.endAt - Date.now()) / 1000) : 0;
       $("timeNow").textContent = left.toFixed(1);
