@@ -484,7 +484,7 @@
     if (spinAnim) {
       var t = (now - spinAnim.t0) / spinAnim.dur;
       if (t >= 1) t = 1;
-      var e = 1 - Math.pow(1 - t, 5.5);
+      var e = 1 - Math.pow(1 - t, 2.5);
       var deg = spinAnim.from + (spinAnim.to - spinAnim.from) * e;
       rotDeg = deg;
       wheelSpin.rotation.z = -rotDeg * Math.PI / 180;

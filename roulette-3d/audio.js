@@ -195,7 +195,7 @@
   ];
 
   function scheduleStep(t, s) {
-    var prog = bgmStartedAt ? Math.max(0, Math.min(1, (t - bgmStartedAt) / 10.5)) : 0;
+    var prog = bgmStartedAt ? Math.max(0, Math.min(1, (t - bgmStartedAt) / 9.0)) : 0;
     var bar = Math.floor(s / 16) % 4;
     var inBar = s % 16;
     var root = ROOTS[bar];
