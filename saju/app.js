@@ -597,9 +597,9 @@
   /* ── 유료 맞춤 해석(AI) 도우미 ──────────────────────────── */
   function unlockCodeOf(calc) {
     if (!calc) return '';
-    /* 무료 체험판도 3단계와 같은 잠금해제로 AI 맞춤 해석을 만든다.
+    /* 무료 체험판에서도 선착순 16명 자리를 받은 브라우저만 3단계와 같은 잠금해제로 AI를 만든다.
        화면에서만 쓰고 저장(패스 코드 발급)은 하지 않는다. */
-    if (betaTrial()) return 'JJ12900';
+    if (trialsAi()) return 'JJ12900';
     var x = readStore().x || {};
     return x[hashPerson(calc)] || '';
   }
@@ -633,8 +633,8 @@
   function aiSaveCache(key) {
     try { ls(key, JSON.stringify({ ts: Date.now(), chapters: AI.chapters })); } catch (e) {}
   }
-  /* 요청 단계 — 무료 체험판은 3단계(1~6장 + 궁합)와 같게 본다. */
-  function aiTier() { return betaTrial() ? 3 : S.tier; }
+  /* 요청 단계 — AI가 켜진 무료 체험판(선착순 16명)은 3단계(1~6장 + 궁합)와 같게 본다. */
+  function aiTier() { return trialsAi() ? 3 : S.tier; }
   function aiNeeded() {
     if (!S.calc) return [];
     var t = aiTier();
@@ -752,8 +752,12 @@
   function aiEnsure() {
     if (AI.applying) return;
     if (!S.calc) return;
-    /* 선착순 무료 체험(S.freePass)은 AI를 부르지 않는다. 무료 체험판은 부른다. */
-    if (S.freePass && !betaTrial()) return;
+    /* 선착순 무료 체험(S.freePass)과 AI 자리가 마감된 체험판은 AI를 부르지 않는다. */
+    if (betaTrial()) {
+      if (!trialsAi()) return;
+    } else if (S.freePass) {
+      return;
+    }
     if (aiTier() < 1) return;
     if (!unlockCodeOf(S.calc)) return;
     var key = aiCacheKey(S.calc, S.tone);
@@ -1215,7 +1219,11 @@
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
       (betaTrial() ? '무료 체험판' : (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name)) + '</span>');
     if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 설명</span>');
-    if (betaTrial() || (S.tier >= 1 && !S.freePass)) meta.push('<span class="chip" id="aiChip">✦ AI 맞춤 해석 준비</span>');
+    if (trialsAi() || (!betaTrial() && S.tier >= 1 && !S.freePass)) {
+      meta.push('<span class="chip" id="aiChip">✦ AI 맞춤 해석 준비</span>');
+    } else if (betaTrial() && T16.claimed) {
+      meta.push('<span class="chip" style="border-color:rgba(233,216,166,.35);color:#e9d8a6">✦ AI 맞춤 해석은 선착순 16명 마감</span>');
+    }
     if (S.tier >= 1) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
     } else {
@@ -1366,8 +1374,12 @@
   }
   function aiCompatEnsure() {
     if (!S.calc || !S.compatOther || !S.compatReport) return;
-    if (S.freePass && !betaTrial()) return;
-    /* 2인 맞춤 궁합은 3단계(12,900원) 코드로 열린 조합에만 붙인다(무료 체험판 포함). */
+    if (betaTrial()) {
+      if (!trialsAi()) return;
+    } else if (S.freePass) {
+      return;
+    }
+    /* 2인 맞춤 궁합은 3단계(12,900원) 코드로 열린 조합에만 붙인다(체험판 AI 자리 포함). */
     if (unlockCodeOf(S.calc) !== 'JJ12900') return;
     var key = aiCompatKey();
     if (AIC.key !== key) { AIC.key = key; AIC.busy = false; AIC.failed = false; }
@@ -1954,6 +1966,110 @@
     });
   }
 
+  /* ── 선착순 16명 AI 맛보기 (2026-12-09 진영님 지시) ─────────────
+   * 무료 체험판에서 장별 AI 맞춤 해석은 앞 16명에게만 준다.
+   * 자리 수는 Firebase rooms/saju_beta/trial16 에 브라우저별로 1개씩 기록하고,
+   * 기존 선착순 30명 카운터(FREE30)는 건드리지 않는다.
+   * 확인이 안 되면(오프라인·규칙 차단·시간초과) AI는 켜지 않는다(원가 보호).
+   */
+  var FB_TRIAL16 = 'rooms/saju_beta/trial16';
+  var TRIAL16_MAX = 16;
+  var TRIAL16_KEY = 'saju_trial16_v1';
+  var T16 = { claimed: false, ai: false, seat: null, count: null };
+
+  function readTrial16() {
+    try { return JSON.parse(ls(TRIAL16_KEY) || 'null') || null; } catch (e) { return null; }
+  }
+  function saveTrial16(o) {
+    try { ls(TRIAL16_KEY, JSON.stringify(o)); } catch (e) {}
+    T16.claimed = true;
+    T16.ai = !!(o && o.ai === true);
+    T16.seat = (o && o.seat) || null;
+  }
+  function restoreTrial16() {
+    var o = readTrial16();
+    if (!o) return;
+    T16.claimed = true;
+    T16.ai = o.ai === true;
+    T16.seat = o.seat || null;
+  }
+  /* 체험판 AI가 이 브라우저에서 켜져 있는가 */
+  function trialsAi() { return betaTrial() && T16.ai === true; }
+  function trial16State() {
+    if (!betaTrial()) return 'off';
+    if (trialsAi()) return 'on';
+    return T16.claimed ? 'closed' : 'checking';
+  }
+
+  /* 자리를 1개 잡는다. 결과가 1~16번이면 AI 켜짐, 17번 이후면 꺼짐. */
+  function claimTrial16() {
+    return new Promise(function (resolve) {
+      if (!betaTrial()) { resolve({ off: true }); return; }
+      if (T16.claimed) { resolve({ ai: T16.ai, seat: T16.seat }); return; }
+      var saved = readTrial16();
+      if (saved) {
+        T16.claimed = true; T16.ai = saved.ai === true; T16.seat = saved.seat || null;
+        resolve({ ai: T16.ai, seat: T16.seat });
+        return;
+      }
+      var database = initFB();
+      if (!database) { resolve({ ai: false, local: true }); return; }
+      var uidv = uid();
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve({ ai: false, timeout: true });
+      }, 6000);
+      try {
+        database.ref(FB_TRIAL16).transaction(function (cur) {
+          var v = (cur && typeof cur === 'object') ? cur : {};
+          var claims = (v.claims && typeof v.claims === 'object') ? v.claims : {};
+          if (claims[uidv]) return { claims: claims, count: Object.keys(claims).length };
+          if (Object.keys(claims).length >= TRIAL16_MAX) return;   /* 중단 → 마감 */
+          claims[uidv] = Date.now();
+          return { claims: claims, count: Object.keys(claims).length };
+        }, function (err, committed, snap) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          var val = (snap && snap.val && snap.val()) || {};
+          var claims = (val && val.claims && typeof val.claims === 'object') ? val.claims : {};
+          var n = Object.keys(claims).length;
+          T16.count = n;
+          if (!err && claims[uidv]) {
+            var seat = 1;
+            Object.keys(claims)
+              .sort(function (a, b) { return (claims[a] || 0) - (claims[b] || 0); })
+              .forEach(function (k, i) { if (k === uidv) seat = i + 1; });
+            var ai = seat >= 1 && seat <= TRIAL16_MAX;
+            saveTrial16({ ai: ai, seat: seat, ts: Date.now() });
+            resolve({ ai: ai, seat: seat, count: n });
+            return;
+          }
+          resolve({ ai: false, count: n, full: n >= TRIAL16_MAX });
+        }, false);
+      } catch (e) {
+        clearTimeout(timer);
+        if (!done) { done = true; resolve({ ai: false }); }
+      }
+    });
+  }
+
+  /* 사주를 계산한 직후 한 번 부른다. */
+  function ensureTrial16() {
+    if (!betaTrial()) return;
+    if (T16.claimed) return;
+    claimTrial16().then(function () {
+      var scr = $('#screenReport');
+      if (S.report && scr && !scr.hidden) {
+        S.keepScroll = true;
+        renderReport(S.report);
+      }
+      aiEnsure();
+    });
+  }
+
   function freeModalHtml() {
     return '<div class="free-box">' +
         '<div class="f30-big">선착순 <b>30명</b> 전체 무료</div>' +
@@ -2261,7 +2377,7 @@
       '<h4>제3조 (이용 단위 — 1건 기준)</h4><p>각 단계는 <b>1건</b> 단위 이용권입니다. “1건”은 ① 입력한 <b>1인</b>의 사주(1·2단계) 또는 ② <b>2인 조합 1건</b>의 궁합(3단계)을 말합니다. 다른 사람의 사주를 보거나 다른 상대방과의 궁합을 보려면 해당 건에 대해 <b>별도로 결제</b>해야 합니다. 같은 사람(같은 이름·생년월일·태어난 시간·성별)이나 같은 2인 조합·같은 관계 유형을 다시 조회할 때는 이미 열린 단계가 그 브라우저에 유지됩니다.</p>' +
       '<h4>제4조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
       '<h4>제5조 (결제)</h4><p>카드 결제는 이지페이(KICC) 결제창으로 이루어집니다. 현재는 <b>테스트 결제(심사용)</b> 단계로, 실제 대금이 청구되지 않으며 테스트 결제를 완료해도 콘텐츠는 정식 오픈 후에 열립니다. 회사는 카드 정보를 직접 수집·보관하지 않고, 결제는 결제대행사(이지페이·KICC, 포트원)가 처리합니다. 정식 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
-      '<h4>제6조 (무료 체험 — 베타 오픈)</h4><p>회사는 <b>2026년 12월 9일부터 무료 체험판</b> 동안 모든 이용자에게 3단계(사주 6장·2인 궁합·PDF) 전체를 <b>인원 제한 없이 무료</b>로 제공합니다. 무료 체험판에서는 유료 단계와 같이 장별 AI 맞춤 해석도 제공됩니다. 체험 기간에는 결제가 필요 없고 카드 정보를 받지 않습니다. 체험 종료와 정상 가격(1단계 5,900원·2단계 9,900원·3단계 12,900원) 전환은 이 페이지에서 미리 안내합니다. 종전의 선착순 30명 무료 체험은 마감되었습니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
+      '<h4>제6조 (무료 체험 — 베타 오픈)</h4><p>회사는 <b>2026년 12월 9일부터 무료 체험판</b> 동안 모든 이용자에게 3단계(사주 6장·2인 궁합·PDF) 전체를 <b>인원 제한 없이 무료</b>로 제공합니다. 무료 체험판의 <b>장별 AI 맞춤 해석은 선착순 16명(브라우저 기준)</b>까지 제공하고, 그 이후에는 AI 해석 없이 사주 6장·궁합·PDF만 열립니다. 체험 기간에는 결제가 필요 없고 카드 정보를 받지 않습니다. 체험 종료와 정상 가격(1단계 5,900원·2단계 9,900원·3단계 12,900원) 전환은 이 페이지에서 미리 안내합니다. 종전의 선착순 30명 무료 체험은 마감되었습니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
       '<h4>제7조 (청약철회 및 환불)</h4><p>본 콘텐츠는 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내에 청약철회(전액 환불)가 가능하며, 콘텐츠의 열람·제공이 개시된 이후에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 세부 사항은 환불규정에 따릅니다.</p>' +
       '<h4>제8조 (콘텐츠의 성격과 한계)</h4><p>전통 명리학에 기반한 자기이해·엔터테인먼트용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아니며, 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다. 콘텐츠를 근거로 한 이용자의 결정과 그 결과에 대한 책임은 이용자에게 있습니다.</p>' +
       '<h4>제9조 (금지 행위)</h4><p>콘텐츠를 복제·배포·재판매하거나 타인에게 유료로 전달하는 행위를 금지합니다.</p>' +
@@ -2274,9 +2390,9 @@
     return '<h4>1. 서버로 보내지 않는 정보</h4>' +
       '<p>이름, 생년월일, 태어난 시간, 성별(내 정보와 <b>궁합 상대방 정보</b> 포함)은 <b>서버로 전송되거나 저장되지 않습니다.</b> 모두 이용자의 브라우저 안에서 즉시 계산에만 쓰이고, 페이지를 닫으면 남지 않습니다. 회사가 이 정보를 보관하지 않으므로 열람·정정·삭제를 요청할 대상 자체가 없습니다.</p>' +
       '<h4>1-1. 유료 맞춤 해석(AI)을 만들 때</h4>' +
-      '<p>패스 코드나 결제로 유료 단계를 열거나 <b>무료 체험판</b>을 이용할 때, 그 사주의 <b>여덟 글자·오행 개수·다섯 힘·지금 10년·해마다 기운·나이·성별</b> 같은 <b>계산 결과만</b> 생성 서비스(OpenAI)로 전송해 장별 맞춤 해석을 만듭니다. <b>이름과 생년월일은 전송하지 않으며</b>, 이름 자리는 <b>‘고객’</b>으로 바꿔 보냅니다. 생성된 문장은 다시 만들 때의 중복 과금을 막기 위해 <b>이름·생년월일을 해시한 값과 함께 서버에 30일간</b> 보관되며, 이름·생년월일 원문은 저장하지 않습니다. <b>무료 요약 화면에서는 AI를 호출하지 않습니다.</b> 무료 체험판에서는 유료 단계와 똑같이 사주 1~6장과 2인 궁합의 맞춤 해석을 만들며, 전송·보관 범위도 위와 같습니다. 같은 사주를 다시 조회하면 새로 만들지 않고 그 브라우저에 보관된 문장을 그대로 씁니다.</p>' +
+      '<p>패스 코드나 결제로 유료 단계를 열거나 <b>무료 체험판</b>을 이용할 때, 그 사주의 <b>여덟 글자·오행 개수·다섯 힘·지금 10년·해마다 기운·나이·성별</b> 같은 <b>계산 결과만</b> 생성 서비스(OpenAI)로 전송해 장별 맞춤 해석을 만듭니다. <b>이름과 생년월일은 전송하지 않으며</b>, 이름 자리는 <b>‘고객’</b>으로 바꿔 보냅니다. 생성된 문장은 다시 만들 때의 중복 과금을 막기 위해 <b>이름·생년월일을 해시한 값과 함께 서버에 30일간</b> 보관되며, 이름·생년월일 원문은 저장하지 않습니다. <b>무료 요약 화면에서는 AI를 호출하지 않습니다.</b> 무료 체험판의 맞춤 해석은 <b>선착순 16명(브라우저 기준)</b>까지 유료 단계와 똑같이 사주 1~6장과 2인 궁합에 제공하며, 전송·보관 범위도 위와 같습니다. 같은 사주를 다시 조회하면 새로 만들지 않고 그 브라우저에 보관된 문장을 그대로 씁니다.</p>' +
       '<h4>2. 브라우저에만 저장되는 정보</h4><p>이용 단계(잠금 해제 상태)와 후기 작성 여부를 기억하기 위해 브라우저의 로컬 저장소(localStorage)에 값이 저장됩니다. 잠금 해제 상태는 입력하신 이름·생년월일·태어난 시간·성별로 만든 <b>식별값(해시)</b>별로 저장되며, 이름·생년월일 원문은 저장되지 않습니다. 서버로 전송되지 않으며, 브라우저 저장소를 지우면 함께 삭제됩니다.</p>' +
-      '<h4>3. 무료 체험 참여 기록</h4><p>현재 <b>베타 무료 체험판</b> 기간에는 참여 기록을 저장하지 않습니다. 종전 선착순 무료 체험을 열었을 때는 이 브라우저에 무작위로 만든 <b>식별값</b>과 <b>참여 시각</b>이 Google LLC의 Firebase Realtime Database에 저장됩니다. 이름·생년월일·태어난 시간·성별은 전송되지 않으며, 사주·궁합 계산 결과도 전송되지 않습니다. 식별값은 참여 인원을 세고 같은 사람이 중복 참여하지 않게 하는 목적으로만 쓰고, 서비스 종료 또는 삭제 요청 시 파기합니다.</p>' +
+      '<h4>3. 무료 체험 참여 기록</h4><p>현재 <b>베타 무료 체험판</b> 기간에도 이 브라우저에 무작위로 만든 <b>식별값</b>과 <b>기록 시각</b>이 Google LLC의 Firebase Realtime Database에 저장됩니다. 체험판의 <b>선착순 AI 맞춤 해석 16자리</b>를 세고 같은 브라우저가 중복으로 자리를 잡지 않게 하는 목적입니다. 이름·생년월일·태어난 시간·성별은 전송되지 않으며, 사주·궁합 계산 결과도 전송되지 않습니다. 식별값은 자리 수를 세는 목적으로만 쓰고, 서비스 종료 또는 삭제 요청 시 파기합니다. 종전 선착순 30명 무료 체험을 열었을 때의 기록도 같은 방식으로 보관 중입니다.</p>' +
       '<h4>4. 수집하는 정보 (후기를 남길 때만)</h4><ul>' +
       '<li>수집 항목: 이름, 구매 의향, 한 줄 평</li>' +
       '<li>수집 목적: 다음 판 개선 및 서비스 품질 확인</li>' +
@@ -2428,6 +2544,7 @@
       '잠금 해제는 사주 1건·궁합 1건 단위로 이 브라우저에만 저장됩니다.';
     loadAdmin();
     loadAdminFree();
+    loadAdminTrial16();
   }
 
   /* 선착순 30명 카운터 (관리자) */
@@ -2469,6 +2586,29 @@
     F30.count = n;
     refreshFree30Slots();
   }
+  /* 체험판 AI 맛보기(선착순 16명) 현황 (관리자) */
+  function loadAdminTrial16() {
+    var el = $('#adminTrial16');
+    if (!el) return;
+    el.innerHTML = 'AI 맛보기 자리: 불러오는 중…';
+    if (!betaTrial()) { el.innerHTML = 'AI 맛보기 자리: 지금은 무료 체험판(BETA_FREE_TRIAL=true)이 아니라 사용하지 않습니다.'; return; }
+    var database = initFB();
+    if (!database) { el.innerHTML = 'AI 맛보기 자리: Firebase에 연결하지 못했습니다.'; return; }
+    database.ref(FB_TRIAL16).once('value').then(function (snap) {
+      var v = snap.val() || {};
+      var claims = (v && v.claims && typeof v.claims === 'object') ? v.claims : {};
+      var keys = Object.keys(claims).sort(function (a, b) { return (claims[a] || 0) - (claims[b] || 0); });
+      var n = keys.length;
+      var left = Math.max(0, TRIAL16_MAX - n);
+      var last = n ? new Date(claims[keys[n - 1]]).toLocaleString('ko-KR') : '-';
+      el.innerHTML = '✦ 체험판 AI 맞춤 해석(선착순 ' + TRIAL16_MAX + '명): <b>' + n + '명 사용</b> · 남은 자리 <b>' + left + '명</b>' +
+        (n >= TRIAL16_MAX ? ' · <b>마감</b>' : '') + ' · 최근 사용 ' + last;
+      T16.count = n;
+    }, function (err) {
+      el.innerHTML = 'AI 맛보기 자리를 불러오지 못했습니다: ' + (err && err.message ? err.message : 'error');
+    });
+  }
+
   function resetAdminFree() {
     var state = $('#adminFreeState');
     function done() {
@@ -2905,6 +3045,7 @@
     S.compatOther = null; S.compat = null; S.compatReport = null;
     renderPreview(calc, summary);
     refreshFree30Slots();
+    ensureTrial16();
     enterTierFlow();
   }
 
@@ -3142,6 +3283,7 @@
   (function boot() {
     var qs = new URLSearchParams(location.search);
     S.freePass = betaTrial();
+    restoreTrial16();
     S.tier = 0;
     S.entryTier = parseEntryTier(qs);   /* ?tier=9900 — 주간 사주 메일 링크 */
     S.tone = readTone();
