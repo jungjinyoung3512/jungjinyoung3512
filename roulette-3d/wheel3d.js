@@ -484,10 +484,8 @@
     if (spinAnim) {
       var t = (now - spinAnim.t0) / spinAnim.dur;
       if (t >= 1) t = 1;
-      var e = 1 - Math.pow(1 - t, 4);
+      var e = 1 - Math.pow(1 - t, 5.5);
       var deg = spinAnim.from + (spinAnim.to - spinAnim.from) * e;
-      /* 마지막 감속 구간의 미세한 흔들림 */
-      if (t > 0.86) deg += Math.sin(t * 90) * 0.55 * (1 - (t - 0.86) / 0.14);
       rotDeg = deg;
       wheelSpin.rotation.z = -rotDeg * Math.PI / 180;
 

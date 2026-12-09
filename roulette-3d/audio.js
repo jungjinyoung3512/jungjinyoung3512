@@ -10,8 +10,8 @@
 
   var ctx = null, comp = null, master = null, bgmBus = null, sfxBus = null;
   var soundOn = true;
-  var bgmPlaying = false, bgmTimer = null, nextTime = 0, step = 0;
-  var BPM = 152, SPB = 60 / BPM, STEP = SPB / 4;   /* 16분음표 */
+  var bgmPlaying = false, bgmTimer = null, nextTime = 0, step = 0, bgmStartedAt = 0;
+  var BPM = 136, SPB = 60 / BPM, STEP = SPB / 4;   /* 16분음표 · 긴장 서바이벌 템포 */
   var LOUD_MASTER = 2.65;                           /* 마스터 게인 — 크게 */
   var baseGain = 1.0;
 
@@ -159,41 +159,76 @@
     n.start(t); n.stop(t + dur + 0.05);
   }
 
-  /* ── 4마디 루프 진행 ─────────────────────────────────────────── */
-  var SCALE = [0, 3, 5, 7, 10, 12, 15];       /* A 마이너 펜타토닉 */
-  var ROOTS = [55.0, 55.0, 65.41, 73.42];     /* A1 A1 C2 D2 */
-  var CHORDS = [
-    [220.0, 261.63, 329.63],
-    [220.0, 293.66, 349.23],
-    [261.63, 329.63, 392.0],
-    [196.0, 246.94, 293.66]
+  function clockTick(t, accent, gain) {
+    var n = ctx.createBufferSource(); n.buffer = noise();
+    var f = ctx.createBiquadFilter(); f.type = "bandpass";
+    f.frequency.value = accent ? 2900 : 2100; f.Q.value = 5.5;
+    var g = envGain(t, gain, 0.035);
+    n.connect(f); f.connect(g); g.connect(bgmBus);
+    n.start(t); n.stop(t + 0.045);
+  }
+
+  function tensionPulse(t, freq, dur, gain, bright) {
+    var o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    var f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.value = freq;
+    o2.type = "sawtooth"; o2.frequency.value = freq * 1.007; /* 약간의 디튠으로 서스펜스 */
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(600 + bright * 2200, t);
+    f.frequency.exponentialRampToValueAtTime(280 + bright * 900, t + dur);
+    f.Q.value = 4.2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(bgmBus);
+    o.start(t); o2.start(t);
+    o.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+  }
+
+  /* ── 4마디 긴장감 서바이벌 루프 (D Phrygian / 반음계 서스펜스) ── */
+  var ROOTS = [36.71, 38.89, 36.71, 34.65];    /* D1 · Eb1 · D1 · C#1 */
+  var TENSION_NOTES = [
+    [146.83, 155.56, 220.00, 233.08],          /* D3 Eb3 A3 Bb3 */
+    [155.56, 174.61, 233.08, 261.63],          /* Eb3 F3 Bb3 C4 */
+    [146.83, 164.81, 220.00, 277.18],          /* D3 E3 A3 C#4 */
+    [138.59, 174.61, 207.65, 293.66]           /* C#3 F3 G#3 D4 */
   ];
 
   function scheduleStep(t, s) {
+    var prog = bgmStartedAt ? Math.max(0, Math.min(1, (t - bgmStartedAt) / 10.5)) : 0;
     var bar = Math.floor(s / 16) % 4;
     var inBar = s % 16;
     var root = ROOTS[bar];
 
-    if (inBar % 4 === 0) kick(t, 0.92);
-    if (inBar === 14) kick(t, 0.55);
-    if (inBar === 4 || inBar === 12) snare(t, 0.42);
-    if (inBar % 2 === 0) hat(t, inBar % 4 === 0 ? 0.10 : 0.07, inBar === 14);
-    if (inBar % 2 === 1) hat(t, 0.045, false);
+    /* 심장박동 더블 킥 (두-둠... 두-둠...) — 후반부일수록 묵직하게 */
+    if (inBar === 0 || inBar === 2 || inBar === 8 || inBar === 10) {
+      var kGain = (inBar === 0 || inBar === 8) ? (0.85 + prog * 0.25) : (0.52 + prog * 0.22);
+      kick(t, kGain);
+    }
+    /* 긴장 스네어 롤 (후반부에 점점 촘촘해짐) */
+    if (inBar === 4 || inBar === 12) snare(t, 0.28 + prog * 0.18);
+    if (prog > 0.55 && (inBar === 14 || inBar === 15)) snare(t, 0.20 + prog * 0.22);
 
-    /* 베이스 — 8분 */
+    /* 16분음표 타이머 틱 (똑-딱-똑-딱) */
+    clockTick(t, inBar % 4 === 0, (inBar % 2 === 0 ? 0.14 : 0.08) + prog * 0.08);
+    if (inBar % 2 === 1) hat(t, 0.035 + prog * 0.04, false);
+
+    /* 반음계 저음 베이스 펄스 */
     if (inBar % 2 === 0) {
-      var bn = root * (inBar % 8 === 6 ? 1.5 : 1);
-      bass(t, bn, STEP * 1.7, 0.5);
+      var bn = root * (inBar === 14 ? 1.06 : 1);
+      bass(t, bn, STEP * 1.6, 0.52 + prog * 0.15);
     }
 
-    /* 아르페지오 — 16분, 위로 상승 */
-    var ch = CHORDS[bar];
-    var idx = (inBar + Math.floor(s / 16)) % 3;
-    var oct = 1 + (inBar >= 8 ? 1 : 0);
-    arp(t, ch[idx] * oct, STEP * 0.86, 0.11);
+    /* 시간이 갈수록 반음 위로 조여오는 서스펜스 신스 */
+    var tn = TENSION_NOTES[bar];
+    var pitchBoost = prog > 0.65 ? 2.0 : 1.0;
+    if (inBar % 2 === 0) {
+      var note = tn[(inBar / 2) % 4] * pitchBoost;
+      tensionPulse(t, note, STEP * 1.45, 0.09 + prog * 0.06, prog);
+    }
 
-    /* 네 마디마다 라이저 */
-    if (s % 64 === 48) riser(t, STEP * 16);
+    /* 고조 라이저 */
+    if (s % 32 === 16) riser(t, STEP * 16);
   }
 
   function scheduler() {
@@ -271,7 +306,8 @@
       if (bgmPlaying) return;
       bgmPlaying = true;
       step = 0;
-      nextTime = now() + 0.06;
+      bgmStartedAt = now();
+      nextTime = bgmStartedAt + 0.06;
       bgmBus.gain.cancelScheduledValues(now());
       bgmBus.gain.setValueAtTime(0.0001, now());
       bgmBus.gain.exponentialRampToValueAtTime(0.78, now() + 0.35);
