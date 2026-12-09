@@ -430,10 +430,10 @@
 
     pointerArrow = new THREE.Group();
     var shaft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.1), new THREE.MeshStandardMaterial({ color: 0xE0AE55, metalness: 1.0, roughness: 0.2 }));
-    shaft.position.y = 0.46;
+    shaft.position.y = 0.40;
     pointerArrow.add(shaft);
     var knob = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), new THREE.MeshStandardMaterial({ color: 0xFFD98A, metalness: 1.0, roughness: 0.14 }));
-    knob.position.y = 0.66;
+    knob.position.y = 0.60;
     pointerArrow.add(knob);
     pointerPivot.add(pointerArrow);
 
@@ -558,8 +558,8 @@
 
   function baseCamZ() {
     var a = camera.aspect;
-    var z = 12.4;                              /* 무대 전체(포인터·받침대)가 들어오는 거리 */
-    var need = 9.9 / Math.max(0.34, a);        /* 좁은 화면에서는 폭에 맞춰 뒤로 */
+    var z = 12.9;                              /* 무대 전체(포인터·받침대)가 들어오는 거리 */
+    var need = 10.3 / Math.max(0.34, a);        /* 좁은 화면에서는 폭에 맞춰 뒤로 */
     return Math.min(34, Math.max(z, need));
   }
 
@@ -578,7 +578,7 @@
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
-      camera.position.set(0, 1.35, 12.4);
+      camera.position.set(0, 1.35, 12.9);
       camera.lookAt(0, 0.45, 0);
 
       clock = new THREE.Clock();
