@@ -44,10 +44,10 @@
     c.width = 1024; c.height = 512;
     var g = c.getContext("2d");
     var grd = g.createLinearGradient(0, 0, 0, 512);
-    grd.addColorStop(0, "#0A1430");
-    grd.addColorStop(0.42, "#0B1B44");
-    grd.addColorStop(0.56, "#132458");
-    grd.addColorStop(1, "#04070F");
+    grd.addColorStop(0, "#02040A");
+    grd.addColorStop(0.42, "#050A18");
+    grd.addColorStop(0.56, "#081026");
+    grd.addColorStop(1, "#010205");
     g.fillStyle = grd; g.fillRect(0, 0, 1024, 512);
 
     function glow(x, y, r, col, a) {
@@ -58,22 +58,21 @@
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
       g.globalAlpha = 1;
     }
-    /* 무대 조명 4기 — 골드 2 + 블루/퍼플 2 */
-    glow(220, 120, 180, "#FFE7B0", 0.95);
-    glow(760, 130, 190, "#FFD98A", 0.9);
-    glow(60, 200, 220, "#3E8BFF", 0.85);
-    glow(960, 210, 240, "#7C4BFF", 0.8);
-    glow(512, 250, 420, "#1D3E86", 0.55);
+    /* 무대 조명 4기 — 금속에 맺히는 하이라이트만 남깁니다 */
+    glow(220, 110, 120, "#FFE7B0", 0.85);
+    glow(760, 125, 130, "#FFD98A", 0.8);
+    glow(60, 190, 150, "#3E8BFF", 0.7);
+    glow(960, 200, 160, "#7C4BFF", 0.65);
     /* 바닥 반사 */
-    var fl = g.createLinearGradient(0, 300, 0, 512);
-    fl.addColorStop(0, "rgba(80,130,255,0.20)");
+    var fl = g.createLinearGradient(0, 320, 0, 512);
+    fl.addColorStop(0, "rgba(40,80,190,0.18)");
     fl.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = fl; g.fillRect(0, 300, 1024, 212);
+    g.fillStyle = fl; g.fillRect(0, 320, 1024, 192);
     /* 조명 스트라이프 */
     for (var i = 0; i < 16; i++) {
       var x = (i / 16) * 1024 + 12;
-      g.fillStyle = i % 2 ? "rgba(120,170,255,0.10)" : "rgba(255,220,150,0.07)";
-      g.fillRect(x, 0, 8, 300);
+      g.fillStyle = i % 2 ? "rgba(90,140,255,0.10)" : "rgba(255,215,150,0.07)";
+      g.fillRect(x, 0, 6, 280);
     }
 
     var t = new THREE.CanvasTexture(c);
@@ -203,7 +202,7 @@
     scene.fog = new THREE.FogExp2(0x050A18, 0.028);
 
     /* 배경 벽 */
-    var wallMat = new THREE.MeshStandardMaterial({ color: 0x060B1A, roughness: 0.85, metalness: 0.15 });
+    var wallMat = new THREE.MeshBasicMaterial({ color: 0x04070F });
     var wall = new THREE.Mesh(new THREE.PlaneGeometry(70, 34), wallMat);
     wall.position.set(0, 4, -12);
     scene.add(wall);
@@ -215,12 +214,12 @@
       var x = side * (5.2 + (i * 0.83) % 7.4);
       var h = 6 + (i * 3.1) % 7;
       var w = 0.16 + (i % 3) * 0.09;
-      var m = new THREE.MeshBasicMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.55 });
+      var m = new THREE.MeshBasicMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.85 });
       var bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.12), m);
       bar.position.set(x, 1.4 + (i % 4) * 0.5, -9.4 - (i % 3) * 0.9);
       scene.add(bar);
-      var m2 = new THREE.MeshBasicMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.16 });
-      var halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 5, h * 1.04), m2);
+      var m2 = new THREE.MeshBasicMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.10 });
+      var halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 4, h * 1.02), m2);
       halo.position.copy(bar.position); halo.position.z -= 0.1;
       scene.add(halo);
     }
@@ -228,61 +227,61 @@
     /* 바닥 — 광택 무대 */
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(80, 50),
-      new THREE.MeshStandardMaterial({ color: 0x0A1430, roughness: 0.22, metalness: 0.85, envMapIntensity: 0.85 })
+      new THREE.MeshStandardMaterial({ color: 0x060C1C, roughness: 0.34, metalness: 0.62, envMapIntensity: 0.55 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -3.82;
     scene.add(floor);
 
     /* 무대 원형 발광 링 (바닥) */
-    var ringMat = new THREE.MeshBasicMaterial({ color: 0x3B7BFF, transparent: true, opacity: 0.35 });
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0x3B7BFF, transparent: true, opacity: 0.22 });
     var fRing = new THREE.Mesh(new THREE.RingGeometry(4.1, 4.22, 96), ringMat);
     fRing.rotation.x = -Math.PI / 2;
     fRing.position.y = -3.80;
     scene.add(fRing);
-    var fRing2 = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.26, 96), new THREE.MeshBasicMaterial({ color: 0x8B5CF6, transparent: true, opacity: 0.22 }));
+    var fRing2 = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.26, 96), new THREE.MeshBasicMaterial({ color: 0x8B5CF6, transparent: true, opacity: 0.14 }));
     fRing2.rotation.x = -Math.PI / 2;
     fRing2.position.y = -3.80;
     scene.add(fRing2);
 
     /* 조명 기둥 빔 (위에서 내려오는 스포트라이트) */
-    var beamMat = new THREE.MeshBasicMaterial({ color: 0x9CC4FF, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    var beamMat = new THREE.MeshBasicMaterial({ color: 0x7FA8FF, transparent: true, opacity: 0.03, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     [-3.4, 3.4].forEach(function (x) {
       var beam = new THREE.Mesh(new THREE.ConeGeometry(2.0, 12, 28, 1, true), beamMat);
       beam.position.set(x, 2.2, -5.5);
       beam.rotation.z = x > 0 ? 0.22 : -0.22;
       scene.add(beam);
     });
-    var beamC = new THREE.Mesh(new THREE.ConeGeometry(2.6, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE3B0, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    var beamC = new THREE.Mesh(new THREE.ConeGeometry(2.6, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE3B0, transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     beamC.position.set(0, 3.4, -6.5);
     scene.add(beamC);
 
     /* 조명 */
-    scene.add(new THREE.AmbientLight(0x2A3E6E, 1.15));
-    var hemi = new THREE.HemisphereLight(0x93B6FF, 0x0A1020, 0.85);
+    scene.add(new THREE.AmbientLight(0x233656, 0.55));
+    var hemi = new THREE.HemisphereLight(0x6E8FC8, 0x05070F, 0.35);
     scene.add(hemi);
 
-    var key = new THREE.DirectionalLight(0xFFFFFF, 2.0);
+    var key = new THREE.DirectionalLight(0xFFFFFF, 1.15);
     key.position.set(4.5, 9, 9);
     scene.add(key);
 
-    var fill = new THREE.DirectionalLight(0x8FB6FF, 1.1);
+    var fill = new THREE.DirectionalLight(0x8FB6FF, 0.55);
     fill.position.set(-7, 3, 6);
     scene.add(fill);
 
-    spotlight = new THREE.PointLight(0xFFD79A, 60, 0, 2);
+    spotlight = new THREE.PointLight(0xFFD79A, 22, 0, 2);
     spotlight.position.set(0, 5.2, 5.5);
     scene.add(spotlight);
 
-    var blue = new THREE.PointLight(0x4E7BFF, 45, 0, 2);
+    var blue = new THREE.PointLight(0x4E7BFF, 10, 0, 2);
     blue.position.set(-6.5, 1.5, 3.5);
     scene.add(blue);
-    var purple = new THREE.PointLight(0x8B5CF6, 40, 0, 2);
+    var purple = new THREE.PointLight(0x8B5CF6, 9, 0, 2);
     purple.position.set(6.5, 1.5, 3.5);
     scene.add(purple);
 
     /* 뒤쪽 림라이트 */
-    var back = new THREE.PointLight(0x6EA8FF, 30, 0, 2);
+    var back = new THREE.PointLight(0x6EA8FF, 6, 0, 2);
     back.position.set(0, 2.2, -6);
     scene.add(back);
   }
@@ -304,7 +303,7 @@
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     var discMat = new THREE.MeshStandardMaterial({
-      map: tex, metalness: 0.45, roughness: 0.34, envMapIntensity: 0.9
+      map: tex, metalness: 0.10, roughness: 0.46, envMapIntensity: 0.30
     });
     disc = new THREE.Mesh(new THREE.CircleGeometry(R * 0.985, 128), discMat);
     disc.position.z = 0.075;
@@ -341,7 +340,7 @@
 
     /* 전구 링 */
     bulbs = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.075, 12, 12),
+      new THREE.SphereGeometry(0.095, 14, 14),
       new THREE.MeshBasicMaterial({ color: 0xFFFFFF, toneMapped: false }),
       BULBS
     );
@@ -580,7 +579,7 @@
       renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
       renderer.setClearColor(0x04070F, 1);
       if ("outputColorSpace" in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
-      if ("toneMapping" in renderer) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; }
+      if ("toneMapping" in renderer) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; }
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
