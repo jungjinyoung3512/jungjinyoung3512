@@ -269,11 +269,17 @@ window.__HUB_LOCK = { slug: "roulette-3d", closed: false, mode: "overlay" };
 const LECTURE_CLOSED = false;
 </script>
 <script src="../hub-lock.js"></script>
+<script>
+/* 진단용 — 강연 중 오류가 있으면 ?debug=1 에서 확인 */
+window.__ERRS = [];
+addEventListener("error", function (e) { try { window.__ERRS.push(String(e.message || e.error)); } catch (x) {} });
+addEventListener("unhandledrejection", function (e) { try { window.__ERRS.push("promise: " + String(e.reason)); } catch (x) {} });
+</script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="three.min.js?v=4"></script>
-<script src="audio.js?v=4"></script>
-<script src="wheel3d.js?v=4"></script>
+<script src="three.min.js?v=5"></script>
+<script src="audio.js?v=5"></script>
+<script src="wheel3d.js?v=5"></script>
 </head>
 <body>
 

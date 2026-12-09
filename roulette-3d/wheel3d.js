@@ -338,7 +338,7 @@
 
     /* 전구 링 */
     bulbs = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.095, 14, 14),
+      new THREE.SphereGeometry(0.105, 14, 14),
       new THREE.MeshBasicMaterial({ color: 0xFFFFFF, toneMapped: false }),
       BULBS
     );
@@ -453,7 +453,7 @@
       map: makeGlowTexture(), color: 0xFFC978, transparent: true, opacity: 0.14,
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
-    rimGlow.scale.set(9.2, 9.2, 1);
+    rimGlow.scale.set(9.6, 9.6, 1);
     rimGlow.position.set(0, 0.55, -0.6);
     scene.add(rimGlow);
   }
@@ -545,7 +545,7 @@
       if (rimGlow) { rimGlow.material.opacity = pv; rimGlow.scale.setScalar(9.2 + winPulse * 2.4); }
       if (pointerGlow) pointerGlow.material.opacity = 0.45 + winPulse * 0.55;
     } else {
-      if (rimGlow) rimGlow.material.opacity = 0.14 + 0.03 * Math.sin(now / 900);
+      if (rimGlow) rimGlow.material.opacity = 0.20 + 0.03 * Math.sin(now / 900);
       if (pointerGlow) pointerGlow.material.opacity = 0.5 + 0.12 * Math.sin(now / 700);
     }
 
@@ -561,8 +561,8 @@
 
   function baseCamZ() {
     var a = camera.aspect;
-    var z = 14.0;                              /* 무대 전체(포인터·받침대)가 들어오는 거리 */
-    var need = 10.8 / Math.max(0.34, a);       /* 좁은 화면에서는 폭에 맞춰 뒤로 */
+    var z = 12.4;                              /* 무대 전체(포인터·받침대)가 들어오는 거리 */
+    var need = 9.9 / Math.max(0.34, a);        /* 좁은 화면에서는 폭에 맞춰 뒤로 */
     return Math.min(34, Math.max(z, need));
   }
 
@@ -581,8 +581,8 @@
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 200);
-      camera.position.set(0, 1.5, 14);
-      camera.lookAt(0, 0.6, 0);
+      camera.position.set(0, 1.35, 12.4);
+      camera.lookAt(0, 0.45, 0);
 
       clock = new THREE.Clock();
       buildStage();
