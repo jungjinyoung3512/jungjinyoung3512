@@ -277,9 +277,9 @@ addEventListener("unhandledrejection", function (e) { try { window.__ERRS.push("
 </script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-database-compat.js"></script>
-<script src="three.min.js?v=5"></script>
-<script src="audio.js?v=5"></script>
-<script src="wheel3d.js?v=5"></script>
+<script src="three.min.js?v=6"></script>
+<script src="audio.js?v=6"></script>
+<script src="wheel3d.js?v=6"></script>
 </head>
 <body>
 
@@ -520,7 +520,7 @@ addEventListener("unhandledrejection", function (e) { try { window.__ERRS.push("
   function placeholder(i) { return (S.mode === "people" ? "참가자 " : "벌칙 ") + (i + 1); }
   function labelOf(i) {
     var c = cells[i];
-    return (c && c.text) ? c.text : placeholder(i);
+    return (c && c.text) ? c.text : "";     /* 빈 칸은 휠에 글자를 그리지 않습니다 */
   }
   function labels() {
     var out = [];
@@ -644,7 +644,11 @@ addEventListener("unhandledrejection", function (e) { try { window.__ERRS.push("
       : "벌칙 모드에서는 참가자 입장과 무관하게 내가 적은 문구로 돌립니다.";
     $("pTip").style.display = S.mode === "people" ? "block" : "none";
     $("wBadge").textContent = S.winners.length + "명";
-    if (DEMO) $("peoplePill").textContent = String(S.count);
+    if (DEMO) {
+      var np = Object.keys(players).length;
+      $("peoplePill").textContent = String(np);
+      $("pBadge").textContent = np + "명";
+    }
   }
 
   function paintCells() {
@@ -726,7 +730,9 @@ addEventListener("unhandledrejection", function (e) { try { window.__ERRS.push("
     S.winners.forEach(function (w) { winSet[w.name] = true; });
     var out = [];
     for (var i = 0; i < S.count; i++) {
-      if (S.exclude && winSet[labelOf(i)]) continue;
+      var lb = labelOf(i);
+      if (!lb) continue;                         /* 빈 칸은 추첨 대상 아님 */
+      if (S.exclude && winSet[lb]) continue;
       out.push(i);
     }
     return out;
@@ -737,7 +743,7 @@ addEventListener("unhandledrejection", function (e) { try { window.__ERRS.push("
     if (!inited) { toast("3D 룰렛이 아직 준비되지 않았습니다"); return; }
     var pool = eligibleIdx();
     if (!pool.length) {
-      toast("모든 칸이 이미 당첨입니다 · [당첨자 제외]를 끄거나 칸을 채워 주세요", 3600);
+      toast("추첨할 칸이 없습니다 · 이름을 채우거나 [당첨자 제외]를 끄세요", 3600);
       return;
     }
     var idx = pool[Math.floor(Math.random() * pool.length)];

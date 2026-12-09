@@ -171,13 +171,10 @@
 
       var tx = RAD * 0.955;
       if (kind2 === "silver") {
-        g.fillStyle = "rgba(9,18,38,.92)";
+        g.fillStyle = "#0A162F";
         g.fillText(txt, tx, 0);
-        g.fillStyle = "rgba(255,255,255,.30)";
-        g.fillText(txt, tx, -size * 0.045);
       } else {
-        g.fillStyle = "#F2F7FF";
-        g.fillText(txt, tx, 0);
+        g.fillStyle = "#F7FAFF";
         g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = size * 0.24;
         g.fillText(txt, tx, 0);
         g.shadowBlur = 0;
@@ -425,10 +422,10 @@
     pointerPivot.position.set(0, R + 0.62, 0.16);
     assembly.add(pointerPivot);
 
-    var chrome2 = new THREE.MeshStandardMaterial({ color: 0xF4F8FD, metalness: 1.0, roughness: 0.08, envMapIntensity: 1.8 });
-    var pointerBody = new THREE.Mesh(new THREE.ConeGeometry(0.30, 0.95, 32), chrome2);
+    var chrome2 = new THREE.MeshStandardMaterial({ color: 0xF7FAFF, metalness: 1.0, roughness: 0.14, envMapIntensity: 1.1 });
+    var pointerBody = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.82, 32), chrome2);
     pointerBody.rotation.z = Math.PI;         /* 뾰족한 끝이 아래로 */
-    pointerBody.position.y = -0.1;
+    pointerBody.position.y = -0.06;
     pointerPivot.add(pointerBody);
 
     pointerArrow = new THREE.Group();
@@ -520,8 +517,8 @@
         var w = Math.sin(bulbPhase - i * 0.62);
         var v = spinning ? (w > 0.15 ? 1 : 0.16) : (0.45 + 0.55 * Math.max(0, w));
         if (winPulse > 0) v = (Math.sin(bulbPhase * 3 - i * 0.9) > 0) ? 1 : 0.1;
-        var k = 0.08 + 0.92 * v;
-        colTmp.setRGB(1.0 * k, 0.94 * k, 0.72 * k);
+        var k = 0.30 + 0.70 * v;
+        colTmp.setRGB(1.0 * k, 0.97 * k, 0.86 * k);
         bulbs.setColorAt(i, colTmp);
       }
       if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
