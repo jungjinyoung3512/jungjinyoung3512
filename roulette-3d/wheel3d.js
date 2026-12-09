@@ -227,7 +227,7 @@
     /* 바닥 — 광택 무대 */
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(80, 50),
-      new THREE.MeshStandardMaterial({ color: 0x060C1C, roughness: 0.34, metalness: 0.62, envMapIntensity: 0.55 })
+      new THREE.MeshStandardMaterial({ color: 0x060C1C, roughness: 0.34, metalness: 0.5, envMapIntensity: 0.40 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -3.82;
@@ -257,31 +257,31 @@
     scene.add(beamC);
 
     /* 조명 */
-    scene.add(new THREE.AmbientLight(0x233656, 0.55));
-    var hemi = new THREE.HemisphereLight(0x6E8FC8, 0x05070F, 0.35);
+    scene.add(new THREE.AmbientLight(0x233656, 0.28));
+    var hemi = new THREE.HemisphereLight(0x6E8FC8, 0x05070F, 0.18);
     scene.add(hemi);
 
-    var key = new THREE.DirectionalLight(0xFFFFFF, 1.15);
+    var key = new THREE.DirectionalLight(0xFFFFFF, 0.70);
     key.position.set(4.5, 9, 9);
     scene.add(key);
 
-    var fill = new THREE.DirectionalLight(0x8FB6FF, 0.55);
+    var fill = new THREE.DirectionalLight(0x8FB6FF, 0.30);
     fill.position.set(-7, 3, 6);
     scene.add(fill);
 
-    spotlight = new THREE.PointLight(0xFFD79A, 22, 0, 2);
+    spotlight = new THREE.PointLight(0xFFD79A, 10, 0, 2);
     spotlight.position.set(0, 5.2, 5.5);
     scene.add(spotlight);
 
-    var blue = new THREE.PointLight(0x4E7BFF, 10, 0, 2);
+    var blue = new THREE.PointLight(0x4E7BFF, 5, 0, 2);
     blue.position.set(-6.5, 1.5, 3.5);
     scene.add(blue);
-    var purple = new THREE.PointLight(0x8B5CF6, 9, 0, 2);
+    var purple = new THREE.PointLight(0x8B5CF6, 5, 0, 2);
     purple.position.set(6.5, 1.5, 3.5);
     scene.add(purple);
 
     /* 뒤쪽 림라이트 */
-    var back = new THREE.PointLight(0x6EA8FF, 6, 0, 2);
+    var back = new THREE.PointLight(0x6EA8FF, 3, 0, 2);
     back.position.set(0, 2.2, -6);
     scene.add(back);
   }
@@ -295,16 +295,14 @@
     wheelSpin = new THREE.Group();
     assembly.add(wheelSpin);
 
-    /* 세그먼트 원판 */
+    /* 세그먼트 원판 — 인쇄면은 조명에 날리지 않게 그대로 보여줍니다 */
     texCanvas = document.createElement("canvas");
     texCanvas.width = 2048; texCanvas.height = 2048;
     tex = new THREE.CanvasTexture(texCanvas);
     if ("colorSpace" in tex) tex.colorSpace = THREE.SRGBColorSpace; else tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    var discMat = new THREE.MeshStandardMaterial({
-      map: tex, metalness: 0.10, roughness: 0.46, envMapIntensity: 0.30
-    });
+    var discMat = new THREE.MeshBasicMaterial({ map: tex });
     disc = new THREE.Mesh(new THREE.CircleGeometry(R * 0.985, 128), discMat);
     disc.position.z = 0.075;
     wheelSpin.add(disc);
