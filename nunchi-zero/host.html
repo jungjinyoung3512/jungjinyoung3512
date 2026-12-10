@@ -245,7 +245,7 @@
   /* TOP5 오버레이 */
   .top5{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;justify-content:center;gap:14px;
     padding:26px 40px;background:radial-gradient(80% 80% at 50% 42%, #0B111A 0%, #05080C 100%);
-    animation:fade .28s ease both}
+    overflow-y:auto;animation:fade .28s ease both}
   .top5.on{display:flex}
   .top5 .th{display:flex;align-items:center;gap:14px}
   .top5 .th b{font-size:clamp(20px,2.3vw,36px);font-weight:900;letter-spacing:-0.03em;color:#FFF9E8}
@@ -253,9 +253,16 @@
   .top5 .close{margin-left:auto;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:900;color:#DCEAF3;
     border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:11px;padding:9px 16px}
   .top5 .close:hover{background:rgba(255,255,255,.12)}
-  .t5rows{display:flex;flex-direction:column;gap:9px}
-  .t5row{display:flex;align-items:center;gap:16px;border-radius:16px;padding:10px 18px;
+  .t5rows{display:flex;flex-direction:column;gap:9px;min-height:0}
+  .t5row{display:flex;flex-direction:column;gap:8px;border-radius:16px;padding:10px 18px;
     border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03)}
+  .t5main{display:flex;align-items:center;gap:16px;width:100%}
+  .t5names{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;
+    padding-top:6px;border-top:1px dashed rgba(255,255,255,.10)}
+  .t5nlabel{font-size:11px;font-weight:800;color:#8FA3B0;margin-right:2px;flex:0 0 auto}
+  .t5name{font-size:clamp(11px,1vw,14px);font-weight:800;color:#EDF4F8;
+    padding:4px 10px;border-radius:999px;background:rgba(53,232,255,.10);border:1px solid rgba(53,232,255,.26)}
+  .t5row.top .t5name{color:#FFF4CE;background:rgba(255,210,74,.14);border-color:rgba(255,210,74,.38)}
   .t5row.top{border-color:rgba(255,210,74,.5);background:linear-gradient(100deg, rgba(255,184,31,.20), rgba(255,184,31,.05));
     box-shadow:0 12px 40px rgba(255,184,31,.16)}
   .t5row .rk{width:clamp(34px,3vw,48px);font-size:clamp(15px,1.5vw,24px);font-weight:900;color:#7E929E;
@@ -434,7 +441,7 @@
           <button class="close" id="top5Close" type="button">닫기 ✕</button>
         </div>
         <div class="t5rows" id="t5rows"></div>
-        <div class="t5hint" id="t5hint">가려진 카드 <b>1~5위</b>를 마우스로 클릭하면 그 순위만 열립니다 · 다시 누르면 가려집니다</div>
+        <div class="t5hint" id="t5hint">가려진 카드 <b>1~5위</b>를 마우스로 클릭하면 그 순위만 열립니다 · <b>1~3위</b>는 닉네임도 함께 표시됩니다 · 다시 누르면 가려집니다</div>
       </div>
 
       <div class="bottombar">
@@ -872,8 +879,11 @@
     const buckets = tally();
     const arr = [];
     for(let n = 1; n <= NUMS; n++){
-      const c = (buckets[n] || []).length;
-      if(c > 0) arr.push({ n:n, c:c });
+      const uids = buckets[n] || [];
+      if(uids.length > 0){
+        const names = uids.map(uid => (S.players[uid] && S.players[uid].n) ? S.players[uid].n : "익명 참가자");
+        arr.push({ n:n, c:uids.length, names:names });
+      }
     }
     arr.sort((a, b) => (b.c - a.c) || (a.n - b.n));
     return arr.slice(0, 5);
@@ -894,31 +904,36 @@
     for(let i = 0; i < 5; i++){
       const r = rows[i];
       if(!r){
-        html += '<div class="t5row empty"><div class="rk">' + T5RANK[i] + '</div>'
-          + '<div class="mask">기록 없음</div></div>';
+        html += '<div class="t5row empty"><div class="t5main"><div class="rk">' + T5RANK[i] + '</div>'
+          + '<div class="mask">기록 없음</div></div></div>';
         continue;
       }
       const open = !!S.t5Shown[i];
       html += '<button type="button" class="t5row' + (open ? " openrow" : "") + (open && i === 0 ? " top" : "") + '" data-i="' + i + '">'
-        + '<div class="rk">' + T5RANK[i] + '</div>';
+        + '<div class="t5main"><div class="rk">' + T5RANK[i] + '</div>';
       if(open){
         html += '<div class="no">' + r.n + '번</div>'
           + '<div class="bar"><i style="width:' + Math.max(8, Math.round(r.c / max * 100)) + '%"></i></div>'
           + '<div class="pc">' + r.c + '<small>명</small></div>'
-          + '<span class="unlock">🔒 다시 누르면 가림</span>';
+          + '<span class="unlock">🔒 다시 누르면 가림</span></div>';
+        if(i < 3 && r.names && r.names.length){
+          html += '<div class="t5names"><span class="t5nlabel">참가자</span>'
+            + r.names.map(nm => '<span class="t5name">' + esc(nm) + '</span>').join("")
+            + '</div>';
+        }
       }else{
         html += '<div class="mask">? 번</div>'
           + '<div class="bar"><i style="width:0%"></i></div>'
           + '<div class="pc mask-pc">?<small>명</small></div>'
-          + '<span class="unlock">🔓 클릭해서 공개</span>';
+          + '<span class="unlock">🔓 클릭해서 공개</span></div>';
       }
       html += '</button>';
     }
     wrap.innerHTML = html;
     const opened = S.t5Shown.slice(0, Math.min(5, rows.length)).filter(Boolean).length;
     $("top5sub").textContent = opened
-      ? "공개 " + opened + " / " + Math.min(5, rows.length) + " · 카드를 다시 누르면 가려집니다"
-      : "순위 카드를 하나씩 눌러 공개하세요";
+      ? "공개 " + opened + " / " + Math.min(5, rows.length) + " · 1~3위는 닉네임 함께 표시 · 다시 누르면 가려집니다"
+      : "순위 카드를 하나씩 눌러 공개하세요 (1~3위는 닉네임 포함)";
   }
 
   function toggleT5(i){
