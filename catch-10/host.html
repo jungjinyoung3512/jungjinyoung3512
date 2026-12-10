@@ -571,18 +571,18 @@
       /* 저음 펄스 */
       if (e % 4 === 0){
         const roots = ["A1", "A1", "C2", "E2"];
-        tone({f:hz(roots[bar]), dur:0.17, type:"sawtooth", gain:0.13, t:at, flt:{type:"lowpass", f:520, q:2}});
+        tone({f:hz(roots[bar]), dur:0.18, type:"sawtooth", gain:0.22, t:at, flt:{type:"lowpass", f:680, q:2}});
       }
       /* 초시계 틱톡 */
       if (e % 2 === 0) tickTock(e % 4 === 0, at);
       /* 하이햇 */
       if (e % 1 === 0 && prog > 0.18){
-        hit({f:7000, dur:0.016, ftype:"highpass", gain:0.026});
+        hit({f:7000, dur:0.018, ftype:"highpass", gain:0.045});
       }
-      /* 상승 아르페지오 */
-      if (e % 8 === 4){
-        const notes = ["A4", "C5", "E5", "A5"];
-        tone({f:hz(notes[(Math.floor(s / 8) + bar) % 4]), dur:0.12, type:"square", gain:0.045, t:at, flt:{type:"lowpass", f:2400}});
+      /* 긴장감 상승 아르페지오 */
+      if (e % 4 === 2){
+        const notes = ["A4", "C5", "E5", "A5", "G4", "B4", "D5", "G5"];
+        tone({f:hz(notes[(Math.floor(s / 4) + bar) % notes.length]), dur:0.14, type:"triangle", gain:0.12, t:at, flt:{type:"lowpass", f:3200}});
       }
       this.step++;
     }
@@ -604,12 +604,12 @@
         {bass:"F1", lead:["F4", "A4", "C5", "F5"]}
       ];
       const c = chords[bar];
-      if (e % 2 === 0) tone({f:hz(c.bass), dur:0.22, type:"triangle", gain:0.11, t:at});
-      tone({f:hz(c.lead[e % 4]), dur:0.19, type:"sine", gain:0.085, t:at});
+      if (e % 2 === 0) tone({f:hz(c.bass), dur:0.24, type:"triangle", gain:0.17, t:at});
+      tone({f:hz(c.lead[e % 4]), dur:0.21, type:"sine", gain:0.14, t:at});
       if (e === 0 || e === 4){
-        tone({f:hz(c.lead[0]) * 0.5, dur:0.3, type:"triangle", gain:0.05, t:at});
+        tone({f:hz(c.lead[0]) * 0.5, dur:0.32, type:"triangle", gain:0.09, t:at});
       }
-      if (e % 2 === 1) hit({f:6000, dur:0.02, ftype:"highpass", gain:0.02});
+      if (e % 2 === 1) hit({f:6000, dur:0.02, ftype:"highpass", gain:0.03});
       this.step++;
     }
   };
@@ -642,13 +642,17 @@
     const t = A.ctx.currentTime + 0.03;
     const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
     notes.forEach((f, i) => {
-      tone({f:f, dur:0.34, type:"triangle", gain:0.2, t:t + i * 0.085});
-      tone({f:f * 2, dur:0.22, type:"sine", gain:0.07, t:t + i * 0.085});
+      tone({f:f, dur:0.38, type:"triangle", gain:0.21, t:t + i * 0.09});
+      tone({f:f * 2, dur:0.26, type:"sine", gain:0.08, t:t + i * 0.09});
     });
-    tone({f:1046.5, dur:0.9, type:"sawtooth", gain:0.09, t:t + 0.44, flt:{type:"lowpass", f:3200}});
-    hit({f:9000, dur:0.7, ftype:"highpass", gain:0.1, t:t + 0.44});
-    hit({f:220, f2:60, dur:0.5, ftype:"lowpass", gain:0.16, t:t + 0.02});
-    setTimeout(() => speak("결과 발표!", {rate:1.05, pitch:1.05}), 120);
+    // 축하 피날레 화음 (C5-E5-G5-C6)
+    [523.25, 659.25, 783.99, 1046.5].forEach(f => {
+      tone({f:f, dur:1.25, type:"triangle", gain:0.11, t:t + 0.48});
+    });
+    tone({f:1046.5, dur:1.2, type:"sawtooth", gain:0.08, t:t + 0.48, flt:{type:"lowpass", f:3200}});
+    hit({f:9000, dur:0.85, ftype:"highpass", gain:0.11, t:t + 0.48});
+    hit({f:220, f2:60, dur:0.55, ftype:"lowpass", gain:0.16, t:t + 0.02});
+    setTimeout(() => speak("결과 발표!", {rate:1.05, pitch:1.05}), 140);
   }
 
   function setSound(on){
@@ -661,8 +665,8 @@
     if (!on && ("speechSynthesis" in window)){
       try{ window.speechSynthesis.cancel(); }catch(e){}
     }
-    if (!on) loopStop();
-    if (on && H.phase === "running") loopStart("tension");
+    if (!on){ clearTimeout(H.revealTimer); loopStop(); }
+    if (on && (H.phase === "countdown" || H.phase === "running" || H.phase === "closed")) loopStart("tension");
     if (on && H.phase === "finished") loopStart("ending");
   }
 
@@ -823,7 +827,7 @@
         FB.room.update({ "meta/status": "running" });
         $("checkN").textContent = String(H.hits);
         $("checkT").textContent = String(H.total);
-        if (!A.muted) loopStart("tension");
+        if (!A.muted && A.mode !== "tension") loopStart("tension");
       }
       if (H.phase === "running"){
         if (!H.ending && H.total > 0 && H.hits >= H.total && t > 700){
@@ -948,11 +952,13 @@
     renderRunRoster();
     $("cdBig").classList.add("on");
 
+    clearTimeout(H.revealTimer);
     countdownSound();
+    if (!A.muted) loopStart("tension");
     startLoop();
   }
 
-  /* 경기 마감 — 순위는 숨기고 [🏆 결과보기] 대기 */
+  /* 경기 마감 — 순위는 숨기고 [🏆 결과보기] 대기 (결과보기 전까지 BG 유지) */
   function closeRound(){
     if (!FB.ok) return;
     if (H.phase !== "running" && H.phase !== "countdown") return;
@@ -960,13 +966,12 @@
     H.ending = true;
     H.phase = "closed";
     $("cdBig").classList.remove("on");
-    loopStop();
     $("closedWait").classList.add("on");
     $("btnResult").classList.add("pulse");
     FB.room.update({ "meta/status": "closed", "meta/closedAt": serverNow() });
   }
 
-  /* 진행자가 직접 결과 공개 — 팡파르·엔딩 BGM */
+  /* 진행자가 직접 결과 공개 — 축하 팡파르 BG 후 엔딩 음악 */
   function reveal(){
     unlock();
     if (!FB.ok) return;
@@ -983,8 +988,9 @@
     $("closedWait").classList.remove("on");
     $("btnResult").classList.remove("pulse");
     loopStop();
+    clearTimeout(H.revealTimer);
     fanfare();
-    setTimeout(() => { if (!A.muted && H.phase === "finished") loopStart("ending"); }, 1400);
+    H.revealTimer = setTimeout(() => { if (!A.muted && H.phase === "finished") loopStart("ending"); }, 1850);
     FB.room.update({ "meta/status": "finished", "meta/endAt": serverNow(), "meta/revealedAt": serverNow() });
     setBoard("res");
     paintResult();
@@ -1024,6 +1030,7 @@
     btn.classList.remove("armed");
     btn.innerHTML = "🧹 참가자 비우기";
 
+    clearTimeout(H.revealTimer);
     stopLoop();
     loopStop();
     H.phase = "idle";
