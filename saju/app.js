@@ -85,9 +85,9 @@
    */
   var BANK_TRANSFER_OPEN = true;              /* 계좌이체 경로 스위치 */
   var BANK = {
-    bank: '신한은행',
-    number: '110-322-274354',
-    holder: '정진영',
+    bank: 'TODO: 은행',
+    number: 'TODO: 계좌번호',
+    holder: 'TODO: 예금주',
     when: '늦어질 수 있어요 — 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드립니다. 입금 확인 중이면 조금만 기다려 주세요.'
   };
   function bankPayEnabled() { return BANK_TRANSFER_OPEN === true; }
