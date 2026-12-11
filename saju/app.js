@@ -382,8 +382,8 @@
     $$('input[name=tone]').forEach(function (r) { r.checked = (r.value === S.tone); });
     var help = $('#toneHelp');
     if (help) help.innerHTML = S.tone === 'spicy'
-      ? '<b class="tone-hot">매운맛</b> — 돌려 말하지 않습니다. 돈이 새는 습관·피할 사람·고집 때문에 망가지는 지점을 바로 말합니다.'
-      : '<b>보통</b> 따뜻하고 자세한 설명 · <b>매운맛</b> 돌려 말하지 않는 직설 풀이(팩폭이 불편하면 보통으로 보세요)';
+      ? '<b class="tone-hot">매운맛 할매</b> — 돌려 말하지 않습니다. 돈이 새는 습관·피할 사람·고집 때문에 망가지는 지점을 바로 말합니다.'
+      : '<b>평범 할매</b> 따뜻하고 자세한 설명 · <b>매운맛 할매</b> 돌려 말하지 않는 직설 풀이(팩폭이 불편하면 평범 할매로 보세요)';
     renderToneBar();
     if (opts && opts.rerender && S.calc) retone();
   }
@@ -393,7 +393,7 @@
     /* 한 번 결과가 나오면 그 결과는 고른 맛으로만 연다. 다른 맛은 처음부터 다시 조회해야 한다. */
     var locked = !!S.calc;
     box.innerHTML = '<b>설명 스타일</b><div class="seg tone' + (locked ? ' locked' : '') + '">' +
-      [['normal', '보통맛'], ['spicy', '매운맛 🔥']].map(function (t) {
+      [['normal', '평범 할매'], ['spicy', '매운맛 할매 🔥']].map(function (t) {
         var on = S.tone === t[0];
         return '<label' + (locked && !on ? ' class="is-locked" title="선택한 버전으로만 열람돼요"' : '') + '>' +
           '<input type="radio" name="tonePreview" value="' + t[0] + '"' +
@@ -401,7 +401,7 @@
           '<span>' + t[1] + (locked && !on ? ' 🔒' : '') + '</span></label>';
       }).join('') + '</div>' +
       (locked
-        ? '<div class="help tone-lock-note">이 리포트는 <b>' + (S.tone === 'spicy' ? '매운맛' : '보통맛') + '</b>으로 열렸어요. 선택한 버전으로만 열람돼요. 다른 맛을 보려면 처음부터 다시 입력해 주세요. <button type="button" class="linklike" id="toneNewLookup">새로 조회</button></div>'
+        ? '<div class="help tone-lock-note">이 리포트는 <b>' + (S.tone === 'spicy' ? '매운맛 할매' : '평범 할매') + '</b>으로 열렸어요. 선택한 버전으로만 열람돼요. 다른 맛을 보려면 처음부터 다시 입력해 주세요. <button type="button" class="linklike" id="toneNewLookup">새로 조회</button></div>'
         : '');
     if (locked) {
       var nb = $('#toneNewLookup');
@@ -1261,7 +1261,7 @@
     meta.push('<span class="chip">' + rep.total_chars.toLocaleString('ko-KR') + '자</span>');
     meta.push('<span class="chip" style="border-color:rgba(125,220,174,.4);color:#a7e9c9">' +
       (betaTrial() ? '무료 체험판' : (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name)) + '</span>');
-    if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 설명</span>');
+    if (S.tone === 'spicy') meta.push('<span class="chip tone-hot" style="border-color:rgba(255,123,123,.5)">🔥 매운맛 할매</span>');
     if (S.tier >= 1 && !betaTrial() && !S.freePass) meta.push('<span class="chip" id="aiChip">✦ AI 맞춤 해석 준비</span>');
     if (S.tier >= 1) {
       meta.push('<button class="chip chip-btn" id="savePdf" type="button">PDF로 저장</button>');
@@ -2998,7 +2998,7 @@
     head.innerHTML = '<b>' + esc(PRODUCT) + ' · ' + esc(c.name) + ' 님 사주 풀이' + (S.tone === 'spicy' ? ' (매운맛)' : '') + '</b>' +
       '<span>' + esc(birthLine(c)) + (c.birthTime ? ' ' + esc(c.birthTime) : ' 시간 모름') +
       ' · ' + (c.gender === 'female' ? '여성' : '남성') + ' · 만 ' + c.ageMan + '세 · ' +
-      (S.tone === 'spicy' ? '매운맛 설명' : '보통 설명') + ' · ' + (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) +
+      (S.tone === 'spicy' ? '매운맛 할매 설명' : '평범 할매 설명') + ' · ' + (S.freePass ? '무료 전체 체험' : TIERS[S.tier].name) +
       ' · ' + new Date().toLocaleDateString('ko-KR') + '</span>';
     blocks.push(head);
     cloneForPdf(blocks, $('#reportBody'), true);
