@@ -1598,15 +1598,158 @@
     };
   }
 
+  function halmaeSpicy(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return s;
+    var rules = [
+      [/해야 한다([.!?\s]|$)/g, '해야 해$1'],
+      [/할 수 있다([.!?\s]|$)/g, '할 수 있어$1'],
+      [/할 수 없다([.!?\s]|$)/g, '어림없어$1'],
+      [/될 수 있다([.!?\s]|$)/g, '될 수 있어$1'],
+      [/될 수 없다([.!?\s]|$)/g, '될 수 없어$1'],
+      [/([가-힣])것이다([.!?\s]|$)/g, '$1거야$2'],
+      [/것이다([.!?\s]|$)/g, '거야$1'],
+      [/때문이다([.!?\s]|$)/g, '때문이야$1'],
+      [/뜻이다([.!?\s]|$)/g, '뜻이야$1'],
+      [/편이다([.!?\s]|$)/g, '편이야$1'],
+      [/사람이다([.!?\s]|$)/g, '사람이야$1'],
+      [/지름길이다([.!?\s]|$)/g, '지름길이야$1'],
+      [/구조다([.!?\s]|$)/g, '구조야$1'],
+      [/자리다([.!?\s]|$)/g, '자리야$1'],
+      [/시기다([.!?\s]|$)/g, '시기야$1'],
+      [/신호다([.!?\s]|$)/g, '신호야$1'],
+      [/운이다([.!?\s]|$)/g, '운이야$1'],
+      [/않는다([.!?\s]|$)/g, '않아$1'],
+      [/못한다([.!?\s]|$)/g, '못 해$1'],
+      [/없다([.!?\s]|$)/g, '없어$1'],
+      [/있다([.!?\s]|$)/g, '있어$1'],
+      [/된다([.!?\s]|$)/g, '돼$1'],
+      [/한다([.!?\s]|$)/g, '해$1'],
+      [/온다([.!?\s]|$)/g, '와$1'],
+      [/간다([.!?\s]|$)/g, '가$1'],
+      [/준다([.!?\s]|$)/g, '줘$1'],
+      [/나온다([.!?\s]|$)/g, '나와$1'],
+      [/생긴다([.!?\s]|$)/g, '생겨$1'],
+      [/빠진다([.!?\s]|$)/g, '빠져$1'],
+      [/보인다([.!?\s]|$)/g, '보여$1'],
+      [/남는다([.!?\s]|$)/g, '남아$1'],
+      [/쌓인다([.!?\s]|$)/g, '쌓여$1'],
+      [/풀린다([.!?\s]|$)/g, '풀려$1'],
+      [/막힌다([.!?\s]|$)/g, '막혀$1'],
+      [/꺾인다([.!?\s]|$)/g, '꺾여$1'],
+      [/맞다([.!?\s]|$)/g, '맞아$1'],
+      [/같다([.!?\s]|$)/g, '같아$1'],
+      [/좋다([.!?\s]|$)/g, '좋아$1'],
+      [/크다([.!?\s]|$)/g, '커$1'],
+      [/많다([.!?\s]|$)/g, '많아$1'],
+      [/적다([.!?\s]|$)/g, '적어$1'],
+      [/높다([.!?\s]|$)/g, '높아$1'],
+      [/낮다([.!?\s]|$)/g, '낮아$1'],
+      [/다르다([.!?\s]|$)/g, '달라$1'],
+      [/필요하다([.!?\s]|$)/g, '필요해$1'],
+      [/중요하다([.!?\s]|$)/g, '중요해$1'],
+      [/어렵다([.!?\s]|$)/g, '어려워$1'],
+      [/쉽다([.!?\s]|$)/g, '쉬워$1'],
+      [/가깝다([.!?\s]|$)/g, '가까워$1'],
+      [/무겁다([.!?\s]|$)/g, '무거워$1'],
+      [/가볍다([.!?\s]|$)/g, '가벼워$1'],
+      [/([가-힣0-9])이다([.!?\s]|$)/g, function (_m, ch, end) {
+        var code = ch.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) return ch + (((code - 0xAC00) % 28) ? '이야' : '야') + end;
+        return ch + '이야' + end;
+      }]
+    ];
+    rules.forEach(function (r) { s = s.replace(r[0], r[1]); });
+    return s;
+  }
+
+  function halmaeWarm(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return s;
+    var rules = [
+      [/해 보세요([.!?\s]|$)/g, '해 보거라$1'],
+      [/보세요([.!?\s]|$)/g, '보거라$1'],
+      [/하세요([.!?\s]|$)/g, '하거라$1'],
+      [/주세요([.!?\s]|$)/g, '주렴$1'],
+      [/마세요([.!?\s]|$)/g, '말거라$1'],
+      [/두세요([.!?\s]|$)/g, '두거라$1'],
+      [/줄이세요([.!?\s]|$)/g, '줄이거라$1'],
+      [/챙기세요([.!?\s]|$)/g, '챙기거라$1'],
+      [/피하세요([.!?\s]|$)/g, '피하거라$1'],
+      [/미뤄 보세요([.!?\s]|$)/g, '미뤄 보거라$1'],
+      [/적어 보세요([.!?\s]|$)/g, '적어 보거라$1'],
+      [/정해 보세요([.!?\s]|$)/g, '정해 보거라$1'],
+      [/없어요([.!?\s]|$)/g, '없구만$1'],
+      [/있어요([.!?\s]|$)/g, '있구만$1'],
+      [/돼요([.!?\s]|$)/g, '되구만$1'],
+      [/해요([.!?\s]|$)/g, '허네$1'],
+      [/좋아요([.!?\s]|$)/g, '좋구만$1'],
+      [/많아요([.!?\s]|$)/g, '많구만$1'],
+      [/적어요([.!?\s]|$)/g, '적구만$1'],
+      [/약해요([.!?\s]|$)/g, '약하구만$1'],
+      [/강해요([.!?\s]|$)/g, '강하구만$1'],
+      [/같아요([.!?\s]|$)/g, '같구만$1'],
+      [/달라요([.!?\s]|$)/g, '다르구만$1'],
+      [/필요해요([.!?\s]|$)/g, '필요허구만$1'],
+      [/중요해요([.!?\s]|$)/g, '중요허구만$1'],
+      [/어려워요([.!?\s]|$)/g, '어렵구만$1'],
+      [/쉬워요([.!?\s]|$)/g, '쉽구만$1'],
+      [/맞아요([.!?\s]|$)/g, '그려, 맞구만$1'],
+      [/거예요([.!?\s]|$)/g, '게여$1'],
+      [/예요([.!?\s]|$)/g, '구만$1'],
+      [/이에요([.!?\s]|$)/g, '이구만$1'],
+      [/거든요([.!?\s]|$)/g, '그렇구만$1'],
+      [/줘요([.!?\s]|$)/g, '주네$1'],
+      [/와요([.!?\s]|$)/g, '오네$1'],
+      [/가요([.!?\s]|$)/g, '가네$1'],
+      [/나와요([.!?\s]|$)/g, '나오네$1'],
+      [/생겨요([.!?\s]|$)/g, '생기구만$1'],
+      [/남아요([.!?\s]|$)/g, '남네$1'],
+      [/쌓여요([.!?\s]|$)/g, '쌓이네$1'],
+      [/풀려요([.!?\s]|$)/g, '풀리네$1'],
+      [/막혀요([.!?\s]|$)/g, '막히구만$1'],
+      [/줄어요([.!?\s]|$)/g, '줄어드네$1'],
+      [/쓰여요([.!?\s]|$)/g, '쓰이구만$1'],
+      [/해요/g, '허네']
+    ];
+    rules.forEach(function (r) { s = s.replace(r[0], r[1]); });
+    return s;
+  }
+
+  function mapDeep(obj, fn) {
+    if (typeof obj === 'string') return fn(obj);
+    if (Array.isArray(obj)) return obj.map(function (x) { return mapDeep(x, fn); });
+    if (obj && typeof obj === 'object') {
+      Object.keys(obj).forEach(function (k) {
+        if (k === 'tone' || k === 'generator' || k === 'cat' || k === 'relation' || k === 'nickname') return;
+        obj[k] = mapDeep(obj[k], fn);
+      });
+    }
+    return obj;
+  }
+
   root.SajuTone = {
-    freeSummary: freeSummary,
-    warmSummary: warmSummary,
-    report: function (calc, opts) { return report(calc, opts || {}); },
-    compat: function (me, other, compat, rel) { return compatMd(me, other, compat, rel); },
-    injectWarm: function (md, calc) { return injectWarm(md, calc); },
-    warmCompat: function (md, me, other, compat, rel) { return warmCompat(md, me, other, compat, rel); },
-    careLines: function (calc, warm) { return careBlock(ctxOf(calc), warm === 'warm'); },
-    ask: function (calc, q, tone) { return ask(calc, q, tone); },
-    spicyText: spicyEngine
+    freeSummary: function (calc) { return mapDeep(freeSummary(calc), halmaeSpicy); },
+    warmSummary: function (calc) { return mapDeep(warmSummary(calc), halmaeWarm); },
+    report: function (calc, opts) {
+      var res = report(calc, opts || {});
+      res.markdown = halmaeSpicy(res.markdown);
+      res.total_chars = Array.from(res.markdown).length;
+      return res;
+    },
+    compat: function (me, other, compat, rel) {
+      var res = compatMd(me, other, compat, rel);
+      res.markdown = halmaeSpicy(res.markdown);
+      res.total_chars = Array.from(res.markdown).length;
+      return res;
+    },
+    injectWarm: function (md, calc) { return halmaeWarm(injectWarm(md, calc)); },
+    warmCompat: function (md, me, other, compat, rel) { return halmaeWarm(warmCompat(md, me, other, compat, rel)); },
+    careLines: function (calc, warm) { return mapDeep(careBlock(ctxOf(calc), warm === 'warm'), warm === 'warm' ? halmaeWarm : halmaeSpicy); },
+    ask: function (calc, q, tone) {
+      var res = ask(calc, q, tone);
+      return mapDeep(res, tone === 'spicy' ? halmaeSpicy : halmaeWarm);
+    },
+    spicyText: function (t) { return halmaeSpicy(spicyEngine(t)); }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
