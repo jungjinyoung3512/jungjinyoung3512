@@ -35,7 +35,7 @@
   var BETA_FREE_TRIAL = true;
   /* 체험판은 '계좌이체 계좌가 채워지는 순간' 자동으로 끝난다(bankReady → paidMode).
      계좌도 없이 체험판만 끄면 손님은 무료로 보던 걸 잃고 살 수도 없기 때문이다. */
-  function betaTrial() { return BETA_FREE_TRIAL === true && !paidMode(); }
+  function betaTrial() { return BETA_FREE_TRIAL === true && !paidMode() && !(S && S.payPreview); }
   var BETA_LINE = '🎁 무료 체험판 전체 오픈 중 — 지금은 사주 6장 · 2인 궁합 · PDF까지 결제 없이 전부 이용하실 수 있어요';
 
   /* ── 무료만 오픈 · 유료 잠금 (2026-12-07 진영님 지시) ────────────────────
@@ -3404,6 +3404,9 @@
   /* ── 시작 ─────────────────────────────────────────────── */
   (function boot() {
     var qs = new URLSearchParams(location.search);
+    /* ?pay=1 — 진영님·지니 확인용 미리보기. 이 브라우저 탭에서만 유료 화면을 보여 준다
+       (다른 손님의 체험판에는 영향이 없고, 여기서도 코드 없이는 어떤 단계도 열리지 않는다). */
+    S.payPreview = qs.get('pay') === '1';
     S.freePass = betaTrial();
     S.tier = 0;
     S.entryTier = parseEntryTier(qs);   /* ?tier=9900 — 주간 사주 메일 링크 */
@@ -3414,7 +3417,6 @@
       if (bankInfo) setBankPending({ tok: bankCode, t: bankInfo.tier, exp: bankInfo.exp, id: bankInfo.id, ts: Date.now() });
     }
     S.tone = readTone();
-    S.payPreview = qs.get('pay') === '1';   /* 진영님·지니 확인용 결제창 미리보기 (열리는 단계 없음) */
     var handoff = applyHandoff(qs);   /* renderBirthSlots 전에 넣어야 연·월·일이 선택된 채로 그려진다 */
     renderBirthSlots();
     /* 공유 버튼 — 무료 요약 아래 · 리포트 위/아래 */
