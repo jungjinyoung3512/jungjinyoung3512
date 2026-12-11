@@ -85,9 +85,9 @@
    */
   var BANK_TRANSFER_OPEN = true;              /* 계좌이체 경로 스위치 */
   var BANK = {
-    bank: 'TODO: 은행',
-    number: 'TODO: 계좌번호',
-    holder: 'TODO: 예금주',
+    bank: '신한은행',
+    number: '110-378-485990',                  /* 사업자 통장 */
+    holder: '정진영',                          /* 진영님 확정(2026-12-11) */
     when: '늦어질 수 있어요 — 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드립니다. 입금 확인 중이면 조금만 기다려 주세요.'
   };
   function bankPayEnabled() { return BANK_TRANSFER_OPEN === true; }
