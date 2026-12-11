@@ -85,10 +85,10 @@
    */
   var BANK_TRANSFER_OPEN = true;              /* 계좌이체 경로 스위치 */
   var BANK = {
-    bank: '카카오뱅크',
-    number: 'TODO: 진영님 계좌번호',           /* ← 진영님 값 (예: 3333-00-0000000) */
-    holder: 'TODO: 진영님 예금주',             /* ← 진영님 값 (예: 정진영) */
-    when: '입금 확인되는 대로 바로 — 보통 10분, 늦어도 1시간 안에 이용권 코드를 보내 드려요. 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드려요.'
+    bank: '신한은행',
+    number: '110-322-274354',
+    holder: '정진영',
+    when: '늦어질 수 있어요 — 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드립니다. 입금 확인 중이면 조금만 기다려 주세요.'
   };
   function bankPayEnabled() { return BANK_TRANSFER_OPEN === true; }
   /* 계좌 3값이 다 채워지기 전에는 절대 유료로 넘어가지 않는다(무료 체험판 유지).
@@ -220,7 +220,7 @@
     compatOther: null, compat: null, compatReport: null, compatRel: 'couple',
     mainCompat: null, freePass: false, tone: 'normal',
     fb: null, answered: false, adminRows: null,
-    entryTier: 0, entryTierDone: false, payPreview: false
+    entryTier: 0, entryTierDone: false, payPreview: false, bankDemo: false
   };
 
   var REL_LABEL = { couple: '연인·배우자', family: '가족', work: '직장동료' };
@@ -1245,7 +1245,7 @@
         (paidMode() ? (t.name + '로 열기 · ' + won(t.price))
           : ('잠김 · ' + t.label + ' ' + won(t.price) + ' (결제 준비 중)')) + '</button>' +
       '<div class="help" style="text-align:center">' + (!paidMode()
-        ? '지금은 무료 요약만 열려 있어요. 카드 결제(PG) 오픈 준비 중이고, 강연장에서 받은 패스 코드로만 열 수 있어요.'
+        ? '지금은 무료 요약만 열려 있어요. 결제(계좌이체·카드)를 준비 중이고, 강연장에서 받은 패스 코드로도 열 수 있어요.'
         : (need === 1 ? '1단계를 열면 1~4장과 PDF가 바로 열립니다.' : '2단계를 열면 5·6장이 함께 열립니다.')) + '</div></div>' +
     '</div>';
   }
@@ -1847,7 +1847,7 @@
       return '<div class="free30 on-locked">' +
         '<div class="f30-top"><b>🔒 지금은 무료 요약만 열려 있어요</b><span class="f30-count">무료 오픈</span></div>' +
         '<div class="f30-sub">여덟 글자 · 6가지 요약 · <b>몸에서 약한 곳까지 무료</b>입니다. ' +
-        '1~6장 리포트 · 2인 정밀 궁합 · PDF는 <b>카드 결제(PG) 오픈 준비 중</b>이라 지금은 잠겨 있어요. ' +
+        '1~6장 리포트 · 2인 정밀 궁합 · PDF는 <b>결제(계좌이체·카드) 준비 중</b>이라 지금은 잠겨 있어요. ' +
         '강연장에서 받은 패스 코드가 있으면 잠금 화면에서 바로 열 수 있습니다.</div>' +
         '</div>';
     }
@@ -1873,7 +1873,7 @@
   function free30MiniHtml() {
     var st = free30Status();
     if (st === 'beta') return '<div class="free30-mini on-beta">🎁 무료 체험판 전체 오픈 중 — 사주 6장·2인 궁합·PDF 전부 무료</div>';
-    if (st === 'paidsoon') return '<div class="free30-mini on-locked">🔒 무료 요약까지 오픈 · 유료 리포트는 카드 결제 테스트 중</div>';
+    if (st === 'paidsoon') return '<div class="free30-mini on-locked">🔒 무료 요약까지 오픈 · 유료 리포트는 결제 준비 중</div>';
     if (st === 'claimed') return '<div class="free30-mini on-claimed">무료 전체 체험 열림 — 사주 6장·궁합·PDF 전부 무료</div>';
     if (st === 'full') return '';
     return '<button class="free30-mini" type="button" data-free30>선착순 30명 무료 전체 체험 열기 · ' + free30CountText() + '</button>';
@@ -2080,8 +2080,18 @@
     /* ── 계좌이체 안내 블록 ───────────────────────────────────
    * 결제 모달 안에서만 보인다. 금액·상품은 기존 tier(5,900·9,900·12,900원)를 그대로 쓴다.
    */
+  var BANK_DEMO = { bank: '○○은행', number: '000-000-000000', holder: '○○○' };
+
   function bankPayHtml(t) {
     if (!bankPayEnabled()) return '';
+    var demo = false;
+    if (!bankReady()) {
+      /* 진영님·지니 확인용 견본 — ?pay=1&bankdemo=1 일 때만, 실제 계좌가 아닌 빈칸으로 보여 준다.
+         일반 손님 화면에는 계좌가 채워지기 전까지 이 블록이 아예 나오지 않는다. */
+      if (!(S.payPreview && S.bankDemo)) return '';
+      demo = true;
+    }
+    var A = demo ? BANK_DEMO : BANK;
     var T = TIERS[t];
     var price = won(T.price);
     var what = (t === 3)
@@ -2101,20 +2111,22 @@
 
     var smsBody = encodeURIComponent('사주 ' + price + ' 입금했어요 · 이름: ');
     return '<div class="pay-bank" style="' + boxStyle + '">' + head +
+      (demo ? '<div style="font-size:10.8px;color:#f0b7b7;margin:0 0 7px">미리보기 — 아래 계좌는 실제 계좌가 아닌 견본입니다.</div>' : '') +
       '<div style="font-size:11.6px;line-height:1.7;color:#efe2c6;margin-bottom:8px">' +
         '입금하실 것 — <b style="color:#ffe6a8">' + esc(T.label + ' · ' + what) + '</b></div>' +
       '<div style="padding:10px;border-radius:10px;border:1px dashed rgba(230,194,122,.5);background:rgba(0,0,0,.3);margin-bottom:9px">' +
-        '<div style="font-size:12.4px;color:#fff2d2;line-height:1.75"><b>' + esc(BANK.bank) + '</b> ' +
-          '<span style="letter-spacing:.4px">' + esc(BANK.number) + '</span><br />예금주 <b>' + esc(BANK.holder) + '</b></div>' +
-        '<button type="button" class="btn btn-ghost" data-bank-copy="' + esc(BANK.bank + ' ' + BANK.number) + '" ' +
+        '<div style="font-size:12.4px;color:#fff2d2;line-height:1.75"><b>' + esc(A.bank) + '</b> ' +
+          '<span style="letter-spacing:.4px">' + esc(A.number) + '</span><br />예금주 <b>' + esc(A.holder) + '</b></div>' +
+        '<button type="button" class="btn btn-ghost" data-bank-copy="' + esc(A.bank + ' ' + A.number) + '" ' +
           'style="width:auto;margin-top:8px;padding:8px 12px;font-size:11.5px">계좌번호 복사</button>' +
       '</div>' +
+      '<div style="font-size:11px;line-height:1.65;color:#f7e3b0;margin:0 0 9px">' +
+        '⏱ 입금 확인 후 <b style="color:#ffe6a8">보통 10분 안에</b> 카톡·문자로 이용 코드를 보내드립니다. <span style="color:#cfc4e8">(확인되는 대로 순차 발송)</span></div>' +
       '<ol style="margin:0 0 8px;padding-left:17px;font-size:11.4px;line-height:1.8;color:#efe2c6">' +
         '<li>위 계좌로 <b style="color:#ffe6a8">' + price + '</b>을 입금해 주세요.</li>' +
-        '<li><b style="color:#ffe6a8">입금자명을 신청한 이름과 똑같이</b> 넣어 주세요. 이름이 달라도 알려 주시면 확인해 드려요.</li>' +
-        '<li>입금 후 <b style="color:#ffe6a8">카카오톡으로 “사주 ' + price + ' 입금했어요 · 이름”</b> 한 줄 보내 주세요. ' +
-          '<a href="sms:01085447009?body=' + smsBody + '" style="color:#e6c27a;text-decoration:underline">문자로 보내기</a>도 돼요.</li>' +
-        '<li>확인 즉시 <b style="color:#ffe6a8">이용권 코드(링크)</b>를 보내 드려요. 받은 링크를 열거나 아래 칸에 붙여넣으면 이 사주가 바로 열립니다.</li>' +
+        '<li><b style="color:#ffe6a8">입금자명을 신청하신 이름과 똑같이</b> 넣어 주세요. 확인되는 대로 바로 열어 드립니다.</li>' +
+        '<li>입금하시면 <b style="color:#ffe6a8">확인 즉시 이용권 코드(링크)</b>를 보내 드려요. 받은 링크를 열거나 아래 칸에 붙여넣으면 이 사주가 바로 열립니다. ' +
+          '<a href="sms:01085447009?body=' + smsBody + '" style="color:#e6c27a;text-decoration:underline">카톡·문자로 한 줄</a> 남겨 주시면 더 빠릅니다.</li>' +
       '</ol>' +
       '<div style="font-size:11px;line-height:1.7;color:#cfc4e8;border-top:1px solid rgba(230,194,122,.25);padding-top:8px">' +
         '⏱ ' + esc(BANK.when) + '<br />' +
@@ -3407,6 +3419,7 @@
     /* ?pay=1 — 진영님·지니 확인용 미리보기. 이 브라우저 탭에서만 유료 화면을 보여 준다
        (다른 손님의 체험판에는 영향이 없고, 여기서도 코드 없이는 어떤 단계도 열리지 않는다). */
     S.payPreview = qs.get('pay') === '1';
+    S.bankDemo = S.payPreview && qs.get('bankdemo') === '1';   /* 견본 계좌로 계좌이체 블록 미리보기 */
     S.freePass = betaTrial();
     S.tier = 0;
     S.entryTier = parseEntryTier(qs);   /* ?tier=9900 — 주간 사주 메일 링크 */
