@@ -619,8 +619,9 @@ body{
     if (cr) cr.checked = true;
     document.getElementById('by').value = st.y;
     document.getElementById('bm').value = st.m;
-    fillDays();
-    document.getElementById('bd').value = st.d;
+    var dayStr = String(d);
+    fillDays();                      /* 날짜 칸을 다시 그리면 선택값이 비므로, 그린 뒤에 날짜를 꽂는다 */
+    document.getElementById('bd').value = dayStr;
     st.d = document.getElementById('bd').value;
     if (!st.d) return false;
     var note = document.getElementById('birthHelp');
