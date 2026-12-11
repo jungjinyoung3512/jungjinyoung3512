@@ -33,7 +33,9 @@
    *         그대로 살아나므로, 유료 전환은 이 값만 false로 바꿔 배포하면 된다.
    */
   var BETA_FREE_TRIAL = true;
-  function betaTrial() { return BETA_FREE_TRIAL === true; }
+  /* 체험판은 '계좌이체 계좌가 채워지는 순간' 자동으로 끝난다(bankReady → paidMode).
+     계좌도 없이 체험판만 끄면 손님은 무료로 보던 걸 잃고 살 수도 없기 때문이다. */
+  function betaTrial() { return BETA_FREE_TRIAL === true && !paidMode(); }
   var BETA_LINE = '🎁 무료 체험판 전체 오픈 중 — 지금은 사주 6장 · 2인 궁합 · PDF까지 결제 없이 전부 이용하실 수 있어요';
 
   /* ── 무료만 오픈 · 유료 잠금 (2026-12-07 진영님 지시) ────────────────────
@@ -67,6 +69,43 @@
   var PAY_TEST_DONE_MSG = '테스트 결제가 확인되었습니다. 정식 결제 오픈 후 이용 가능합니다.';
   function testPayMode() { return !payOpen() && KICC_TEST_PAY === true; }
   function cardPayEnabled() { return payOpen() || KICC_TEST_PAY === true; }
+
+  /* ── 계좌이체(무통장) 결제 — 2026-12-11 진영님 지시 ──────────────────────
+   * 카드(PG) 심사가 끝나기 전까지 돈을 받는 유일한 길이다. 흐름은 반자동이다.
+   *   ① 손님: 결제창에서 계좌·금액 확인 → 입금자명을 신청 이름과 똑같이 → 입금
+   *   ② 손님: 카카오톡(또는 문자·메일)으로 "입금했어요 · 이름" 한 줄
+   *   ③ 진영님: 카카오뱅크 입금 알림 확인 → 지니에게 한마디
+   *   ④ 지니: 아래 명령으로 일회용 이용권 코드를 만들어 카카오톡으로 전달
+   *        python3 work/saju-bank/gen_code.py --tier 2 --name '홍길동'
+   *   ⑤ 손님: 받은 링크를 열면 그 사주 1건이 열린다(코드 붙여넣기도 가능).
+   * 자동 입금 확인은 없다(카톡·카카오뱅크 연동 없음).
+   *
+   * ★ 아래 세 값만 채우면 그 순간 무료 체험판이 끝나고 계좌이체 판매가 열린다
+   *   (bankReady → paidMode → betaTrial 자동 종료). 계좌번호를 추측해 넣지 말 것.
+   */
+  var BANK_TRANSFER_OPEN = true;              /* 계좌이체 경로 스위치 */
+  var BANK = {
+    bank: '카카오뱅크',
+    number: 'TODO: 진영님 계좌번호',           /* ← 진영님 값 (예: 3333-00-0000000) */
+    holder: 'TODO: 진영님 예금주',             /* ← 진영님 값 (예: 정진영) */
+    when: '입금 확인되는 대로 바로 — 보통 10분, 늦어도 1시간 안에 이용권 코드를 보내 드려요. 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드려요.'
+  };
+  function bankPayEnabled() { return BANK_TRANSFER_OPEN === true; }
+  /* 계좌 3값이 다 채워지기 전에는 절대 유료로 넘어가지 않는다(무료 체험판 유지).
+     TODO·빈 값·자리표시 문구가 하나라도 남아 있으면 false. */
+  function bankReady() {
+    if (!bankPayEnabled()) return false;
+    var name = String(BANK.bank || '').trim();
+    var num = String(BANK.number || '').replace(/\s/g, '');
+    var holder = String(BANK.holder || '').trim();
+    if (!name || !num || !holder) return false;
+    if (/TODO|진영님|계좌번호|예금주/i.test(name + num + holder)) return false;
+    if (!/^[0-9-]{8,20}$/.test(num)) return false;   /* 숫자·하이픈만 */
+    if (holder.length < 2) return false;
+    return true;
+  }
+  /* 돈을 받을 수 있는 결제 경로가 하나라도 열렸는가 — 화면 잠금·문구가 이걸 본다 */
+  function paidMode() { return payOpen() || bankReady(); }
 
   var TIERS = {
     0: { key: 0, name: '무료', label: '무료', price: 0, chapters: [], pdf: false, compat: false },
@@ -181,7 +220,7 @@
     compatOther: null, compat: null, compatReport: null, compatRel: 'couple',
     mainCompat: null, freePass: false, tone: 'normal',
     fb: null, answered: false, adminRows: null,
-    entryTier: 0, entryTierDone: false
+    entryTier: 0, entryTierDone: false, payPreview: false
   };
 
   var REL_LABEL = { couple: '연인·배우자', family: '가족', work: '직장동료' };
@@ -574,6 +613,7 @@
     if (!o.c || typeof o.c !== 'object') o.c = {};
     if (!o.k || typeof o.k !== 'object') o.k = {};
     if (!o.x || typeof o.x !== 'object') o.x = {};
+    if (!o.b || typeof o.b !== 'object') o.b = {};   /* b: 계좌이체 이용권 토큰(사람별) */
     return o;
   }
   function writeStore(o) { ls(STORE_KEY, JSON.stringify(o)); }
@@ -610,6 +650,19 @@
        (안 그러면 3단계 궁합 AI가 2단계 코드로 바뀌어 403이 난다). */
     if (!st.x[k] || (rank[fresh] || 0) >= (rank[st.x[k]] || 0)) st.x[k] = fresh;
     writeStore(st);
+  }
+  /* 계좌이체로 연 사주는 패스 코드가 없으므로, 결제 서버가 검증하는 이용권 토큰을
+     그 사람 몫으로 저장해 두고 AI 맞춤 해석 요청에 쓴다. */
+  function bankTokenOf(calc) {
+    if (!calc) return '';
+    var b = readStore().b[hashPerson(calc)];
+    return (b && b.tok) ? String(b.tok) : '';
+  }
+  function bankTierOf(calc) {
+    if (!calc) return 0;
+    var b = readStore().b[hashPerson(calc)];
+    var t = b ? parseInt(b.t, 10) || 0 : 0;
+    return (t >= 1 && t <= 3) ? t : 0;
   }
   function aiCacheKey(calc, tone) {
     return AI_CACHE_PREFIX + hashPerson(calc) + ':' + (tone === 'spicy' ? 'spicy' : 'warm');
@@ -686,13 +739,15 @@
       AI.applying = false;
     }
   }
-  function aiFetchBatch(code, tier, chapters) {
+  function aiFetchBatch(code, tier, chapters, bankTok) {
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 90000) : null;
     return fetch(AI_API_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code: code, tier: tier, tone: S.tone, chapters: chapters, calc: S.calc }),
+      body: JSON.stringify(bankTok
+        ? { token: bankTok, tone: S.tone, chapters: chapters, calc: S.calc }
+        : { code: code, tier: tier, tone: S.tone, chapters: chapters, calc: S.calc }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -712,7 +767,8 @@
   function aiRun(runKey) {
     if (AI.busy) return;
     var code = unlockCodeOf(S.calc);
-    if (!code) return;
+    var bankTok = bankTokenOf(S.calc);
+    if (!code && !bankTok) return;
     var missing = aiNeeded().filter(function (no) { return !AI.chapters[no]; });
     if (!missing.length) return;
     AI.busy = true;
@@ -724,7 +780,7 @@
       if (i >= missing.length) { AI.busy = false; renderAiChip(); return; }
       var batch = missing.slice(i, i + 3);
       i += 3;
-      aiFetchBatch(code, S.tier, batch).then(function (got) {
+      aiFetchBatch(code, S.tier, batch, bankTok).then(function (got) {
         if (AI.key !== runKey) { AI.busy = false; return; }
         Object.keys(got).forEach(function (no) { AI.chapters[no] = got[no]; });
         aiSaveCache(runKey);
@@ -746,7 +802,7 @@
     if (AI.applying) return;
     if (!S.calc) return;
     if (betaTrial() || S.freePass || S.tier < 1) return;
-    if (!unlockCodeOf(S.calc)) return;
+    if (!unlockCodeOf(S.calc) && !bankTokenOf(S.calc)) return;
     var key = aiCacheKey(S.calc, S.tone);
     if (AI.key !== key) {
       AI.key = key;
@@ -970,7 +1026,7 @@
     PLANS.forEach(function (p) {
       var owned = planOwned(p);
       var label = owned ? '열려 있음'
-        : (!payOpen() ? '잠김 · ' + won(p.price) + ' · PG 준비 중'
+        : (!paidMode() ? '잠김 · ' + won(p.price) + ' · 결제 준비 중'
           : (p.tier === 3 && credit > 0 ? '궁합 이용권으로 열기 · ' + won(p.price)
             : won(p.price) + (S.tier > 0 && p.tier <= 2 ? ' 업그레이드' : '으로 열기')));
       html += '<div class="plan' + (p.reco ? ' reco' : '') + (owned ? ' owned' : '') + '">' +
@@ -992,15 +1048,15 @@
         '<div class="p-foot">' +
           (owned
             ? '<div class="cur">' + (beta ? '무료 체험판 이용 중' : '열려 있습니다') + '</div>'
-            : '<button class="btn ' + (!payOpen() ? 'btn-ghost btn-locked' : (p.reco ? 'btn-main' : 'btn-ghost')) + '" type="button" data-buy="' + p.tier + '">' + label + '</button>') +
+            : '<button class="btn ' + (!paidMode() ? 'btn-ghost btn-locked' : (p.reco ? 'btn-main' : 'btn-ghost')) + '" type="button" data-buy="' + p.tier + '">' + label + '</button>') +
         '</div></div>';
     });
     html += '</div>' +
       '<div class="help" style="margin-top:9px">' + (beta
         ? '지금은 <b>무료 체험판</b>이라 사람 수와 관계없이 <b>사주 1~6장 · 2인 정밀 궁합 · PDF</b>를 모두 무료로 보실 수 있습니다. 정식 오픈 후에는 1건(1인 사주 또는 2인 조합 1건) 기준으로 바뀝니다.'
-        : (!payOpen()
-          ? '<b>지금은 무료 요약만 열려 있어요.</b> 위 세 단계는 <b>카드 결제(PG) 오픈 준비 중</b>이라 잠겨 있고, 일반 결제로는 열리지 않습니다. ' +
-            '강연장에서 받은 <b>패스 코드</b>가 있으면 단계를 눌러 코드로 열 수 있어요. 카드 결제는 PG 심사·계약이 끝나면 이 페이지에서 엽니다.'
+        : (!paidMode()
+          ? '<b>지금은 무료 요약만 열려 있어요.</b> 위 세 단계는 <b>결제(계좌이체·카드)를 준비 중</b>이라 잠겨 있고, 일반 결제로는 열리지 않습니다. ' +
+            '강연장에서 받은 <b>패스 코드</b>가 있으면 단계를 눌러 코드로 열 수 있어요. 계좌이체가 열리면 이 페이지에서 바로 살 수 있습니다.'
           : '이용권은 <b>1건</b> 기준입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계).' +
             ' 다른 사람의 사주나 새로운 상대방과의 궁합은 <b>건당 새로 결제</b>합니다.')) + '</div>';
     box.innerHTML = html;
@@ -1027,12 +1083,12 @@
       if (note) note.innerHTML = '<b>선착순 무료 전체 체험</b>이 열려 있습니다. 이 브라우저에서는 사주 6장·2인 궁합·PDF까지 전부 무료입니다.';
     } else if (S.tier === 0) {
       btn.textContent = '잠긴 장 맛보기부터 보기';
-      if (note) note.innerHTML = (payOpen()
+      if (note) note.innerHTML = (paidMode()
         ? '무료는 여기까지예요. 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있습니다. ' +
           '<b>1단계(5,900원)</b>에서 1~4장과 PDF가, <b>2단계(9,900원)</b>에서 6장 전체, <b>3단계(12,900원)</b>에서 2인 궁합까지 열립니다. 리포트는 <b>이 사주 1건</b> 기준입니다.'
         : '<b>지금은 무료 요약만 열려 있어요.</b> 위 요약에서 짚은 <b>시기·금액·사람</b>은 1~6장에 있고, 그 리포트는 <b>1단계 5,900원</b>부터입니다. ' +
           '카드 결제는 지금 <b>이지페이(KICC) 테스트(심사용)</b> 단계라, 테스트 결제를 마쳐도 리포트는 <b>정식 오픈 후</b>에 열립니다. 강연장에서 받은 <b>패스 코드</b>는 지금 바로 쓸 수 있습니다.');
-      if (ps) ps.textContent = payOpen() ? '1건 기준' : '무료 요약 오픈 · 유료 리포트는 카드 결제 준비 중';
+      if (ps) ps.textContent = paidMode() ? '1건 기준' : '무료 요약 오픈 · 유료 리포트는 결제 준비 중';
     } else if (S.tier >= 2) {
       btn.textContent = '내 리포트 + 궁합 열기';
       if (note) note.innerHTML = '2단계가 열려 있습니다. <b>2인 궁합</b>은 상대방 1명 조합당 3단계(12,900원)에서 열립니다.';
@@ -1043,7 +1099,7 @@
     var sub = $('#stickySub');
     if (sub) sub.textContent = betaTrial() ? '무료 체험판'
       : (S.freePass ? '무료 전체 체험'
-        : (S.tier === 0 ? (payOpen() ? '6장 · 5,900원부터' : '무료 요약 · 유료 준비 중') : (TIERS[S.tier].label + ' 열림')));
+        : (S.tier === 0 ? (paidMode() ? '6장 · 5,900원부터' : '무료 요약 · 유료 준비 중') : (TIERS[S.tier].label + ' 열림')));
     $('#topPill').textContent = betaTrial() ? '무료 체험판' : (S.freePass ? '무료 체험' : TIERS[S.tier].label);
   }
 
@@ -1066,12 +1122,12 @@
       return;
     }
     box.innerHTML = '<b>위 6가지는 어디가 문제인지까지만 짚었어요.</b> ' +
-      (payOpen()
+      (paidMode()
         ? '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
           '<br><b>1단계(5,900원)</b>를 열면 1~4장과 PDF가 한 번에 나오고, ' +
           '<b>2단계(9,900원)</b>는 5·6장까지, <b>3단계(12,900원)</b>는 두 사람 궁합까지 붙습니다.'
         : '<br>언제·얼마나·누구인지는 1~6장에 있습니다. ' +
-          '<br><b>지금은 무료 요약만 열려 있어요.</b> 카드 결제(PG)가 <b>오픈 준비 중</b>이라 1~6장 리포트·궁합·PDF는 아직 잠겨 있고, ' +
+          '<br><b>지금은 무료 요약만 열려 있어요.</b> 결제(계좌이체·카드)를 <b>준비 중</b>이라 1~6장 리포트·궁합·PDF는 아직 잠겨 있고, ' +
           '강연장에서 받은 <b>패스 코드</b>가 있으면 열 수 있습니다. 지금 보실 수 있는 건 <b>여덟 글자 · 6가지 요약 · 몸에서 약한 곳</b>까지예요.');
   }
   function summaryItemHtml(s) {
@@ -1185,10 +1241,10 @@
         (t1 ? '<p class="teaser">' + esc(t1) + '</p>' : '') +
         (t2 ? '<p class="fade">' + esc(t2) + '</p>' : '') +
       '</div>' +
-      '<div class="lock-cta"><button class="btn ' + (payOpen() ? 'btn-main' : 'btn-ghost btn-locked') + '" type="button" data-need="' + need + '">' +
-        (payOpen() ? (t.name + '로 열기 · ' + won(t.price))
-          : ('잠김 · ' + t.label + ' ' + won(t.price) + ' (PG 준비 중)')) + '</button>' +
-      '<div class="help" style="text-align:center">' + (!payOpen()
+      '<div class="lock-cta"><button class="btn ' + (paidMode() ? 'btn-main' : 'btn-ghost btn-locked') + '" type="button" data-need="' + need + '">' +
+        (paidMode() ? (t.name + '로 열기 · ' + won(t.price))
+          : ('잠김 · ' + t.label + ' ' + won(t.price) + ' (결제 준비 중)')) + '</button>' +
+      '<div class="help" style="text-align:center">' + (!paidMode()
         ? '지금은 무료 요약만 열려 있어요. 카드 결제(PG) 오픈 준비 중이고, 강연장에서 받은 패스 코드로만 열 수 있어요.'
         : (need === 1 ? '1단계를 열면 1~4장과 PDF가 바로 열립니다.' : '2단계를 열면 5·6장이 함께 열립니다.')) + '</div></div>' +
     '</div>';
@@ -1252,8 +1308,8 @@
         : (S.tier === 1 ? '5·6장이'
           : '이 사주와 상대방 1명의 궁합이');
       bar.innerHTML = '<span>지금 <b>' + (S.tier ? TIERS[S.tier].name : '무료') + '</b>입니다. 다음 단계에서 ' + tail + ' 열립니다.' +
-        (payOpen() ? '' : ' <b>카드 결제(PG) 준비 중</b> — 패스 코드로만 열 수 있어요.') + '</span>' +
-        '<button class="btn btn-ghost" type="button" data-need="' + next.key + '">' + next.name + ' · ' + won(next.price) + (payOpen() ? '' : ' · 잠김') + '</button>';
+        (paidMode() ? '' : ' <b>결제 준비 중</b> — 패스 코드로만 열 수 있어요.') + '</span>' +
+        '<button class="btn btn-ghost" type="button" data-need="' + next.key + '">' + next.name + ' · ' + won(next.price) + (paidMode() ? '' : ' · 잠김') + '</button>';
       $('[data-need]', bar).onclick = function () { openPay(next.key); };
     }
 
@@ -1358,8 +1414,8 @@
   function aiCompatEnsure() {
     if (!S.calc || !S.compatOther || !S.compatReport) return;
     if (betaTrial() || S.freePass) return;
-    /* 2인 맞춤 궁합은 3단계(12,900원) 코드로 열린 조합에만 붙인다. */
-    if (unlockCodeOf(S.calc) !== 'JJ12900') return;
+    /* 2인 맞춤 궁합은 3단계(12,900원) 코드·이용권으로 열린 조합에만 붙인다. */
+    if (unlockCodeOf(S.calc) !== 'JJ12900' && bankTierOf(S.calc) !== 3) return;
     var key = aiCompatKey();
     if (AIC.key !== key) { AIC.key = key; AIC.busy = false; AIC.failed = false; }
     var cached = '';
@@ -1766,7 +1822,7 @@
   function free30Status() {
     if (betaTrial()) return 'beta';
     if (S.freePass) return 'claimed';
-    if (!payOpen()) return 'paidsoon';
+    if (!paidMode()) return 'paidsoon';
     if (FREE30_MANUAL_CLOSED) return 'full';
     if (F30.count === null) return 'unknown';
     return F30.count >= FREE_MAX ? 'full' : 'open';
@@ -1830,9 +1886,9 @@
     var price = TIERS[t].price.toLocaleString('ko-KR') + '원';
     var sub = betaTrial()
       ? '지금은 <b>무료 체험판</b>이라 이 리포트(사주 1~6장 전체)를 결제 없이 바로 보실 수 있습니다. 정식 오픈 가격은 ' + price + '입니다.'
-      : (payOpen()
-        ? '아래에 생년월일을 넣고 <b>결과 보기</b>를 누르면 <b>' + price + '</b> 결제창으로 바로 이어집니다.'
-        : '무료 요약(여덟 글자·6가지·건강 핵심)은 바로 보실 수 있습니다. 이 리포트는 <b>' + price + '</b> 단계이고, 지금은 <b>카드 결제(PG) 오픈 준비 중</b>입니다.');
+      : (paidMode()
+        ? '아래에 생년월일을 넣고 <b>결과 보기</b>를 누르면 <b>' + price + '</b> 결제창' + (bankReady() && !payOpen() ? '(계좌이체)' : '') + '으로 바로 이어집니다.'
+        : '무료 요약(여덟 글자·6가지·건강 핵심)은 바로 보실 수 있습니다. 이 리포트는 <b>' + price + '</b> 단계이고, 지금은 <b>결제 준비 중</b>입니다.');
     return '<div class="eb-top"><span class="eb-badge">주간 사주 특별 연결</span><span class="eb-price">' + price + '</span></div>' +
       '<div class="eb-title">' + esc(entryTierName(t)) + '</div>' +
       '<div class="eb-sub">' + sub + '</div>';
@@ -2021,7 +2077,55 @@
     refreshFree30Slots();
   }
 
-    /* ── 결제·잠금 해제 모달 ──────────────────────────────── */
+    /* ── 계좌이체 안내 블록 ───────────────────────────────────
+   * 결제 모달 안에서만 보인다. 금액·상품은 기존 tier(5,900·9,900·12,900원)를 그대로 쓴다.
+   */
+  function bankPayHtml(t) {
+    if (!bankPayEnabled()) return '';
+    var T = TIERS[t];
+    var price = won(T.price);
+    var what = (t === 3)
+      ? (S.payPair
+        ? esc(S.payPair.me.name) + ' 님 ↔ ' + esc(S.payPair.other.name) + ' 님 궁합 1건'
+        : '2인 궁합 1건(상대를 정하면 처음 계산한 조합에 쓰입니다)')
+      : esc(S.calc ? S.calc.name : '입력한 분') + ' 님 사주 1건';
+    var head = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 7px">' +
+      '<b style="font-size:13px;color:#fff2d2">🏦 계좌이체로 열기</b>' +
+      '<span style="font-size:12.5px;color:#e6c27a;font-weight:800;white-space:nowrap">' + price + '</span></div>';
+    var boxStyle = 'margin:0 0 12px;padding:11px 12px;border-radius:11px;' +
+      'border:1px solid rgba(230,194,122,.5);background:rgba(255,214,110,.07)';
+
+    /* 계좌 값이 아직 비어 있을 때 — 화면에는 아무것도 띄우지 않는다.
+       계좌 없이 '준비 중' 블록만 보이면 결제판처럼 보이기만 하고 살 수는 없다. */
+    if (!bankReady()) return '';
+
+    var smsBody = encodeURIComponent('사주 ' + price + ' 입금했어요 · 이름: ');
+    return '<div class="pay-bank" style="' + boxStyle + '">' + head +
+      '<div style="font-size:11.6px;line-height:1.7;color:#efe2c6;margin-bottom:8px">' +
+        '입금하실 것 — <b style="color:#ffe6a8">' + esc(T.label + ' · ' + what) + '</b></div>' +
+      '<div style="padding:10px;border-radius:10px;border:1px dashed rgba(230,194,122,.5);background:rgba(0,0,0,.3);margin-bottom:9px">' +
+        '<div style="font-size:12.4px;color:#fff2d2;line-height:1.75"><b>' + esc(BANK.bank) + '</b> ' +
+          '<span style="letter-spacing:.4px">' + esc(BANK.number) + '</span><br />예금주 <b>' + esc(BANK.holder) + '</b></div>' +
+        '<button type="button" class="btn btn-ghost" data-bank-copy="' + esc(BANK.bank + ' ' + BANK.number) + '" ' +
+          'style="width:auto;margin-top:8px;padding:8px 12px;font-size:11.5px">계좌번호 복사</button>' +
+      '</div>' +
+      '<ol style="margin:0 0 8px;padding-left:17px;font-size:11.4px;line-height:1.8;color:#efe2c6">' +
+        '<li>위 계좌로 <b style="color:#ffe6a8">' + price + '</b>을 입금해 주세요.</li>' +
+        '<li><b style="color:#ffe6a8">입금자명을 신청한 이름과 똑같이</b> 넣어 주세요. 이름이 달라도 알려 주시면 확인해 드려요.</li>' +
+        '<li>입금 후 <b style="color:#ffe6a8">카카오톡으로 “사주 ' + price + ' 입금했어요 · 이름”</b> 한 줄 보내 주세요. ' +
+          '<a href="sms:01085447009?body=' + smsBody + '" style="color:#e6c27a;text-decoration:underline">문자로 보내기</a>도 돼요.</li>' +
+        '<li>확인 즉시 <b style="color:#ffe6a8">이용권 코드(링크)</b>를 보내 드려요. 받은 링크를 열거나 아래 칸에 붙여넣으면 이 사주가 바로 열립니다.</li>' +
+      '</ol>' +
+      '<div style="font-size:11px;line-height:1.7;color:#cfc4e8;border-top:1px solid rgba(230,194,122,.25);padding-top:8px">' +
+        '⏱ ' + esc(BANK.when) + '<br />' +
+        '<b>현금영수증</b> 발급해 드립니다 — 입금 후 카톡·메일에 휴대폰번호나 사업자등록번호를 남겨 주세요.<br />' +
+        '<b>환불</b> — 리포트를 열기 전에는 7일 이내 전액 환불, 이용권 코드로 여는 순간부터는 디지털 콘텐츠 제공이 시작되어 환불이 제한됩니다(전자상거래법 제17조 제2항).<br />' +
+        '<b>사업자</b> ' + esc(BIZ.name) + ' · 대표 ' + esc(BIZ.ceo) + ' · 사업자등록번호 ' + esc(BIZ.num) +
+        ' · 통신판매업신고 ' + esc(BIZ.mopt) + ' · ' + esc(BIZ.addr) + ' · 문의 ' + esc(BIZ.mail) +
+      '</div></div>';
+  }
+
+  /* ── 결제·잠금 해제 모달 ──────────────────────────────── */
   function payBodyHtml(t) {
     var T = TIERS[t];
     var features = PLANS.filter(function (p) { return p.tier === t; })[0];
@@ -2029,9 +2133,12 @@
     var what = t === 3
       ? (pair ? '<b>' + esc(pair.me.name) + ' 님 ↔ ' + esc(pair.other.name) + ' 님</b> 궁합 1건' : '<b>궁합 1건</b> (상대를 정하면 처음 계산한 조합에 쓰입니다)')
       : '<b>' + esc(S.calc ? S.calc.name : '입력한 분') + ' 님</b> 사주 1건';
-    var soonHtml = payOpen()
+    var soonHtml = paidMode()
       ? '<div class="pay-soon"><b>' + esc(T.name) + ' 열기</b>' +
-        '<span>카드로 결제하면 이 단계가 바로 열립니다. 결제는 <b>이지페이(KICC)</b> 결제창에서 안전하게 진행됩니다.</span></div>'
+        '<span>' + (bankReady()
+          ? '아래 <b>계좌이체</b>로 입금하시면 확인 후 <b>이용권 코드</b>를 보내 드려요. 받은 코드를 넣으면 이 단계가 바로 열립니다.' +
+            (payOpen() ? ' 카드 결제도 같이 열려 있어요.' : ' <b>카드 결제</b>는 지금 심사 중이라 아직 열리지 않았어요.')
+          : '카드로 결제하면 이 단계가 바로 열립니다. 결제는 <b>이지페이(KICC)</b> 결제창에서 안전하게 진행됩니다.') + '</span></div>'
       : (testPayMode()
         ? '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
           '<span>카드 결제는 <b>이지페이(KICC) 테스트(심사용)</b>입니다. 아래 <b>카드로 결제하기</b>를 누르면 테스트 결제창이 열리고, ' +
@@ -2041,17 +2148,20 @@
           '<span><b>카드 결제(PG) 오픈 준비 중</b>입니다. 일반 결제로는 이 단계가 열리지 않아요. ' +
           '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>');
     return soonHtml +
+      bankPayHtml(t) +
       '<div class="pay-plan"><b>' + T.name + '</b><span>' + won(T.price) + '</span></div>' +
       '<div class="pay-unit">이용권 <b>1건</b> · ' + what + '</div>' +
       (features ? '<ul class="pay-list">' + features.features.filter(function (f) { return f[1]; }).map(function (f) {
         return '<li><i class="ok">✓</i>' + esc(f[0]) + '</li>';
       }).join('') + '</ul>' : '') +
       '<div class="pay-note">' +
-        (payOpen()
-          ? '결제 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. 결제가 확인되면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 바로 열립니다.'
+        (paidMode()
+          ? (bankReady()
+            ? '계좌이체 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. 입금 확인 후 보내 드리는 <b>이용권 코드</b>를 넣으면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 열립니다.'
+            : '결제 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. 결제가 확인되면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 바로 열립니다.')
           : (testPayMode()
             ? '<b>심사용 테스트 결제</b>입니다. 실제 돈이 나가지 않습니다. 결제를 마쳐도 이 단계는 <b>정식 오픈 후</b>에 열리고, <b>패스 코드</b>가 있으면 지금 바로 열립니다.'
-            : '카드 정보를 받지 않습니다. <b>패스 코드</b>로만 열리고, 카드 결제는 PG 심사·계약이 끝난 뒤 열립니다.')) +
+            : '카드 정보를 받지 않습니다. <b>패스 코드</b>로만 열리고, 결제는 심사·계약이 끝난 뒤 열립니다.')) +
       '</div>' +
       '<div class="pay-note2">' +
         '<b>1건 기준 안내</b> — 이용권은 <b>1건</b>입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. ' +
@@ -2066,7 +2176,7 @@
         '<button type="button" data-legal="refund">환불규정</button><span>·</span>' +
         '<button type="button" data-legal="privacy">개인정보처리방침</button>' +
       '</div>' +
-      '<div class="code-row"><input type="text" id="payCode" placeholder="패스 코드" autocomplete="off" maxlength="20" />' +
+      '<div class="code-row"><input type="text" id="payCode" placeholder="이용권 코드 또는 패스 코드" autocomplete="off" maxlength="400" />' +
         '<button class="btn btn-main" type="button" id="payApply">열기</button></div>' +
       '<div class="err" id="payErr" role="alert"></div>' +
       (cardPayEnabled()
@@ -2084,26 +2194,36 @@
   function openPay(t) {
     t = parseInt(t, 10);
     if (!(t >= 1 && t <= 3)) t = 1;
-    if (t === 3 && S.freePass) { toast('무료 전체 체험이 열려 있어 궁합도 전부 열려 있습니다'); return; }
-    if (t <= S.tier) { toast('이미 열려 있는 단계입니다'); return; }
-    if (t === 3 && creditsFor(S.calc) > 0) {
-      var p0 = pendingPair();
-      if (p0) {
-        useCompatCredit(p0.me, p0.other, p0.rel);
-        S.tier = effectiveTier(S.calc);
-        refreshUnlockViews();
-        toast('보관 중인 궁합 이용권 1건으로 이 조합을 열었습니다');
-      } else {
-        toast('궁합 이용권 1건이 이미 있습니다. 상대를 입력하면 첫 조합에 바로 쓰입니다');
+    /* ?pay=1 미리보기(진영님·지니 확인용)에서는 잠금 상태와 상관없이 결제창을 연다.
+       결제창을 여는 것뿐, 열리는 단계는 없다(코드가 있어야 열린다). */
+    if (!S.payPreview) {
+      if (t === 3 && S.freePass) { toast('무료 전체 체험이 열려 있어 궁합도 전부 열려 있습니다'); return; }
+      if (t <= S.tier) { toast('이미 열려 있는 단계입니다'); return; }
+      if (t === 3 && creditsFor(S.calc) > 0) {
+        var p0 = pendingPair();
+        if (p0) {
+          useCompatCredit(p0.me, p0.other, p0.rel);
+          S.tier = effectiveTier(S.calc);
+          refreshUnlockViews();
+          toast('보관 중인 궁합 이용권 1건으로 이 조합을 열었습니다');
+        } else {
+          toast('궁합 이용권 1건이 이미 있습니다. 상대를 입력하면 첫 조합에 바로 쓰입니다');
+        }
+        return;
       }
-      return;
     }
     S.payTarget = t;
     S.payPair = (t === 3) ? pendingPair() : null;
-    $('#payTitle').textContent = payOpen() ? (TIERS[t].name + ' 열기')
+    $('#payTitle').textContent = paidMode() ? (TIERS[t].name + ' 열기')
       : (testPayMode() ? (TIERS[t].name + ' · 테스트 결제') : (TIERS[t].label + ' · 오픈 준비 중'));
     $('#payBody').innerHTML = payBodyHtml(t);
     $('#payModal').classList.add('on');
+    $$('#payBody [data-bank-copy]').forEach(function (b) {
+      b.onclick = function () {
+        copyText(b.getAttribute('data-bank-copy')).then(function () { toast('계좌번호를 복사했습니다'); },
+          function () { toast('복사가 막혔습니다. 번호를 길게 눌러 선택해 주세요'); });
+      };
+    });
     $$('#payBody [data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
     });
@@ -2119,11 +2239,14 @@
     var err = $('#payErr');
     err.textContent = '';
     var agree = $('#payAgree');
-    if (!agree.checked) { err.innerHTML = '이용약관 및 환불 규정에 <b>동의</b>해야 열 수 있습니다.'; return; }
-    var raw = ($('#payCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!raw) { err.textContent = '패스 코드를 입력해 주세요'; return; }
+    if (!agree || !agree.checked) { err.innerHTML = '이용약관 및 환불 규정에 <b>동의</b>해야 열 수 있습니다.'; return; }
+    var typed = ($('#payCode').value || '').trim();
+    if (!typed) { err.textContent = '이용권 코드나 패스 코드를 넣어 주세요'; return; }
+    /* 계좌이체 이용권 코드(v1.…)는 형식이 달라 먼저 본다 */
+    if (typed.indexOf('v1.') === 0) { redeemBankCode(typed, true); return; }
+    var raw = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
     var got = PASSCODES[raw];
-    if (!got) { err.textContent = '코드가 맞지 않습니다. 강연장에서 안내한 코드를 다시 확인해 주세요.'; return; }
+    if (!got) { err.textContent = '코드가 맞지 않습니다. 강연장에서 안내한 코드나 카카오톡으로 받은 이용권 코드를 다시 확인해 주세요.'; return; }
     var asked = S.payTarget;
     saveUnlockCode(S.calc, raw);
     grantTier(got, got === 3 ? S.payPair : null);
@@ -2135,6 +2258,151 @@
     } else {
       toast(TIERS[got].label + '가 열렸습니다. 잠긴 장이 바로 풀립니다.');
     }
+  }
+
+  /* ── 계좌이체 이용권 코드 ───────────────────────────────────────────────
+   * 코드 = 결제 서버(work/saju-payment)가 이미 검증하는 HMAC 이용권 토큰과 같은 형식
+   *        v1.<payload(base64url JSON)>.<서명 base64url>
+   *        payload = { t:단계, p:발급참조, a:금액, iat, exp }
+   * 발급은 work/saju-bank/gen_code.js 만 한다 — 서명 비밀값은 브라우저에 없다.
+   * 그래서 AI 맞춤 해석 요청도 이 토큰을 그대로 서버에 넘기고, 서버가 검증하고 만든다.
+   * 위조의 최종 경계는 서버이고, 아래 등록부가 1회용·만료를 담당한다.
+   *
+   * 등록부: Firebase rooms/saju_bank/codes/<sha256(code) 앞 24자> = { t, exp, ref, used }
+   *   코드 원문이 아니라 해시만 올리므로 DB를 통째로 읽어도 코드는 알 수 없다.
+   *   한계(정적 페이지): DB 쓰기 규칙이 열려 있어 등록부를 직접 꾸며 낼 수 있다면
+   *   AI 없이 화면 잠금만 풀 수 있다. AI는 서명 검증을 통과해야 하므로 비용·본문은 막힌다.
+   */
+  var BANK_CODES_PATH = 'rooms/saju_bank/codes';
+  var BANK_PENDING_KEY = 'saju_bank_pending_v1';
+  var BANK_TOKEN_RE = /^v1\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{16,}$/;
+
+  function b64urlDecode(s) {
+    var t = String(s).replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    try { return decodeURIComponent(escape(atob(t))); } catch (e) { return ''; }
+  }
+  function bankCodeId(tok) {
+    try { return window.SajuEngine.sha256Hex('bank:' + String(tok)).slice(0, 24); } catch (e) { return ''; }
+  }
+  function parseBankToken(tok) {
+    if (!BANK_TOKEN_RE.test(String(tok || ''))) return null;
+    var txt = b64urlDecode(String(tok).split('.')[1]);
+    if (!txt) return null;
+    var o = null;
+    try { o = JSON.parse(txt); } catch (e) { return null; }
+    var t = parseInt(o && o.t, 10);
+    if (!(t >= 1 && t <= 3)) return null;
+    return { tier: t, exp: parseInt(o.exp, 10) || 0, ref: String((o && o.p) || ''), id: bankCodeId(tok) };
+  }
+  function bankPending() {
+    try {
+      var o = JSON.parse(ls(BANK_PENDING_KEY) || 'null');
+      if (!o || !o.tok) return null;
+      if (o.exp && Number(o.exp) * 1000 < Date.now()) { ls(BANK_PENDING_KEY, ''); return null; }
+      return o;
+    } catch (e) { return null; }
+  }
+  function setBankPending(o) { ls(BANK_PENDING_KEY, o ? JSON.stringify(o) : ''); }
+
+  /* 등록부에서 1회용으로 가져온다 — 먼저 확인하고, used 를 트랜잭션으로 채운다 */
+  function bankClaim(id) {
+    return new Promise(function (resolve) {
+      var database = initFB();
+      if (!database || !id) { resolve({ ok: false, code: 'NET' }); return; }
+      var ref = database.ref(BANK_CODES_PATH + '/' + id);
+      ref.once('value').then(function (snap) {
+        var rec = snap.val();
+        if (!rec || !rec.t) { resolve({ ok: false, code: 'NOT_FOUND' }); return; }
+        if (rec.exp && Number(rec.exp) * 1000 < Date.now()) { resolve({ ok: false, code: 'EXPIRED' }); return; }
+        ref.child('used').transaction(function (cur) {
+          if (cur) return;               /* 이미 쓴 코드 — 취소 */
+          return Date.now();
+        }).then(function (res) {
+          resolve((res && res.committed) ? { ok: true, rec: rec } : { ok: false, code: 'USED' });
+        }, function () { resolve({ ok: false, code: 'NET' }); });
+      }, function () { resolve({ ok: false, code: 'NET' }); });
+    });
+  }
+
+  /* 이 사주 1건에 단계를 열고, AI 맞춤 해석용 토큰을 그 사람 몫으로 저장한다 */
+  function bankApply(tok, info, tierWanted) {
+    var tier = parseInt(tierWanted, 10) || info.tier;
+    setBankPending(null);
+    S.bankTok = tok;
+    if (S.calc) {
+      var st = readStore();
+      st.b[hashPerson(S.calc)] = { tok: tok, t: tier, exp: info.exp || 0, ts: Date.now() };
+      writeStore(st);
+    }
+    grantTier(tier, tier === 3 ? S.payPair : null);
+    return tier;
+  }
+
+  function bankRedeemError(err, code) {
+    if (!err) return;
+    err.innerHTML = (code === 'USED')
+      ? '이미 사용한 이용권 코드예요. 한 코드는 사주 1건에만 쓸 수 있습니다.'
+      : (code === 'EXPIRED'
+        ? '이용권 코드 유효기간이 지났어요. 카카오톡으로 다시 요청해 주세요.'
+        : '등록되지 않은 코드예요. 입금 확인이 끝났는지 카카오톡으로 확인해 주세요.');
+  }
+
+  /* 코드 입력·링크 열기 공통 — 사주를 아직 조회하지 않았으면 보관했다가 조회 때 적용 */
+  function redeemBankCode(raw, fromInput) {
+    var err = fromInput ? $('#payErr') : null;
+    var tok = String(raw || '').trim();
+    var info = parseBankToken(tok);
+    if (!info) {
+      if (err) err.textContent = '이용권 코드가 아니에요. 카카오톡으로 받은 링크를 그대로 열거나 코드를 붙여넣어 주세요.';
+      return Promise.resolve(false);
+    }
+    if (info.exp && info.exp * 1000 < Date.now()) {
+      if (err) err.textContent = '이용권 코드 유효기간이 지났어요. 카카오톡으로 다시 요청해 주세요.';
+      return Promise.resolve(false);
+    }
+    if (!S.calc) {
+      setBankPending({ tok: tok, t: info.tier, exp: info.exp, id: info.id, ts: Date.now() });
+      if (err) err.innerHTML = '<b>이용권 코드를 받았어요.</b> 사주를 조회하면 그 1건에 적용됩니다.';
+      toast('이용권 코드 확인 — 사주를 조회하면 그 1건에 적용됩니다');
+      renderEntryBar();
+      return Promise.resolve(true);
+    }
+    if (err) err.innerHTML = '<span class="spinner"></span>이용권 코드를 확인하는 중…';
+    return bankClaim(info.id).then(function (r) {
+      if (!r.ok && (r.code === 'USED' || r.code === 'EXPIRED' || r.code === 'NOT_FOUND')) {
+        bankRedeemError(err, r.code);
+        return false;
+      }
+      var recT = (r.rec && r.rec.t) ? Math.min(parseInt(r.rec.t, 10) || info.tier, info.tier) : info.tier;
+      var t = bankApply(tok, info, recT);
+      if (err) err.textContent = '';
+      closePay();
+      toast(TIERS[t].label + '가 열렸어요 — 계좌이체 이용권 코드가 적용됐습니다');
+      if (r.code === 'NET') toast('연결이 약해 기기에 먼저 열었어요 — 서버 기록은 다음에 다시 시도합니다');
+      return true;
+    });
+  }
+
+  /* 사주를 조회한 뒤 보관해 둔 코드를 적용한다 (run() 끝에서 부른다) */
+  function applyBankPending() {
+    var p = bankPending();
+    if (!p || !S.calc) return;
+    if (bankTokenOf(S.calc)) { setBankPending(null); return; }
+    bankClaim(p.id || bankCodeId(p.tok)).then(function (r) {
+      if (r.ok) {
+        var recT = (r.rec && r.rec.t) ? Math.min(parseInt(r.rec.t, 10) || p.t, p.t) : p.t;
+        var t = bankApply(p.tok, { tier: p.t, exp: p.exp }, recT);
+        toast('계좌이체 이용권이 적용됐어요 — ' + TIERS[t].label + '가 열렸습니다');
+      } else if (r.code === 'NET') {
+        bankApply(p.tok, { tier: p.t, exp: p.exp }, p.t);
+        toast('이용권 코드를 기기에 먼저 열었어요 — 연결되면 서버에도 기록됩니다');
+      } else {
+        setBankPending(null);
+        bankRedeemError(null, r.code);
+        toast(r.code === 'USED' ? '이미 사용한 이용권 코드예요' : '이용권 코드를 확인하지 못했어요. 카카오톡으로 알려 주세요');
+      }
+    });
   }
 
   /* ── 카드 결제 — 포트원 V2 브라우저 SDK ─────────────────
@@ -2251,7 +2519,7 @@
       '<p>표시 가격은 부가가치세를 포함한 금액입니다.</p>' +
       '<h4>제3조 (이용 단위 — 1건 기준)</h4><p>각 단계는 <b>1건</b> 단위 이용권입니다. “1건”은 ① 입력한 <b>1인</b>의 사주(1·2단계) 또는 ② <b>2인 조합 1건</b>의 궁합(3단계)을 말합니다. 다른 사람의 사주를 보거나 다른 상대방과의 궁합을 보려면 해당 건에 대해 <b>별도로 결제</b>해야 합니다. 같은 사람(같은 이름·생년월일·태어난 시간·성별)이나 같은 2인 조합·같은 관계 유형을 다시 조회할 때는 이미 열린 단계가 그 브라우저에 유지됩니다.</p>' +
       '<h4>제4조 (이용 방법)</h4><p>콘텐츠는 웹브라우저에서 QR 코드나 주소로 접속해 이용합니다. 결제 또는 패스 코드 입력 후 해당 단계가 그 브라우저에 열립니다.</p>' +
-      '<h4>제5조 (결제)</h4><p>카드 결제는 이지페이(KICC) 결제창으로 이루어집니다. 현재는 <b>테스트 결제(심사용)</b> 단계로, 실제 대금이 청구되지 않으며 테스트 결제를 완료해도 콘텐츠는 정식 오픈 후에 열립니다. 회사는 카드 정보를 직접 수집·보관하지 않고, 결제는 결제대행사(이지페이·KICC, 포트원)가 처리합니다. 정식 오픈 전에는 강연장에서 안내한 패스 코드로 단계를 열 수 있습니다.</p>' +
+      '<h4>제5조 (결제)</h4><p>결제는 ① <b>계좌이체(무통장 입금)</b>와 ② <b>카드 결제</b> 두 가지로 이루어집니다. ① 계좌이체는 회사가 결제 화면에 안내한 계좌로 이용자가 직접 입금하면, 회사가 입금을 확인한 뒤 그 사주 1건에 해당하는 <b>이용권 코드</b>를 카카오톡 등으로 보내 드리는 방식입니다. 이용권 코드는 1회용이며 유효기간이 지나면 쓸 수 없습니다. 현금영수증은 요청 시 발급합니다. ② 카드 결제는 이지페이(KICC) 결제창으로 이루어지며, 현재는 <b>테스트 결제(심사용)</b> 단계로 실제 대금이 청구되지 않고 콘텐츠도 열리지 않습니다. 회사는 카드 정보를 직접 수집·보관하지 않고, 결제는 결제대행사(이지페이·KICC, 포트원)가 처리합니다. 정식 카드 결제 전에는 강연장에서 안내한 패스 코드로도 단계를 열 수 있습니다.</p>' +
       '<h4>제6조 (무료 체험 — 베타 오픈)</h4><p>회사는 <b>2026년 12월 3일부터 베타 오픈 기간</b> 동안 모든 이용자에게 3단계(사주 6장·2인 궁합·PDF) 전체를 <b>인원 제한 없이 무료</b>로 제공합니다. 베타 기간에는 결제가 필요 없고 카드 정보를 받지 않습니다. 베타 종료와 정상 가격(1단계 5,900원·2단계 9,900원·3단계 12,900원) 전환은 이 페이지에서 미리 안내합니다. 종전의 선착순 30명 무료 체험은 마감되었습니다. 무료로 제공된 리포트도 개인 사용 범위에 한하며 복제·재판매할 수 없습니다.</p>' +
       '<h4>제7조 (청약철회 및 환불)</h4><p>본 콘텐츠는 결제 즉시 생성·열람되는 디지털 콘텐츠입니다. 콘텐츠를 열람하기 전에는 결제일로부터 7일 이내에 청약철회(전액 환불)가 가능하며, 콘텐츠의 열람·제공이 개시된 이후에는 청약철회가 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 세부 사항은 환불규정에 따릅니다.</p>' +
       '<h4>제8조 (콘텐츠의 성격과 한계)</h4><p>전통 명리학에 기반한 자기이해·엔터테인먼트용 콘텐츠입니다. 의료·투자·법률 판단의 근거가 아니며, 계산은 코드가, 해석 문장은 생성형 AI가 계산값을 근거로 작성합니다. 콘텐츠를 근거로 한 이용자의 결정과 그 결과에 대한 책임은 이용자에게 있습니다.</p>' +
@@ -2274,7 +2542,7 @@
       '<li>보유·파기: 수집일로부터 1년 또는 삭제 요청 시 즉시 파기</li>' +
       '<li>동의 거부권: 동의하지 않을 수 있으며, 이 경우 후기 등록만 제한되고 콘텐츠 이용에는 영향이 없습니다</li>' +
       '<li>처리 위탁: Google LLC의 Firebase Realtime Database에 저장됩니다. 전송 과정에서 해당 서비스의 접속 기록(IP 등)이 생성될 수 있습니다</li></ul>' +
-      '<h4>4-1. 결제할 때</h4><p>카드 결제는 결제대행사 <b>이지페이(KICC)</b>와 결제 연동 서비스 <b>포트원(PortOne)</b>이 처리합니다. 카드번호·유효기간 같은 결제 정보는 회사로 오지 않고 결제대행사가 직접 처리하며, 회사는 결제번호·금액·승인 결과만 받습니다. 현재는 테스트 결제(심사용) 단계로 실제 대금이 청구되지 않습니다. 결제 과정에는 결제대행사와 포트원의 개인정보 처리방침이 함께 적용됩니다.</p>' +
+      '<h4>4-1. 결제할 때</h4><p>카드 결제는 결제대행사 <b>이지페이(KICC)</b>와 결제 연동 서비스 <b>포트원(PortOne)</b>이 처리합니다. 카드번호·유효기간 같은 결제 정보는 회사로 오지 않고 결제대행사가 직접 처리하며, 회사는 결제번호·금액·승인 결과만 받습니다. 현재는 테스트 결제(심사용) 단계로 실제 대금이 청구되지 않습니다. <b>계좌이체</b>로 결제하실 때는 은행 거래에 입금자명·금액·시각이 남고, 회사는 입금을 확인하고 이용권 코드를 보내 드리기 위해 <b>입금자명과 연락처</b>를 카카오톡·메일로 받습니다. 이 정보는 이용권 발급과 문의 응대 목적으로만 쓰고, 발급일로부터 <b>1년</b> 뒤 또는 삭제 요청 시 파기합니다. 결제 과정에는 결제대행사와 포트원의 개인정보 처리방침이 함께 적용됩니다.</p>' +
       '<h4>5. 만 14세 미만 아동</h4><p>만 14세 미만 아동의 개인정보는 수집하지 않습니다. 후기 작성은 만 14세 이상만 해 주세요.</p>' +
       '<h4>6. 이용자의 권리</h4><p>후기로 제공한 정보의 열람·정정·삭제를 고객문의(' + BIZ.mail + ')로 요청할 수 있으며, 요청 시 지체 없이 처리합니다.</p>' +
       '<h4>7. 개인정보 보호 책임자</h4><p>' + BIZ.ceo + ' · ' + BIZ.mail + ' (메일 주시면 ' + TEL_CTA + ')</p>' +
@@ -2290,7 +2558,7 @@
       '<li>회사가 콘텐츠를 제공하지 못한 경우</li></ul>' +
       '<h4>환불이 제한되는 경우</h4><ul><li>잠긴 장을 열람한 이후 — 생성과 제공이 완료된 디지털 콘텐츠이기 때문입니다</li></ul>' +
       '<h4>신청 방법과 처리 기간</h4>' +
-      '<p>고객문의 ' + BIZ.mail + '로 이름·결제일·결제 수단을 알려 주세요. 확인 후 <b>3영업일 이내</b>에 처리합니다. 카드 결제 오픈 전에는 강연장에서 무상으로 안내한 패스 코드로 열린 단계가 대상이며, 이 경우 결제가 없으므로 환불 대상이 아닙니다.</p>' +
+      '<p>고객문의 ' + BIZ.mail + '로 이름·결제일·결제 수단을 알려 주세요. 확인 후 <b>3영업일 이내</b>에 처리합니다. <b>계좌이체</b>로 입금하신 경우, 이용권 코드를 사용하기 전(콘텐츠 열람 전)에는 입금일로부터 7일 이내에 전액 환불해 드립니다. 환불은 입금하신 계좌로 돌려 드리며, 코드를 사용한 뒤에는 콘텐츠 제공이 시작되어 환불이 제한됩니다. 카드 결제 오픈 전에는 강연장에서 무상으로 안내한 패스 코드로 열린 단계가 대상이며, 이 경우 결제가 없으므로 환불 대상이 아닙니다.</p>' +
       '<p>사업자 정보: ' + BIZ.name + ' · 대표 ' + BIZ.ceo + ' · 사업자등록번호 ' + BIZ.num + ' · 통신판매업신고번호 ' + BIZ.mopt + ' · ' + BIZ.addr + ' · 고객문의 ' + BIZ.mail + '</p>';
   };
   var LEGAL_TITLE = { terms: '이용약관', privacy: '개인정보처리방침', refund: '환불규정' };
@@ -2896,16 +3164,20 @@
     S.compatOther = null; S.compat = null; S.compatReport = null;
     renderPreview(calc, summary);
     refreshFree30Slots();
+    if (bankPending()) applyBankPending();   /* ?code= 링크로 받은 이용권을 이 1건에 */
     enterTierFlow();
   }
 
   /* ?tier=... 로 들어온 사람 — 결과를 계산한 직후 그 단계 결제창으로 직행 */
   function enterTierFlow() {
     var t = S.entryTier;
+    if (S.payPreview && S.calc) { setTimeout(function () { openPay(t || 2); }, 260); return; }
     if (!t || S.entryTierDone) return;
     S.entryTierDone = true;
     if (betaTrial()) return;                 /* 무료 체험판에서는 결제창을 열지 않는다 */
-    if (!payOpen()) return;                  /* PG 오픈 전에는 결제창을 자동으로 열지 않는다(안내 배지만) */
+    if (bankPending()) return;               /* 받은 이용권 코드를 먼저 적용하고 본다 */
+    if (bankPending()) return;               /* 받은 이용권 코드를 먼저 적용하고 본다 */
+    if (!paidMode()) return;                  /* 결제(계좌이체·카드)가 열리기 전에는 결제창을 자동으로 열지 않는다(안내 배지만) */
     if (t <= S.tier) return;                 /* 이미 열려 있으면 결제창 없이 그대로 본다 */
     setTimeout(function () { openPay(t); }, 260);
   }
@@ -3135,7 +3407,14 @@
     S.freePass = betaTrial();
     S.tier = 0;
     S.entryTier = parseEntryTier(qs);   /* ?tier=9900 — 주간 사주 메일 링크 */
+    /* ?code=… — 계좌이체 입금 확인 후 보낸 이용권 링크. 사주를 조회하면 그 1건에 적용된다. */
+    var bankCode = String(qs.get('code') || qs.get('bank') || '').trim();
+    if (bankCode) {
+      var bankInfo = parseBankToken(bankCode);
+      if (bankInfo) setBankPending({ tok: bankCode, t: bankInfo.tier, exp: bankInfo.exp, id: bankInfo.id, ts: Date.now() });
+    }
     S.tone = readTone();
+    S.payPreview = qs.get('pay') === '1';   /* 진영님·지니 확인용 결제창 미리보기 (열리는 단계 없음) */
     var handoff = applyHandoff(qs);   /* renderBirthSlots 전에 넣어야 연·월·일이 선택된 채로 그려진다 */
     renderBirthSlots();
     /* 공유 버튼 — 무료 요약 아래 · 리포트 위/아래 */
@@ -3154,6 +3433,7 @@
     setMode('me');
     startFree30();
     renderEntryBar();
+    if (bankPending()) toast('이용권 코드를 받았어요 — 사주를 조회하면 그 1건에 적용됩니다');
     if (S.entryTier && !betaTrial()) document.title = entryTierName(S.entryTier) + ' · 천기누설 사주명리학';
     $$('[data-legal]').forEach(function (b) {
       b.onclick = function () { openLegal(b.getAttribute('data-legal')); };
