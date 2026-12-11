@@ -2106,8 +2106,9 @@
       'border:1px solid rgba(230,194,122,.5);background:rgba(255,214,110,.07)';
 
     /* 계좌 값이 아직 비어 있을 때 — 화면에는 아무것도 띄우지 않는다.
-       계좌 없이 '준비 중' 블록만 보이면 결제판처럼 보이기만 하고 살 수는 없다. */
-    if (!bankReady()) return '';
+       계좌 없이 '준비 중' 블록만 보이면 결제판처럼 보이기만 하고 살 수는 없다.
+       (견본 미리보기 demo 일 때만 예외) */
+    if (!bankReady() && !demo) return '';
 
     var smsBody = encodeURIComponent('사주 ' + price + ' 입금했어요 · 이름: ');
     return '<div class="pay-bank" style="' + boxStyle + '">' + head +
