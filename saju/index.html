@@ -947,6 +947,37 @@ body.intro-active #stickyCta{display:none !important}
 .health-card .hc-today{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
 .health-card .hc-today b{color:#e7d3aa}
 .sticky{background:rgba(8,8,10,.92);border-top-color:rgba(255,255,255,.12)}
+
+/* ── 삼신할매 흰 톤 삽화 시리즈 (하이엔드 정물 · 3곳에만) ── */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:
+    radial-gradient(120% 70% at 50% -12%, rgba(247,240,226,.05), transparent 62%),
+    radial-gradient(95% 65% at 8% 104%, rgba(236,226,205,.035), transparent 62%),
+    repeating-linear-gradient(46deg, rgba(255,250,240,.017) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-44deg, rgba(255,250,240,.012) 0 1px, transparent 1px 7px);
+}
+.samsin-illust{
+  margin:24px 0 6px;padding:9px 9px 10px;border-radius:16px;
+  background:linear-gradient(180deg,#fcf9f3 0%,#f2ede2 100%);
+  border:1px solid rgba(230,194,122,.10);
+  box-shadow:0 22px 46px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.samsin-illust img{
+  display:block;width:100%;height:auto;border-radius:9px;background:#f5f1e7;
+}
+.samsin-illust figcaption{
+  margin:9px 3px 0;font-family:"Noto Serif KR","Apple SD Gothic Neo",Georgia,serif;
+  font-size:11px;line-height:1.55;letter-spacing:.06em;color:#6f6555;
+}
+@media(max-width:640px){
+  .samsin-illust img{max-height:38vh;object-fit:cover;object-position:center}
+  .samsin-illust{margin:20px 0 6px}
+}
+@media(min-width:1000px){
+  .samsin-illust{max-width:660px;margin-left:auto;margin-right:auto}
+}
+@media print{ body::before{display:none} .samsin-illust{display:none !important} }
 </style>
 <!-- ══════════════════════════════════════════════════════════════
      강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
@@ -998,6 +1029,11 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     <div id="entryBar" class="entry-bar no-print"></div>
     <!-- 무료 체험판/선착순 배너 (app.js가 상태에 따라 그린다. BETA_FREE_TRIAL=true → 무료 체험판 안내) -->
     <div id="free30Bar" class="no-print"></div>
+
+    <figure class="samsin-illust no-print">
+      <img src="img/series-window.png" alt="한옥 흰 벽에 창호지 그림자가 길게 드리운 가운데, 나무 선반 위에 놓인 놋그릇과 촛대, 소금 그릇" width="800" height="533" loading="lazy" decoding="async" />
+      <figcaption>제일 먼저 켜는 등잔, 그 옆의 그릇 셋</figcaption>
+    </figure>
 
     <div class="samsin-whisper">
       <img src="samsin-hero.png" alt="삼신할머니" class="samsin-thumb" />
@@ -1182,6 +1218,11 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   <section id="screenPreview" hidden>
     <div class="card" id="personCard"></div>
 
+    <figure class="samsin-illust no-print">
+      <img src="img/series-hands.png" alt="늙은 여성의 손이 흰 한지 부적을 접고 있고, 옆에 가는 금빛 실과 작은 반지가 놓여 있다" width="800" height="533" loading="lazy" decoding="async" />
+      <figcaption>부적 한 장 — 팔자를 접어 넣는 손</figcaption>
+    </figure>
+
     <div class="sec">
       <div class="sec-head"><h2>무료 요약</h2><span class="tag">FREE</span><span class="hint">6가지 · 3~5문장 · 약 2분</span></div>
       <div class="tone-bar no-print" id="toneBarPreview"></div>
@@ -1190,6 +1231,12 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       <div class="sum-bridge no-print" id="sumBridge"></div>
       <div class="share-slot" id="sharePreviewSlot"></div>
     </div>
+
+
+    <figure class="samsin-illust no-print">
+      <img src="img/series-bowl.png" alt="검은 도자기 그릇에 담긴 쌀과 소금, 옆에서 향 연기가 한 줄기 피어오른다" width="800" height="533" loading="lazy" decoding="async" />
+      <figcaption>쌀 한 되, 소금 한 줌 — 점지받는 상 위의 정물</figcaption>
+    </figure>
 
     <div class="sec" id="planSection">
       <div class="sec-head"><h2>무료는 여기까지 — 답은 1~6장에</h2><span class="hint">1건 기준</span></div>
