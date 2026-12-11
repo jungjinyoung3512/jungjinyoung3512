@@ -2161,7 +2161,6 @@
           '<span><b>카드 결제(PG) 오픈 준비 중</b>입니다. 일반 결제로는 이 단계가 열리지 않아요. ' +
           '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>');
     return soonHtml +
-      bankPayHtml(t) +
       '<div class="pay-plan"><b>' + T.name + '</b><span>' + won(T.price) + '</span></div>' +
       '<div class="pay-unit">이용권 <b>1건</b> · ' + what + '</div>' +
       (features ? '<ul class="pay-list">' + features.features.filter(function (f) { return f[1]; }).map(function (f) {
@@ -2180,6 +2179,7 @@
         '<b>1건 기준 안내</b> — 이용권은 <b>1건</b>입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. ' +
         '다른 사람의 사주를 보거나 다른 상대방과 궁합을 보려면 <b>건당 새로 결제</b>합니다. 같은 사람·같은 조합을 다시 볼 때는 열린 단계가 이 브라우저에 유지됩니다.' +
       '</div>' +
+      bankPayHtml(t) +
       '<div class="free30-mini-wrap">' + free30MiniHtml() + '</div>' +
       '<label class="consent"><input type="checkbox" id="payAgree" />' +
         '<span><b>[필수]</b> 이용약관 및 디지털 콘텐츠 환불 규정에 동의합니다.<br />' +
@@ -2193,7 +2193,7 @@
         '<button class="btn btn-main" type="button" id="payApply">열기</button></div>' +
       '<div class="err" id="payErr" role="alert"></div>' +
       (cardPayEnabled()
-        ? '<button class="btn btn-main" type="button" id="payCard" style="margin-top:8px">카드로 결제하기' + (testPayMode() ? ' (이지페이·KICC 테스트)' : '') + '</button>'
+        ? '<button class="btn ' + (bankReady() ? 'btn-ghost' : 'btn-main') + '" type="button" id="payCard" style="margin-top:8px">카드로 결제하기' + (testPayMode() ? ' (이지페이·KICC 테스트)' : '') + '</button>'
         : '<button class="btn btn-ghost" type="button" id="payCard" disabled style="margin-top:8px">카드로 결제하기 (PG 오픈 준비 중)</button>') +
       '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA + ' (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
   }
