@@ -400,8 +400,10 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
 (function(){
   "use strict";
 
-  /* 강연 종료 잠금 — LECTURE_CLOSED 가 true 이면 체험 화면을 띄우지 않는다 */
-  if (LECTURE_CLOSED) return;
+  /* 강연 종료 잠금 — 실제 잠금 판정은 hub-lock.js 가 서버 값으로 내립니다.
+     여기서 부팅값(LECTURE_CLOSED)으로 스크립트를 끝내면, 세션 캐시가 비어 있는 첫 접속에서
+     잠금이 풀린 뒤에도 Firebase·이벤트가 붙지 않아 화면이 죽습니다.
+     그래서 시작은 파일 끝 startApp() 에서 '열림(html.lecture-open)' 신호를 확인한 뒤에 합니다. */
 
   /* ===== 설정 ===== */
   const FB_CONFIG = {
@@ -629,10 +631,29 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
     }
   }
 
-  /* ===== 시작 ===== */
-  initFB();
-  updateCount();
-  timerLoop();
+  /* ===== 시작 =====
+     잠금이 풀려 있으면 바로, 아직 잠금이면 hub-lock.js 가 html.lecture-open 을 붙이는 순간 시작합니다.
+     (부팅값이 잠금이어도 잠금이 풀린 뒤 새로고침 없이 살아나도록) ===== */
+  let started = false;
+  function startApp(){
+    if (started) return;
+    started = true;
+    initFB();
+    updateCount();
+    timerLoop();
+  }
+  if (document.documentElement.classList.contains("lecture-open")){
+    startApp();
+  } else if (typeof MutationObserver === "function"){
+    const lockWatch = new MutationObserver(function(){
+      if (document.documentElement.classList.contains("lecture-open")){
+        lockWatch.disconnect();
+        startApp();
+      }
+    });
+    lockWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    /* 잠금이 계속 유지되면 시작하지 않습니다(잠금 안내 화면만 표시). */
+  }
 })();
 </script>
 </body>
