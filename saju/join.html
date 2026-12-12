@@ -136,8 +136,35 @@ details.notice .body li{margin:6px 0}
 .day .d{font-size:16px;font-weight:800;color:var(--gold)}
 .day .d small{display:block;font-size:13px;color:var(--muted);font-weight:600}
 .day .t{font-size:16.5px;line-height:1.65}
+.day .lock{grid-column:2;margin-top:2px;padding:9px 11px;border-radius:11px;background:rgba(201,168,106,.09);
+  border:1px dashed var(--line);font-size:14.5px;line-height:1.6;color:var(--gold-l)}
+.day.core .t{color:var(--gold-l);font-weight:700}
 .day.need .t,.day.harmony .t,.day.rest .t{color:var(--ink)}
 .day.clash .t,.day.sharp .t,.day.friction .t{color:#f0e0e8}
+.day.core .t{color:var(--gold-l)}
+
+/* 이번 주, 딱 하나만 물어보거라 (소소한 선택 운) */
+.ask{margin:22px 0 0;padding:16px 14px 15px;border-radius:16px;background:rgba(18,18,22,.92);border:1px solid var(--line)}
+.ask h3{font-size:19px;margin:0 0 4px;color:var(--gold-l);letter-spacing:-.01em}
+.ask h3 small{font-size:13.5px;color:var(--muted);font-weight:600;margin-left:6px}
+.ask-sub{font-size:15px;color:var(--sub);margin:0 0 12px;line-height:1.6}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{min-height:54px;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 5px;border-radius:13px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:var(--ink);
+  font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;text-align:center}
+.chip .e{font-size:16px}
+.chip.on{background:linear-gradient(135deg,#ebd8b0,#c9a86a);border-color:var(--gold-l);color:#12100c;
+  box-shadow:0 6px 16px rgba(201,168,106,.28)}
+.chip:active{transform:translateY(1px)}
+.ask-out{margin:14px 0 0;padding:14px 13px 15px;border-radius:14px;background:rgba(201,168,106,.08);border:1px solid var(--line)}
+.ask-head{font-size:17px;font-weight:800;color:var(--gold-l);margin:0 0 8px}
+.ask-days{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.ask-days span{font-size:13.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.ask-days .good{color:#a8e6c4;border-color:rgba(125,220,174,.5);background:rgba(125,220,174,.12)}
+.ask-days .bad{color:#ffc2c2;border-color:rgba(255,143,143,.45);background:rgba(255,143,143,.1)}
+.ask-line{font-size:16px;line-height:1.68;margin:0 0 7px;color:var(--ink)}
+.ask-hook{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.65;color:var(--gold-l)}
+.ask-hook a{color:var(--gold-l);text-decoration:underline;font-weight:700}
 
 /* 저장 상태 */
 .saved{margin:18px 0 0;padding:16px;border-radius:16px;font-size:16.5px;line-height:1.7}
@@ -271,10 +298,17 @@ body{
       <div id="days"></div>
     </div>
 
+    <div class="ask" id="ask">
+      <h3>이번 주, 딱 하나만 물어보거라<small>소소한 선택 운</small></h3>
+      <p class="ask-sub">궁금한 것 하나만 골라라. 할미가 네 사주와 이번 주 날짜로 바로 짚어 주겠다.</p>
+      <div class="chips" id="chips"></div>
+      <div class="ask-out hidden" id="askOut"></div>
+    </div>
+
     <div class="saved off" id="savedBox">—</div>
 
     <div class="actions">
-      <a class="btn" id="appLink" href="./index.html">사주 6장 자세히 보기 →</a>
+      <a class="btn" id="appLink" href="./index.html">본사주 1~6장에서 비책 열기 →</a>
     </div>
     <div class="actions">
       <button type="button" class="btn btn-quiet" id="shareBtn">친구에게 이 테스트 보내기</button>
@@ -292,7 +326,7 @@ body{
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="saju-engine.js?v=20261201r"></script>
-<script src="saju-daily.js?v=20261211b"></script>
+<script src="saju-daily.js?v=20261212a"></script>
 <script>
 (function () {
   'use strict';
@@ -460,9 +494,10 @@ body{
 
     var s = calc.strength;
     var need = SD.needOf(calc.elements8);
-    // 2026-12-11 — 메일과 같은 삼신할매 보통맛(구수체)으로. 숫자·오행 이름은 그대로 둔다.
-    $('#strength').innerHTML = '내 힘은 <b>' + s.inBi + '%</b> (' + s.label + ')이구만. 여덟 글자에서 <b>' +
-      need[0] + '</b>·<b>' + need[1] + '</b> 기운이 가장 적어서, 그 기운이 들어오는 날을 좋은 날로 보네.';
+    // 2026-12-12 — '이구만' 반복을 걷어내고 (중화)로구나 / (신강)이로구나 로. 숫자·오행 이름은 그대로.
+    var labTail = String(s.label || '').indexOf('중화') === 0 ? '로구나' : '이로구나';
+    $('#strength').innerHTML = '내 힘은 <b>' + s.inBi + '%</b> (' + s.label + ')' + labTail +
+      '. 여덟 글자에서 <b>' + need[0] + '</b>·<b>' + need[1] + '</b> 기운이 가장 적어서, 그 기운이 들어오는 날을 좋은 날로 보네.';
 
     // 이번 주 미리보기 — 메일 생성기와 같은 파일(saju-daily.js)로 만든다
     var profile = {
@@ -476,12 +511,176 @@ body{
     var dates = SD.weekDates(/^\d{4}-\d{2}-\d{2}$/.test(wk) ? wk : undefined);
     var rows = SD.weekLines(profile, dates);
     var sum = SD.summary(rows, ctx.name);
+    // 2026-12-12 — 핵심 하루(가장 조심할 날·가장 잘 풀리는 날)는 결론을 감추고 실마리만 던진다.
+    // 규칙은 saju-daily.js(SD.coreTease)에 있고 주간 메일도 같은 함수를 쓴다.
+    SD.coreTease(rows, sum, profile.seed);
     $('#weekSub').textContent = (ctx.agreed ? '등록하셨어요. 첫 메일은 다가오는 월요일 아침에 이렇게 갑니다.' : '체크하시면 이렇게 매주 월요일 아침에 보내 드려요.');
     $('#weekSum').textContent = sum.text;
     $('#days').innerHTML = rows.map(function (r) {
-      return '<div class="day ' + r.tone + '"><div class="d">' + r.dow + '요일<small>' + r.md + '</small></div>' +
-        '<div class="t">' + r.line + '</div></div>';
+      var lock = r.hook ? '<div class="lock">🔒 ' + esc(r.hook) + '</div>' : '';
+      return '<div class="day ' + r.tone + (r.core ? ' core' : '') + '"><div class="d">' + r.dow + '요일<small>' + r.md + '</small></div>' +
+        '<div class="t">' + esc(r.line) + '</div>' + lock + '</div>';
     }).join('');
+    ASK.rows = rows; ASK.need = need; ASK.label = String(s.label || ''); ASK.seed = profile.seed;
+    drawChips();
+    if (ASK.pick) renderAsk();
+  }
+
+  /* ── 이번 주, 딱 하나만 물어보거라 (소소한 선택 운) ───────────────
+     2026-12-12 진영님 지시. 서버 없이 그 자리에서 계산하므로 추가 원가 0원.
+     사람 사주(강약·모자란 오행)와 이번 주 6일의 신호로만 고른다 — 앱과 메일이 같은 날짜를 본다. */
+  var ASK = { rows: null, need: null, label: '', seed: '', pick: '' };
+  var CLASS = {
+    need: 'strong', express: 'strong', result: 'strong', harmony: 'strong',
+    rest: 'soft', same: 'soft', repeats: 'soft',
+    duty: 'bad', clash: 'bad', sharp: 'bad', friction: 'bad'
+  };
+  var ELEM_TIP = {
+    '목': '네게 나무가 모자라니, 연두·청록 소품 하나 걸치고 나가면 말이 더 잘 붙네.',
+    '화': '네게 불이 모자라니, 주황·코랄 한 가지를 걸치면 표정이 먼저 읽히네.',
+    '토': '네게 흙이 모자라니, 베이지·겨자 소품이 마음을 덜 흔들리게 잡아 주네.',
+    '금': '네게 쇠가 모자라니, 흰색·실버 한 가지를 두르면 마무리가 빨라지네.',
+    '수': '네게 물이 모자라니, 남색·차콜 소품 하나가 밤 판단을 도와주네.'
+  };
+  var TOPICS = [
+    { k: 'reunion', emoji: '💔', label: '재회·연락운', time: '저녁 아홉 시',
+      good: { harmony: 5, need: 4, express: 3, result: 2, rest: 2, same: 1, repeats: 1, duty: 0, sharp: -1, friction: -2, clash: -3 },
+      best: {
+        strong: '{dow}요일 {time}, 먼저 안부 한 줄 던지면 답이 돌아오겠구나. 길게 쓰지 말고 한 문장이면 충분하네.',
+        soft: '{dow}요일 {time}이 제일 조용하네. 짧은 안부로 문을 두드리면 그 사람도 답할 마음이 생기겠구나.',
+        bad: '{dow}요일은 연락이 잘 붙는 날이 아니네. 그래도 보내야겠다면 밤 열한 시 넘겨 한 줄만 던지거라.' },
+      warn: {
+        strong: '다만 {dow}요일엔 그 사람이 바쁘네. 오전에 보낸 문자는 묻히니 오후로 미루거라.',
+        soft: '다만 {dow}요일엔 답이 늦네. 재촉하면 더 밀리니 하루 두고 보거라.',
+        bad: '다만 {dow}요일은 손대지 말거라. 네 말이 다급하게 들어가면 상대는 한 발 빼네.' },
+      hook: '그 사람과 다시 이어질 인연인지, 잠깐 스칠 바람인지는 두 사람 사주를 나란히 놓고 봐야 갈리네. 2인 정밀 궁합에서 확인하거라.' },
+
+    { k: 'crush', emoji: '💘', label: '고백·썸운', time: '저녁 일곱 시',
+      good: { harmony: 5, need: 4, express: 4, result: 2, rest: 2, same: 1, repeats: 0, duty: -1, sharp: -2, friction: -2, clash: -3 },
+      best: {
+        strong: '{dow}요일 {time}에 말문을 트면 상대 마음이 열리겠구나. 고백은 길게 하지 말고 세 문장 안에 끝내거라.',
+        soft: '{dow}요일 {time}쯤이 제일 편하네. 같이 걷다가 한마디 건네는 쪽이 오래 남겠구나.',
+        bad: '{dow}요일은 마음을 꺼내기엔 무거운 날이네. 그래도 약속이 있다면 웃는 얘기만 하고 나오렴.' },
+      warn: {
+        strong: '다만 {dow}요일엔 고백을 미루거라. 상대 기분이 이미 딴 데 가 있네.',
+        soft: '다만 {dow}요일엔 답이 흐리게 오네. 확답을 재촉하면 관계가 굳으니 기다려 보거라.',
+        bad: '다만 {dow}요일은 말이 세게 나가네. 농담 한마디가 오해로 굳으니 조용히 지나가거라.' },
+      hook: '이 사람이 오래 갈 짝인지 스치는 바람인지 — 두 사람 여덟 글자를 맞춰 봐야 갈리네. 2인 정밀 궁합에서 확인하거라.' },
+
+    { k: 'exam', emoji: '📝', label: '시험·합격운', time: '오전 열 시',
+      good: { need: 5, result: 4, express: 3, harmony: 3, rest: 2, repeats: 2, same: 1, duty: 0, sharp: -1, friction: -2, clash: -3 },
+      best: {
+        strong: '{dow}요일 {time}부터 머리가 잘 돌아가네. 어려운 단원은 그 시간에 잡아 두거라.',
+        soft: '{dow}요일은 외운 것을 다시 훑기 좋네. {time}에 한 번 돌리고 일찍 눕거라.',
+        bad: '{dow}요일은 새 단원보다 틀린 문제만 다시 보거라. 머리가 무거워도 한 시간이면 충분하네.' },
+      warn: {
+        strong: '다만 {dow}요일엔 기운이 밖으로 새네. 시험 얘기는 잠깐 접고 몸을 아끼거라.',
+        soft: '다만 {dow}요일엔 집중이 흐트러지네. 휴대폰을 다른 방에 두고 시작하거라.',
+        bad: '다만 {dow}요일엔 벼락치기를 하지 말거라. 그날 외운 것은 시험장에서 안 나오네.' },
+      hook: '이번 주에 잡은 감각이 어느 시험에서 크게 터지는지 — 본사주 1~6장에서 열어 보거라.' },
+
+    { k: 'job', emoji: '💼', label: '면접·이직운', time: '오전 열한 시',
+      good: { need: 5, express: 4, result: 3, harmony: 3, rest: 2, same: 1, repeats: 1, duty: 0, sharp: -1, friction: -2, clash: -2 },
+      best: {
+        strong: '{dow}요일 {time}에 연락하고 자리를 잡으면 통과가 빨라지네. 지원서는 오전에 넣거라.',
+        soft: '{dow}요일은 사람을 통해 다리를 놓기 좋네. {time}에 아는 사람 한 명에게 물어보거라.',
+        bad: '{dow}요일은 면접보다 서류를 고치는 데 쓰거라. 문장 세 줄을 줄이면 눈에 띄네.' },
+      warn: {
+        strong: '다만 {dow}요일엔 윗사람과 부딪히기 쉬우니 조건 얘기는 내일로 미루거라.',
+        soft: '다만 {dow}요일엔 답이 늦어 조급해지네. 결과를 재촉하는 문자는 보내지 말거라.',
+        bad: '다만 {dow}요일엔 면접 자리를 잡지 말거라. 말이 꼬이면 되돌리기 어려우니 하루 뒤로 잡으렴.' },
+      hook: '지금 자리를 옮기는 게 맞는지, 때를 기다려야 하는지 — 본사주 1~6장 흐름에서 확인하거라.' },
+
+    { k: 'luck', emoji: '🍀', label: '소소한 횡재운', time: '오후 두 시',
+      good: { harmony: 4, need: 4, result: 3, express: 2, rest: 2, repeats: 1, same: 1, duty: 0, sharp: -1, friction: -2, clash: -3 },
+      best: {
+        strong: '{dow}요일 {time}에 작은 행운이 붙네. 지나가는 길에 눈에 밟히는 것이 있으면 한 번 사 보거라.',
+        soft: '{dow}요일은 공짜로 굴러오는 것이 하나 있네. {time}에 온 연락이나 문자를 그냥 지우지 말거라.',
+        bad: '{dow}요일은 큰돈보다 잔돈이 붙네. 응모권 한 장, 커피 쿠폰이라도 챙겨 두렴.' },
+      warn: {
+        strong: '다만 {dow}요일엔 들뜬 김에 크게 걸지 말거라. 그날 쓴 돈은 다음 주에 안 돌아오네.',
+        soft: '다만 {dow}요일엔 기대가 어긋나네. 걸지 말고 지켜보기만 하거라.',
+        bad: '다만 {dow}요일엔 판이 크게 흔들리네. 큰 지출은 내일로 미루거라.' },
+      hook: '이번 주 잔운이 언제 큰 돈으로 바뀌는지 — 본사주 1~6장에서 재물 자리부터 열어 보거라.' },
+
+    { k: 'deal', emoji: '💸', label: '지름·계약운', time: '오전 열한 시',
+      good: { result: 5, need: 4, express: 3, harmony: 2, rest: 2, repeats: 2, same: 1, duty: 0, sharp: -1, friction: -2, clash: -3 },
+      best: {
+        strong: '{dow}요일 {time}에 값을 부르면 통하네. 큰 결제를 해야 한다면 그 시간에 끝내거라.',
+        soft: '{dow}요일은 비교하기 좋은 날이네. {time}에 두 곳만 견적 받아 비교하면 값이 내려오겠구나.',
+        bad: '{dow}요일은 도장보다 조건 확인이 먼저네. 계약서는 한 번 더 읽고 서랍에 두거라.' },
+      warn: {
+        strong: '다만 {dow}요일엔 후회할 결제가 끼어드네. 장바구니에만 담아 두거라.',
+        soft: '다만 {dow}요일엔 조건이 흔들리네. 말로 정한 건 문자로 받아 두렴.',
+        bad: '다만 {dow}요일엔 도장을 찍지 말거라. 그날 사인한 조건은 다음 주에 달라지네.' },
+      hook: '이번 주에 질러도 되는 돈인지, 버텨야 하는 돈인지 — 본사주 1~6장 재물 자리에서 확인하거라.' }
+  ];
+
+  function drawChips() {
+    var box = $('#chips');
+    if (!box || !ASK.rows) return;
+    box.innerHTML = TOPICS.map(function (t) {
+      return '<button type="button" class="chip' + (ASK.pick === t.k ? ' on' : '') + '" data-k="' + t.k + '">' +
+        '<span class="e">' + t.emoji + '</span><span>' + t.label + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (b) {
+      b.addEventListener('click', function () {
+        ASK.pick = b.getAttribute('data-k');
+        drawChips();
+        renderAsk();
+        var o = $('#askOut');
+        if (o && !o.classList.contains('hidden')) o.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+  }
+
+  function pickDay(t) {
+    var best = null, worst = null, i, r, v;
+    for (i = 0; i < ASK.rows.length; i++) {
+      r = ASK.rows[i];
+      v = (t.good[r.tone] === undefined) ? 0 : t.good[r.tone];
+      if (!best || v > best.v || (v === best.v && r.score > best.r.score)) best = { r: r, v: v };
+      if (!worst || v < worst.v || (v === worst.v && r.score < worst.r.score)) worst = { r: r, v: v };
+    }
+    if (worst.r.date === best.r.date) {
+      var alt = null;
+      for (i = 0; i < ASK.rows.length; i++) {
+        r = ASK.rows[i];
+        if (r.date === best.r.date) continue;
+        v = (t.good[r.tone] === undefined) ? 0 : t.good[r.tone];
+        if (!alt || v < alt.v) alt = { r: r, v: v };
+      }
+      if (alt) worst = alt;
+    }
+    return { best: best.r, worst: worst.r };
+  }
+
+  function say(tpl, row, time) {
+    return String(tpl).replace('{dow}', row.dow).replace('{md}', row.md).replace('{time}', time);
+  }
+
+  function renderAsk() {
+    var t = null, i;
+    for (i = 0; i < TOPICS.length; i++) if (TOPICS[i].k === ASK.pick) t = TOPICS[i];
+    var out = $('#askOut');
+    if (!out) return;
+    if (!t || !ASK.rows) { out.classList.add('hidden'); out.innerHTML = ''; return; }
+    var p = pickDay(t);
+    var cb = CLASS[p.best.tone] || 'soft';
+    var cw = CLASS[p.worst.tone] || 'soft';
+    var lab = String(ASK.label || '');
+    var strength = lab.indexOf('신강') === 0 ? '네 힘이 센 편이니 밀어붙여도 되네.' :
+      (lab.indexOf('신약') === 0 ? '네 힘이 여린 편이니 혼자 밀지 말고 한 사람 붙여서 움직이거라.' :
+        '네 힘이 고르게 잡혀 있으니 어느 쪽으로 기울여도 되네.');
+    out.innerHTML =
+      '<div class="ask-head">' + t.emoji + ' ' + t.label + '</div>' +
+      '<div class="ask-days"><span class="good">좋은 날 ' + p.best.dow + '요일 ' + p.best.md + '</span>' +
+      '<span class="bad">피할 날 ' + p.worst.dow + '요일 ' + p.worst.md + '</span></div>' +
+      '<p class="ask-line">' + esc(say(t.best[cb], p.best, t.time)) + '</p>' +
+      (p.worst.date !== p.best.date ? '<p class="ask-line">' + esc(say(t.warn[cw], p.worst, t.time)) + '</p>' : '') +
+      '<p class="ask-line">' + esc(ELEM_TIP[ASK.need[0]] || '') + ' ' + esc(strength) + '</p>' +
+      '<div class="ask-hook">🔒 ' + esc(t.hook) + ' <a href="./index.html">본사주에서 열기 →</a></div>';
+    out.classList.remove('hidden');
   }
 
   /* ── 제출 ─────────────────────────────────── */
