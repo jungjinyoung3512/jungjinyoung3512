@@ -173,9 +173,9 @@ body{
 .fcard .fc-front{transform:rotateY(180deg);display:grid;place-content:center;gap:4px;text-align:center;
   background:radial-gradient(120% 90% at 50% 12%, rgba(60,44,88,.95), rgba(10,8,15,.99) 70%);
   border:1px solid rgba(220,184,124,.6);color:var(--gold-l)}
-.fcard .fc-front .sym{font-size:calc(var(--cw,52px) * .42);line-height:1;color:#f0d29a;text-shadow:0 0 16px rgba(240,210,154,.55)}
-.fcard .fc-front .nm{font-family:"Noto Serif KR",Georgia,serif;font-size:calc(var(--cw,52px) * .19);letter-spacing:.04em;color:#f8eeda}
-.fcard .fc-front .rv{font-size:calc(var(--cw,52px) * .13);color:#c9a86a;opacity:.9}
+.fcard .fc-front .sym{font-size:calc(var(--cw,52px) * .46);line-height:1;color:#f0d29a;text-shadow:0 0 16px rgba(240,210,154,.55)}
+.fcard .fc-front .nm{font-family:"Noto Serif KR",Georgia,serif;font-size:calc(var(--cw,52px) * .21);letter-spacing:.02em;color:#f8eeda}
+.fcard .fc-front .rv{font-size:calc(var(--cw,52px) * .15);color:#cf9f5f;opacity:.95;min-height:1em}
 .fcard.flip .fc-in{transform:rotateY(180deg)}
 .fcard.flip .fc-front.rev .sym{transform:rotate(180deg)}
 .fcard:hover{filter:brightness(1.14)}
@@ -208,7 +208,7 @@ body{
   border:1px solid rgba(220,184,124,.55);box-shadow:inset 0 0 16px rgba(0,0,0,.55)}
 .rd-mini .sym{font-size:18px;line-height:1;display:block}
 .rd-mini .sym.rv{transform:rotate(180deg)}
-.rd-mini .nn{font-family:"Noto Serif KR",Georgia,serif;font-size:8px;letter-spacing:0;color:#e8dcc4;line-height:1.2;display:block;white-space:nowrap}
+.rd-mini .nn{font-family:"Noto Serif KR",Georgia,serif;font-size:8.5px;letter-spacing:.06em;color:#bda882;line-height:1;display:block}
 .rd-pos{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700}
 .rd-name{margin-top:3px;font-family:"Noto Serif KR",Georgia,serif;font-size:19px;line-height:1.25;color:#fbf5e9}
 .rd-meta{margin-top:2px;font-size:10.5px;color:var(--muted);letter-spacing:.03em}
@@ -526,8 +526,8 @@ function buildFan(){
       '<div class="fc-side fc-back"></div>'+
       '<div class="fc-side fc-front'+(item.rev?' rev':'')+'" aria-hidden="true">'+
         '<span class="sym">'+item.c.sym+'</span>'+
-        '<span class="nm">'+item.c.ko+'</span>'+
-        '<span class="rv">'+(item.rev?'역방향':'정방향')+'</span>'+
+        '<span class="nm">'+item.c.n+'</span>'+
+        '<span class="rv">'+(item.rev?'역':'')+'</span>'+
       '</div></div>';
     el.addEventListener('click',function(){pick(i)});
     el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}});
@@ -543,7 +543,7 @@ function buildFan(){
 function layoutFan(deal){
   var fan=$('fan'); var W=fan.clientWidth||358; var n=els.length;
   var twoRow = W < 540;
-  var cw = twoRow ? 46 : (W<620?54:(W<780?60:64));
+  var cw = twoRow ? 50 : (W<620?54:(W<780?60:64));
   var per = twoRow ? Math.ceil(n/2) : n;
   var rowH = Math.round(cw*1.56);
   var gapY = 10;
@@ -648,7 +648,7 @@ function renderResult(){
     var c=p.c;
     html+='<article class="rd">'+
       '<div class="rd-top">'+
-        '<div class="rd-mini"><span class="sym'+(p.rev?' rv':'')+'">'+c.sym+'</span><span class="nn">'+esc(c.ko)+'</span></div>'+
+        '<div class="rd-mini"><span class="sym'+(p.rev?' rv':'')+'">'+c.sym+'</span><span class="nn">'+esc(c.n)+'</span></div>'+
         '<div><div class="rd-pos">'+(i+1)+' · '+esc(T.pos[i])+'</div>'+
         '<div class="rd-name">'+esc(c.ko)+'</div>'+
         '<div class="rd-meta">'+esc(c.n)+' · '+esc(c.en)+' · <b>'+(p.rev?'역방향':'정방향')+'</b></div></div>'+
@@ -663,7 +663,7 @@ function renderResult(){
   var c1=picks[0].c,c2=picks[1].c,c3=picks[2].c;
   var flow='<div class="flow"><span>'+esc(c1.ko)+'</span><i>→</i><span>'+esc(c2.ko)+'</span><i>→</i><span>'+esc(c3.ko)+'</span></div>';
   var p2='네가 지나온 자리엔 <b>'+esc(c1.ko)+'</b> — '+esc(c1.k)+'. 지금 감춰진 건 <b>'+esc(c2.ko)+'</b> — '+esc(c2.k)+'. 그 둘이 만나 <b>'+esc(c3.ko)+'</b> 쪽으로 문이 열려 있어.';
-  var p3='곧 열릴 문은 <b>'+esc(c3.tm)+'</b> 안쪽이야. <b>'+esc(c3.k)+'</b>의 기운이 그 문을 밀어. '+(picks[2].rev?esc(c3.rv):esc(c3.up));
+  var p3='곧 열릴 문은 <b>'+esc(c3.tm)+'</b> 안쪽이야. <b>'+esc(c3.k)+'</b>의 기운이 그 문을 밀어. '+(picks[2].rev?'문이 거꾸로 서 있어서 정면으로 밀면 걸려. 옆에서 손잡이를 찾아봐.':'문이 앞을 향해 있어. 네가 한 걸음만 내디디면 열려.');
   var p4=esc(T.spicy);
   var heavies=picks.filter(function(p){return p.c.h}).map(function(p){return p.c.ko});
   var warn=heavies.length? '<div class="warnbox"><b>'+esc(heavies.join(' · '))+'</b>가 이 판에 나왔어. 이 카드는 위로가 아니라 브레이크야. 세 장 중 이게 나왔으면 한 번은 멈춰서 봐.</div>':'';
