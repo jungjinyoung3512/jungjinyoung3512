@@ -8,8 +8,7 @@
 <style>
   html,body{margin:0;padding:0;background:#1a1a1d;font-family:system-ui,sans-serif}
   .stage{display:flex;justify-content:center;align-items:flex-start;padding:12px}
-  iframe{width:390px;height:844px;border:0;background:#08080a;border-radius:18px;
-    box-shadow:0 0 0 6px #2a2a30,0 24px 60px rgba(0,0,0,.6)}
+  iframe{width:390px;height:844px;border:0;background:#08080a;box-shadow:0 0 0 6px #2a2a30,0 24px 60px rgba(0,0,0,.6)}
   .bar{position:fixed;left:12px;bottom:10px;font:11px/1.4 system-ui;color:#8a8a95}
 </style>
 </head>
@@ -20,10 +19,11 @@
 (function(){
   var q = new URLSearchParams(location.search);
   var f = document.getElementById('vp');
+  var W = parseInt(q.get('w')||'390',10), H = parseInt(q.get('h')||'844',10);
+  f.style.width = W+'px'; f.style.height = H+'px';
   f.src = q.get('p') || 'tarot.html';
   window.__err = [];
   f.addEventListener('load', function(){
-    document.getElementById('st').textContent = 'loaded';
     try {
       var w = f.contentWindow;
       window.__err = [];
@@ -31,7 +31,13 @@
       w.addEventListener('unhandledrejection', function(e){ window.__err.push('reject: ' + e.reason); });
       var ce = w.console.error;
       w.console.error = function(){ window.__err.push('console.error: ' + Array.prototype.join.call(arguments,' ')); if (ce) ce.apply(w.console, arguments); };
+      var st = w.document.createElement('style');
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}body{scrollbar-width:none}';
+      w.document.head.appendChild(st);
       window.__win = w;
+      var y = parseInt(q.get('y')||'0',10);
+      if (y) w.scrollTo(0,y);
+      document.getElementById('st').textContent = 'loaded ' + w.innerWidth + '×' + w.innerHeight;
     } catch(e){ window.__err.push('inspect failed: ' + e.message); }
   });
 })();
