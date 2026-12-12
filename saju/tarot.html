@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>서아 · 몽환 타로 세 장의 거울 — 스마일브라더</title>
+<meta name="description" content="달빛 아래 놓인 스물두 장의 카드. 재회·고백·시험·면접·횡재·계약, 네가 고른 세 장이 지나온 것과 숨겨진 속내, 곧 열릴 흐름을 읽어 준다." />
+<meta name="theme-color" content="#08080a" />
+<meta name="robots" content="noindex, nofollow" />
+<meta property="og:title" content="🔮 서아 · 타로 세 장의 거울" />
+<meta property="og:description" content="세 장의 카드가 네 앞에 놓일 거야. 지나온 것, 숨겨둔 것, 곧 열릴 것." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/tarot.html" />
+<meta property="og:site_name" content="서아 · 몽환 타로" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+:root{
+  --ink:#f3eef8; --sub:#b4a9c6; --muted:#897e9c;
+  --gold:#dcb87c; --gold-l:#f7e8c6; --gold-d:#a98449;
+  --violet:#8b6fc4; --violet-d:#4b3670;
+  --bg:#08080a; --panel:rgba(20,17,28,.72); --panel2:rgba(13,11,19,.9);
+  --line:rgba(220,184,124,.24); --line2:rgba(255,255,255,.10);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.72;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:
+    radial-gradient(120% 60% at 50% -8%, rgba(74,50,116,.55) 0%, transparent 62%),
+    radial-gradient(90% 46% at 82% 30%, rgba(122,90,170,.16) 0%, transparent 60%),
+    radial-gradient(110% 50% at 50% 104%, rgba(220,184,124,.10) 0%, transparent 62%);
+  background-attachment:fixed;
+}
+.serif{font-family:"Noto Serif KR","Apple SD Gothic Neo",Georgia,serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 96px}
+@media(min-width:1000px){ .wrap{max-width:720px;padding:0 24px 64px} }
+
+/* ── 밤하늘 별가루 ── */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky i{position:absolute;inset:-20%;display:block;opacity:.5;
+  background-image:
+    radial-gradient(1.4px 1.4px at 20% 30%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 70% 12%, rgba(255,246,220,.85), transparent 60%),
+    radial-gradient(1.6px 1.6px at 44% 74%, rgba(226,214,255,.75), transparent 60%),
+    radial-gradient(1.1px 1.1px at 86% 58%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.3px 1.3px at 12% 82%, rgba(240,226,255,.65), transparent 60%),
+    radial-gradient(1px 1px at 58% 44%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 33% 8%, rgba(255,246,220,.7), transparent 60%);
+  background-size:420px 420px,520px 520px,460px 460px,600px 600px,380px 380px,700px 700px,540px 540px;
+  animation:twinkle 9s ease-in-out infinite alternate;
+}
+.sky i:nth-child(2){opacity:.32;animation-duration:13s;animation-delay:-4s;transform:scale(1.15) rotate(6deg)}
+.sky i:nth-child(3){opacity:.22;animation-duration:17s;animation-delay:-8s;transform:scale(.9)}
+@keyframes twinkle{from{opacity:.18}to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){ .sky i{animation:none} }
+.veil{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(70% 40% at 50% 8%, rgba(139,111,196,.16), transparent 70%)}
+
+/* ── 상단 바 ── */
+.tbar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:14px 16px 6px;max-width:560px;margin:0 auto}
+@media(min-width:1000px){ .tbar{max-width:720px;padding:20px 24px 6px} }
+.tbar a.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--sub);
+  font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.04)}
+.tbar a.back b{color:var(--gold-l);font-weight:700}
+.tbar .mark{margin-left:auto;font-family:"Noto Serif KR",Georgia,serif;font-size:12px;letter-spacing:.28em;color:var(--gold);opacity:.85}
+
+/* ── 히어로 ── */
+.hero{position:relative;z-index:1;padding-top:4px}
+.art{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 30px 70px -40px rgba(0,0,0,.95), inset 0 0 70px rgba(139,111,196,.12);background:#0a0a0c}
+.art img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 34%;
+  filter:saturate(1.02) brightness(.98) contrast(1.04)}
+.art .vig{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg, rgba(8,8,10,.62) 0%, rgba(8,8,10,.12) 22%, rgba(8,8,10,0) 42%, rgba(8,8,10,.55) 74%, rgba(8,8,10,.94) 92%, #08080a 100%)}
+.art .grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:screen;
+  background-image:radial-gradient(1px 1px at 30% 20%, #fff, transparent 60%),radial-gradient(1px 1px at 70% 60%, #fff, transparent 60%),radial-gradient(1px 1px at 50% 85%, #fff, transparent 60%);
+  background-size:120px 120px,90px 90px,150px 150px}
+.art .cap{position:relative;z-index:2;margin:-24px 6px 0;text-align:center}
+.art .cap h1{margin:0}
+.name{font-family:"Noto Serif KR",Georgia,serif;font-size:34px;font-weight:700;letter-spacing:.18em;line-height:1.2;
+  color:#fbf6ec;text-shadow:0 2px 26px rgba(0,0,0,.95),0 0 34px rgba(220,184,124,.28);margin-left:.18em}
+.role{font-size:11.5px;letter-spacing:.2em;color:#cfc3dd;margin-top:7px;font-weight:600}
+.quote{margin:14px auto 0;max-width:330px;font-size:13px;line-height:1.85;color:#e6dff0;word-break:keep-all}
+.quote em{font-style:normal;color:var(--gold-l)}
+
+/* ── 공통 블록 ── */
+.block{position:relative;z-index:1;margin-top:22px}
+.bhead{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
+.bhead h2{font-size:15px;margin:0;font-weight:800;letter-spacing:.01em}
+.bhead .hint{font-size:11px;color:var(--muted);margin-left:auto}
+.bhead .num{font-size:10px;color:var(--gold);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-weight:800}
+
+/* ── 주제 칩 ── */
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.theme{appearance:none;text-align:left;font-family:inherit;cursor:pointer;
+  background:linear-gradient(158deg, rgba(30,25,42,.85), rgba(13,11,19,.94));
+  border:1px solid var(--line2);border-radius:14px;padding:12px 12px 11px;color:#e9e2f2;
+  transition:border-color .2s, background .2s, transform .12s, box-shadow .2s}
+.theme b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.theme span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:.01em}
+.theme:active{transform:scale(.985)}
+.theme:hover{border-color:rgba(220,184,124,.4)}
+.theme.on{border-color:rgba(220,184,124,.72);background:linear-gradient(158deg, rgba(66,50,28,.6), rgba(22,17,28,.96));
+  box-shadow:0 0 0 1px rgba(220,184,124,.22), 0 14px 30px -22px rgba(220,184,124,.75)}
+.theme.on b{color:var(--gold-l)}
+.theme.on span{color:#c9b28a}
+
+/* ── 한 줄 고민 ── */
+.concern{position:relative;margin-top:10px}
+.concern textarea{
+  display:block;width:100%;min-height:64px;resize:none;font-family:inherit;font-size:16px;line-height:1.6;
+  color:var(--ink);background:rgba(255,255,255,.045);border:1px solid var(--line2);border-radius:14px;
+  padding:12px 14px 26px;appearance:none}
+.concern textarea::placeholder{color:#7d7390}
+.concern textarea:focus{outline:none;border-color:rgba(220,184,124,.5);background:rgba(255,255,255,.06)}
+.concern .cnt{position:absolute;right:12px;bottom:8px;font-size:10px;color:var(--muted)}
+
+/* ── 버튼 ── */
+.cta{appearance:none;display:block;width:100%;height:54px;margin-top:16px;border-radius:14px;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.02em;color:#161009;
+  background:linear-gradient(135deg,#f4e4c0,#dcb87c 52%,#b8904f);
+  border:0;box-shadow:0 18px 34px -22px rgba(220,184,124,.9), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .12s, box-shadow .2s, opacity .2s}
+.cta:active{transform:translateY(1px)}
+.cta[disabled]{opacity:.38;box-shadow:none;cursor:default}
+.cta.ghost{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#eee6f6;
+  box-shadow:none;font-weight:700;height:48px;font-size:13.5px}
+.cta.ghost:hover{border-color:rgba(220,184,124,.5)}
+.tiny{display:block;width:100%;margin-top:12px;background:none;border:0;padding:6px;color:#8d8399;
+  font-family:inherit;font-size:11.5px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tiny:hover{color:var(--gold-l)}
+
+/* ── 뽑기 화면 ── */
+.pick-head{position:relative;z-index:1;text-align:center;padding:10px 4px 0}
+.pick-theme{display:inline-block;font-size:11px;letter-spacing:.06em;color:var(--gold-l);
+  border:1px solid rgba(220,184,124,.4);background:rgba(220,184,124,.08);border-radius:999px;padding:4px 12px}
+.pick-step{margin-top:12px;font-size:13.5px;color:#ddd3ea}
+.pick-step b{color:var(--gold-l)}
+.pick-pos{margin-top:2px;font-family:"Noto Serif KR",Georgia,serif;font-size:20px;letter-spacing:.02em;color:#f7f0e4}
+
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px;position:relative;z-index:1}
+.slot{position:relative;border-radius:12px;border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.025);
+  padding:9px 6px 10px;text-align:center;transition:border-color .3s, background .3s}
+.slot .s-n{display:block;font-size:9.5px;color:var(--gold);letter-spacing:.14em}
+.slot .s-t{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.slot .s-c{display:block;font-family:"Noto Serif KR",Georgia,serif;font-size:12.5px;color:#efe7f7;margin-top:5px;line-height:1.3;min-height:1.3em}
+.slot.on{border-style:solid;border-color:rgba(220,184,124,.6);background:rgba(220,184,124,.09)}
+.slot.on .s-c{color:var(--gold-l)}
+.slot.on .s-t{color:#c3b18c}
+.slot.now{border-color:rgba(220,184,124,.35);box-shadow:0 0 0 3px rgba(220,184,124,.05)}
+.slot .s-r{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+
+.fanwrap{margin:22px -16px 0;padding:0 8px;position:relative;z-index:1}
+@media(min-width:1000px){ .fanwrap{margin-left:-24px;margin-right:-24px} }
+.fan{position:relative;height:206px;touch-action:pan-y}
+.fan::before{content:"";position:absolute;left:8%;right:8%;bottom:34px;height:60px;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%, rgba(139,111,196,.22), transparent 70%);filter:blur(6px);pointer-events:none}
+.fcard{position:absolute;bottom:30px;width:var(--cw,52px);height:calc(var(--cw,52px) * 1.56);
+  transform-origin:50% 100%;cursor:pointer;will-change:transform;perspective:700px;
+  transform:translateY(0) rotate(var(--rot,0deg)) scale(1);
+  transition:transform .5s cubic-bezier(.22,.85,.25,1), filter .3s, opacity .3s}
+.fcard .fc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .72s cubic-bezier(.3,.8,.2,1);border-radius:6px;
+  box-shadow:0 10px 20px -12px rgba(0,0,0,.95)}
+.fcard .fc-side{position:absolute;inset:0;border-radius:6px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fcard .fc-back{background:#0a0810 url(img/tarot-back.png?v=20261212a) center/cover no-repeat;
+  border:1px solid rgba(220,184,124,.45)}
+.fcard .fc-back::after{content:"";position:absolute;inset:0;border-radius:6px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 18px rgba(0,0,0,.6)}
+.fcard .fc-front{transform:rotateY(180deg);display:grid;place-content:center;gap:4px;text-align:center;
+  background:radial-gradient(120% 90% at 50% 12%, rgba(60,44,88,.95), rgba(10,8,15,.99) 70%);
+  border:1px solid rgba(220,184,124,.6);color:var(--gold-l)}
+.fcard .fc-front .sym{font-size:calc(var(--cw,52px) * .42);line-height:1;color:#f0d29a;text-shadow:0 0 16px rgba(240,210,154,.55)}
+.fcard .fc-front .nm{font-family:"Noto Serif KR",Georgia,serif;font-size:calc(var(--cw,52px) * .19);letter-spacing:.04em;color:#f8eeda}
+.fcard .fc-front .rv{font-size:calc(var(--cw,52px) * .13);color:#c9a86a;opacity:.9}
+.fcard.flip .fc-in{transform:rotateY(180deg)}
+.fcard.flip .fc-front.rev .sym{transform:rotate(180deg)}
+.fcard:hover{filter:brightness(1.14)}
+.fcard.picked{transform:translateY(-16px) rotate(var(--rot,0deg)) scale(1.06);cursor:default}
+.fcard.picked .fc-back{box-shadow:0 0 0 1px rgba(220,184,124,.9), 0 0 26px rgba(220,184,124,.35)}
+.fcard.dim{filter:brightness(.55) saturate(.8)}
+.fcard.pop{animation:popout 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes popout{0%{transform:translateY(-16px) rotate(var(--rot,0deg)) scale(1.06);opacity:1}
+  45%{transform:translateY(-58px) rotate(0deg) scale(2.1);opacity:1}
+  100%{transform:translateY(-42px) rotate(0deg) scale(1.7);opacity:1}}
+.fan-hint{position:relative;z-index:1;text-align:center;font-size:11px;color:var(--muted);margin-top:2px;transition:opacity .4s}
+
+/* ── 리딩 화면 ── */
+.res-head{position:relative;z-index:1;text-align:center;padding-top:8px}
+.res-theme{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--gold-l);
+  border:1px solid rgba(220,184,124,.42);background:rgba(220,184,124,.08);border-radius:999px;padding:4px 13px}
+.res-date{margin-top:8px;font-size:10.5px;color:var(--muted);letter-spacing:.1em}
+.res-concern{margin:12px auto 0;max-width:340px;font-size:12px;color:#cfc4de;line-height:1.7;
+  border-left:2px solid rgba(220,184,124,.45);padding:2px 0 2px 12px;text-align:left;word-break:keep-all}
+.res-verdict{margin:16px auto 0;max-width:360px;font-family:"Noto Serif KR",Georgia,serif;font-size:16.5px;line-height:1.75;
+  color:#faf3e6;word-break:keep-all;text-shadow:0 0 30px rgba(220,184,124,.16)}
+.res-verdict b{color:var(--gold-l);font-weight:700}
+
+.rd{position:relative;z-index:1;margin-top:20px;padding:16px 16px 18px;border-radius:var(--radius);
+  background:linear-gradient(160deg, rgba(24,20,34,.86), rgba(11,9,16,.94));
+  border:1px solid rgba(255,255,255,.09);box-shadow:0 22px 46px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.04)}
+.rd-top{display:flex;align-items:center;gap:11px}
+.rd-mini{flex:0 0 auto;width:46px;height:72px;border-radius:6px;display:grid;place-content:center;text-align:center;
+  background:radial-gradient(120% 90% at 50% 10%, rgba(62,46,90,.95), rgba(9,8,14,.99) 72%);
+  border:1px solid rgba(220,184,124,.55);box-shadow:inset 0 0 16px rgba(0,0,0,.55)}
+.rd-mini .sym{font-size:19px;color:#f0d29a;line-height:1;text-shadow:0 0 14px rgba(240,210,154,.5)}
+.rd-mini .sym.rv{transform:rotate(180deg)}
+.rd-mini .nn{font-family:"Noto Serif KR",Georgia,serif;font-size:8.5px;color:#e8dcc4;margin-top:5px;display:block}
+.rd-pos{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.rd-name{margin-top:3px;font-family:"Noto Serif KR",Georgia,serif;font-size:19px;line-height:1.25;color:#fbf5e9}
+.rd-meta{margin-top:2px;font-size:10.5px;color:var(--muted);letter-spacing:.03em}
+.rd-meta b{color:#cf9f5f;font-weight:700}
+.rd-lead{margin:13px 0 0;font-size:13.5px;line-height:1.8;color:#efe6df;word-break:keep-all}
+.rd-lead b{color:var(--gold-l);font-weight:700}
+.rd-body{margin:8px 0 0;font-size:13px;line-height:1.85;color:#d8cfe4;word-break:keep-all}
+.rd-tag{display:inline-block;margin-top:11px;font-size:10.5px;color:#c9b28a;background:rgba(220,184,124,.08);
+  border:1px solid rgba(220,184,124,.28);border-radius:999px;padding:3px 10px}
+
+.synth{position:relative;z-index:1;margin-top:26px;padding:18px 16px 20px;border-radius:var(--radius);
+  background:linear-gradient(160deg, rgba(48,36,72,.5), rgba(12,10,18,.96));
+  border:1px solid rgba(220,184,124,.32);box-shadow:0 26px 54px -34px rgba(0,0,0,1), inset 0 0 60px rgba(139,111,196,.08)}
+.synth h3{margin:0 0 4px;font-family:"Noto Serif KR",Georgia,serif;font-size:16px;color:#fbf3e5;letter-spacing:.02em}
+.synth .sub{font-size:10.5px;color:var(--muted);letter-spacing:.12em}
+.synth p{margin:12px 0 0;font-size:13.5px;line-height:1.88;color:#e4dcef;word-break:keep-all}
+.synth p b{color:var(--gold-l)}
+.synth .flow{display:flex;align-items:center;gap:8px;margin:14px 0 2px;font-size:11px;color:#bfb2d2;flex-wrap:wrap}
+.synth .flow i{font-style:normal;color:var(--gold);opacity:.7}
+.warnbox{margin-top:14px;padding:12px 13px;border-radius:12px;font-size:12.5px;line-height:1.75;word-break:keep-all;
+  background:rgba(180,70,80,.10);border:1px solid rgba(220,120,120,.30);color:#f0d0d0}
+.warnbox b{color:#ffd9d9}
+
+.final{position:relative;z-index:1;margin-top:22px;padding:18px 16px;border-radius:var(--radius);
+  background:linear-gradient(160deg, rgba(58,42,24,.42), rgba(14,11,18,.97));border:1px solid rgba(220,184,124,.4)}
+.final .lab{font-size:10.5px;letter-spacing:.16em;color:var(--gold);font-weight:800}
+.final h3{margin:6px 0 0;font-family:"Noto Serif KR",Georgia,serif;font-size:17px;color:#fdf6e8;line-height:1.45}
+.final p{margin:10px 0 0;font-size:13px;line-height:1.85;color:#e6dcd0;word-break:keep-all}
+.final .when{margin-top:12px;font-size:12px;color:#d9c4a0}
+.final .when b{color:var(--gold-l)}
+
+/* ── 법적 고지 ── */
+.legal-foot{position:relative;z-index:1;max-width:560px;margin:40px auto 0;padding:18px 20px 26px;border-top:1px solid rgba(255,255,255,.08);
+  font-size:10px;line-height:1.85;color:#7b7290;background:rgba(6,6,8,.6)}
+@media(min-width:1000px){ .legal-foot{max-width:720px} }
+.legal-foot .biz b{color:#a99ec2;font-weight:700}
+.legal-foot .legal-warn{color:#8a8098}
+.legal-foot .legal-copy{margin-top:10px;color:#635b78}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="sky"><i></i><i></i><i></i></div>
+<div class="veil"></div>
+
+<div class="tbar">
+  <a class="back" href="index.html">← <b>삼신할매</b>에게 사주 보기</a>
+  <span class="mark">SEOA</span>
+</div>
+
+<div class="wrap">
+  <!-- ══ 1. 시작 ══ -->
+  <section id="screenStart" class="hero">
+    <div class="art">
+      <img src="img/tarot-hero.png?v=20261212a" alt="촛불과 수정구, 금박 타로 카드가 놓인 어두운 벨벳 테이블" width="1024" height="1536" />
+      <div class="vig"></div><div class="grain"></div>
+    </div>
+    <div class="cap">
+      <h1 class="name serif">서아</h1>
+      <div class="role">몽환 타로 · 세 장의 거울</div>
+      <p class="quote">세 장의 카드가 네 앞에 놓일 거야.<br />지나온 것, 숨겨둔 것, 곧 열릴 것.<br />아무 말 없이 <em>카드를 골라 봐</em>. 내가 읽어 줄게.</p>
+    </div>
+
+    <div class="block">
+      <div class="bhead"><span class="num">1</span><h2>무엇을 물어볼까</h2><span class="hint">하나만 골라</span></div>
+      <div class="themes" id="themes">
+        <button type="button" class="theme" data-t="again"><b>💔 재회·연락운</b><span>그 사람, 다시 올까</span></button>
+        <button type="button" class="theme" data-t="crush"><b>💘 고백·썸운</b><span>지금 말해도 될까</span></button>
+        <button type="button" class="theme" data-t="exam"><b>📝 시험·합격운</b><span>이번엔 붙을까</span></button>
+        <button type="button" class="theme" data-t="job"><b>💼 면접·이직운</b><span>이 자리, 써도 될까</span></button>
+        <button type="button" class="theme" data-t="wind"><b>🍀 소소한 횡재운</b><span>이번 주에 돈 들어올까</span></button>
+        <button type="button" class="theme" data-t="deal"><b>💸 지름·계약운</b><span>지금 사도 될까</span></button>
+      </div>
+      <div class="concern">
+        <textarea id="concern" maxlength="80" placeholder="한 줄로 적어도 좋아. 안 적어도 카드는 다 알고 있어."></textarea>
+        <span class="cnt" id="concernCnt">0/80</span>
+      </div>
+      <button type="button" class="cta" id="btnStart" disabled>주제를 먼저 골라 줘</button>
+      <p class="tiny" style="text-decoration:none;cursor:default">스물두 장 중 네 손이 고른 세 장 · 정방향과 역방향은 카드가 정해</p>
+    </div>
+  </section>
+
+  <!-- ══ 2. 카드 뽑기 ══ -->
+  <section id="screenPick" hidden>
+    <div class="pick-head">
+      <div class="pick-theme" id="pickTheme">재회·연락운</div>
+      <div class="pick-step" id="pickStep">세 장 중 <b>첫 번째</b> 카드를 골라</div>
+      <div class="pick-pos" id="pickPos">1 · 지나온 기운</div>
+    </div>
+
+    <div class="slots" id="slots">
+      <div class="slot" data-i="0"><span class="s-n">1</span><span class="s-t">지나온 기운</span><span class="s-c">—</span></div>
+      <div class="slot" data-i="1"><span class="s-n">2</span><span class="s-t">숨겨진 속내</span><span class="s-c">—</span></div>
+      <div class="slot" data-i="2"><span class="s-n">3</span><span class="s-t">곧 열릴 흐름</span><span class="s-c">—</span></div>
+    </div>
+
+    <div class="fanwrap">
+      <div class="fan" id="fan" role="group" aria-label="타로 카드 스물두 장"></div>
+    </div>
+    <div class="fan-hint" id="fanHint">카드를 한 장씩 눌러 줘 · 손이 가는 카드면 돼</div>
+
+    <button type="button" class="cta" id="btnRead" disabled>세 장을 모두 뽑아 줘</button>
+    <button type="button" class="tiny" id="btnResetPick">처음부터 다시 고르기</button>
+  </section>
+
+  <!-- ══ 3. 리딩 ══ -->
+  <section id="screenResult" hidden>
+    <div class="res-head">
+      <div class="res-theme" id="resTheme"></div>
+      <div class="res-date" id="resDate"></div>
+      <div class="res-concern" id="resConcern" hidden></div>
+      <p class="res-verdict" id="resVerdict"></p>
+    </div>
+    <div id="resCards"></div>
+    <div class="synth" id="resSynth"></div>
+    <div class="final" id="resFinal"></div>
+    <button type="button" class="cta" id="btnCompat">그 사람 속마음 · 2인 정밀 궁합</button>
+    <button type="button" class="cta ghost" id="btnSaju">삼신할매에게 정통 사주 보기</button>
+    <button type="button" class="tiny" id="btnDrawAgain">같은 주제로 카드만 다시 뽑기</button>
+    <button type="button" class="tiny" id="btnAgain">다른 주제로 처음부터</button>
+  </section>
+</div>
+
+<!-- ══ 사업자 정보 · 법적 고지 ══ -->
+<div class="legal-foot no-print" id="legalFoot">
+  <div class="biz">
+    <b>스마일브라더</b> · 대표자명: 정진영 · 사업자등록번호: 661-48-00393 · 통신판매업신고번호: 제2026-서울중랑-0639호<br />
+    사업장 소재지: 서울특별시 중랑구 동일로129길 35, 2층 태능에셈빌 215-212호<br />
+    유선번호(고객센터): 010-8544-7009 · 이메일: star1010245@gmail.com<br />
+    <span class="legal-warn">타로 리딩은 자기이해·엔터테인먼트용 디지털 콘텐츠이며, 의료·투자·법률 판단의 근거가 아닙니다.</span><br />
+    카드 해석 문장은 스물두 장의 의미 체계를 바탕으로 화면 안에서 계산해 조합합니다.
+  </div>
+  <div class="legal-copy">© 스마일브라더. 이 서비스의 콘텐츠를 무단으로 복제·재판매할 수 없습니다.</div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ── 세 장의 거울 · 스물두 장 메이저 아르카나 ───────────────────── */
+var CARDS=[
+{n:'0',ko:'바보',en:'The Fool',sym:'✧',k:'시작·빈손',tm:'3일 안',h:0,
+ up:'아직 아무것도 정해지지 않은 백지야. 계산보다 발이 먼저 나가는 사람에게 문이 열려.',
+ rv:'준비 없는 도약은 도망이야. 지금 뛰면 떨어지는 건 네 몸이 아니라 네 신뢰야.',
+ t:{again:'그 사람도 아직 결론을 안 냈어. 재촉하면 백지가 찢어져.',crush:'고백은 아직 이르지만, 먼저 말 거는 건 네 쪽이야.',exam:'벼락치기보다 범위를 반으로 줄여. 남은 건 그 한 과목이야.',job:'경력서보다 "해보고 싶다"는 말이 더 세게 먹히는 자리야.',wind:'생각지도 않은 데서 소액이 굴러들어. 다만 손에 쥔 걸 또 흘려.',deal:'계약서에 빈칸이 있으면 사인하지 마. 아직 조건이 다 안 나왔어.'}},
+{n:'I',ko:'마법사',en:'The Magician',sym:'☿',k:'말·재주',tm:'3일 안',h:0,
+ up:'네 손에 이미 재료가 다 있어. 말 한마디로 판을 바꾸는 카드야.',
+ rv:'말만 앞서고 손이 비어 있어. 약속을 또 미루면 신뢰가 먼저 떠나.',
+ t:{again:'먼저 연락하는 쪽이 이겨. 단, 첫 문장은 가볍게.',crush:'네 말재주가 무기야. 길게 고백하면 힘이 빠져.',exam:'모르는 걸 아는 것처럼 정리하면 시험장에서 다 나와.',job:'면접은 답보다 질문으로 이겨. 회사에 뭘 물을지 준비해.',wind:'부수입 아이디어가 떠오르는 때야. 실행해야 돈이지.',deal:'조건을 네가 먼저 제시해. 끌려가면 손해야.'}},
+{n:'II',ko:'여사제',en:'The High Priestess',sym:'☾',k:'직관·침묵',tm:'7일~보름',h:0,
+ up:'네가 이미 느낀 게 맞아. 말로 확인하려 들면 그 느낌이 도망가.',
+ rv:'모르는 척 넘긴 게 더 깊어졌어. 지금 덮으면 나중에 네가 다쳐.',
+ t:{again:'상대는 말보다 행동으로 신호를 보내고 있어. 그 신호를 읽어.',crush:'아직 마음을 다 보이지 마. 반쯤 감춘 사람이 더 오래 기억돼.',exam:'머리로 아는 걸 종이에 못 쓰는 게 문제야. 손으로 써 봐.',job:'공고에 안 적힌 조건이 진짜 조건이야. 사람을 먼저 보러 가.',wind:'돈이 될 정보가 조용히 흘러와. 떠벌리면 사라져.',deal:'상대가 말하지 않은 조항이 있어. 물어야 나와.'}},
+{n:'III',ko:'여황제',en:'The Empress',sym:'♀',k:'풍요·돌봄',tm:'보름~한 달',h:0,
+ up:'씨 뿌린 게 자라는 때야. 급하게 캐내면 뿌리까지 뽑혀.',
+ rv:'남을 돌보느라 네 그릇이 비었어. 지금은 네 살부터 채워.',
+ t:{again:'그 사람 아직 너를 아끼고 있어. 다만 지금 지쳐 있어.',crush:'먼저 챙기는 쪽이 이기는 판이야. 밥 한 끼가 백 마디보다 세.',exam:'몸 관리가 곧 점수야. 잠 줄이면 아는 것도 틀려.',job:'사람 좋은 팀인지가 연봉보다 중요해. 그걸 확인해.',wind:'작지만 확실한 이득이야. 큰돈 기대하면 실망해.',deal:'값을 깎기보다 조건을 늘려. 그게 남는 장사야.'}},
+{n:'IV',ko:'황제',en:'The Emperor',sym:'♂',k:'규칙·책임',tm:'한 달 안',h:0,
+ up:'선을 긋는 게 답이야. 규칙을 말하는 사람이 판을 잡아.',
+ rv:'네가 짊어진 게 너무 많아. 버티는 척하다 몸으로 청구서 와.',
+ t:{again:'감정보다 약속이 먼저야. 만날 날짜를 정해.',crush:'선 넘지 마. 한 발짝 물러서면 오히려 가까워져.',exam:'계획표대로만 해도 합격선은 넘어. 새 교재 사지 마.',job:'조직도와 보고 체계를 파악하면 면접에서 이겨.',wind:'고정비를 줄이면 그게 횡재야. 새는 돈을 봐.',deal:'서면으로 남겨. 말로 한 약속은 없던 게 돼.'}},
+{n:'V',ko:'교황',en:'The Hierophant',sym:'⚜',k:'조언·인연',tm:'2~3주',h:0,
+ up:'혼자 하지 마. 누가 이미 지나온 길이야. 그 사람에게 물어.',
+ rv:'충고가 간섭이 돼 있어. 네 직감과 남의 말 사이에서 갈라.',
+ t:{again:'두 사람 사이에 말 못 한 사람이 있어. 그게 걸림돌이야.',crush:'주변이 다리를 놓아 줄 수 있어. 소개를 받아.',exam:'스승이나 선배의 요약이 네 요약보다 정확해.',job:'추천과 소개로 들어가는 자리가 더 잘 맞아.',wind:'감사하게 받은 게 쌓여 돌아와. 그게 횡재야.',deal:'전문가 확인 한 번이 계약 하나를 살려.'}},
+{n:'VI',ko:'연인',en:'The Lovers',sym:'♡',k:'선택·끌림',tm:'보름 안',h:0,
+ up:'마음은 이미 정했어. 머리로 또 재면 시간만 잃어.',
+ rv:'두 마음이 서로 다른 방향을 봐. 억지로 붙이면 둘 다 다쳐.',
+ t:{again:'서로 미련은 남아 있어. 누가 먼저 말할지가 문제야.',crush:'끌림은 있어. 고백은 그 사람이 숨 쉬는 타이밍에.',exam:'좋아하는 과목만 붙들면 총점이 무너져. 약한 데 한 시간.',job:'두 곳 중 하나는 조건, 다른 하나는 사람이야. 뭘 버틸지 정해.',wind:'사람을 통해 이득이 와. 혼자 벌려 하면 새.',deal:'둘 다 만족하는 조건이 가능해. 포기하지 말고 다시 앉아.'}},
+{n:'VII',ko:'전차',en:'The Chariot',sym:'⚔',k:'추진·속도',tm:'1~2주',h:0,
+ up:'멈추면 지는 판이야. 지금 속도를 유지해.',
+ rv:'브레이크 없이 달리면 방향이 틀어져. 잠깐 핸들 잡아.',
+ t:{again:'먼저 연락해. 망설이면 상대가 먼저 접어.',crush:'밀어붙여도 큰 탈 없어. 단, 한 번에 한 걸음씩.',exam:'속도전으로 기출을 돌려. 완벽은 시험 끝나고.',job:'지원서는 오늘 넣어. 마감이 네 편이야.',wind:'움직이는 사람에게 돈이 붙어. 발품이 횡재야.',deal:'빠르게 결정해야 조건이 남아. 늑장 부리면 바뀌어.'}},
+{n:'VIII',ko:'힘',en:'Strength',sym:'♌',k:'인내·부드러움',tm:'3주~한 달',h:0,
+ up:'세게 밀지 마. 부드럽게 붙드는 쪽이 이겨.',
+ rv:'참는 것과 무시하는 건 달라. 지금은 말해야 할 때야.',
+ t:{again:'몰아붙이면 그 사람은 닫혀. 기다림도 전략이야.',crush:'고백보다 꾸준함. 작은 접촉 세 번이 큰 고백 한 번보다 세.',exam:'지치지 않는 게 실력이야. 하루 두 시간을 지켜.',job:'면접관은 포기가 아니라 태도를 봐. 끝까지 앉아 있어.',wind:'버티면 돈이 남아. 작은 지출부터 막아.',deal:'하나를 양보하고 다른 걸 가져와. 균형이 남는 거래야.'}},
+{n:'IX',ko:'은둔자',en:'The Hermit',sym:'✦',k:'고독·성찰',tm:'한 달 이상',h:0,
+ up:'사람들 소리에서 떨어져. 답은 네 방 안에 있어.',
+ rv:'숨는 게 도망이 되면 못 나와. 문 하나는 열어 둬.',
+ t:{again:'혼자 결론 내리면 후회해. 상대 말을 한 번은 들어.',crush:'아직 혼자만의 시간이 필요해. 서두른 감정은 오래 못 가.',exam:'혼자 집중하는 시간이 성적을 바꿔. 스터디는 그다음이야.',job:'이직은 도피가 아니야. 왜 나가려는지 한 줄로 써 봐.',wind:'소비를 멈추면 그게 번 돈이야. 밤 결제를 피해.',deal:'아무도 안 볼 때 검토해. 혼자 읽어야 보이는 조항이 있어.'}},
+{n:'X',ko:'운명의 수레바퀴',en:'Wheel of Fortune',sym:'⊙',k:'전환·타이밍',tm:'1주 안',h:0,
+ up:'흐름이 네 쪽으로 돌아. 타야 할 때야.',
+ rv:'같은 자리에서 도는 중이야. 버티는 게 아니라 반복이야.',
+ t:{again:'때가 있어. 지금은 문이 반쯤 열린 상태야.',crush:'우연을 가장한 접촉이 통해. 계기 하나만 만들면 돼.',exam:'출제 경향이 바뀌어. 기출만 믿지 마.',job:'공고 타이밍이 생명이야. 연말 자리도 봐 둬.',wind:'돌고 도는 돈이라 들어왔다 나가. 잡아 두면 새.',deal:'조건이 계속 바뀌어. 오늘 서명이 오히려 유리해.'}},
+{n:'XI',ko:'정의',en:'Justice',sym:'⚖',k:'균형·계약',tm:'2주',h:0,
+ up:'공정하게 정리되는 때야. 숨긴 게 있으면 지금 드러내.',
+ rv:'한쪽만 손해 보는 판이야. 넘기면 계속 손해.',
+ t:{again:'둘 다 미안한 게 있어. 먼저 잘못을 말하는 쪽이 이겨.',crush:'감정의 크기보다 조건이 맞는지 봐.',exam:'실력대로 나와. 요행이 없으니 범위를 다 봐.',job:'조건 상담을 서면으로 요청해. 그게 실력이야.',wind:'나갈 돈을 먼저 막으면 그게 이득이야.',deal:'계약서는 네가 이기는 쪽으로 읽어. 사인은 검토 후.'}},
+{n:'XII',ko:'매달린 사람',en:'The Hanged Man',sym:'♆',k:'정지·시점',tm:'6주 이상',h:0,
+ up:'멈춘 건 손해가 아니야. 보는 각도를 바꿔.',
+ rv:'매달려 있는 게 너야. 내려올 용기만 남았어.',
+ t:{again:'기다리는 게 정답이야. 다만 기다리며 사라지면 안 돼.',crush:'아직 때가 아니야. 지금 고백하면 스쳐 가.',exam:'막힌 과목은 다른 교재로. 같은 방법을 또 쓰면 같은 점수.',job:'기다리는 자리라면 중간 연락 한 번이 필요해.',wind:'돈이 묶여 있어. 안 풀리면 다른 길을 봐.',deal:'계약이 지연돼. 지금 밀면 조건이 더 나빠져.'}},
+{n:'XIII',ko:'죽음',en:'Death',sym:'♏',k:'끝·정리',tm:'정리 후 2~3주',h:1,
+ up:'끝내야 새로 와. 붙잡는 게 더 아깝게 되고 있어.',
+ rv:'끝난 걸 아직 끝이라 안 해. 그게 네 발목이야.',
+ t:{again:'이 관계는 새로 시작이든 정리든 하나야. 반쯤은 없어.',crush:'이 마음 내려놓을 때도 됐어. 붙들면 너만 다쳐.',exam:'낡은 노트 버려. 새로 정리해야 점수가 살아.',job:'이직만이 답이 아니야. 지금 자리 하나를 정리해.',wind:'정리하면 돈이 보여. 안 쓰는 구독부터.',deal:'이 조건은 끝났어. 새로 앉아.'}},
+{n:'XIV',ko:'절제',en:'Temperance',sym:'♐',k:'조율·회복',tm:'3~4주',h:0,
+ up:'반씩 섞어. 극단은 오래 못 가.',
+ rv:'너무 몰아넣었어. 한 잔 덜고 하루 일찍 자.',
+ t:{again:'적당한 거리에서 다시 이어져. 올인하지 마.',crush:'속도를 조절해. 매일 말 걸면 부담, 주 두 번이면 설렘.',exam:'몸과 공부 비율을 맞춰. 밤샘이 점수를 깎아.',job:'무리한 조건은 오래 못 가. 네 리듬을 물어.',wind:'수입 늘리기보다 지출 줄이기. 그게 진짜 횡재야.',deal:'중간값에서 만나. 양보할 것과 지킬 것을 정해.'}},
+{n:'XV',ko:'악마',en:'The Devil',sym:'♑',k:'집착·유혹',tm:'한 달',h:1,
+ up:'끊어야 아는데 자꾸 보는 너야. 그게 함정이야.',
+ rv:'집착에서 조금씩 빠져나와. 사슬이 느슨해졌어.',
+ t:{again:'연락 오면 또 흔들릴 거야. 그 마음은 재회보다 집착에 가까워.',crush:'설렘과 불안을 구분해야 해. 지금은 후자가 강해.',exam:'휴대폰이 점수 도둑이야. 공부할 땐 다른 방에 둬.',job:'돈만 보고 가면 반년 뒤에 후회해. 사람을 봐.',wind:'쉬운 돈 냄새가 나면 손 떼. 지름의 함정이야.',deal:'좋아 보일수록 확인해. 빠진 게 있어.'}},
+{n:'XVI',ko:'탑',en:'The Tower',sym:'♅',k:'붕괴·재건',tm:'2~3주 내 급변',h:1,
+ up:'무너지는 건 지어 놓은 게 진짜가 아니어서야. 다시 지으면 돼.',
+ rv:'큰 사고는 피해. 다만 금 간 걸 덮지는 마.',
+ t:{again:'예전 관계는 그대로 재건 안 돼. 새로 짓든지 정리든지.',crush:'지금 밀면 깨져. 한 발 빼서 봐.',exam:'예상 못 한 파트에서 나와. 약한 데를 마지막에 봐.',job:'돌발 질문이 와도 마음을 내려놓으면 말이 나와.',wind:'큰 지출이 한 번 올 수 있어. 카드값 조심해.',deal:'사인 전에 조항 하나가 문제야. 그걸 짚어.'}},
+{n:'XVII',ko:'별',en:'The Star',sym:'♒',k:'희망·회복',tm:'보름~한 달',h:0,
+ up:'회복의 빛이 보여. 결과는 아직이지만 방향은 맞아.',
+ rv:'기대만 하고 손을 놨어. 빛은 오는데 네가 등을 돌렸어.',
+ t:{again:'가능성은 열려 있어. 다만 먼저 연락은 네 몫이야.',crush:'조용히 쌓아 온 게 먹히는 때야. 확률 나쁘지 않아.',exam:'합격선 근처야. 한 과목이 아니라 한 문제로 갈려.',job:'이 자리, 생각보다 문이 넓어. 지원해.',wind:'작은 복이 오래 이어져. 크게 쓰지 마.',deal:'조건이 정직해. 보증 조항만 확인해.'}},
+{n:'XVIII',ko:'달',en:'The Moon',sym:'♓',k:'불안·착각',tm:'보름 안',h:1,
+ up:'지금 보이는 게 다가 아니야. 안개 속에서 결론 내리지 마.',
+ rv:'안개가 걷히고 있어. 착각이었던 게 하나둘 드러나.',
+ t:{again:'그 사람 마음은 안개 속이야. 네가 만든 그림자도 섞여 있어.',crush:'지금 설렘은 상대가 아니라 네 상상일 수 있어. 확인해.',exam:'모르는 걸 아는 줄 아는 게 위험해. 표시하고 넘겨.',job:'회사 분위기를 한 번 더 확인해. 눈으로 본 것만 믿어.',wind:'새는 돈이 안 보여. 통장을 직접 봐.',deal:'숨은 비용이 있어. 총액으로 다시 계산해.'}},
+{n:'XIX',ko:'태양',en:'The Sun',sym:'☉',k:'성취·드러남',tm:'1~2주',h:0,
+ up:'숨길 것 없이 밝아지는 때야. 좋은 소식이 와.',
+ rv:'빛이 조금 가려졌어. 다만 꺼진 건 아니야.',
+ t:{again:'다시 만나면 웃을 수 있어. 그 자리가 곧 와.',crush:'고백해도 돼. 결과가 나빠도 후회는 안 남아.',exam:'실력대로 나오는 날이야. 컨디션만 지켜.',job:'면접관이 너를 기억해. 표정이 스펙보다 세.',wind:'예상보다 크게 들어와. 기뻐하되 다 쓰지 마.',deal:'좋은 조건이야. 미루면 남이 가져가.'}},
+{n:'XX',ko:'심판',en:'Judgement',sym:'♇',k:'부름·결정',tm:'3~6주',h:0,
+ up:'끝난 것도 다시 불려 나와. 이제 답을 낼 때야.',
+ rv:'같은 판단을 또 미루고 있어. 그게 제일 비싸.',
+ t:{again:'한 번은 연락이 와. 다만 네가 받을지가 문제야.',crush:'그 사람도 이미 마음을 정했어. 네 마지막 한마디만 남았어.',exam:'재시험이든 본시험이든 기회는 다시 와. 이번엔 다르게.',job:'예전에 떨어졌던 곳이 다시 열려. 그때와 네가 달라.',wind:'미뤄 둔 돈이 돌아와. 찾아야 와.',deal:'이미 끝난 계약이 다시 논의돼. 조건을 새로 써.'}},
+{n:'XXI',ko:'세계',en:'The World',sym:'✺',k:'완성·마무리',tm:'한 달 안 마무리',h:0,
+ up:'한 바퀴 다 돌았어. 마무리하고 다음 문으로 가.',
+ rv:'끝을 못 냈어. 마지막 한 조각이 남아.',
+ t:{again:'이 관계는 한 번 완결 났어. 다시 하려면 새로 시작이야.',crush:'지금 마음은 정리 단계에 가까워. 다음을 봐도 돼.',exam:'마지막 점검만 하면 돼. 새 교재는 사지 마.',job:'지금 자리를 마무리하고 움직여. 길이 열려.',wind:'큰돈은 아니지만 결산이 좋아.',deal:'마무리 사인만 남았어. 그 전에 한 번 더 읽어.'}}
+];
+
+var THEMES={
+again:{name:'재회·연락운',short:'재회',pos:['지나온 사이','감춘 마음','열릴 연락'],
+ v:['문은 닫히지 않았어. 연락은 온다. 다만 네가 먼저 무너지면 안 돼.',
+    '한 장이 거꾸로 누웠어. 그 한 곳만 조심하면 다시 이어질 길이 보여.',
+    '두 장이 거꾸로야. 지금은 잡으려 하면 멀어지는 때. 기다림이 전략이야.',
+    '세 장이 다 거꾸로야. 그 사람 마음의 문이 지금은 안쪽으로 잠겨 있어.'],
+ spicy:'그 사람이 너를 잊은 게 아니라, 연락할 명분을 못 찾은 거야. 명분은 네가 만들어 줘. 단 한 번만.',
+ ft:'먼저 보내되, 첫 문장은 가볍게',
+ fb:'길게 쓴 문장은 상대를 심사받는 기분으로 만들어. 안부 한 줄, 그 사람이 좋아하던 것 하나. 답이 늦어도 두 번은 보내지 마. 세 번째부터는 네가 무너져.'},
+crush:{name:'고백·썸운',short:'고백',pos:['흘린 마음','눈치챈 것','고백의 자리'],
+ v:['그 사람도 네 쪽을 보고 있어. 말만 안 꺼냈을 뿐이야. 지금이 창이야.',
+    '시기는 맞았어. 방식이 살짝 어긋나 있어. 그 하나만 고쳐.',
+    '지금 고백하면 상대는 부담부터 느껴. 접근부터 다시 쌓아.',
+    '지금은 고백이 아니야. 친해지는 시간을 사야 해.'],
+ spicy:'좋아하는 티를 너무 숨기면 상대는 "관심 없다"로 읽어. 숨기는 것과 안 하는 건 달라.',
+ ft:'말은 짧게, 장소는 조용하게',
+ fb:'사람 많은 자리에서의 고백은 상대에게 숙제가 돼. 둘만 있는 조용한 저녁, 한 문장. 답을 재촉하지 마. 침묵이 길면 그건 생각 중이라는 뜻이야.'},
+exam:{name:'시험·합격운',short:'시험',pos:['준비의 총량','제일 무서운 것','시험장의 문'],
+ v:['준비한 만큼 나와. 운이 아니라 손이 기억하는 게 점수가 돼.',
+    '한 과목이 발목이야. 그 하나만 붙들면 합격선은 넘어.',
+    '지금은 새 교재가 아니라 아는 것의 정리야. 범위를 잘라.',
+    '지금 페이스로는 시간이 모자라. 오늘 범위를 반으로 쳐.'],
+ spicy:'불안은 공부가 아니야. 걱정하는 시간을 문제 풀이로 바꿔.',
+ ft:'범위를 자르고, 아는 것부터',
+ fb:'새 교재와 새 강의는 지금 사면 손해야. 기출 한 회차를 시간 맞춰 풀고 틀린 것만 다시 봐. 전날은 푹 자. 마지막 30분은 오답 노트.'},
+job:{name:'면접·이직운',short:'이직',pos:['지난 자리의 잔재','면접관이 보는 것','이 자리의 결말'],
+ v:['문이 열려 있어. 지금 넣으면 읽혀. 마감을 기다리지 마.',
+    '한 곳이 걸려. 그 자리의 사람을 봐. 조건보다.',
+    '지금은 지원이 아니라 정리의 때야. 왜 나가려는지부터.',
+    '지금 옮기면 반년 뒤에 또 옮겨. 자리를 먼저 고쳐.'],
+ spicy:'연봉만 보고 가면 그 돈은 반년짜리야. 누구와 앉는지가 다음 3년을 정해.',
+ ft:'지원서보다 그 자리의 사람',
+ fb:'면접 마지막에 물어봐. "이 자리가 작년에 왜 비었나요, 지금 팀은 어떤 사람들인가요." 이 질문 하나가 스펙 세 줄보다 세게 남아.'},
+wind:{name:'소소한 횡재운',short:'횡재',pos:['돈이 새던 자리','아직 못 본 구멍','들어올 문'],
+ v:['작게 들어오는 복이야. 쥐고 있으면 커져.',
+    '들어오는 만큼 새는 곳이 있어. 한 곳만 막아도 남아.',
+    '횡재를 기다리기보다 새는 돈을 먼저 봐. 그게 더 커.',
+    '지금은 들어올 때가 아니야. 나갈 때야. 아무것도 사지 마.'],
+ spicy:'안 쓰는 구독 하나 끊는 게 횡재보다 큰 돈이야. 한 달에 얼마인지 세어 봐.',
+ ft:'먼저 새는 곳을 막아',
+ fb:'통장을 사흘 치만 봐. 세 번 반복되는 지출이 진짜 구멍이야. 들어온 돈은 다른 통장으로 옮겨 둬. 같은 통장에 두면 손이 먼저 알아.'},
+deal:{name:'지름·계약운',short:'계약',pos:['오간 조건','감춘 조항','사인의 결과'],
+ v:['지금 사도 돼. 다만 영수증은 남겨.',
+    '한 조항이 걸려. 그 부분만 다시 읽으면 산다.',
+    '좋아 보이는 조건에 빠진 게 있어. 총액으로 다시 계산해.',
+    '오늘 사인은 피해. 하루만 더. 아침에 읽으면 달라 보여.'],
+ spicy:'싸게 산 게 아니라 필요 없는 걸 산 거야. 3일 뒤에도 사고 싶은지 물어봐.',
+ ft:'사인 전에 하루',
+ fb:'계약서는 총액과 해지 조건, 두 줄만 봐도 절반은 막아. 사진 찍어 두고 하루 자. 아침에 다시 읽어. 그때도 괜찮으면 사.'}
+};
+
+var $=function(id){return document.getElementById(id)};
+var state={theme:null,concern:'',deck:[],picks:[],step:0};
+var els=[];
+
+function shuffle(a){var r=a.slice(),i,j,t;for(i=r.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=r[i];r[i]=r[j];r[j]=t;}return r;}
+
+/* ── 주제 선택 ── */
+var themeBtns=[].slice.call(document.querySelectorAll('.theme'));
+themeBtns.forEach(function(b){
+  b.addEventListener('click',function(){
+    themeBtns.forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    state.theme=b.getAttribute('data-t');
+    var btn=$('btnStart'); btn.disabled=false; btn.textContent='카드 스물두 장 펼치기';
+  });
+});
+
+var ta=$('concern');
+ta.addEventListener('input',function(){
+  state.concern=ta.value;
+  $('concernCnt').textContent=ta.value.length+'/80';
+});
+
+/* ── 카드 부채 ── */
+function buildFan(){
+  var fan=$('fan'); fan.innerHTML=''; els=[];
+  var order=shuffle(CARDS);
+  state.deck=order.map(function(c){return {c:c,rev:Math.random()<0.5,picked:false}});
+  state.deck.forEach(function(item,i){
+    var el=document.createElement('div');
+    el.className='fcard'; el.setAttribute('role','button'); el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label','카드 '+(i+1));
+    el.innerHTML='<div class="fc-in">'+
+      '<div class="fc-side fc-back"></div>'+
+      '<div class="fc-side fc-front'+(item.rev?' rev':'')+'">'+
+        '<span class="sym">'+item.c.sym+'</span>'+
+        '<span class="nm">'+item.c.ko+'</span>'+
+        '<span class="rv">'+(item.rev?'역방향':'정방향')+'</span>'+
+      '</div></div>';
+    el.addEventListener('click',function(){pick(i)});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i)}});
+    fan.appendChild(el);
+    els.push(el);
+  });
+  layoutFan(true);
+  window.setTimeout(function(){
+    els.forEach(function(el){ el.style.transition=''; el.style.transform=''; el.style.opacity=''; });
+  }, 1200);
+}
+
+function layoutFan(deal){
+  var fan=$('fan'); var W=fan.clientWidth||358; var n=els.length;
+  var cw=W<360?44:(W<430?48:(W<560?54:60));
+  var step=(W-cw-4)/(n-1);
+  var maxA=21;
+  els.forEach(function(el,i){
+    var t=(i/(n-1))-0.5;
+    var rot=t*2*maxA;
+    el.style.setProperty('--cw',cw+'px');
+    el.style.setProperty('--rot',rot.toFixed(2)+'deg');
+    el.style.left=(2+i*step)+'px';
+    el.style.zIndex=String(i+1);
+    if(deal){
+      el.style.transition='none';
+      el.style.transform='translateY(34px) rotate(0deg) scale(.55)';
+      el.style.opacity='0';
+    }
+  });
+  if(deal){
+    requestAnimationFrame(function(){
+      els.forEach(function(el,i){
+        el.style.transition='transform .58s cubic-bezier(.22,.85,.25,1) '+Math.round(i*17)+'ms, filter .3s, opacity .35s '+Math.round(i*12)+'ms';
+        el.style.transform='translateY(0) rotate(var(--rot)) scale(1)';
+        el.style.opacity='1';
+      });
+    });
+  }
+}
+
+function updateSlots(){
+  var T=THEMES[state.theme];
+  [].slice.call(document.querySelectorAll('.slot')).forEach(function(s,i){
+    var item=state.picks[i];
+    s.classList.toggle('on',!!item);
+    s.classList.toggle('now',!item && i===state.step);
+    s.querySelector('.s-t').textContent=T.pos[i];
+    s.querySelector('.s-c').innerHTML=item
+      ? item.c.ko+'<span class="s-r">'+(item.rev?'역방향':'정방향')+'</span>'
+      : '—';
+  });
+}
+
+function updateHead(){
+  var T=THEMES[state.theme];
+  $('pickTheme').textContent=T.name;
+  var ord=['첫','두','세'];
+  if(state.step<3){
+    $('pickStep').innerHTML='세 장 중 <b>'+ord[state.step]+' 번째</b> 카드를 골라';
+    $('pickPos').textContent=(state.step+1)+' · '+T.pos[state.step];
+  }else{
+    $('pickStep').innerHTML='세 장이 다 놓였어. <b>이제 읽을까</b>';
+    $('pickPos').textContent='세 장의 거울';
+  }
+}
+
+function pick(i){
+  if(state.step>=3) return;
+  var item=state.deck[i];
+  if(!item || item.picked) return;
+  item.picked=true;
+  state.picks[state.step]=item;
+  var el=els[i];
+  el.style.zIndex='99';
+  el.classList.add('picked');
+  setTimeout(function(){ el.classList.add('flip'); },90);
+  els.forEach(function(x,j){ if(j!==i && !state.deck[j].picked) x.classList.add('dim'); });
+  state.step++;
+  updateSlots(); updateHead();
+  var fanEl=$('fanHint');
+  if(state.step>=3){
+    fanEl.textContent='세 장을 다 뽑았어 · 아래 버튼을 눌러';
+    var btn=$('btnRead'); btn.disabled=false; btn.textContent='세 장의 거울 읽기';
+  }else{
+    fanEl.textContent='한 장 더 · 손이 가는 카드를 눌러';
+  }
+  if(navigator.vibrate){ try{navigator.vibrate(12)}catch(e){} }
+}
+
+/* ── 리딩 ── */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function renderResult(){
+  var T=THEMES[state.theme];
+  var picks=state.picks;
+  var revN=picks.filter(function(p){return p.rev}).length;
+  $('resTheme').textContent=T.name+' · 세 장의 거울';
+  var d=new Date();
+  $('resDate').textContent=d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.';
+  var cEl=$('resConcern');
+  if(state.concern && state.concern.trim()){
+    cEl.hidden=false; cEl.textContent='네가 적어 준 것 — '+state.concern.trim();
+  }else{ cEl.hidden=true; }
+  $('resVerdict').innerHTML='“'+esc(T.v[revN])+'”';
+
+  var html='';
+  picks.forEach(function(p,i){
+    var c=p.c;
+    html+='<article class="rd">'+
+      '<div class="rd-top">'+
+        '<div class="rd-mini"><span class="sym'+(p.rev?' rv':'')+'">'+c.sym+'</span><span class="nn">'+esc(c.ko)+'</span></div>'+
+        '<div><div class="rd-pos">'+(i+1)+' · '+esc(T.pos[i])+'</div>'+
+        '<div class="rd-name">'+esc(c.ko)+'</div>'+
+        '<div class="rd-meta">'+esc(c.n)+' · '+esc(c.en)+' · <b>'+(p.rev?'역방향':'정방향')+'</b></div></div>'+
+      '</div>'+
+      '<p class="rd-lead">'+esc(c.t[state.theme])+'</p>'+
+      '<p class="rd-body">'+esc(p.rev?c.rv:c.up)+'</p>'+
+      '<span class="rd-tag">🔑 '+esc(c.k)+' · 흐름 '+esc(c.tm)+'</span>'+
+    '</article>';
+  });
+  $('resCards').innerHTML=html;
+
+  var c1=picks[0].c,c2=picks[1].c,c3=picks[2].c;
+  var flow='<div class="flow"><span>'+esc(c1.ko)+'</span><i>→</i><span>'+esc(c2.ko)+'</span><i>→</i><span>'+esc(c3.ko)+'</span></div>';
+  var p2='네가 지나온 자리엔 <b>'+esc(c1.ko)+'</b> — '+esc(c1.k)+'. 지금 감춰진 건 <b>'+esc(c2.ko)+'</b> — '+esc(c2.k)+'. 그 둘이 만나 <b>'+esc(c3.ko)+'</b> 쪽으로 문이 열려 있어.';
+  var p3='곧 열릴 문은 <b>'+esc(c3.tm)+'</b> 안쪽이야. <b>'+esc(c3.k)+'</b>의 기운이 그 문을 밀어. '+(picks[2].rev?esc(c3.rv):esc(c3.up));
+  var p4=esc(T.spicy);
+  var heavies=picks.filter(function(p){return p.c.h}).map(function(p){return p.c.ko});
+  var warn=heavies.length? '<div class="warnbox"><b>'+esc(heavies.join(' · '))+'</b>가 이 판에 나왔어. 이 카드는 위로가 아니라 브레이크야. 세 장 중 이게 나왔으면 한 번은 멈춰서 봐.</div>':'';
+  $('resSynth').innerHTML='<h3>세 장이 겹쳐 말하는 것</h3><div class="sub">THREE MIRRORS</div>'+flow+
+    '<p>'+p2+'</p><p>'+p3+'</p><p>'+p4+'</p>'+warn;
+
+  $('resFinal').innerHTML='<div class="lab">결정적 한 수</div><h3>'+esc(T.ft)+'</h3>'+
+    '<p>'+esc(T.fb)+'</p>'+
+    '<div class="when">🕯️ 네 타이밍 · <b>'+esc(c3.tm)+'</b></div>';
+}
+
+function goResult(){
+  renderResult();
+  $('screenPick').hidden=true;
+  $('screenResult').hidden=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── 흐름 제어 ── */
+$('btnStart').addEventListener('click',function(){
+  if(!state.theme){return}
+  state.picks=[]; state.step=0;
+  $('screenStart').hidden=true;
+  $('screenResult').hidden=true;
+  $('screenPick').hidden=false;
+  buildFan();
+  updateSlots(); updateHead();
+  $('btnRead').disabled=true; $('btnRead').textContent='세 장을 모두 뽑아 줘';
+  $('fanHint').textContent='카드를 한 장씩 눌러 줘 · 손이 가는 카드면 돼';
+  window.scrollTo({top:0,behavior:'auto'});
+});
+
+$('btnRead').addEventListener('click',function(){ if(state.step>=3) goResult(); });
+
+$('btnResetPick').addEventListener('click',function(){
+  state.picks=[]; state.step=0;
+  $('btnRead').disabled=true; $('btnRead').textContent='세 장을 모두 뽑아 줘';
+  buildFan(); updateSlots(); updateHead();
+});
+
+$('btnDrawAgain').addEventListener('click',function(){
+  state.picks=[]; state.step=0;
+  $('screenResult').hidden=true;
+  $('screenPick').hidden=false;
+  $('btnRead').disabled=true; $('btnRead').textContent='세 장을 모두 뽑아 줘';
+  $('fanHint').textContent='카드를 한 장씩 눌러 줘 · 손이 가는 카드면 돼';
+  buildFan(); updateSlots(); updateHead();
+  window.scrollTo({top:0,behavior:'auto'});
+});
+
+$('btnAgain').addEventListener('click',function(){
+  state.picks=[]; state.step=0; state.theme=null;
+  themeBtns.forEach(function(x){x.classList.remove('on')});
+  var btn=$('btnStart'); btn.disabled=true; btn.textContent='주제를 먼저 골라 줘';
+  $('screenPick').hidden=true; $('screenResult').hidden=true; $('screenStart').hidden=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+$('btnSaju').addEventListener('click',function(){ location.href='index.html'; });
+$('btnCompat').addEventListener('click',function(){ location.href='index.html#compat'; });
+
+/* ?t=again 딥링크 */
+(function(){
+  var m=location.search.match(/[?&]t=(again|crush|exam|job|wind|deal)/);
+  if(!m) return;
+  var b=document.querySelector('.theme[data-t="'+m[1]+'"]');
+  if(b) b.click();
+})();
+
+window.addEventListener('resize',function(){ if(els.length) layoutFan(false); });
+})();
+</script>
+</body>
+</html>
