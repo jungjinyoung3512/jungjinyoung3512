@@ -380,7 +380,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     phase:"idle", startAt:0, gameId:0, k:0, durationSec:DUR_DEFAULT,
     pops:{}, popped:{}, survivors:{}, total:0,
     offset:0, raf:0, screen:"entry",
-    myPopAt:0, isPopped:false, isAlive:true, winShown:false, joinedCount:0,
+    myPopAt:0, isPopped:false, isAlive:true, winShown:false, joinedCount:0, countReady:false,
     lastCd:"", poppedAtMs:0
   };
 
@@ -435,6 +435,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     if (meRef) meRef.off();
 
     FB.base = "rooms/heroBalloon/" + ROOM;
+    /* 방을 바꾸면 실시간 명단을 새로 받으므로, 도착 전에는 정원 확인을 1회 조회로 대신한다 */
+    G.countReady = false;
+    G.joinedCount = 0;
     metaRef = FB.db.ref(FB.base + "/meta");
     playersRef = FB.db.ref(FB.base + "/players");
     meRef = FB.db.ref(FB.base + "/players/" + pid);
@@ -484,6 +487,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   function onPlayers(p){
     const n = Object.keys(p || {}).length;
     G.joinedCount = n;
+    G.countReady = true;
     $("entryCount").textContent = String(Math.min(n, CAP));
     if (G.phase === "idle" && G.screen === "sky" && !G.isPopped){
       $("aliveN").textContent = String(n);
@@ -793,14 +797,10 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     const btn = $("joinBtn");
     btn.disabled = true;
 
-    FB.db.ref(FB.base + "/players").once("value").then(snap => {
-      const p = snap.val() || {};
-      const n = Object.keys(p).length;
-      if (!p[pid] && n >= CAP){
-        btn.disabled = false;
-        toast("정원이 가득 찼어요 (최대 99명)", 3000);
-        return;
-      }
+    /* 정원 확인 — 실시간으로 갱신되는 G.joinedCount 만 보고 입장합니다.
+       (예전에는 입장 버튼마다 전체 참가자 명단을 다시 내려받아 65명 이상 동시 입장 때 지연이 컸음)
+       방을 막 바꿔 첫 명단이 아직 도착하지 않은 순간에만 1회 조회합니다. */
+    const commit = () => {
       G.name = name;
       G.color = COLORS[Math.abs(hash(pid + name)) % COLORS.length];
       G.joinedAt = serverNow();
@@ -821,7 +821,31 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
           toast("지금은 게임이 진행 중이에요. 다음 판부터 참여할 수 있어요.", 3000);
           setStatus("⏳ 게임이 진행 중입니다", "다음 판부터 참여할 수 있어요");
         }
+      }).catch(() => {
+        btn.disabled = false;
+        toast("입장에 실패했어요. 다시 눌러 주세요.", 3000);
       });
+    };
+
+    if (G.countReady){
+      if (!G.joined && G.joinedCount >= CAP){
+        btn.disabled = false;
+        toast("정원이 가득 찼어요 (최대 99명)", 3000);
+        return;
+      }
+      commit();
+      return;
+    }
+
+    FB.db.ref(FB.base + "/players").once("value").then(snap => {
+      const p = snap.val() || {};
+      G.joinedCount = Object.keys(p).length;
+      if (!p[pid] && G.joinedCount >= CAP){
+        btn.disabled = false;
+        toast("정원이 가득 찼어요 (최대 99명)", 3000);
+        return;
+      }
+      return commit();
     }).catch(() => {
       btn.disabled = false;
       toast("입장에 실패했어요. 다시 눌러 주세요.", 3000);
