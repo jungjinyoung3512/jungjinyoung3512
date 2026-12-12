@@ -156,8 +156,7 @@ body{
 
 .fanwrap{margin:22px -16px 0;padding:0 8px;position:relative;z-index:1}
 @media(min-width:1000px){ .fanwrap{margin-left:-24px;margin-right:-24px} }
-.fan{position:relative;height:calc(var(--fw,52px) * 1.56 + 78px);touch-action:pan-y}
-.fan::before{content:"";position:absolute;left:8%;right:8%;bottom:34px;height:60px;border-radius:50%;
+.fan{position:relative;height:calc(var(--fw,52px) * 1.56 + 78px);touch-action:pan-y}.fan::before{content:"";position:absolute;left:8%;right:8%;bottom:34px;height:60px;border-radius:50%;
   background:radial-gradient(50% 50% at 50% 50%, rgba(139,111,196,.22), transparent 70%);filter:blur(6px);pointer-events:none}
 .fcard{position:absolute;bottom:30px;width:var(--cw,52px);height:calc(var(--cw,52px) * 1.56);
   transform-origin:50% 100%;cursor:pointer;will-change:transform;perspective:700px;
@@ -180,7 +179,7 @@ body{
 .fcard.flip .fc-in{transform:rotateY(180deg)}
 .fcard.flip .fc-front.rev .sym{transform:rotate(180deg)}
 .fcard:hover{filter:brightness(1.14)}
-.fcard.picked{transform:translateY(-18px) rotate(0deg) scale(1.08);cursor:default}
+.fcard.picked{transform:translateY(-18px) rotate(0deg) scale(1.05);cursor:default}
 .fcard.picked .fc-back{box-shadow:0 0 0 1px rgba(220,184,124,.9), 0 0 26px rgba(220,184,124,.35)}
 .fcard.dim{filter:brightness(.55) saturate(.8)}
 .fcard.pop{animation:popout 1s cubic-bezier(.2,.8,.2,1) both}
@@ -256,7 +255,7 @@ body{
 <div class="veil"></div>
 
 <div class="tbar">
-  <a class="back" href="index.html">← <b>삼신할매</b>에게 사주 보기</a>
+  <a class="back" href="index.html">← <b>삼신할매에게</b> 사주 보기</a>
   <span class="mark">SEOA</span>
 </div>
 
@@ -543,17 +542,25 @@ function buildFan(){
 
 function layoutFan(deal){
   var fan=$('fan'); var W=fan.clientWidth||358; var n=els.length;
-  var cw=W<360?44:(W<430?48:(W<560?54:60));
+  var twoRow = W < 540;
+  var cw = twoRow ? 46 : (W<620?54:(W<780?60:64));
+  var per = twoRow ? Math.ceil(n/2) : n;
+  var rowH = Math.round(cw*1.56);
+  var gapY = 10;
   fan.style.setProperty('--fw',cw+'px');
-  var step=(W-cw-4)/(n-1);
-  var maxA=21;
+  fan.style.height = twoRow ? (rowH*2 + gapY + 44) + 'px' : (rowH + 78) + 'px';
   els.forEach(function(el,i){
-    var t=(i/(n-1))-0.5;
-    var rot=t*2*maxA;
-    el.style.setProperty('--cw',cw+'px');
-    el.style.setProperty('--rot',rot.toFixed(2)+'deg');
-    el.style.left=(2+i*step)+'px';
-    el.style.zIndex=String(i+1);
+    var row = (twoRow && i >= per) ? 1 : 0;
+    var j = row ? (i - per) : i;
+    var cnt = row ? (n - per) : per;
+    var step = (W - cw - 8) / (cnt - 1);
+    var t = (j/(cnt-1)) - 0.5;
+    var rot = t * 2 * (twoRow ? 16 : 21);
+    el.style.setProperty('--cw', cw+'px');
+    el.style.setProperty('--rot', rot.toFixed(2)+'deg');
+    el.style.left = (4 + j*step) + 'px';
+    el.style.bottom = (twoRow ? (row === 0 ? rowH + gapY + 20 : 20) : 30) + 'px';
+    el.style.zIndex = String(row ? i + 60 : i + 1);
     if(deal){
       el.style.transition='none';
       el.style.transform='translateY(34px) rotate(0deg) scale(.55)';
