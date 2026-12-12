@@ -106,13 +106,13 @@
   .roster-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px;font-size:13px;font-weight:800;color:#CBD5E1}
   .roster-head .n{color:var(--amber-lt);font-size:17px;font-weight:900;font-family:var(--mono)}
   .roster-head .hint{font-size:11px;font-weight:600;color:var(--dim)}
-  .roster{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:9px;overflow-y:auto;align-content:start;padding-right:4px}
+  .roster{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:min-content;gap:7px;overflow-y:auto;align-content:start;padding-right:4px}
   .pcard{
-    display:flex;align-items:center;gap:9px;padding:12px 13px;border-radius:13px;
+    display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:11px;
     border:1px solid var(--line);background:linear-gradient(180deg,#16233D,#121C31);
-    font-size:14px;font-weight:800;color:#E2E8F0;min-width:0;position:relative;overflow:hidden;
+    font-size:13px;font-weight:800;color:#E2E8F0;min-width:0;position:relative;overflow:hidden;
   }
-  .pdot{width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none}
+  .pdot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);flex:none}
   .pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pchk{font-size:12px;font-weight:900;color:var(--mint);opacity:0;transition:opacity .2s}
   .pcard.done{border-color:rgba(52,211,153,.45);background:linear-gradient(180deg,rgba(52,211,153,.16),rgba(18,28,49,.9))}
@@ -121,7 +121,6 @@
   @keyframes popcard{0%{transform:scale(1)}18%{transform:scale(1.07);box-shadow:0 0 0 2px rgba(52,211,153,.7),0 0 34px rgba(52,211,153,.45)}100%{transform:scale(1)}}
   .pcard.empty{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.07);color:#3E4E67;font-weight:700;font-size:12px}
   .pcard.empty .pdot{background:#26364F;box-shadow:none}
-  .pteam{flex:none;font-size:10.5px;font-weight:900;color:#0A1220;background:var(--c);padding:2px 6px;border-radius:6px;letter-spacing:-.03em;line-height:1.35;white-space:nowrap}
 
   /* running */
   #bRun{flex-direction:row;gap:26px}
@@ -154,8 +153,8 @@
   .check-count .sl{color:#4B5C75}
   .run-side{flex:none;width:342px;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);padding-left:22px}
   .side-head{font-size:12px;font-weight:800;letter-spacing:.06em;color:#8FA2BC;padding-bottom:10px}
-  .run-side .roster{grid-template-columns:repeat(2,1fr);gap:8px}
-  .run-side .pcard{padding:9px 11px;font-size:13px}
+  .run-side .roster{grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px}
+  .run-side .pcard{padding:6px 8px;font-size:11.5px}
   .countdown-big{
     position:absolute;inset:0;display:none;place-items:center;background:rgba(9,15,27,.9);border-radius:18px;z-index:5;
   }
@@ -193,17 +192,16 @@
     flex:1;min-height:0;overflow-y:auto;border:0;border-radius:0;background:transparent;
     border-top:1px solid var(--line);
   }
-  .rl-head{display:grid;grid-template-columns:repeat(2,1fr);gap:0 34px;position:sticky;top:0;background:transparent;padding:9px 4px;border-bottom:1px solid var(--line);z-index:2}
+  .rl-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:transparent;padding:8px 4px;border-bottom:1px solid var(--line);z-index:2}
   .rl-head span{font-size:10px;font-weight:900;letter-spacing:.1em;color:#5F7290}
-  .rl-body{display:grid;grid-template-columns:repeat(2,1fr);gap:0 34px;padding:8px 4px 14px}
-  .rrow{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:15px}
-  .rrow .rk{width:34px;flex:none;font-family:var(--mono);font-weight:900;color:#8FA2BC;font-size:13px}
+  .rl-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 30px;padding:6px 4px 14px}
+  .rrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+  .rrow .rk{width:30px;flex:none;font-family:var(--mono);font-weight:900;color:#8FA2BC;font-size:12.5px}
   .rrow.top .rk{color:var(--amber-lt)}
   .rrow .nm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-weight:800;color:#E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rrow .nm .pdot{width:9px;height:9px}
-  .rrow .nm .pteam{font-size:10px;padding:2px 5px;border-radius:5px}
-  .rrow .tm{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:800;color:#fff}
-  .rrow .dl{width:62px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:800;flex:none}
+  .rrow .nm .pdot{width:8px;height:8px}
+  .rrow .tm{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:800;color:#fff}
+  .rrow .dl{width:56px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:800;flex:none}
   .rrow.out .tm,.rrow.out .dl{color:#5B6B84}
   .dp{color:#FCA5A5}.dm{color:#7DD3FC}.d0{color:#FCD34D}
   .res-empty{display:grid;place-items:center;height:100%;color:#4B5C75;font-size:14px;font-weight:700}
@@ -239,7 +237,7 @@
     <div class="right">
       <span class="pill off" id="netPill"><span class="live"></span><span id="netTxt">연결 중</span></span>
       <span class="pill">방 코드 <b id="roomTag">JY10</b></span>
-      <span class="pill count"><b id="headCount">0</b> / 20명</span>
+      <span class="pill count"><b id="headCount">0</b> / 96명</span>
     </div>
   </div>
 
@@ -272,8 +270,8 @@
       </div>
       <div class="roster-wrap">
         <div class="roster-head">
-          <span>입장한 참가자 <span class="n" id="idleCount">0</span> <span style="font-size:12px;color:#64748B">/ 20명</span></span>
-          <span class="hint">1조 ~ 20조 · 조당 1명 선점</span>
+          <span>입장한 참가자 <span class="n" id="idleCount">0</span> <span style="font-size:12px;color:#64748B">/ 96명</span></span>
+          <span class="hint">최대 96명 · 이름(닉네임)으로 입장</span>
         </div>
         <div class="roster" id="idleRoster"></div>
       </div>
@@ -357,15 +355,10 @@
     appId: "1:977342156141:web:f9842fcc67a819ce621e64"
   };
 
-  const RACE_MS = 16000, TARGET_MS = 10000, CAP = 20, MAX = 20;
+  const RACE_MS = 16000, TARGET_MS = 10000, CAP = 96, MAX = 96;
   const BLIND_OPTS = [6, 4, 2];
   function teamCol(n){ const hue = (Number(n) * 47) % 360; return "hsl(" + hue + ", 82%, 60%)"; }
-  function pDispName(p){ const nm = String((p && p.name) || "").trim(); return nm || ((Number(p && p.team) || 0) ? "" : "참가자"); }
-  function pTeamChip(p){
-    const t = Number(p && p.team) || 0;
-    if (!t) return "";
-    return '<span class="pteam" style="--c:' + esc((p && p.color) || teamCol(t)) + '">' + t + '조</span>';
-  }
+  function pDispName(p){ const nm = String((p && p.name) || "").trim(); return nm || "참가자"; }
 
   const H = {
     phase: "idle", startAt: 0, raceId: 0, blindAt: 6000, offset: 0,
@@ -794,19 +787,12 @@
       const t = Number(p.team) || 0;
       return '<div class="pcard' + (done ? " done" : "") + (isFresh ? " pop" : "") + '">'
         + '<span class="pdot" style="--c:' + esc(p.color || (t ? teamCol(t) : "#888")) + '"></span>'
-        + (t ? '<span class="pteam" style="--c:' + esc(p.color || teamCol(t)) + '">' + t + '조</span>' : '')
         + '<span class="pname">' + esc(pDispName(p)) + '</span>'
         + '<span class="pchk">✓</span>'
         + '</div>';
     }).join("");
-    if (mode === "idle"){
-      const room = Math.max(0, CAP - ids.length);
-      for (let i = 0; i < room; i++){
-        html += '<div class="pcard empty"><span class="pdot"></span><span class="pname">대기 중</span></div>';
-      }
-    }
     if (!ids.length){
-      html = '<div style="grid-column:1/-1;text-align:center;color:#4B5C75;font-size:13px;font-weight:700;padding:36px 0">아직 입장한 참가자가 없습니다 · QR을 스캔해 주세요</div>';
+      html = '<div style="grid-column:1/-1;text-align:center;color:#4B5C75;font-size:13px;font-weight:700;padding:36px 0">아직 입장한 참가자가 없습니다 · QR을 스캔해 주세요<br><span style="font-size:12px;color:#3E4E67">이름(닉네임)만 입력하면 바로 입장됩니다 · 최대 96명</span></div>';
     }
     return html;
   }
@@ -1087,7 +1073,7 @@
     });
     const done = out.filter(p => p.hit != null)
       .sort((a, b) => Math.abs(a.hit - TARGET_MS) - Math.abs(b.hit - TARGET_MS) || a.hit - b.hit);
-    const missed = out.filter(p => p.hit == null).sort((a, b) => (a.team || 99) - (b.team || 99) || String(a.name).localeCompare(String(b.name)));
+    const missed = out.filter(p => p.hit == null).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const rows = done.concat(missed).map(p => ({...p, delta: p.hit == null ? null : p.hit - TARGET_MS}));
     rows.forEach((p, i) => { p.rank = i + 1; });
     return rows;
@@ -1117,7 +1103,7 @@
         return '<div class="pod p' + (i + 1) + '">'
           + '<span class="medal">' + medals[i] + '</span>'
           + '<span class="who">'
-          +   '<span class="nm">' + pTeamChip(r) + (pDispName(r) ? '<span>' + esc(pDispName(r)) + '</span>' : '') + '</span>'
+          +   '<span class="nm">' + (pDispName(r) ? '<span>' + esc(pDispName(r)) + '</span>' : '') + '</span>'
           +   '<span class="tm">' + fmt(r.hit) + '초 <em>· ' + dlText(r.delta) + '초</em></span>'
           + '</span></div>';
       }).join('');
@@ -1127,7 +1113,7 @@
       const medal = (r.hit != null && r.rank <= 3) ? medals[r.rank - 1] + " " : "";
       return '<div class="rrow' + (r.hit == null ? " out" : (r.rank <= 3 ? " top" : "")) + '">'
         + '<span class="rk">' + medal + r.rank + '</span>'
-        + '<span class="nm">' + pTeamChip(r) + (pDispName(r) ? '<span>' + esc(pDispName(r)) + '</span>' : '') + '</span>'
+        + '<span class="nm">' + (pDispName(r) ? '<span>' + esc(pDispName(r)) + '</span>' : '') + '</span>'
         + '<span class="tm">' + (r.hit == null ? "—" : fmt(r.hit) + "초") + '</span>'
         + '<span class="dl ' + dlClass(r.delta) + '">' + (r.hit == null ? "실격" : dlText(r.delta)) + '</span>'
         + '</div>';
