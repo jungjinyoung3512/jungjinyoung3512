@@ -366,7 +366,7 @@ function payBodyHtml(){
       '<button type="button" class="copy-btn" id="bankCopy">계좌번호 복사</button>'+
       '<ol>'+
         '<li>위 계좌로 <b>'+won+'</b>을 입금해 주세요.</li>'+
-        '<li><b>입금자명을 신청하신 이름과 똑같이</b> 넣어 주세요.</li>'+
+        '<li><b>입금자명을 본인 이름</b> 넣어 주세요.</li>'+
         '<li>입금하시면 카카오톡·문자로 <b>이용권 코드</b>를 보내 드려요. 받은 코드를 아래 칸에 넣으시면 여섯 장이 열려요.<br />'+
           '<a href="sms:01085447009?body='+smsBody+'">카톡·문자로 한 줄</a> 남겨 주시면 더 빠릅니다.</li>'+
       '</ol>'+
