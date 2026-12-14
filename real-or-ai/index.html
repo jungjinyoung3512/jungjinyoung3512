@@ -360,6 +360,8 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   function saveLog(){ try{ localStorage.setItem("roa_log", JSON.stringify(myLog)); }catch(e){} }
 
   var state = null, shown = "", lastQid = "", live = false, timerRAF = null;
+  var skew = 0;        /* 휴대폰 시계 오차 보정 — 서버 시간 기준으로 남은 시간을 계산한다 */
+  function now(){ return Date.now() + skew; }
   var myPick = null;   /* 현재 문제 내 선택 (1|2) */
   var sentQid = "";    /* 서버로 보낸 문제 id */
 
@@ -407,6 +409,10 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
   /* ── 폴링 ── */
   var pollTimer = null, failCount = 0;
+  fetch(DB + "/.info/serverTimeOffset.json", { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(v){ if(typeof v === "number") skew = v; })
+    .catch(function(){});
   function pollNow(){
     clearTimeout(pollTimer);
     fetch(BASE + "/state.json?ts=" + Date.now(), { cache: "no-store" })
@@ -480,7 +486,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     var b = e.target.closest(".pick");
     if(!b) return;
     if(!state || state.phase !== "q") return;
-    var left = state.startedAt + (state.dur || 25) * 1000 - Date.now();
+    var left = state.startedAt + (state.dur || 25) * 1000 - now();
     if(left <= 0){ toast("응답 시간이 끝났습니다"); return; }
     var k = Number(b.getAttribute("data-k"));
     myPick = k;
@@ -504,7 +510,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     function frame(){
       if(!state || state.phase !== "q"){ return; }
       var dur = (state.dur || 25) * 1000;
-      var left = Math.max(0, state.startedAt + dur - Date.now());
+      var left = Math.max(0, state.startedAt + dur - now());
       fill.style.width = Math.max(0, Math.min(100, left / dur * 100)) + "%";
       num.textContent = Math.ceil(left / 1000);
       bar.classList.toggle("warn", left <= 8000 && left > 3000);
@@ -597,8 +603,8 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       if(r.type === "honest"){ honestAll++; if(r.correct) honestGood++; }
       else { twistAll++; fooled++; }   /* 반전은 정답이 없으니 '속은' 것으로 센다 */
     });
-    $("myHonest").textContent = honestAll ? (honestGood + "/" + honestAll) : "—";
-    $("myTwist").textContent = twistAll ? (twistAll + "문제") : "—";
+    $("myHonest").textContent = honestAll ? (honestGood + "/" + honestAll) : "기록 없음";
+    $("myTwist").textContent = twistAll ? (twistAll + "문제") : "기록 없음";
     show("end");
   }
 
