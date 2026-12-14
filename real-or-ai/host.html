@@ -33,7 +33,7 @@
   }
   button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
   input,select{font-family:inherit}
-  .app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 
   /* ── 상단 바 ── */
   .top{
@@ -68,7 +68,7 @@
   .tbtn.warn.armed{background:linear-gradient(180deg,#FF7A63,#E8412C);color:#2B0703;border-color:transparent;animation:pulseRed 1s infinite}
   @keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(255,122,102,.5)}50%{box-shadow:0 0 0 9px rgba(255,122,102,0)}}
 
-  main{flex:1;display:flex;flex-direction:column;min-height:0}
+  main{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .scr{display:none;flex:1;flex-direction:column;min-height:0;animation:fade .3s ease both}
   .scr.on{display:flex}
   @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -118,8 +118,12 @@
   .stype.bothAI{color:#D6C4FF;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.32)}
   .srow .ssit{color:#CFC9DB;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  .qrpanel{align-items:center;justify-content:center;text-align:center;gap:9px}
-  .qrpanel img{width:min(240px,26vh);height:auto;border-radius:14px;background:#fff;padding:9px;box-shadow:0 20px 44px -22px rgba(0,0,0,.9)}
+  .qrpanel{align-items:center;justify-content:center;text-align:center;gap:10px;flex:1}
+  .qrpanel img{width:min(250px,29vh);height:auto;border-radius:14px;background:#fff;padding:9px;box-shadow:0 20px 44px -22px rgba(0,0,0,.9)}
+  .flowline{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:10.5px;font-weight:800;color:#B9B2C8}
+  .flowline span{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .flowline span b{color:var(--c1)}
+  .flowline i{color:var(--dim);font-style:normal}
   .qrpanel .rurl{font-size:10.5px;font-weight:800;color:#B9B2C8;word-break:break-all;line-height:1.5}
   .codebig{font-size:13px;font-weight:900;color:var(--dim);letter-spacing:.14em}
   .codebig b{color:var(--gold);font-size:17px;letter-spacing:.08em}
@@ -187,8 +191,8 @@
     box-shadow:0 6px 18px -8px var(--ck,#fff);
   }
   .card p{
-    position:relative;z-index:1;margin:0;padding-top:clamp(16px,1.8vw,26px);
-    font-size:clamp(17px,1.62vw,32px);line-height:1.62;font-weight:600;letter-spacing:-.02em;color:#FBF8F3;
+    position:relative;z-index:1;margin:0;padding-top:clamp(18px,2vw,32px);
+    font-size:clamp(20px,2.15vw,42px);line-height:1.58;font-weight:600;letter-spacing:-.02em;color:#FBF8F3;
     overflow-y:auto;max-height:100%;
   }
   .card p::-webkit-scrollbar{width:5px}
@@ -361,6 +365,7 @@
                 <button class="bigbtn ghost" id="btnReshuffle" type="button" style="padding:5px 11px;font-size:11px">🔀 순서 다시 섞기</button>
               </div>
               <div class="seq" id="seqList"></div>
+              <p class="keys" style="text-align:left;margin-top:4px">1번 자리는 항상 정직 판별입니다 · 반전(둘 다 사람 / 둘 다 AI)은 2~10번 사이에 붙지 않게 섞입니다 · 좌우 위치도 매번 바뀝니다</p>
             </div>
           </div>
         </div>
@@ -372,6 +377,12 @@
             <span class="rurl" id="qrUrlTxt"></span>
             <div class="joincount">지금 입장 <b id="joinedBig">0</b>명</div>
             <button class="bigbtn gold full" id="btnStart" type="button">▶ 시작하기</button>
+            <div class="flowline">
+              <span><b>1</b> QR 입장</span><i>→</i>
+              <span><b>2</b> 1번·2번 탭</span><i>→</i>
+              <span><b>3</b> 정답 공개</span><i>→</i>
+              <span><b>4</b> 반전</span>
+            </div>
             <p class="keys"><b>Space</b> 정답 공개 · <b>N</b> 다음 문제 · <b>Q</b> QR · <b>M</b> 음소거</p>
           </div>
         </div>
@@ -702,7 +713,7 @@
   var watchingQid = null;
   var players = {};          /* {uid:{n,t}} */
   var db = null, live = false, shown = "", clearArmed = 0;
-  var lastVoteCount = 0, timerRAF = null;
+  var lastVoteCount = 0, timerRAF = null, runRestored = false;
 
   /* ══════════ 판 구성 ══════════ */
   function mkItem(p){
@@ -710,11 +721,16 @@
     var a = swap ? p.b : p.a;
     var b = swap ? p.a : p.b;
     var ans = (p.ans == null) ? null : (swap ? (p.ans === 1 ? 2 : 1) : p.ans);
+    /* 해설은 문구 풀 기준 번호로 적혀 있다 → 좌우를 바꿨으면 번호도 같이 바꿔 준다 */
+    var note = p.note || "";
+    if(swap){
+      note = note.replace(/1번/g, "\u0001").replace(/2번/g, "1번").replace(/\u0001/g, "2번");
+    }
     return {
       id: p.id, type: p.type, sit: p.sit,
       a: a.t, b: b.t,
       whoA: a.who, whoB: b.who,
-      ans: ans, note: p.note
+      ans: ans, note: note
     };
   }
   function pickTwistPositions(total, k){
@@ -832,6 +848,13 @@
     var prevPhase = prev ? prev.phase : null;
     var newPhase = state ? state.phase : "idle";
 
+    /* 새로고침·재접속: 진행 중인 판이면 저장해 둔 문제 배열로 복구한다 */
+    if(state && state.runId && !runRestored){
+      var saved = lsGet("roa_run_v1", null);
+      if(saved && saved.runId === state.runId && saved.items && saved.items.length === state.total){
+        run = saved.items; runRestored = true;
+      }
+    }
     if(state && state.phase === "q") watchVotes(state.qid);
 
     if(newPhase !== prevPhase){
@@ -1064,7 +1087,9 @@
     /* 지난 판 기록 정리 — 방 비우기 없이도 새 판이 깨끗하게 */
     db.ref(BASE + "/votes").remove().catch(function(){});
     state = null;
-    publishQuestion(0);
+    var runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    lsSet("roa_run_v1", { runId: runId, items: run });   /* 새로고침해도 같은 문제로 이어지도록 */
+    publishQuestion(0, runId);
     Snd.whoosh();
   }
 

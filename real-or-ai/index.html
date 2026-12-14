@@ -171,6 +171,16 @@
   .myres.no{color:#FFB4A6;border-color:rgba(255,122,102,.34);background:rgba(255,122,102,.1)}
   .myres.tw{color:#FFE0A8;border-color:rgba(255,201,74,.36);background:rgba(255,201,74,.1)}
   .dist{flex:none;display:flex;flex-direction:column;gap:7px}
+  .revpicks{flex:none;display:flex;flex-direction:column;gap:7px}
+  .revpicks .pick{flex:none;padding:12px 12px 11px 42px;min-height:0}
+  .revpicks .pick p{font-size:13.4px;line-height:1.62;max-height:none;overflow:visible}
+  .revpicks .pick .who{
+    position:absolute;right:10px;top:9px;font-size:9.5px;font-weight:900;letter-spacing:.02em;
+    padding:3px 8px;border-radius:999px;white-space:nowrap;
+  }
+  .revpicks .pick .who.human{border:1px solid rgba(74,222,128,.6);background:rgba(74,222,128,.16);color:#C8FBD8}
+  .revpicks .pick .who.ai{border:1px solid rgba(167,139,250,.6);background:rgba(167,139,250,.16);color:#DCCDFF}
+  .revpicks .pick .n{top:10px}
   .drow{display:grid;grid-template-columns:18px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:11px;font-weight:900;color:#CFC9DA}
   .drow .dn{color:var(--dim);text-align:center}
   .drow .dtrack{height:9px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
@@ -277,6 +287,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         <b id="rTitle">—</b>
         <span id="rStat">—</span>
       </div>
+      <div class="revpicks" id="revPicks"></div>
       <div class="myres" id="rMine">—</div>
       <div class="dist">
         <div class="drow a"><span class="dn">1</span><span class="dtrack"><i id="rBar1"></i></span><span class="dv" id="rV1">0%</span></div>
@@ -414,6 +425,8 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   function apply(s){
     state = s;
 
+    if(!NICK){ show("join"); return; }
+
     if(!s || s.phase === "idle"){
       show("wait");
       $("waitTitle").textContent = "곧 시작합니다";
@@ -541,6 +554,13 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     $("rTitle").innerHTML = title;
     $("rStat").textContent = stat;
     $("rBanner").classList.toggle("twist", s.type !== "honest");
+
+    /* 두 글을 다시 보여 준다 — 각 글의 정체를 옆에 붙여서 */
+    var w1 = s.whoA === "human" ? "사람" : "AI";
+    var w2 = s.whoB === "human" ? "사람" : "AI";
+    $("revPicks").innerHTML =
+      '<div class="pick k1"><span class="n">1</span><span class="who ' + (s.whoA === "human" ? "human" : "ai") + '">' + w1 + '</span><p>' + esc(s.a) + '</p></div>' +
+      '<div class="pick k2"><span class="n">2</span><span class="who ' + (s.whoB === "human" ? "human" : "ai") + '">' + w2 + '</span><p>' + esc(s.b) + '</p></div>';
 
     var mine = $("rMine");
     mine.className = "myres";
