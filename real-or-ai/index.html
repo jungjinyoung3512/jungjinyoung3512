@@ -151,7 +151,7 @@
   .foot b{color:#CFC9DA}
 
   /* ── 정답 ── */
-  .rev{gap:9px;overflow-y:auto}
+  .rev{gap:9px;overflow-y:auto;overflow-x:hidden}
   .rev::-webkit-scrollbar{width:4px}
   .banner{
     flex:none;text-align:center;padding:12px 13px;border-radius:15px;
@@ -172,7 +172,7 @@
   .myres.tw{color:#FFE0A8;border-color:rgba(255,201,74,.36);background:rgba(255,201,74,.1)}
   .dist{flex:none;display:flex;flex-direction:column;gap:7px}
   .revpicks{flex:none;display:flex;flex-direction:column;gap:7px}
-  .revpicks .pick{flex:none;padding:12px 12px 11px 42px;min-height:0}
+  .revpicks .pick{flex:none;padding:34px 12px 11px 42px;min-height:0}
   .revpicks .pick p{font-size:13.4px;line-height:1.62;max-height:none;overflow:visible}
   .revpicks .pick .who{
     position:absolute;right:10px;top:9px;font-size:9.5px;font-weight:900;letter-spacing:.02em;
@@ -193,7 +193,7 @@
   .revfoot{flex:none;text-align:center;font-size:10.5px;font-weight:800;color:var(--dim)}
 
   /* ── 끝 ── */
-  .end{justify-content:center;text-align:center;gap:12px;overflow-y:auto}
+  .end{justify-content:center;text-align:center;gap:12px;overflow-y:auto;overflow-x:hidden}
   .end .ico{font-size:50px;line-height:1;animation:bob 2.6s ease-in-out infinite}
   .end h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.7px;line-height:1.35}
   .end p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.8}
@@ -465,7 +465,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         '<button class="pick k1" type="button" data-k="1"><span class="n">1</span><span class="mark">✓ 선택</span><p>' + esc(s.a) + '</p></button>' +
         '<button class="pick k2" type="button" data-k="2"><span class="n">2</span><span class="mark">✓ 선택</span><p>' + esc(s.b) + '</p></button>';
       sentQid = s.qid;
-      if(myPick) paintPick();
+      paintPick();
     }
     startTimer();
     show("q");
