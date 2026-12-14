@@ -81,7 +81,7 @@
   .col{display:flex;flex-direction:column;gap:11px;min-width:0;min-height:0}
   .panelbox{
     border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
-    border-radius:20px;padding:clamp(12px,1.3vw,18px);display:flex;flex-direction:column;gap:12px;min-height:0;
+    border-radius:20px;padding:clamp(12px,1.3vw,18px);display:flex;flex-direction:column;gap:12px;min-height:0;flex:1;
   }
   .sechead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .stepno{
@@ -239,7 +239,7 @@
   .banner .bt em{font-style:normal;color:var(--gold)}
   .banner .bs{font-size:clamp(12px,1.15vw,18px);font-weight:800;color:#EFE9F5;opacity:.92}
   .note{
-    flex:none;margin:0;text-align:center;font-size:clamp(11px,1vw,15px);line-height:1.6;font-weight:600;color:#C6BFD4;
+    flex:none;margin:0;text-align:center;font-size:clamp(12.5px,1.25vw,19px);line-height:1.55;font-weight:700;color:#D7D1E4;
   }
   .note b{color:#FFE0A8}
 
@@ -1151,10 +1151,12 @@
     var hist = (state.history || []).slice();
     if(state.phase === "reveal"){
       hist.push({
-        qno: state.qno, sit: state.sit, type: state.type, ans: state.ans,
-        v1: state.v1 || 0, v2: state.v2 || 0,
-        total: (state.v1 || 0) + (state.v2 || 0),
-        fooledN: state.fooledN || 0
+        qno: state.qno, sit: state.sit, type: state.type,
+        /* 반전 문제에는 정답이 없으니 null 로 — Firebase 는 undefined 를 거부한다 */
+        ans: (state.ans == null ? null : Number(state.ans)),
+        v1: Number(state.v1 || 0), v2: Number(state.v2 || 0),
+        total: Number(state.v1 || 0) + Number(state.v2 || 0),
+        fooledN: Number(state.fooledN || 0)
       });
     }
     var next = (state.qno || 0);
@@ -1169,14 +1171,16 @@
       return;
     }
     var keepRunId = state.runId;
+    var it = run[next];
+    if(!it){ toast("다음 문제를 찾지 못했습니다 · 새로고침해 주세요"); return; }
     var payload = {
       phase: "q",
       qno: next + 1,
       total: run.length,
-      qid: run[next].id + "-" + keepRunId,
+      qid: it.id + "-" + keepRunId,
       runId: keepRunId,
-      sit: run[next].sit,
-      a: run[next].a, b: run[next].b,
+      sit: it.sit,
+      a: it.a, b: it.b,
       dur: Number(cfg.dur),
       startedAt: Date.now(),
       revealAt: 0,
