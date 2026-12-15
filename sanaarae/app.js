@@ -114,7 +114,7 @@
   var statusEl = document.getElementById('reserve-status');
   var submitEl = document.getElementById('reserve-submit');
 
-  // 시간 선택지: 10:00 ~ 18:30 (30분 간격) — 영업 10:00~21:00, 라스트오더 19:00 기준으로 30분 전까지
+  // 시간 선택지: 10:00 ~ 18:30 (30분 간격) — 영업 10:00~21:00, 라스트오더 18:30까지 접수
   (function buildTimes() {
     var opts = ['<option value="">선택해 주세요</option>'];
     for (var m = 10 * 60; m <= 18 * 60 + 30; m += 30) {
