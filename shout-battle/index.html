@@ -372,6 +372,7 @@ const LECTURE_CLOSED = false;
     dur: 15000, liveLeft: 0,
     phase: "entry", ui: "entry",
     st: { phase: "idle", round: 0, startAt: 0, endAt: 0, reveal: false, dur: 15000 },
+    wipeAt: -1,
     lastPush: 0, lastDb: -99, lastPeak: -99, sawSelf: false,
     rank: 0, total: 0, revealed: false
   };
@@ -414,6 +415,14 @@ const LECTURE_CLOSED = false;
     if (c.dur) { S.dur = Number(c.dur) || S.dur; S.st.dur = S.dur; }
   }
   function onState(st) {
+    /* 진행자가 [참가자 비우기]를 누르면 바로 대기로 돌아간다 (자리 되살리기 방지) */
+    const w = Number(st.wipeAt) || 0;
+    if (S.wipeAt === -1) S.wipeAt = w;
+    else if (w !== S.wipeAt) {
+      S.wipeAt = w;
+      if (S.joined) backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요");
+      return;
+    }
     const prevRound = S.st.round;
     S.st.phase = st.phase || "idle";
     S.st.round = Number(st.round) || 0;
