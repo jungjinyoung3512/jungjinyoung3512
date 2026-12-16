@@ -554,11 +554,14 @@ body{
     document.body.removeChild(t);
   }
 
-  // 연락처 저장(vCard): 파일을 받아 text/vcard 로 내려 iOS·안드로이드 모두 연락처로 인식되게 한다
+  // 연락처 저장(vCard): iOS는 파일로 바로 열어 '연락처에 추가' 시트를 띄우고, 그 밖에는 text/vcard 로 내려받는다
   var saveBtn = document.getElementById('save-contact');
   if (saveBtn) {
     saveBtn.addEventListener('click', function(e){
       var href = saveBtn.getAttribute('href');
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) { return; }
       if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) return;
       e.preventDefault();
       fetch(href).then(function(r){ if (!r.ok) throw new Error('vcf'); return r.text(); })
