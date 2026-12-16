@@ -372,7 +372,7 @@ const LECTURE_CLOSED = false;
     dur: 15000, liveLeft: 0,
     phase: "entry", ui: "entry",
     st: { phase: "idle", round: 0, startAt: 0, endAt: 0, reveal: false, dur: 15000 },
-    lastPush: 0, lastDb: -99, lastPeak: -99,
+    lastPush: 0, lastDb: -99, lastPeak: -99, sawSelf: false,
     rank: 0, total: 0, revealed: false
   };
 
@@ -570,7 +570,7 @@ const LECTURE_CLOSED = false;
       const n = Math.ceil(left / 1000);
       $("cdOv").classList.add("on");
       $("cdNum").textContent = n > 0 ? n : "GO!";
-      $("cdSub").textContent = n > 3 ? "곧 시작합니다" : (n === 3 ? "숨 한 번 크게 들이마시고…" : (n === 1 ? "함성 준비!" : ""));
+      $("cdSub").textContent = n > 3 ? "곧 시작합니다" : (n === 3 ? "숨 한 번 크게 들이마시고…" : (n === 2 ? "자세 잡고!" : (n === 1 ? "함성 준비!" : "")));
       setPill("count", "카운트다운 " + n);
       $("shoutTip").textContent = "아직이에요 — 3·2·1 후에 함성!";
       $("timeLeft").textContent = (S.st.endAt ? Math.max(0, (S.st.endAt - now) / 1000) : S.dur / 1000).toFixed(1);
@@ -653,6 +653,7 @@ const LECTURE_CLOSED = false;
     S.uid = "s" + Math.random().toString(36).slice(2, 9);
     S.joined = true;
     S.joinedAt = Date.now();
+    S.sawSelf = false;
     S.round = S.st.round;
     S.db = DB_MIN; S.peak = DB_MIN;
     resetRound();
@@ -679,12 +680,13 @@ const LECTURE_CLOSED = false;
     if (!S.joined || !FB.me) return;
     const v = snap.val();
     if (!v) {
-      /* 방금 입장한 직후의 빈 값은 무시 — 진행자가 비웠을 때만 대기로 돌린다 */
-      if (Date.now() - (S.joinedAt || 0) < 4000) return;
+      /* 내 자리가 한 번 확인된 뒤에 비워졌을 때만 대기로 돌린다 (입장 직후의 빈 값은 무시) */
+      if (!S.sawSelf) return;
       backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요");
       return;
     }
-    if (v.uid !== S.uid) backToEntry("다른 폰이 같은 조로 접속했어요 · 이 화면은 대기로 돌아갑니다");
+    if (v.uid !== S.uid) { S.sawSelf = false; backToEntry("다른 폰이 같은 조로 접속했어요 · 이 화면은 대기로 돌아갑니다"); return; }
+    S.sawSelf = true;
   }
 
   function backToEntry(msg) {
