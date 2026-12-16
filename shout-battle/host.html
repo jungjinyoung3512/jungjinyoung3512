@@ -961,7 +961,8 @@ const LECTURE_CLOSED = false;
     if (!FB.ok) { toast("연결이 없습니다", true); return; }
     S.phase = "idle"; S.st.phase = "idle";
     /* 1) 폰들에 '비웠다' 신호 → 2) 0.7초 뒤 삭제(폰이 되살리지 못하게) → 3) 1.8초 뒤 한 번 더 */
-    writeState({ phase: "idle", startAt: 0, endAt: 0, reveal: false, wipeAt: Date.now() });
+    writeState({ phase: "idle", startAt: 0, endAt: 0, reveal: false, round: 0, wipeAt: Date.now() });
+    S.st.round = 0; S.lastReveal = false;
     setTimeout(() => { if (FB.ok) FB.root.child("teams").remove(); }, 700);
     setTimeout(() => {
       if (!FB.ok) return;
