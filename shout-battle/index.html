@@ -373,7 +373,7 @@ const LECTURE_CLOSED = false;
     phase: "entry", ui: "entry",
     st: { phase: "idle", round: 0, startAt: 0, endAt: 0, reveal: false, dur: 15000 },
     wipeAt: -1,
-    lastPush: 0, lastDb: -99, lastPeak: -99, sawSelf: false,
+    lastPush: 0, lastDb: -99, lastPeak: -99, sawSelf: false, myTs: 0,
     rank: 0, total: 0, revealed: false
   };
 
@@ -418,10 +418,9 @@ const LECTURE_CLOSED = false;
     /* 진행자가 [참가자 비우기]를 누르면 바로 대기로 돌아간다 (자리 되살리기 방지) */
     const w = Number(st.wipeAt) || 0;
     if (S.wipeAt === -1) S.wipeAt = w;
-    else if (w !== S.wipeAt) {
+    else if (w > S.wipeAt) {                     /* 새 비우기 신호(항상 더 늦은 시각)만 받는다 */
       S.wipeAt = w;
-      if (S.joined) backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요");
-      return;
+      if (S.joined) { backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요"); return; }
     }
     const prevRound = S.st.round;
     S.st.phase = st.phase || "idle";
@@ -538,8 +537,8 @@ const LECTURE_CLOSED = false;
     const gaps = S.st.phase === "live" || S.st.phase === "count" ? 140 : 2200;
     if (!force && !dirty && t - S.lastPush < gaps) return;
     if (!force && t - S.lastPush < 130) return;
-    S.lastPush = t; S.lastDb = db; S.lastPeak = pk;
-    FB.me.update({ name: S.teamName, team: S.team, uid: S.uid, db: db, peak: pk, mic: S.micOn, ts: Date.now() });
+    S.lastPush = t; S.lastDb = db; S.lastPeak = pk; S.myTs = Date.now();
+    FB.me.update({ name: S.teamName, team: S.team, uid: S.uid, db: db, peak: pk, mic: S.micOn, ts: S.myTs });
   }
 
   /* ── 화면 그리기 ── */
@@ -670,7 +669,8 @@ const LECTURE_CLOSED = false;
     if (FB.ok) {
       FB.me = FB.root.child("teams").child(String(S.team));
       /* 내 자리를 먼저 쓰고, 그다음에 감시를 붙인다 (붙이는 순간의 빈 값에 스스로 쫓겨나지 않게) */
-      FB.me.set({ name: S.teamName, team: S.team, uid: S.uid, db: DB_MIN, peak: DB_MIN, mic: S.micOn, ts: Date.now() })
+      S.myTs = Date.now();
+      FB.me.set({ name: S.teamName, team: S.team, uid: S.uid, db: DB_MIN, peak: DB_MIN, mic: S.micOn, ts: S.myTs })
         .then(() => { if (FB.me) FB.me.on("value", onMyTeam); })
         .catch(() => {});
     } else {
@@ -694,7 +694,16 @@ const LECTURE_CLOSED = false;
       backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요");
       return;
     }
-    if (v.uid !== S.uid) { S.sawSelf = false; backToEntry("다른 폰이 같은 조로 접속했어요 · 이 화면은 대기로 돌아갑니다"); return; }
+    if (v.uid !== S.uid) {
+      /* 더 늦게 쓴 폰이 이 조를 가져간다 · 옛 값(내 값보다 이른 기록)이면 무시하고 내 자리를 다시 쓴다 */
+      if ((Number(v.ts) || 0) > (S.myTs || 0)) {
+        S.sawSelf = false;
+        backToEntry("다른 폰이 같은 조로 접속했어요 · 이 화면은 대기로 돌아갑니다");
+      } else {
+        pushTeam(true);
+      }
+      return;
+    }
     S.sawSelf = true;
   }
 
