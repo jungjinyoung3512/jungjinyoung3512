@@ -561,7 +561,12 @@ body{
       var href = saveBtn.getAttribute('href');
       var ua = navigator.userAgent || '';
       var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      if (isIOS) { return; }
+      if (isIOS) {
+        // iOS Safari는 vCard 주소를 열면 '연락처에 추가' 화면을 띄운다
+        e.preventDefault();
+        window.location.href = href;
+        return;
+      }
       if (!window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) return;
       e.preventDefault();
       fetch(href).then(function(r){ if (!r.ok) throw new Error('vcf'); return r.text(); })
