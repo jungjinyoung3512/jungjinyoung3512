@@ -652,19 +652,17 @@ const LECTURE_CLOSED = false;
     S.teamName = nm || (S.team + "조");
     S.uid = "s" + Math.random().toString(36).slice(2, 9);
     S.joined = true;
+    S.joinedAt = Date.now();
     S.round = S.st.round;
     S.db = DB_MIN; S.peak = DB_MIN;
     resetRound();
 
     if (FB.ok) {
       FB.me = FB.root.child("teams").child(String(S.team));
-      FB.me.set({ name: S.teamName, team: S.team, uid: S.uid, db: DB_MIN, peak: DB_MIN, mic: S.micOn, ts: Date.now() });
-      FB.me.on("value", (snap) => {
-        const v = snap.val();
-        if (!v || v.uid !== S.uid) {
-          backToEntry("다른 폰이 같은 조로 접속했어요 · 이 화면은 대기로 돌아갑니다");
-        }
-      });
+      /* 내 자리를 먼저 쓰고, 그다음에 감시를 붙인다 (붙이는 순간의 빈 값에 스스로 쫓겨나지 않게) */
+      FB.me.set({ name: S.teamName, team: S.team, uid: S.uid, db: DB_MIN, peak: DB_MIN, mic: S.micOn, ts: Date.now() })
+        .then(() => { if (FB.me) FB.me.on("value", onMyTeam); })
+        .catch(() => {});
     } else {
       toast("연결이 없어 화면만 동작합니다 · 진행자에게 알려 주세요", true);
     }
@@ -676,6 +674,18 @@ const LECTURE_CLOSED = false;
   }
   $("joinBtn").addEventListener("click", join);
   $("teamName").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
+
+  function onMyTeam(snap) {
+    if (!S.joined || !FB.me) return;
+    const v = snap.val();
+    if (!v) {
+      /* 방금 입장한 직후의 빈 값은 무시 — 진행자가 비웠을 때만 대기로 돌린다 */
+      if (Date.now() - (S.joinedAt || 0) < 4000) return;
+      backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요");
+      return;
+    }
+    if (v.uid !== S.uid) backToEntry("다른 폰이 같은 조로 접속했어요 · 이 화면은 대기로 돌아갑니다");
+  }
 
   function backToEntry(msg) {
     if (FB.me) { try { FB.me.off(); } catch (e) {} FB.me = null; }

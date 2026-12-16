@@ -87,11 +87,12 @@ window.addEventListener("unhandledrejection", function (e) {
 
   /* ── 왼쪽: 데시벨 타워 ── */
   .stage{display:flex;gap:clamp(14px,2vw,34px);padding:clamp(14px,2vw,26px);align-items:stretch}
-  .readout{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .readout{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:2px 0}
+  .numwrap{display:flex;flex-direction:column;gap:clamp(6px,1vh,14px);justify-content:center}
   .rlab{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:.2em;color:#B9B2DB}
   .rlab i{width:22px;height:2px;background:var(--gold);box-shadow:0 0 10px var(--gold);border-radius:2px;font-style:normal}
   .numrow{display:flex;align-items:flex-end;gap:6px;line-height:.86}
-  .num{font-family:var(--mono);font-weight:900;font-size:clamp(66px,10.4vw,148px);letter-spacing:-.06em;
+  .num{font-family:var(--mono);font-weight:900;font-size:clamp(70px,12.2vw,186px);letter-spacing:-.06em;
     font-variant-numeric:tabular-nums;color:#FFF3D2;text-shadow:0 0 60px rgba(255,197,61,.35);transition:color .16s}
   .num.mid{color:#FFE7A8}
   .num.hot{color:#FFB4C6;text-shadow:0 0 70px rgba(255,61,106,.55)}
@@ -101,8 +102,8 @@ window.addEventListener("unhandledrejection", function (e) {
   .leadchip .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,#FFC53D);box-shadow:0 0 12px var(--c,#FFC53D)}
   .leadchip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .leadchip small{font-size:.8em;font-weight:900;color:var(--muted);letter-spacing:.06em}
-  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px}
-  .stat{border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035);padding:8px 11px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px;margin-bottom:2px}
+  .stat{border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035);padding:10px 13px}
   .stat .k{font-size:9px;font-weight:900;letter-spacing:.1em;color:var(--muted2)}
   .stat .v{font-family:var(--mono);font-size:clamp(15px,1.7vw,22px);font-weight:900;line-height:1.25;
     font-variant-numeric:tabular-nums;color:#F6F3FF}
@@ -190,7 +191,7 @@ window.addEventListener("unhandledrejection", function (e) {
     color:#EDE8FF;font-family:inherit;font-size:13px;font-weight:900;padding:9px 14px;border-radius:11px;cursor:pointer}
 
   /* 카운트다운 */
-  #cdOv .cdnum{font-family:var(--mono);font-size:clamp(120px,22vw,300px);font-weight:900;line-height:1;color:#FFE7A8;
+  #cdOv .cdnum{text-align:center;font-family:var(--mono);font-size:clamp(120px,22vw,300px);font-weight:900;line-height:1;color:#FFE7A8;
     text-shadow:0 0 120px rgba(255,197,61,.55);animation:pop .9s ease-out}
   #cdOv .cdsub{text-align:center;font-size:clamp(14px,1.6vw,20px);font-weight:900;color:#DCD6F6;margin-top:8px}
   #cdOv .cdbar{width:min(560px,70vw);height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin:22px auto 0;overflow:hidden}
@@ -207,7 +208,7 @@ window.addEventListener("unhandledrejection", function (e) {
   /* 결과 */
   #resOv{flex-direction:column}
   #resOv .rhead{text-align:center;margin-bottom:clamp(10px,1.6vh,22px)}
-  #resOv .rkick{font-size:10.5px;font-weight:900;letter-spacing:.3em;color:var(--gold)}
+  #resOv .rkick{font-size:10.5px;font-weight:900;letter-spacing:.3em;color:var(--gold);line-height:1.6;margin-bottom:10px}
   #resOv h2{font-family:var(--serif);font-size:clamp(24px,3.4vw,44px);font-weight:900;margin:6px 0 0;letter-spacing:-.04em}
   .podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,1.6vw,26px);margin-bottom:clamp(8px,1.4vh,18px)}
   .pcol{display:flex;flex-direction:column;align-items:center;gap:7px;width:clamp(120px,17vw,230px)}
@@ -225,8 +226,10 @@ window.addEventListener("unhandledrejection", function (e) {
     background:linear-gradient(180deg,rgba(203,213,225,.3),rgba(203,213,225,.06));font-size:clamp(20px,2.3vw,32px)}
   .pcol.n3 .block{height:clamp(56px,9vh,120px);border-color:rgba(217,119,6,.45);
     background:linear-gradient(180deg,rgba(217,119,6,.32),rgba(217,119,6,.06));font-size:clamp(18px,2vw,28px)}
-  .restlist{width:min(860px,92vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:22vh;overflow-y:auto}
-  .restlist .r{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);
+  .restlist{width:min(980px,94vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:34vh;overflow-y:auto}
+  .restlist::-webkit-scrollbar{width:6px}
+  .restlist::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+  .restlist .r{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);
     background:rgba(255,255,255,.04);font-size:11.5px;font-weight:800}
   .restlist .r b{font-family:var(--mono);color:var(--muted);font-size:10.5px;width:18px}
   .restlist .r span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -291,11 +294,13 @@ const LECTURE_CLOSED = false;
     <section class="panel stage">
       <div class="readout">
         <div class="rlab"><i></i>실시간 최고 함성</div>
-        <div class="numrow">
-          <span class="num" id="dbBig">30.0</span>
-          <span class="unit">dB</span>
+        <div class="numwrap">
+          <div class="numrow">
+            <span class="num" id="dbBig">30.0</span>
+            <span class="unit">dB</span>
+          </div>
+          <div class="leadchip" id="leadChip"><span class="dot"></span><span class="nm">참가자를 기다리는 중</span><small id="leadTag">LIVE</small></div>
         </div>
-        <div class="leadchip" id="leadChip"><span class="dot"></span><span class="nm">참가자를 기다리는 중</span><small id="leadTag">LIVE</small></div>
         <div class="stats">
           <div class="stat hi"><div class="k">이번 판 최고</div><div class="v"><span id="bestPeak">30.0</span><small>dB</small></div></div>
           <div class="stat"><div class="k">참가 조</div><div class="v"><span id="teamCount">0</span><small>조</small></div></div>
@@ -392,7 +397,8 @@ const LECTURE_CLOSED = false;
   const QS = new URLSearchParams(location.search);
   const DEMO_RAW = QS.get("demo");
   const DEMO = DEMO_RAW !== null && DEMO_RAW !== "" && DEMO_RAW !== "0";
-  const DEMO_N = DEMO ? Math.max(1, Math.min(20, parseInt(DEMO_RAW, 10) || 8)) : 0;
+  const DEMO_ARG = parseInt(DEMO_RAW, 10) || 0;
+  const DEMO_N = DEMO ? (DEMO_ARG > 1 ? Math.min(20, DEMO_ARG) : 8) : 0;   /* ?demo=1 → 가상 8조 */
   const ROOM = (QS.get("room") || "JY41").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "JY41";
   const JOIN_URL = "https://jungjinyoung3512.github.io/jungjinyoung3512/shout-battle/?room=" + ROOM;
   const FB_CONFIG = {
@@ -559,7 +565,14 @@ const LECTURE_CLOSED = false;
       if (!t.mic || !t.fresh) return;
       if (!lead || t.db > lead.db) lead = t;
     });
-    const liveDb = lead ? lead.db : (list.length ? DB_MIN : DB_MIN);
+    /* 함성이 끝나면 타워·큰 숫자는 이번 판 최고 기록에서 멈춘다 */
+    const endMode = S.phase === "end";
+    if (endMode) {
+      let peakLead = null;
+      list.forEach((t) => { if (t.fresh && (!peakLead || t.peak > peakLead.peak)) peakLead = t; });
+      if (peakLead) lead = peakLead;
+    }
+    const liveDb = endMode ? (lead ? lead.peak : DB_MIN) : (lead ? lead.db : DB_MIN);
     S.liveDb = liveDb;
     let best = DB_MIN;
     list.forEach((t) => { if (t.fresh && t.peak > best) best = t.peak; });
@@ -573,7 +586,7 @@ const LECTURE_CLOSED = false;
     if (lead) {
       chip.style.setProperty("--c", teamColor(lead.team));
       chip.querySelector(".nm").textContent = lead.name;
-      $("leadTag").textContent = S.phase === "live" ? "LIVE" : "READY";
+      $("leadTag").textContent = S.phase === "live" ? "LIVE" : (S.phase === "end" ? "PEAK" : "READY");
     } else {
       chip.style.setProperty("--c", "#6B6488");
       chip.querySelector(".nm").textContent = list.length ? "마이크 켜진 조를 기다리는 중" : "참가자를 기다리는 중";
@@ -690,7 +703,7 @@ const LECTURE_CLOSED = false;
     p.className = "pill " + m[0];
     p.innerHTML = '<span class="b"></span>' + m[1];
     const startBtn = $("startBtn");
-    startBtn.textContent = S.phase === "live" || S.phase === "count" ? "🔥 함성 중…" : (S.phase === "end" ? "🚦 다음 판 시작" : "🚦 함성 대결 시작");
+    startBtn.textContent = S.phase === "live" || S.phase === "count" ? "🔥 진행 중" : (S.phase === "end" ? "🚦 다음 판" : "🚦 함성 대결 시작");
     startBtn.disabled = S.phase === "live" || S.phase === "count";
     $("resBtn").disabled = S.phase !== "end";
   }
