@@ -962,6 +962,8 @@ const LECTURE_CLOSED = false;
     FB.root.child("teams").remove().then(() => {
       S.teams = {}; syncRows();
       toast("참가자를 모두 비웠습니다 · QR로 다시 입장해 주세요");
+      /* 폰이 한 번 더 써 버린 자리까지 지우는 두 번째 비우기 */
+      setTimeout(() => { if (FB.ok) FB.root.child("teams").remove(); }, 1400);
     }).catch(() => toast("비우기 실패 · 연결을 확인하세요", true));
     S.phase = "idle"; S.st.phase = "idle";
     writeState({ phase: "idle", startAt: 0, endAt: 0, reveal: false });
