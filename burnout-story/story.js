@@ -611,12 +611,37 @@
     return { scores: scores, rel: rel };
   }
 
+  /* ───────────── 장면 일러스트 매핑 (레퍼런스 화풍 과슈 일러스트 8장, 1280×720) ─────────────
+     노드의 art 키 → assets/s*.jpg. 같은 그림을 쓰는 분기 노드는 하나의 장면 일러스트로 묶어 보여 준다. */
+  var SCENE_IMGS = {
+    cover: "assets/s1_morning.jpg",          /* 인트로 대기 화면 */
+    desk_morning: "assets/s1_morning.jpg",    /* 1단계 08:40 출근 */
+    paper_pile: "assets/s2_overload.jpg",     /* 2단계 10:30 과부하 루트 */
+    hidden_mask: "assets/s2_overload.jpg",    /* 2단계 10:30 혼자 버티기 루트 */
+    cold_stare: "assets/s2_conflict.jpg",     /* 2단계 10:30 눈치·갈등 루트 */
+    lunch_desk: "assets/s3_lunch_desk.jpg",   /* 3단계 12:30 점심 · 책상 버티기 */
+    mirror: "assets/s3_lunch_desk.jpg",       /* 3단계 12:30 점심 · 안갯속 루트 */
+    walk: "assets/s3_lunch_rest.jpg",         /* 3단계 12:30 점심 · 잠시 숨 돌리기 */
+    breathe: "assets/s3_lunch_rest.jpg",      /* 4단계 15:20 회복의 틈 */
+    explosion: "assets/s4_storm.jpg",         /* 4단계 15:20 오후 폭발 · 과부하 */
+    angry_call: "assets/s4_storm.jpg",        /* 4단계 15:20 오후 폭발 · 감정 억압 */
+    handover: "assets/s4_storm.jpg",          /* 4단계 15:20 오후 폭발 · 경계 실종 */
+    dusk_request: "assets/s5_dusk.jpg",       /* 5단계 18:40 퇴근길 */
+    dusk_call: "assets/s5_dusk.jpg",
+    dusk_handover: "assets/s5_dusk.jpg",
+    dusk_walk: "assets/s5_dusk.jpg",
+    night_desk: "assets/s6_night_home.jpg",   /* 6단계 21:20 밤 집 · 성찰 */
+    night_mask: "assets/s6_night_home.jpg",
+    night_bags: "assets/s6_night_home.jpg",
+    night_home: "assets/s6_night_home.jpg"
+  };
+
   window.STORY = {
     TITLE: "오늘도 버티는 나의 하루",
     START: "s1",
     AXES: AXES, AXIS_KEYS: AXIS_KEYS, TYPES: TYPES, REL_STYLES: REL_STYLES,
     STAGES: STAGES, PRESETS: PRESETS, FACTS: FACTS,
-    NODES: NODES, CUSTOM_DICT: CUSTOM_DICT,
+    NODES: NODES, CUSTOM_DICT: CUSTOM_DICT, SCENE_IMGS: SCENE_IMGS,
     tokensFor: tokensFor, renderText: renderText, rxFor: rxFor, factFor: factFor,
     pickType: pickType, pickRel: pickRel, scorePicks: scorePicks, normalizeRole: normalizeRole
   };
