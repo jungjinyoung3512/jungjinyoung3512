@@ -312,6 +312,7 @@ const LECTURE_CLOSED = false;
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function tokens() { return STORY.tokensFor(S.cfg.preset, S.cfg.customRole); }
+  function nodeFor(id) { return STORY.nodeFor(S.cfg.preset, S.cfg.customRole, id); }
   function presetLabel() {
     if (S.cfg.preset === "custom") return "✏️ " + (STORY.normalizeRole(S.cfg.customRole) || "직접 입력 직군");
     var p = STORY.PRESETS[S.cfg.preset] || STORY.PRESETS.kb;
@@ -332,10 +333,10 @@ const LECTURE_CLOSED = false;
     var picks = [];
     for (var n = 1; n <= 6; n++) {
       var nid = null;
-      for (var i = 0; i < path.length; i++) { if (NODES[path[i]] && NODES[path[i]].stage === n) { nid = path[i]; } }
+      for (var i = 0; i < path.length; i++) { if (nodeFor(path[i]) && nodeFor(path[i]).stage === n) { nid = path[i]; } }
       if (nid && choices[nid]) { picks.push({ nodeId: nid, key: choices[nid] }); continue; }
       if (!nid) {
-        var keys = Object.keys(choices).filter(function (id) { return NODES[id] && NODES[id].stage === n; });
+        var keys = Object.keys(choices).filter(function (id) { return nodeFor(id) && nodeFor(id).stage === n; });
         if (keys.length) picks.push({ nodeId: keys[keys.length - 1], key: choices[keys[keys.length - 1]] });
       }
     }
@@ -424,7 +425,7 @@ const LECTURE_CLOSED = false;
     if (!S.joined || !FB.me) return;
     if (S.st.phase !== "vote" || !S.st.nodeId) return;
     if (S.st.reveal) { toast("결과가 공개되어 선택이 마감됐어요", true); return; }
-    var node = NODES[S.st.nodeId]; if (!node) return;
+    var node = nodeFor(S.st.nodeId); if (!node) return;
     var ok = false; node.choices.forEach(function (c) { if (c.key === key) ok = true; });
     if (!ok) return;
     var choices = Object.assign({}, S.me.choices || {});
@@ -453,7 +454,7 @@ const LECTURE_CLOSED = false;
   }
   function render() {
     if (!S.joined) { if (S.ui !== "entry") view("entry"); return; }
-    if (S.st.phase === "idle" || !S.st.nodeId || !NODES[S.st.nodeId]) {
+    if (S.st.phase === "idle" || !S.st.nodeId || !nodeFor(S.st.nodeId)) {
       if (S.ui !== "wait") view("wait");
       $("waitName").textContent = S.name;
       return;
@@ -463,7 +464,7 @@ const LECTURE_CLOSED = false;
   }
 
   function renderPlay() {
-    var node = NODES[S.st.nodeId]; if (!node) return;
+    var node = nodeFor(S.st.nodeId); if (!node) return;
     if (S.ui !== "play") view("play");
     var t = nodeText(node);
     var stage = node.stage;
@@ -505,7 +506,7 @@ const LECTURE_CLOSED = false;
 
   function renderEnd() {
     if (S.ui !== "end") view("end");
-    var node = NODES[S.st.nodeId] || NODES[Object.keys(NODES).filter(function (k) { return NODES[k].stage === 6; })[0]];
+    var node = nodeFor(S.st.nodeId) || nodeFor("g1");
     var wrap = $("endWrap");
     var diagOpen = !!S.st.diagOpen;
     if (!diagOpen) {
@@ -540,7 +541,7 @@ const LECTURE_CLOSED = false;
         '<span class="v">' + v + '점</span></div>';
     }).join("");
     var pickHtml = picks.map(function (p) {
-      var n = NODES[p.nodeId]; if (!n) return "";
+      var n = nodeFor(p.nodeId); if (!n) return "";
       var c = null; n.choices.forEach(function (x) { if (x.key === p.key) c = x; });
       if (!c) return "";
       return '<div class="pickrow"><b>' + ST[n.stage - 1].time + '</b><span>' + esc(c.short || STORY.renderText(c.text, tk)) + '</span></div>';

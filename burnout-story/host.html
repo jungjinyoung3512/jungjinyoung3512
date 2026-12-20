@@ -181,15 +181,17 @@ window.addEventListener("unhandledrejection", function (e) {
   .factline b{color:#D9FFF2}
   .factline span.src{color:#8FD4C0;font-weight:700}
   /* ── 📌 가장 일반적인 스트레스 상황 (일반 버전 고정 박스) ── */
-  .stressbox{display:flex;flex-direction:column;gap:5px;padding:8px 11px 9px;border-radius:12px;flex:none;
+  .infoStrip{flex:none;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+  .stressbox{display:flex;flex-direction:column;gap:4px;padding:7px 10px 8px;border-radius:12px;flex:none;
     border:1px solid rgba(255,180,107,.36);background:linear-gradient(180deg,rgba(255,180,107,.12),rgba(255,180,107,.04))}
-  .stressbox .sh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#FFE0B8;letter-spacing:-.01em;white-space:nowrap}
+  .stressbox .sh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#FFE0B8;letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
+  .stressbox .sh span{overflow:hidden;text-overflow:ellipsis}
   .stressbox .sh em{font-style:normal;font-size:10px;font-weight:900;color:#D8D2F2;background:rgba(255,255,255,.08);
-    border:1px solid var(--line2);padding:1px 7px;border-radius:99px;margin-left:auto;letter-spacing:0}
-  .stressbox .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
-  .stressbox .si{display:flex;align-items:center;gap:6px;font-size:11.8px;font-weight:800;color:#F5F1FF;line-height:1.32;min-width:0}
-  .stressbox .si b{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);
-    font-size:10px;font-weight:900;background:rgba(255,180,107,.24);border:1px solid rgba(255,180,107,.58);color:#FFD9A8}
+    border:1px solid var(--line2);padding:1px 7px;border-radius:99px;margin-left:auto;letter-spacing:0;flex:none}
+  .stressbox .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+  .stressbox .si{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#F5F1FF;line-height:1.3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stressbox .si b{flex:none;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);
+    font-size:9.5px;font-weight:900;background:rgba(255,180,107,.24);border:1px solid rgba(255,180,107,.58);color:#FFD9A8}
 
   /* ── 오른쪽: 선택/투표/엔딩 ── */
   .rightcol{display:flex;flex-direction:column;min-height:0;gap:0}
@@ -385,16 +387,6 @@ window.addEventListener("unhandledrejection", function (e) {
         <h2 id="nodeTitle">오늘도 버티는 나의 하루</h2>
         <div class="scene" id="nodeScene"></div>
         <div class="thought"><span class="qm">“</span><span id="nodeThought"></span><span class="qm">”</span></div>
-        <div class="stressbox" id="stressBox">
-          <div class="sh">📌 가장 일반적인 스트레스 상황 <em>일반 버전 · 누구나 겪는 Top 4</em></div>
-          <div class="sgrid">
-            <div class="si"><b>1</b>감당하기 벅찬 업무량·시간 압박</div>
-            <div class="si"><b>2</b>상사·동료·고객과의 관계·소통 갈등</div>
-            <div class="si"><b>3</b>힘든 내색 못 하고 웃어야 하는 감정노동</div>
-            <div class="si"><b>4</b>퇴근 후에도 끊기지 않는 업무·연락</div>
-          </div>
-        </div>
-        <div class="factline" id="factLine"></div>
       </div>
     </section>
 
@@ -410,6 +402,13 @@ window.addEventListener("unhandledrejection", function (e) {
         </div>
         <div class="chlist" id="chlist"></div>
         <div class="votehint" id="voteHint">청중이 폰에서 선택하는 동안 두근두근 긴장감 BGM이 흐릅니다 · 진행자가 직접 루트를 고를 수도 있어요</div>
+        <div class="infoStrip" id="infoStrip">
+          <div class="stressbox" id="stressBox">
+            <div class="sh"><span id="stressTitle">📌 직군별 대표 스트레스 상황 Top 6</span><em id="stressTag">직군 맞춤</em></div>
+            <div class="sgrid" id="stressGrid"></div>
+          </div>
+          <div class="factline" id="factLine"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -605,7 +604,7 @@ window.addEventListener("unhandledrejection", function (e) {
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
   function tokens() { return STORY.tokensFor(S.cfg.preset, S.cfg.customRole); }
-  function curNode() { return S.nodeId ? NODES[S.nodeId] : null; }
+  function curNode() { return S.nodeId ? STORY.nodeFor(S.cfg.preset, S.cfg.customRole, S.nodeId) : null; }
   function presetObj() {
     if (S.cfg.preset === "custom") return { key: "custom", label: "직군 직접 넣기", icon: "✏️", short: STORY.normalizeRole(S.cfg.customRole) || "직접 입력" };
     return STORY.PRESETS[S.cfg.preset] || STORY.PRESETS.kb;
@@ -654,6 +653,17 @@ window.addEventListener("unhandledrejection", function (e) {
     var tk = tokens();
     var po = presetObj();
     $("presetNow").innerHTML = "주인공: <b>" + esc(STORY.renderText(S.cfg.preset === "custom" ? "{NAME}" : "{NAME} ({ROLE})", tk)) + "</b> · " + esc(po.label);
+    paintStress();
+  }
+  function paintStress() {
+    var sf = STORY.stressFor(S.cfg.preset, S.cfg.customRole);
+    var tag = "직군 맞춤";
+    if (S.cfg.preset === "custom" && sf.role) tag = sf.role + " 맞춤";
+    $("stressTitle").textContent = "📌 " + sf.label + " 대표 스트레스 상황 Top 6";
+    $("stressTag").textContent = tag;
+    $("stressGrid").innerHTML = sf.items.map(function (t, i) {
+      return '<div class="si"><b>' + (i + 1) + '</b>' + esc(t) + '</div>';
+    }).join("");
   }
   var ROUTE_LABEL = {
     start: "출근 준비", overload: "🔥 과부하 루트", conflict: "❄️ 눈치·갈등 루트", fog: "🌫️ 혼자 버티기 루트",
@@ -853,7 +863,7 @@ window.addEventListener("unhandledrejection", function (e) {
     if (!changed) return;
     clearTimeout(voteTimer);
     if (S.phase === "idle" || !S.nodeId) { applyMode("dawn", { tr: 0, tempo: 1 }); lastSoundSig = sig; return; }
-    var node = NODES[S.nodeId]; if (!node) { lastSoundSig = sig; return; }
+    var node = STORY.nodeFor(S.cfg.preset, S.cfg.customRole, S.nodeId); if (!node) { lastSoundSig = sig; return; }
     if (S.phase === "ending") { applyMode(node.bgm, node.bgmVar); lastSoundSig = sig; return; }
     if (S.reveal) { applyMode(node.bgm, node.bgmVar); lastSoundSig = sig; return; }
     /* 투표 대기: 장면 BGM 미리듣기 → 1.5초 후 두근두근 긴장감 모드 */
