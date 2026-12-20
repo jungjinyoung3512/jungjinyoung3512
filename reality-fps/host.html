@@ -304,7 +304,7 @@ window.addEventListener("unhandledrejection", function (e) {
             <button class="sbtn" data-tc="9" type="button">9팀</button>
           </div>
           <div class="stepper">
-            <button id="tcMinus" type="button">−</button><b id="tcNow">2팀 × 10명 = 20명</b><button id="tcPlus" type="button">+</button>
+            <button id="tcMinus" type="button">−</button><b id="tcNow">9팀 × 10명 = 90명</b><button id="tcPlus" type="button">+</button>
           </div>
           <span class="tcHint">2팀 ~ 9팀 · 팀당 최대 10명(최대 90명)</span>
         </div>
@@ -406,11 +406,11 @@ window.addEventListener("unhandledrejection", function (e) {
   };
   var TEAM_MAX = 10;
   var TIME_LABEL = { 30: "30초", 60: "1분", 90: "1분 30초", 120: "2분", 0: "♾️ 데스매치" };
-  var DEFAULTS = { mode: "solo", duration: 60, teamCount: 2 };
+  var DEFAULTS = { mode: "team", duration: 60, teamCount: 9 };
   var REASON_LABEL = { time: "⏱ 시간 종료", lastStanding: "👑 최후의 1인 탄생", lastTeamStanding: "👑 최후의 1팀 탄생", manual: "⏹ 진행자 종료" };
 
   var S = {
-    cfg: { mode: "solo", duration: 60, teamCount: 2 },
+    cfg: { mode: "team", duration: 60, teamCount: 9 },
     st: { phase: "idle" },
     parts: {}, feed: [], locks: {}, reqSeen: {}, feedSeen: {},
     dirty: true, lastRender: 0, lastMaint: 0, lastLive: 0, lastSec: -1,
@@ -460,7 +460,7 @@ window.addEventListener("unhandledrejection", function (e) {
   }
 
   function onConfig(c) {
-    S.cfg = { mode: c.mode === "team" ? "team" : "solo", duration: c.duration === 0 ? 0 : ((c.duration | 0) || 60), teamCount: Math.min(9, Math.max(2, (c.teamCount | 0) || 2)) };
+    S.cfg = { mode: (c.mode === "team" || c.mode === "solo") ? c.mode : DEFAULTS.mode, duration: c.duration === 0 ? 0 : ((c.duration | 0) || DEFAULTS.duration), teamCount: Math.min(9, Math.max(2, (c.teamCount | 0) || DEFAULTS.teamCount)) };
     paintSetup(); S.dirty = true;
     if (S.cfg.mode === "team" && S.st.phase !== "running") scheduleRebalance();
   }
@@ -1038,7 +1038,7 @@ window.addEventListener("unhandledrejection", function (e) {
     FB.root.child("config").set({ mode: DEFAULTS.mode, duration: DEFAULTS.duration, teamCount: DEFAULTS.teamCount, updatedAt: nowSrv() }).catch(function () {});
     FB.root.child("state").set({ phase: "idle", wipeAt: nowSrv() }).catch(function () {});
     hideEnd(); stopBgm();
-    toast("초기화 완료 — 기본 설정(개인전 · 1분)으로 돌아왔습니다 ♻");
+    toast("초기화 완료 — 기본 설정(팀전 " + DEFAULTS.teamCount + "팀 · 1분)으로 돌아왔습니다 ♻");
   }
 
   $("modeSeg").addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest(".sbtn") : null; if (!b) return; setConfig({ mode: b.getAttribute("data-mode") }); });

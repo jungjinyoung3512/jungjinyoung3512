@@ -323,7 +323,7 @@ window.addEventListener("unhandledrejection", function (e) {
       <p>폰 카메라로 현실을 조준하고 쏴라!<br>마지막까지 살아남는 자가 승자다.</p>
     </div>
     <div class="card entryCard">
-      <div class="modeChip" id="eMode">⚔️ 개인전 · 최후의 1인 · 1분</div>
+      <div class="modeChip" id="eMode">🛡️ 팀전 9팀 · 팀당 최대 10명 · 1분</div>
       <label class="flabel" for="nickInput">닉네임</label>
       <input id="nickInput" class="input" maxlength="12" placeholder="닉네임 입력" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="teamPick" id="teamPick" hidden>
@@ -351,7 +351,7 @@ window.addEventListener("unhandledrejection", function (e) {
     <div class="waitInfo">
       <div class="wiBox"><small>방 코드</small><b class="mono" id="waitRoom">JY43</b></div>
       <div class="wiBox"><small>참가자</small><b class="mono" id="waitCount">0명</b></div>
-      <div class="wiBox"><small>모드</small><b id="waitMode">개인전</b></div>
+      <div class="wiBox"><small>모드</small><b id="waitMode">팀전 9팀</b></div>
       <div class="wiBox"><small>제한시간</small><b id="waitTime">1분</b></div>
     </div>
     <div class="waitPick" id="waitPick">
@@ -573,11 +573,12 @@ const LECTURE_CLOSED = false;
   var RELOAD_MS = 950;
   var RESPAWN_MS = 3000;
   var TIME_LABEL = { 30: "30초", 60: "1분", 90: "1분 30초", 120: "2분", 0: "♾️ 데스매치" };
+  var DEFAULTS = { mode: "team", duration: 60, teamCount: 9 };
 
   var S = {
     uid: "", name: "", joined: false, hadMe: false, joining: false,
     team: null, pickTeam: "auto",
-    cfg: { mode: "solo", duration: 60, teamCount: 2 },
+    cfg: { mode: "team", duration: 60, teamCount: 9 },
     st: { phase: "idle" },
     me: null, target: null, live: null,
     view: "entry", lastMatch: "", lastPhase: "idle",
@@ -663,7 +664,7 @@ const LECTURE_CLOSED = false;
   }
 
   function onConfig(c) {
-    var n = { mode: c.mode === "team" ? "team" : "solo", duration: (c.duration === 0 ? 0 : (c.duration | 0) || 60), teamCount: Math.min(9, Math.max(2, (c.teamCount | 0) || 2)) };
+    var n = { mode: (c.mode === "team" || c.mode === "solo") ? c.mode : DEFAULTS.mode, duration: (c.duration === 0 ? 0 : (c.duration | 0) || DEFAULTS.duration), teamCount: Math.min(9, Math.max(2, (c.teamCount | 0) || DEFAULTS.teamCount)) };
     S.cfg = n;
     paintEntryMode(); renderTeamPick(); renderWait();
   }
