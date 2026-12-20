@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+/* 진단용: 페이지 안에서 난 스크립트 오류를 모아 둡니다 (화면에는 영향 없음) */
+window.__ERRS = [];
+window.addEventListener("error", function (e) {
+  try { window.__ERRS.push((e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno); } catch (x) {}
+});
+window.addEventListener("unhandledrejection", function (e) {
+  try { window.__ERRS.push("rejection: " + String(e.reason)); } catch (x) {}
+});
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A1C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🌙 오늘도 버티는 나의 하루 | 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영</title>
+<meta name="description" content="6단계 분기 스토리텔링 『오늘도 버티는 나의 하루』 — 매 장면 3가지 선택으로 참여하고, 6개 선택을 종합한 나만의 소진 유형 진단 카드와 오늘 밤 한 줄 처방을 받아보세요. 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강연 크리에이터 정진영">
+<meta property="og:title" content="🌙 오늘도 버티는 나의 하루 | 소진예방 컨설턴트 정진영">
+<meta property="og:description" content="6번의 선택이 만드는 나의 하루 — 소진 유형 진단 + 오늘 밤 한 줄 처방. 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영">
+<meta property="og:url" content="https://jungjinyoung3512.github.io/jungjinyoung3512/burnout-story/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://jungjinyoung3512.github.io/jungjinyoung3512/og-image-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🌙 오늘도 버티는 나의 하루 | 소진예방 컨설턴트 정진영">
+<meta name="twitter:description" content="6번의 선택이 만드는 나의 하루 — 소진 유형 진단 + 오늘 밤 한 줄 처방. 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영">
+<meta name="twitter:image" content="https://jungjinyoung3512.github.io/jungjinyoung3512/og-image-v2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#080716; --accent:#FFB46B; --accent2:#FFD98A; --ink:#F7F4FF; --muted:#A9A3C8; --muted2:#7B759E;
+    --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.2);
+    --sans:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --serif:"Noto Serif KR",Georgia,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  html,body{margin:0;padding:0;min-height:100%;overscroll-behavior:none}
+  body{background:
+      radial-gradient(120% 70% at 50% -10%,rgba(255,180,107,.20) 0%,rgba(60,42,120,.16) 40%,transparent 70%),
+      linear-gradient(180deg,#12102A 0%,#0A091A 45%,#070612 100%);
+    background-attachment:fixed;color:var(--ink);font-family:var(--sans);word-break:keep-all;
+    -webkit-font-smoothing:antialiased;line-height:1.45;letter-spacing:-.01em;-webkit-user-select:none;user-select:none}
+  .wrap{max-width:520px;margin:0 auto;min-height:100dvh;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .view{display:none;flex:1;flex-direction:column;gap:12px}
+  .view.on{display:flex}
+  .brand{text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#C9C3E6}
+  .brand span{color:var(--accent2)}
+  .footbrand{margin-top:14px;text-align:center;font-size:11px;color:#8C86AF;letter-spacing:.02em}
+  .footbrand b{color:#D9D3F5}
+
+  /* ── 1. 입장 ── */
+  .hero{padding-top:26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .hero .moon{font-size:44px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,197,61,.55))}
+  .hero h1{margin:2px 0 0;font-family:var(--serif);font-size:30px;font-weight:900;letter-spacing:-.045em;color:#fff;line-height:1.25}
+  .hero h1 em{font-style:normal;color:var(--accent2)}
+  .hero p{margin:0;font-size:13px;color:#C7C1E6;line-height:1.6}
+  .roomchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid rgba(255,197,61,.45);
+    background:rgba(255,197,61,.12);font-size:12px;font-weight:900;color:#FFE7A8}
+  .roomchip b{font-family:var(--mono);letter-spacing:.06em}
+  .card{border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,rgba(28,24,58,.88),rgba(12,10,26,.92));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -36px #000;padding:18px}
+  .entryCard{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+  .flabel{margin:0;font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#B9B2DB}
+  .input{width:100%;padding:15px 14px;border-radius:15px;border:1.5px solid var(--line2);background:rgba(6,5,14,.72);
+    color:#fff;font:inherit;font-size:17px;font-weight:800;outline:none;text-align:center;letter-spacing:-.01em}
+  .input:focus{border-color:var(--accent)}
+  .input::placeholder{color:#655E8A;font-weight:600;font-size:14.5px}
+  .cta{width:100%;padding:17px 16px;border-radius:16px;border:none;cursor:pointer;font:inherit;font-size:17.5px;font-weight:900;
+    background:linear-gradient(180deg,#FFD24A,#FFB800);color:#231604;box-shadow:0 14px 34px -14px #FFC53D}
+  .cta:active{transform:scale(.98)}
+  .fine{margin:0;font-size:11.5px;line-height:1.6;color:var(--muted);text-align:center}
+  .presetNote{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:800;color:#E2DDF7}
+  .presetNote b{color:var(--accent2)}
+
+  /* ── 2. 대기 ── */
+  .waitCard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:26px 18px}
+  .waitCard .em{font-size:46px}
+  .waitCard h2{margin:0;font-family:var(--serif);font-size:24px;font-weight:900;letter-spacing:-.03em}
+  .waitCard p{margin:0;font-size:13.5px;line-height:1.65;color:#CBC5E8}
+  .nickchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid rgba(96,165,250,.4);
+    background:rgba(96,165,250,.12);font-size:12px;font-weight:900;color:#CFE2FF}
+  .dots{display:flex;gap:6px;margin-top:6px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.35;animation:dot 1.2s infinite}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+
+  /* ── 3. 플레이 ── */
+  .statusbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font-size:11px;font-weight:900;
+    border:1px solid var(--line2);background:rgba(255,255,255,.06);color:#E4DFF8}
+  .pill .b{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .pill.vote{border-color:rgba(255,197,61,.55);background:rgba(255,197,61,.14);color:#FFE7A8}
+  .pill.done{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.14);color:#B9F5DA}
+  .pills{flex:1}
+  .prog{display:flex;gap:4px;align-items:center}
+  .prog i{width:18px;height:4px;border-radius:4px;background:rgba(255,255,255,.14)}
+  .prog i.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .prog i.done{background:rgba(52,211,153,.65)}
+  .sceneCard{padding:15px 16px 16px;display:flex;flex-direction:column;gap:8px}
+  .sceneCard .meta{display:flex;align-items:center;gap:7px}
+  .timechip{font-family:var(--mono);font-size:13px;font-weight:900;padding:4px 9px;border-radius:9px;background:rgba(255,197,61,.14);
+    border:1px solid rgba(255,197,61,.5);color:#FFE7A8}
+  .stagelabel{font-size:11.5px;font-weight:900;color:#D9D3F5}
+  .sceneCard h2{margin:2px 0 0;font-family:var(--serif);font-size:21px;font-weight:900;letter-spacing:-.03em;line-height:1.3;color:#fff}
+  .sceneTxt{font-size:13.5px;line-height:1.72;color:#DCD6F4;font-weight:500}
+  .sceneTxt p{margin:0 0 6px}
+  .thought{border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:8px 11px;background:rgba(255,255,255,.06);
+    font-family:var(--serif);font-size:15.5px;font-weight:700;line-height:1.5;color:#FFF6E6}
+  .qbox{margin-top:2px;padding:9px 11px;border-radius:12px;background:rgba(255,197,61,.12);border:1px solid rgba(255,197,61,.4);
+    font-size:13.5px;font-weight:900;color:#FFE7A8;text-align:center}
+
+  .choices{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+  .choice{position:relative;display:flex;align-items:center;gap:11px;text-align:left;width:100%;padding:15px 14px;border-radius:18px;
+    border:1.5px solid var(--line2);background:rgba(255,255,255,.055);color:#F4F1FF;font:inherit;cursor:pointer;transition:all .16s}
+  .choice:active{transform:scale(.985)}
+  .choice .k{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-family:var(--mono);
+    font-size:16px;font-weight:900;background:rgba(255,255,255,.1);border:1px solid var(--line2);color:#fff}
+  .choice .t{font-size:14.5px;font-weight:800;line-height:1.42}
+  .choice.on{border-color:var(--accent);background:rgba(255,197,61,.14);box-shadow:0 0 0 1px var(--accent) inset,0 14px 30px -20px var(--accent)}
+  .choice.on .k{background:linear-gradient(180deg,#FFD24A,#FFB800);color:#231604;border-color:transparent}
+  .choice.on::after{content:"✓ 내 선택";position:absolute;right:12px;top:-9px;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;
+    background:linear-gradient(180deg,#FFD24A,#FFB800);color:#231604}
+  .choice.locked{opacity:.55}
+  .choice.votePulse{animation:vp 1.4s infinite}
+  @keyframes vp{0%,100%{box-shadow:0 0 0 0 rgba(255,197,61,0)}50%{box-shadow:0 0 0 6px rgba(255,197,61,.12)}}
+  .votedmsg{margin:0;text-align:center;font-size:13px;font-weight:900;color:#B9F5DA}
+  .votedmsg.wait{color:#FFE7A8}
+
+  /* ── 4. 엔딩 · 진단 ── */
+  .endWrap{display:flex;flex-direction:column;gap:12px}
+  .endCard{text-align:center;padding:22px 18px;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .endCard .ek{font-size:10.5px;font-weight:900;letter-spacing:.2em;color:var(--accent2)}
+  .endCard h2{margin:0;font-family:var(--serif);font-size:25px;font-weight:900;letter-spacing:-.03em;line-height:1.3;color:#fff}
+  .endCard p{margin:0;font-size:14px;line-height:1.72;color:#E6E0FA;font-weight:600}
+  .endCard .waitdiag{margin-top:6px;padding:11px 14px;border-radius:14px;border:1px dashed rgba(244,114,182,.6);background:rgba(244,114,182,.1);
+    font-size:12.5px;font-weight:900;color:#FFD3E8}
+
+  .diagCard{padding:18px 16px 16px;display:flex;flex-direction:column;gap:13px;position:relative;overflow:hidden}
+  .diagCard::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 60% at 50% -10%,var(--tcol,#FFC53D) 0%,transparent 55%);opacity:.16}
+  .diagCard>*{position:relative;z-index:1}
+  .dk{font-size:10.5px;font-weight:900;letter-spacing:.2em;color:var(--accent2);text-align:center}
+  .dtype{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+  .dtype .em{font-size:46px;line-height:1}
+  .dtype h2{margin:0;font-family:var(--serif);font-size:27px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+  .dtype .tag{font-size:12.5px;font-weight:900;color:var(--accent2)}
+  .ddesc{margin:0;font-size:13.8px;line-height:1.72;color:#EDE8FF;font-weight:600;text-align:center}
+  .axbox{display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .axrow{display:grid;grid-template-columns:82px 1fr 46px;gap:8px;align-items:center;font-size:12px;font-weight:900;color:#DDD7F6}
+  .axbar{height:9px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
+  .axbar i{display:block;height:100%;border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .axrow .v{text-align:right;font-family:var(--mono);font-size:11.5px;color:#F2EEFF}
+  .relbox{border:1px solid var(--line);border-radius:16px;padding:12px 13px;background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:5px}
+  .relbox .rh{font-size:11px;font-weight:900;letter-spacing:.12em;color:#9FB4E8}
+  .relbox .rn{font-size:15.5px;font-weight:900;color:#fff;display:flex;align-items:center;gap:7px}
+  .relbox .rd{font-size:12.5px;line-height:1.62;color:#D2CCEC;font-weight:600}
+  .relbox .rc{font-size:11.5px;font-weight:800;color:#9C96BC}
+  .pickbox{border:1px solid var(--line);border-radius:16px;padding:12px 13px;background:rgba(255,255,255,.04)}
+  .pickbox .ph{font-size:11px;font-weight:900;letter-spacing:.12em;color:#B9B2DB;margin-bottom:6px}
+  .pickrow{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12px;line-height:1.5}
+  .pickrow:last-child{border-bottom:none}
+  .pickrow b{flex:none;font-family:var(--mono);font-size:11px;color:var(--accent2);width:42px;padding-top:1px}
+  .pickrow span{color:#E6E0FA;font-weight:700}
+  .pickrow em{font-style:normal;color:#A9A3C8;font-weight:700}
+
+  /* 💊 한 줄 처방 — 가장 눈에 띄는 하이라이트 박스 */
+  .rxbox{position:relative;border-radius:22px;padding:17px 16px 18px;border:2px solid #FFC53D;
+    background:linear-gradient(160deg,rgba(255,197,61,.26),rgba(255,170,60,.08) 55%,rgba(255,197,61,.04));
+    box-shadow:0 0 0 1px rgba(255,197,61,.3) inset,0 22px 44px -22px #FFC53D;overflow:hidden}
+  .rxbox::before{content:"💊";position:absolute;right:10px;top:6px;font-size:56px;opacity:.14;line-height:1}
+  .rxbox .rxk{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;letter-spacing:.06em;color:#FFE7A8;margin-bottom:8px}
+  .rxbox .rxk b{background:linear-gradient(180deg,#FFD24A,#FFB800);color:#231604;padding:2px 8px;border-radius:99px;font-size:11px}
+  .rxbox .rxt{margin:0;font-family:var(--serif);font-size:19.5px;font-weight:900;line-height:1.55;color:#FFF8E6;letter-spacing:-.02em}
+  .rxbox .rxs{margin-top:8px;font-size:11.5px;color:#E6D4A8;font-weight:700}
+  .shotHint{margin:0;text-align:center;font-size:11.5px;font-weight:800;color:var(--muted)}
+
+  .ctaHub{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:2px}
+  .ctaHub a{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:13px;text-decoration:none;
+    background:rgba(255,255,255,.06);border:1px solid var(--line2);color:#E8EEF7;font-size:12.5px;font-weight:800}
+  .ctaHub a.hot{background:rgba(244,114,182,.14);border-color:rgba(244,114,182,.42);color:#FFD3E8}
+  .ctaHub a.saju{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.45);color:#E4DCFF;grid-column:1 / -1}
+  .diagFoot{text-align:center;font-size:11.5px;line-height:1.6;color:#9C96BC;margin-top:4px}
+  .diagFoot b{color:#E9E4FF}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(18px);z-index:90;padding:11px 16px;border-radius:13px;
+    background:rgba(12,10,26,.95);border:1px solid var(--line2);color:#fff;font-size:13px;font-weight:800;opacity:0;pointer-events:none;
+    transition:all .25s;max-width:90vw;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.warn{border-color:rgba(255,61,106,.6);color:#FFD3DE}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ══ 1. 입장 ══ -->
+  <section class="view on" id="v-entry">
+    <div class="brand">소진예방 컨설턴트 <span>정진영</span> · 강연 크리에이터 정진영</div>
+    <div class="hero">
+      <div class="moon">🌙</div>
+      <h1>오늘도 버티는 <em>나의 하루</em></h1>
+      <p>아침 08:40 출근부터 밤 21:20 집까지 —<br>6번의 선택이 스토리를, 그리고 나를 바꿉니다.</p>
+      <span class="roomchip">방 코드 <b id="roomCode">JY42</b></span>
+    </div>
+    <div class="card entryCard">
+      <p class="flabel">닉네임 <small style="color:#7B759E;font-weight:700">— 입력하면 바로 입장</small></p>
+      <input class="input" id="nickInput" maxlength="12" placeholder="예: 행복한 부장님" autocomplete="off">
+      <button class="cta" id="joinBtn" type="button">🌙 입장하고 오늘 시작하기</button>
+      <p class="fine">이 화면은 소리를 내지 않습니다 · 진행자 무대 화면에서 BGM이 나옵니다</p>
+    </div>
+    <div class="presetNote" id="presetNote">지금 시나리오: <b>🛡️ KB보험·금융</b></div>
+    <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
+  </section>
+
+  <!-- ══ 2. 대기 ══ -->
+  <section class="view" id="v-wait">
+    <div class="brand">소진예방 컨설턴트 <span>정진영</span> · 강연 크리에이터 정진영</div>
+    <div class="card waitCard">
+      <div class="em">⏳</div>
+      <span class="nickchip">👤 <span id="waitName">-</span>님 입장 완료</span>
+      <h2>곧 시작합니다</h2>
+      <p>진행자가 <b>[🚀 게임 시작]</b>을 누르면<br>첫 장면이 이 화면에 뜹니다.<br>매 장면에서 <b>세 가지 선택지</b> 중 하나를 눌러 주세요.</p>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="presetNote" id="presetNote2">지금 시나리오: <b>🛡️ KB보험·금융</b></div>
+    <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
+  </section>
+
+  <!-- ══ 3. 플레이 ══ -->
+  <section class="view" id="v-play">
+    <div class="statusbar">
+      <span class="pill vote" id="pillPlay"><span class="b"></span>투표 받는 중</span>
+      <span class="pills"></span>
+      <span class="prog" id="prog"></span>
+    </div>
+    <div class="card sceneCard">
+      <div class="meta">
+        <span class="timechip" id="playTime">08:40</span>
+        <span class="stagelabel" id="playStage">1단계 · 출근</span>
+      </div>
+      <h2 id="playTitle">-</h2>
+      <div class="sceneTxt" id="playScene"></div>
+      <div class="thought" id="playThought"></div>
+      <div class="qbox" id="playQuestion" style="display:none">
+        <div style="font-size:11px;font-weight:900;letter-spacing:.1em;opacity:.8;margin-bottom:2px">🌙 오늘 밤, 나는 무엇을 선택할까?</div>
+        <div id="playQuestionTxt"></div>
+      </div>
+      <div class="choices" id="playChoices"></div>
+      <p class="votedmsg" id="votedMsg" style="display:none"></p>
+    </div>
+    <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
+  </section>
+
+  <!-- ══ 4. 엔딩 & 진단 ══ -->
+  <section class="view" id="v-end">
+    <div class="endWrap" id="endWrap"></div>
+    <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
+  </section>
+</div>
+
+<div id="toast"></div>
+
+<script>
+window.__HUB_LOCK = { slug: "burnout-story", closed: false, mode: "overlay" };
+const LECTURE_CLOSED = false;
+</script>
+<script src="../hub-lock.js"></script>
+<script src="../voice-horse/vendor/firebase-app-compat.js"></script>
+<script src="../voice-horse/vendor/firebase-database-compat.js"></script>
+<script src="story.js"></script>
+<script>
+"use strict";
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var QS = new URLSearchParams(location.search);
+  var ROOM = (QS.get("room") || "JY42").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "JY42";
+  var FB_CONFIG = {
+    apiKey: "AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA",
+    authDomain: "jy-run-100m.firebaseapp.com",
+    databaseURL: "https://jy-run-100m-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "jy-run-100m",
+    storageBucket: "jy-run-100m.firebasestorage.app",
+    messagingSenderId: "977342156141",
+    appId: "1:977342156141:web:f9842fcc67a819ce621e64"
+  };
+  var STORY = window.STORY, NODES = STORY.NODES, ST = STORY.STAGES, AX = STORY.AXES, AK = STORY.AXIS_KEYS,
+      TYPES = STORY.TYPES, RELS = STORY.REL_STYLES;
+
+  var S = {
+    uid: "", name: "", joined: false, hadMe: false,
+    me: { choices: {}, scores: {} },
+    cfg: { preset: "kb", customRole: "" },
+    st: { phase: "idle", nodeId: null, path: [], chosen: {}, reveal: false, diagOpen: false, wipeAt: 0 },
+    edits: {}, wipeAt: 0, ui: "entry", lastNodeId: ""
+  };
+
+  function toast(msg, warn) {
+    var t = $("toast"); t.textContent = msg; t.classList.toggle("warn", !!warn); t.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("on"); }, 2500);
+  }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function view(v) {
+    ["entry", "wait", "play", "end"].forEach(function (k) { $("v-" + k).classList.toggle("on", k === v); });
+    S.ui = v;
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function tokens() { return STORY.tokensFor(S.cfg.preset, S.cfg.customRole); }
+  function presetLabel() {
+    if (S.cfg.preset === "custom") return "✏️ " + (STORY.normalizeRole(S.cfg.customRole) || "직접 입력 직군");
+    var p = STORY.PRESETS[S.cfg.preset] || STORY.PRESETS.kb;
+    return p.icon + " " + p.label;
+  }
+  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 18); } catch (e) {} }
+
+  function paintPresetNotes() {
+    var h = "지금 시나리오: <b>" + esc(presetLabel()) + "</b>";
+    if ($("presetNote")) $("presetNote").innerHTML = h;
+    if ($("presetNote2")) $("presetNote2").innerHTML = h;
+  }
+
+  /* ── 내 선택(현재 진행 경로 기준, 단계별) ── */
+  function myPicks() {
+    var path = Array.isArray(S.st.path) ? S.st.path : [];
+    var choices = (S.me && S.me.choices) || {};
+    var picks = [];
+    for (var n = 1; n <= 6; n++) {
+      var nid = null;
+      for (var i = 0; i < path.length; i++) { if (NODES[path[i]] && NODES[path[i]].stage === n) { nid = path[i]; } }
+      if (nid && choices[nid]) { picks.push({ nodeId: nid, key: choices[nid] }); continue; }
+      if (!nid) {
+        var keys = Object.keys(choices).filter(function (id) { return NODES[id] && NODES[id].stage === n; });
+        if (keys.length) picks.push({ nodeId: keys[keys.length - 1], key: choices[keys[keys.length - 1]] });
+      }
+    }
+    return picks;
+  }
+
+  /* ── Firebase ── */
+  var FB = { ok: false, db: null, root: null, me: null, off: 0 };
+  function initFB() {
+    if (typeof firebase === "undefined" || !firebase.initializeApp) { toast("연결에 실패했어요 — 새로고침 해 주세요", true); return; }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      FB.db = firebase.database();
+      FB.root = FB.db.ref("rooms/burnout-story/" + ROOM);
+      FB.db.ref(".info/serverTimeOffset").on("value", function (s) { FB.off = Number(s.val()) || 0; });
+      FB.root.child("config").on("value", function (s) { onConfig(s.val() || {}); });
+      FB.root.child("state").on("value", function (s) { onState(s.val() || {}); });
+      FB.root.child("edits").on("value", function (s) { S.edits = s.val() || {}; render(); });
+      FB.ok = true;
+    } catch (e) { toast("연결에 실패했어요 — 새로고침 해 주세요", true); }
+  }
+  function onConfig(c) {
+    S.cfg = { preset: c.preset || "kb", customRole: c.customRole || "" };
+    paintPresetNotes(); render();
+  }
+  function onState(st) {
+    var w = Number(st.wipeAt) || 0;
+    if (S.wipeAt === 0) S.wipeAt = w;
+    else if (w > S.wipeAt) {
+      S.wipeAt = w;
+      if (S.joined) { backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요"); return; }
+    }
+    S.st = {
+      phase: st.phase || "idle", nodeId: st.nodeId || null,
+      path: Array.isArray(st.path) ? st.path : [], chosen: st.chosen || {},
+      reveal: !!st.reveal, diagOpen: !!st.diagOpen
+    };
+    render();
+  }
+
+  /* ── 입장 ── */
+  function join() {
+    var name = ($("nickInput").value || "").trim().replace(/\s+/g, " ").slice(0, 12);
+    if (!name) { toast("닉네임을 입력해 주세요", true); $("nickInput").focus(); return; }
+    if (!FB.ok) { toast("아직 연결 중이에요 — 잠시 후 다시 눌러 주세요", true); return; }
+    S.name = name;
+    if (!S.uid) {
+      var rnd = ""; for (var i = 0; i < 7; i++) rnd += "abcdefghjkmnpqrstuvwxyz23456789".charAt(Math.floor(Math.random() * 31));
+      S.uid = "p" + rnd + Date.now().toString(36).slice(-3);
+    }
+    try { localStorage.setItem("burnoutStoryUid", S.uid); localStorage.setItem("burnoutStoryName", S.name); } catch (e) {}
+    S.joined = true; S.hadMe = false; S.me = { choices: {}, scores: {} };
+    FB.me = FB.root.child("participants/" + S.uid);
+    FB.me.on("value", onMe);
+    FB.me.once("value").then(function (s) {
+      var cur = s.val();
+      if (!cur) {
+        FB.me.set({ name: S.name, ts: Date.now(), choices: {}, scores: { over: 0, suppress: 0, boundary: 0, resil: 0 } });
+      } else {
+        FB.me.update({ name: S.name, ts: Date.now() });
+      }
+    }).catch(function () {});
+    $("waitName").textContent = S.name;
+    toast("입장 완료! 진행자가 시작하면 장면이 뜹니다 🌙");
+    render();
+  }
+  function onMe(s) {
+    var v = s.val();
+    if (v == null) {
+      if (S.joined && S.hadMe) { backToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요"); return; }
+      return;
+    }
+    S.hadMe = true;
+    S.me = { choices: v.choices || {}, scores: v.scores || {}, name: v.name || S.name };
+    render();
+  }
+  function backToEntry(msg) {
+    S.joined = false; S.hadMe = false;
+    if (FB.me) { try { FB.me.off(); } catch (e) {} FB.me = null; }
+    S.me = { choices: {}, scores: {} };
+    $("nickInput").value = S.name || "";
+    view("entry");
+    if (msg) toast(msg, true);
+  }
+  function vote(key) {
+    if (!S.joined || !FB.me) return;
+    if (S.st.phase !== "vote" || !S.st.nodeId) return;
+    if (S.st.reveal) { toast("결과가 공개되어 선택이 마감됐어요", true); return; }
+    var node = NODES[S.st.nodeId]; if (!node) return;
+    var ok = false; node.choices.forEach(function (c) { if (c.key === key) ok = true; });
+    if (!ok) return;
+    var choices = Object.assign({}, S.me.choices || {});
+    choices[node.id] = key;
+    var tmp = Object.assign({}, S.me, { choices: choices });
+    S.me = tmp;
+    var picks = myPicks(), sc = STORY.scorePicks(picks);
+    S.me.scores = sc.scores;
+    haptic(20);
+    render();
+    FB.me.update({ choices: choices, scores: sc.scores, ts: Date.now() }).catch(function () { toast("선택 저장 실패 — 다시 눌러 주세요", true); });
+  }
+
+  /* ── 렌더 ── */
+  function nodeText(node) {
+    var tk = tokens(), ed = S.edits[node.id] || {};
+    return {
+      title: ed.title != null ? ed.title : STORY.renderText(node.title, tk),
+      scene: ed.scene != null ? ed.scene : STORY.renderText(node.scene, tk),
+      thought: ed.thought != null ? ed.thought : STORY.renderText(node.thought, tk),
+      question: node.question ? STORY.renderText(node.question, tk) : "",
+      choices: node.choices.map(function (c, i) {
+        return (ed.c && ed.c[i] != null) ? ed.c[i] : STORY.renderText(c.text, tk);
+      })
+    };
+  }
+  function render() {
+    if (!S.joined) { if (S.ui !== "entry") view("entry"); return; }
+    if (S.st.phase === "idle" || !S.st.nodeId || !NODES[S.st.nodeId]) {
+      if (S.ui !== "wait") view("wait");
+      $("waitName").textContent = S.name;
+      return;
+    }
+    if (S.st.phase === "ending" || S.st.diagOpen) { renderEnd(); return; }
+    renderPlay();
+  }
+
+  function renderPlay() {
+    var node = NODES[S.st.nodeId]; if (!node) return;
+    if (S.ui !== "play") view("play");
+    var t = nodeText(node);
+    var stage = node.stage;
+    $("playTime").textContent = ST[stage - 1].time;
+    $("playStage").textContent = stage + "단계 · " + ST[stage - 1].label;
+    $("playTitle").textContent = t.title;
+    var parts = String(t.scene).split("\n").filter(function (x) { return x.trim(); });
+    $("playScene").innerHTML = parts.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    $("playThought").textContent = "“" + t.thought + "”";
+    var qb = $("playQuestion");
+    if (stage === 6) { qb.style.display = ""; $("playQuestionTxt").textContent = t.question || "오늘 밤, 나는 무엇을 선택할까?"; }
+    else qb.style.display = "none";
+    /* 진행 점 */
+    var pr = "";
+    for (var n = 1; n <= 6; n++) pr += '<i class="' + (n < stage ? "done" : (n === stage ? "on" : "")) + '"></i>';
+    $("prog").innerHTML = pr;
+    /* 상태 필 */
+    var pill = $("pillPlay");
+    var revealed = !!S.st.reveal;
+    pill.className = "pill " + (revealed ? "done" : "vote");
+    pill.innerHTML = '<span class="b"></span>' + (revealed ? "결과 공개 · 무대를 봐 주세요" : (stage === 6 ? "🌙 마지막 선택 · 투표 받는 중" : "🗳️ 선택 받는 중"));
+    /* 선택지 */
+    var mine = (S.me.choices || {})[node.id] || "";
+    var box = $("playChoices");
+    box.innerHTML = node.choices.map(function (c, i) {
+      var cls = "choice" + (mine === c.key ? " on" : "") + (revealed ? " locked" : (mine ? "" : " votePulse"));
+      return '<button class="' + cls + '" type="button" data-k="' + c.key + '">' +
+        '<span class="k">' + c.key + '</span><span class="t">' + esc(t.choices[i]) + '</span></button>';
+    }).join("");
+    var vm = $("votedMsg");
+    if (revealed) {
+      vm.style.display = ""; vm.className = "votedmsg wait";
+      vm.textContent = "결과가 공개됐어요 — 무대 화면에서 다음 장면을 기다려 주세요";
+    } else if (mine) {
+      vm.style.display = ""; vm.className = "votedmsg" + (S.st.reveal ? "" : " wait");
+      vm.textContent = "✅ 선택 완료! 진행자가 다음 장면을 넘기면 이어집니다 — 다른 선택으로 바꿀 수도 있어요";
+    } else { vm.style.display = "none"; }
+  }
+
+  function renderEnd() {
+    if (S.ui !== "end") view("end");
+    var node = NODES[S.st.nodeId] || NODES[Object.keys(NODES).filter(function (k) { return NODES[k].stage === 6; })[0]];
+    var wrap = $("endWrap");
+    var diagOpen = !!S.st.diagOpen;
+    if (!diagOpen) {
+      var hostPick = (S.st.chosen || {})[node.id] || "A";
+      var pick = null; node.choices.forEach(function (c) { if (c.key === hostPick) pick = c; });
+      var endTxt = (pick && pick.end) ? pick.end : { headline: "오늘도 수고했어요", line: "" };
+      wrap.innerHTML =
+        '<div class="card endCard">' +
+        '<div class="ek">ENDING · 오늘의 마무리</div>' +
+        '<div style="font-size:44px;line-height:1">🌙</div>' +
+        '<h2>' + esc(endTxt.headline) + '</h2>' +
+        '<p>' + esc(STORY.renderText(endTxt.line, tokens())) + '</p>' +
+        '<div class="waitdiag">🎯 진행자가 [개인 진단 공개]를 누르면<br>나만의 소진 유형 진단 카드가 열립니다…</div>' +
+        '<div class="dots"><i></i><i></i><i></i></div>' +
+        '</div>';
+      return;
+    }
+    /* ── 최종 개인 소진 진단 카드 ── */
+    var picks = myPicks();
+    var sc = STORY.scorePicks(picks);
+    var scores = sc.scores, relCounts = sc.rel;
+    var typeKey = STORY.pickType(scores);
+    var type = TYPES[typeKey];
+    var relKey = STORY.pickRel(relCounts);
+    var rel = RELS[relKey];
+    var tk = tokens();
+    var totalAx = AK.reduce(function (a, k) { return a + (scores[k] || 0); }, 0) || 1;
+    var axHtml = AK.map(function (k) {
+      var v = scores[k] || 0, pct = Math.round(v / totalAx * 100);
+      return '<div class="axrow"><span>' + AX[k].icon + ' ' + AX[k].name + '</span>' +
+        '<div class="axbar"><i style="width:' + pct + '%;background:linear-gradient(90deg,' + AX[k].color + ',' + AX[k].color + 'aa)"></i></div>' +
+        '<span class="v">' + v + '점</span></div>';
+    }).join("");
+    var pickHtml = picks.map(function (p) {
+      var n = NODES[p.nodeId]; if (!n) return "";
+      var c = null; n.choices.forEach(function (x) { if (x.key === p.key) c = x; });
+      if (!c) return "";
+      return '<div class="pickrow"><b>' + ST[n.stage - 1].time + '</b><span>' + esc(c.short || STORY.renderText(c.text, tk)) + '</span></div>';
+    }).join("");
+    if (!picks.length) pickHtml = '<div class="pickrow"><span>아직 기록된 선택이 없어요</span></div>';
+    var rx = STORY.rxFor(S.cfg.preset, typeKey, tk);
+    var relCountTxt = "경계 설정 " + (relCounts.boundary || 0) + " · 솔직 표현 " + (relCounts.express || 0) + " · 웃고 넘김 " + (relCounts.swallow || 0) + " · 떠안기 " + (relCounts.carry || 0);
+    wrap.innerHTML =
+      '<div class="card diagCard" style="--tcol:' + type.color + '">' +
+      '<div class="dk">MY BURNOUT TYPE · 나의 소진 유형 진단</div>' +
+      '<div class="dtype"><div class="em">' + type.emoji + '</div>' +
+      '<h2 style="color:' + type.color + '">' + esc(type.name) + '</h2>' +
+      '<div class="tag">' + esc(type.tag) + '</div></div>' +
+      '<p class="ddesc">' + esc(type.desc) + '</p>' +
+
+      /* 💊 한 줄 처방 — 가장 눈에 띄게 */
+      '<div class="rxbox">' +
+      '<div class="rxk"><b>💊</b> 당신에게 필요한 한 줄 처방</div>' +
+      '<p class="rxt">' + esc(rx) + '</p>' +
+      '<div class="rxs">' + esc(presetLabel()) + ' · 오늘 밤 당장 하나만</div>' +
+      '</div>' +
+
+      '<div class="axbox">' + axHtml + '</div>' +
+
+      '<div class="relbox">' +
+      '<div class="rh">🤝 인간관계 대처 성향</div>' +
+      '<div class="rn" style="color:' + rel.color + '">' + rel.icon + ' ' + esc(rel.name) + '</div>' +
+      '<div class="rd">' + esc(rel.desc) + '</div>' +
+      '<div class="rd" style="color:#B9B2DB">' + esc(type.rel) + '</div>' +
+      '<div class="rc">' + esc(relCountTxt) + '</div>' +
+      '</div>' +
+
+      '<div class="pickbox"><div class="ph">📝 오늘의 6개 선택</div>' + pickHtml + '</div>' +
+
+      '<p class="shotHint">📸 이 화면을 캡처해서 오늘 밤의 나에게 남겨 주세요</p>' +
+
+      '<div class="ctaHub" aria-label="정진영 채널 바로가기">' +
+      '<a href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📸</span>인스타</a>' +
+      '<a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🧵</span>스레드</a>' +
+      '<a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🌙</span>1월 리셋밤</a>' +
+      '<a href="https://bookk.co.kr/bookStore/6b0e81b140b6198d847832c5" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📘</span>책 보러가기</a>' +
+      '<a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>' +
+      '</div>' +
+      '<div class="diagFoot">소진예방 컨설턴트 <b>정진영</b> · 강연 크리에이터 <b>정진영</b><br>' +
+      (picks.length < 6 ? '선택 ' + picks.length + '개 기준 진단 — 6개를 모두 고르면 더 정확해져요' : '6개 선택 전체를 반영한 진단입니다') + '</div>' +
+      '</div>';
+  }
+
+  /* ── 바인딩 ── */
+  $("joinBtn").addEventListener("click", join);
+  $("nickInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); join(); } });
+  $("playChoices").addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("button.choice") : null;
+    if (!b) return;
+    vote(b.getAttribute("data-k"));
+  });
+
+  /* ── 시작 ── */
+  $("roomCode").textContent = ROOM;
+  try {
+    S.uid = localStorage.getItem("burnoutStoryUid") || "";
+    S.name = localStorage.getItem("burnoutStoryName") || "";
+    if (S.name) $("nickInput").value = S.name;
+  } catch (e) {}
+  paintPresetNotes();
+  initFB();
+})();
+</script>
+</body>
+</html>
