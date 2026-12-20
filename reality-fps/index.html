@@ -186,7 +186,19 @@ window.addEventListener("unhandledrejection", function (e) {
   .camTag{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;padding:4px 9px;border-radius:8px;background:rgba(3,6,11,.6);font-size:10px;font-weight:800;color:#9fb3cc;pointer-events:none;letter-spacing:.02em}
   .camTag.live{color:#8ff2c0}
   .camBtn{position:absolute;left:10px;bottom:calc(38px + env(safe-area-inset-bottom));z-index:8;padding:7px 12px;border-radius:99px;border:1px solid rgba(95,227,255,.5);background:rgba(4,10,18,.8);color:#c9f4ff;font-size:11.5px;font-weight:900;cursor:pointer}
-  .sndBtn{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(4,8,14,.7);font-size:15px;display:grid;place-items:center;cursor:pointer}
+  .sndBtn{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:96;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(4,8,14,.78);font-size:16px;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+  /* ── 카운트다운 3·2·1 ─────────────── */
+  #cdOv{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;
+    background:radial-gradient(70% 56% at 50% 42%,rgba(10,16,28,.5),rgba(4,6,11,.86) 78%)}
+  #cdOv.on{display:flex}
+  .cdNum{font-family:var(--mono);font-weight:900;font-size:clamp(120px,34vw,240px);line-height:.9;color:#fff;letter-spacing:-.02em;
+    text-shadow:0 0 40px rgba(255,59,78,.9),0 0 90px rgba(95,227,255,.6),0 6px 0 rgba(0,0,0,.45)}
+  .cdNum.pop{animation:cdPop .95s cubic-bezier(.16,.9,.25,1) both}
+  @keyframes cdPop{0%{transform:scale(2.2);opacity:0}20%{transform:scale(1);opacity:1}78%{transform:scale(.96);opacity:1}100%{transform:scale(.88);opacity:.25}}
+  .cdNum.go{font-size:clamp(96px,26vw,200px);letter-spacing:.02em;color:#ffe14a;text-shadow:0 0 44px rgba(255,200,50,.95),0 0 100px rgba(255,90,60,.75),0 6px 0 rgba(0,0,0,.45)}
+  .cdSub{font-size:13px;font-weight:900;letter-spacing:.3em;color:#cfe4ff;text-shadow:0 2px 12px #000}
+  .cdSub.go{color:#ffe14a}
 
   /* crosshair */
   .aimStage{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;padding-bottom:12vh}
@@ -331,7 +343,7 @@ window.addEventListener("unhandledrejection", function (e) {
         <div class="teamGrid" id="teamGrid"></div>
       </div>
       <button class="cta" id="joinBtn" type="button">🎮 출격 준비</button>
-      <p class="fine">카메라 권한을 허용하면 현실이 배경이 됩니다 · 거부해도 전술 HUD로 플레이</p>
+      <p class="fine">카메라 권한을 허용하면 현실이 배경이 됩니다 · 거부해도 전술 HUD로 플레이 · <b>3번 맞으면 아웃 (1방 -34)</b></p>
     </div>
     <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
   </div>
@@ -507,7 +519,6 @@ window.addEventListener("unhandledrejection", function (e) {
 
   <div class="camTag" id="camTag">📷 카메라 연결 중…</div>
   <button class="camBtn" id="camBtn" type="button" hidden>📷 카메라 켜기</button>
-  <button class="sndBtn" id="sndBtn" type="button" aria-label="효과음">🔇</button>
 </section>
 
 <!-- ══════════ DEAD ══════════ -->
@@ -531,6 +542,11 @@ window.addEventListener("unhandledrejection", function (e) {
 <section class="view" id="v-end">
   <div class="endWrap" id="endWrap"></div>
 </section>
+
+<button class="sndBtn" id="sndBtn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+
+<!-- ══════════ COUNTDOWN ══════════ -->
+<div id="cdOv"><div class="cdNum" id="cdNum">3</div><div class="cdSub" id="cdSub">곧 전장이 열립니다</div></div>
 
 <div id="toast"></div>
 
@@ -572,6 +588,7 @@ const LECTURE_CLOSED = false;
   var FIRE_CD = 430;          /* 발사 쿨타임(ms) — 초당 쓰기 폭주 방지 */
   var RELOAD_MS = 950;
   var RESPAWN_MS = 3000;
+  var HIT_DMG = 34;           /* 어디를 맞든 1방 -34 → 정확히 3방에 TAGGED OUT (100→66→32→0) */
   var TIME_LABEL = { 30: "30초", 60: "1분", 90: "1분 30초", 120: "2분", 0: "♾️ 데스매치" };
   var DEFAULTS = { mode: "team", duration: 60, teamCount: 9 };
 
@@ -586,7 +603,7 @@ const LECTURE_CLOSED = false;
     shots: 0, hits: 0, kills: 0,
     targetUid: null, targetHP: null, targetAlive: false, targetRef: null,
     lastFire: 0, pendingFire: 0,
-    camOn: false, camTried: false, sound: false,
+    camOn: false, camTried: false, sound: true,
     evidence: { q: 0.35, raw: 0.35, sim: true },
     prevHp: null, deadStart: 0, respawning: false,
     feed: [], seats: {}
@@ -616,34 +633,160 @@ const LECTURE_CLOSED = false;
     if (v !== "game") setAim(false);
   }
 
-  /* ── 효과음 (선택 · 기본 무음) ───────────── */
-  var SND = { ctx: null };
+  /* ── 오디오 (효과음 + 비장한 출격 BGM · 기본 켜짐) ───────────── */
+  var SND = { ctx: null, master: null, noiseBuf: null, bgmTimer: null, bgmMode: "", step: 0 };
   function sndInit() {
     if (SND.ctx) return;
-    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) SND.ctx = new AC(); } catch (e) {}
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      SND.ctx = new AC();
+      SND.master = SND.ctx.createGain(); SND.master.gain.value = 0.62; SND.master.connect(SND.ctx.destination);
+      var len = Math.floor(SND.ctx.sampleRate * 0.6), buf = SND.ctx.createBuffer(1, len, SND.ctx.sampleRate), d0 = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d0[i] = Math.random() * 2 - 1;
+      SND.noiseBuf = buf;
+    } catch (e) {}
   }
-  function sndTone(freq, dur, type, vol, slideTo) {
+  function sndResume() {
+    sndInit();
+    if (!SND.ctx) return;
+    if (SND.ctx.state === "suspended") {
+      try { var pr = SND.ctx.resume(); if (pr && pr.then) pr.then(function () { sndSyncBgm(); }).catch(function () {}); } catch (e) {}
+    }
+    sndSyncBgm();
+  }
+  function sndTone(freq, dur, type, vol, slideTo, when, filt) {
     if (!S.sound || !SND.ctx) return;
     try {
       var c = SND.ctx; if (c.state === "suspended") c.resume();
+      var t = c.currentTime + (when || 0);
       var o = c.createOscillator(), g = c.createGain();
-      o.type = type || "square"; o.frequency.setValueAtTime(freq, c.currentTime);
-      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
-      g.gain.setValueAtTime(vol || 0.08, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
-      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur + 0.02);
+      o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      if (filt) {
+        var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(filt, t);
+        o.connect(f); f.connect(g);
+      } else o.connect(g);
+      g.connect(SND.master || c.destination); o.start(t); o.stop(t + dur + 0.03);
     } catch (e) {}
+  }
+  function sndNoise(dur, freq, vol, when) {
+    if (!S.sound || !SND.ctx || !SND.noiseBuf) return;
+    try {
+      var c = SND.ctx, t = c.currentTime + (when || 0);
+      var src = c.createBufferSource(); src.buffer = SND.noiseBuf;
+      var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(freq || 1800, t); f.frequency.exponentialRampToValueAtTime(180, t + dur);
+      var g = c.createGain(); g.gain.setValueAtTime(vol || 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(SND.master || c.destination); src.start(t); src.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function sndBrass(freq, dur, vol, when, peak, attack) {
+    if (!S.sound || !SND.ctx) return;
+    try {
+      var c = SND.ctx, t = c.currentTime + (when || 0);
+      var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = "sawtooth"; o2.type = "sawtooth";
+      o.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * 1.004, t);
+      f.type = "lowpass"; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(240, t); f.frequency.exponentialRampToValueAtTime(peak || 1500, t + (attack || 0.08)); f.frequency.exponentialRampToValueAtTime(360, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.03, t + (attack || 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(SND.master); o.start(t); o2.start(t); o.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function sndDrum(vol, when) {
+    if (!S.sound || !SND.ctx) return;
+    sndTone(96, 0.36, "sine", vol || 0.2, 36, when);
+    sndNoise(0.14, 760, (vol || 0.2) * 0.6, when);
   }
   function sfx(name) {
     if (!S.sound) return;
-    sndInit();
-    if (name === "shot") { sndTone(320, 0.09, "sawtooth", 0.09, 60); sndTone(900, 0.05, "square", 0.05, 200); }
-    else if (name === "hit") sndTone(880, 0.07, "square", 0.07, 1200);
-    else if (name === "kill") { sndTone(660, 0.07, "square", 0.08); setTimeout(function () { sndTone(990, 0.12, "square", 0.08, 1320); }, 70); }
-    else if (name === "crit") { sndTone(1100, 0.06, "square", 0.08); setTimeout(function () { sndTone(1500, 0.14, "square", 0.08, 1900); }, 60); }
-    else if (name === "reload") sndTone(240, 0.08, "triangle", 0.07, 140);
-    else if (name === "ready") sndTone(520, 0.09, "triangle", 0.07, 780);
+    sndInit(); if (!SND.ctx) return;
+    if (SND.ctx.state === "suspended") SND.ctx.resume();
+    if (name === "shot") {
+      /* 탕! — 화이트노이즈 버스트 + 빠른 저음 펀치 + 짧은 크랙 */
+      sndNoise(0.17, 3600, 0.42);
+      sndTone(170, 0.19, "sine", 0.38, 42);
+      sndTone(760, 0.055, "square", 0.09, 150, 0.004);
+      sndNoise(0.05, 7200, 0.22);
+    }
+    else if (name === "hit") { sndTone(1320, 0.05, "square", 0.11, 1760); sndTone(2100, 0.035, "triangle", 0.07); sndNoise(0.025, 5200, 0.10); }
+    else if (name === "kill") { sndTone(660, 0.07, "square", 0.09); sndTone(990, 0.12, "square", 0.09, 1320, 0.07); sndTone(1480, 0.16, "triangle", 0.08, 1800, 0.15); }
+    else if (name === "crit") { sndTone(1100, 0.06, "square", 0.09); sndTone(1500, 0.14, "square", 0.09, 1900, 0.06); }
+    else if (name === "reload") {
+      /* 철컥! — 노리쇠 당기고 밀어 넣는 기계음 3연타 */
+      sndNoise(0.045, 6200, 0.26, 0.02); sndTone(340, 0.045, "square", 0.12, 150, 0.02);
+      sndNoise(0.05, 5200, 0.24, 0.34); sndTone(260, 0.05, "square", 0.12, 120, 0.34);
+      sndNoise(0.05, 6800, 0.28, 0.62); sndTone(420, 0.05, "square", 0.13, 190, 0.62);
+    }
+    else if (name === "hurt") {
+      /* 피격 — 묵직한 타격과 경고음 */
+      sndTone(230, 0.2, "sawtooth", 0.16, 62);
+      sndNoise(0.16, 900, 0.24);
+      sndTone(880, 0.09, "square", 0.07, 520, 0.03);
+    }
+    else if (name === "ready") sndTone(520, 0.09, "triangle", 0.08, 780);
     else if (name === "miss") sndTone(140, 0.08, "square", 0.06, 80);
+  }
+
+  /* ── 비장한 출격 BGM (웅장한 저음 드론 + 긴장감 있는 브라스/신스 아르페지오) ── */
+  var EPIC_CH = [
+    { bass: 73.42, br: [146.83, 174.61, 220.00], arp: [146.83, 220.00, 174.61, 293.66, 220.00, 174.61, 293.66, 220.00] },   /* Dm */
+    { bass: 58.27, br: [116.54, 146.83, 174.61], arp: [116.54, 174.61, 146.83, 233.08, 174.61, 146.83, 233.08, 174.61] },   /* Bb */
+    { bass: 87.31, br: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 220.00, 349.23, 261.63, 220.00, 349.23, 261.63] },   /* F */
+    { bass: 55.00, br: [110.00, 138.59, 164.81], arp: [110.00, 164.81, 138.59, 220.00, 164.81, 138.59, 220.00, 164.81] }    /* A (긴장) */
+  ];
+  function bgmLobbyStep() {
+    if (!SND.ctx || !S.sound) return;
+    var i = SND.step % 16, c = EPIC_CH[Math.floor(SND.step / 4) % 4];
+    if (i % 4 === 0) {
+      sndDrum(0.2);
+      sndBrass(c.bass, 1.25, 0.075, 0, 250, 0.26);
+      sndBrass(c.bass * 2, 1.05, 0.042, 0, 330, 0.24);
+      c.br.forEach(function (f) { sndBrass(f, 0.95, 0.032, 0.02, 1650, 0.1); });
+    }
+    if (i % 2 === 1) sndBrass(c.bass, 0.55, 0.032, 0, 220, 0.1);
+    sndTone(c.arp[i % 8], 0.24, "square", 0.02, 0, 0, 2300);
+    if (i === 8) sndNoise(0.5, 5400, 0.035);
+    SND.step++;
+  }
+  function bgmBattleStep() {
+    if (!SND.ctx || !S.sound) return;
+    var i = SND.step % 16, c = EPIC_CH[Math.floor(SND.step / 8) % 4];
+    var b = (i % 4 === 0) ? c.bass : (i % 4 === 2 ? c.bass * 1.5 : c.bass);
+    sndTone(b, 0.16, "sawtooth", 0.06, 0, 0, 720);
+    if (i % 4 === 0) { sndDrum(0.18); c.br.forEach(function (f) { sndBrass(f, 0.36, 0.026, 0.01, 1500, 0.05); }); }
+    if (i % 8 === 4) sndNoise(0.09, 2300, 0.07);
+    sndTone(c.arp[(i * 3) % 8] * 2, 0.12, "square", 0.017, 0, 0, 2500);
+    SND.step++;
+  }
+  function bgmTick() {
+    if (!SND.ctx || !S.sound || SND.ctx.state !== "running") return;
+    if (SND.bgmMode === "battle") bgmBattleStep(); else bgmLobbyStep();
+  }
+  function desiredBgm() {
+    var p = S.st.phase || "idle";
+    if (p === "running") return "battle";
+    if (p === "idle" || p === "countdown") return "lobby";
+    return "";
+  }
+  function startBgm(mode) {
+    if (!S.sound) return;
+    sndInit(); if (!SND.ctx) return;
+    var want = mode || desiredBgm() || "lobby";
+    if (SND.bgmTimer && SND.bgmMode === want) return;
+    if (SND.bgmTimer) { clearInterval(SND.bgmTimer); SND.bgmTimer = null; }
+    SND.bgmMode = want; SND.step = 0;
+    SND.bgmTimer = setInterval(bgmTick, want === "battle" ? 200 : 320);
+  }
+  function stopBgm() { if (SND.bgmTimer) { clearInterval(SND.bgmTimer); SND.bgmTimer = null; } SND.bgmMode = ""; }
+  function sndSyncBgm() {
+    if (!S.sound || !SND.ctx) { stopBgm(); return; }
+    if (SND.ctx.state !== "running") return;
+    var want = desiredBgm();
+    if (!want) { stopBgm(); return; }
+    if (SND.bgmTimer && SND.bgmMode === want) return;
+    startBgm(want);
   }
 
   /* ── Firebase ─────────────────────────────── */
@@ -674,14 +817,13 @@ const LECTURE_CLOSED = false;
     S.st = st || { phase: "idle" };
     var phase = S.st.phase || "idle";
     S.lastPhase = phase;
-    if (phase === "running") {
+    if (phase === "countdown" || phase === "running") {
       var mid = S.st.matchId || "";
       var isNew = (mid !== prevMatch);
-      if (isNew) { S.lastMatch = mid; roundLocalReset(); }
+      if (isNew) { S.lastMatch = mid; roundLocalReset(); CD.last = -1; CD.fightPlayed = false; }
       if (S.joined && S.hadMe) {
-        if (S.me && S.me.alive === false && !isNew) { if (S.view === "game" || S.view === "wait") showDead(); }
-        else if (S.view !== "game" && S.view !== "dead") { setView("game"); }
-        else if (isNew) { setView("game"); }
+        if (phase === "running" && S.me && S.me.alive === false && !isNew) { if (S.view === "game" || S.view === "wait") showDead(); }
+        else if (isNew || (S.view !== "game" && S.view !== "dead")) { setView("game"); }
       }
     } else if (phase === "ended") {
       if (S.joined && S.hadMe) renderEnd(S.st.result || {});
@@ -689,6 +831,7 @@ const LECTURE_CLOSED = false;
     } else {
       if (S.joined && S.hadMe) { if (S.view !== "wait") { renderWait(); setView("wait"); } }
     }
+    sndSyncBgm();
     paintHud();
   }
 
@@ -774,7 +917,7 @@ const LECTURE_CLOSED = false;
     if (!name) { toast("닉네임을 입력해 주세요", true); $("nickInput").focus(); return; }
     /* 사용자 제스처 안에서 카메라 권한 요청 (iOS는 클릭 직후를 요구) */
     requestCamera();
-    sndInit();
+    sndResume();
     S.joining = true; $("joinBtn").disabled = true;
     if (!S.uid) {
       try { S.uid = localStorage.getItem("rfpsUid") || ""; } catch (e) {}
@@ -829,10 +972,10 @@ const LECTURE_CLOSED = false;
       try { localStorage.setItem("rfpsName", name); } catch (e) {}
       meRef.once("value").then(function (snap) {
         var v = snap.val(); if (v) onMeRaw(v, true);
-        if (S.st.phase === "running") {
+        if (S.st.phase === "running" || S.st.phase === "countdown") {
           var mid = S.st.matchId || "";
           if (S.lastMatch !== mid) { S.lastMatch = mid; roundLocalReset(); }
-          if (S.me && S.me.alive === false) showDead(); else setView("game");
+          if (S.st.phase === "running" && S.me && S.me.alive === false) showDead(); else setView("game");
         } else { renderWait(); setView("wait"); }
       });
       toast("입장 완료! 진행자가 시작하면 출격합니다 🔫");
@@ -856,9 +999,9 @@ const LECTURE_CLOSED = false;
       S.prevHp = v.hp | 0;
     }
     S.kills = v.kills | 0;
-    if (S.st.phase === "running") {
-      if (v.alive === false) { if (S.view === "game") showDead(); }
-      else if (S.view === "dead") { S.ammo = 12; S.reloading = false; paintAmmo(); setView("game"); popMsg("BACK IN ACTION", "", 900); }
+    if (S.st.phase === "running" || S.st.phase === "countdown") {
+      if (v.alive === false && S.st.phase === "running") { if (S.view === "game") showDead(); }
+      else if (S.view === "dead" && v.alive !== false) { S.ammo = 12; S.reloading = false; paintAmmo(); setView("game"); popMsg("BACK IN ACTION", "", 900); }
     } else if (S.view === "wait" || S.view === "entry") {
       renderWait();
     }
@@ -916,7 +1059,7 @@ const LECTURE_CLOSED = false;
   var prevLum = null;
   function sampleCam() {
     if (!S.camOn || !camEl || camEl.readyState < 2) {
-      /* 카메라 없이도 손맛은 보장 — 중립 신호(0.35): 정조준(AIM) 시 크리티컬 */
+      /* 카메라 없이도 손맛은 보장 — 중립 신호(0.35): 정조준(AIM) 시 CRITICAL 표시(데미지는 항상 -34) */
       if (S.evidence.sim !== true) S.evidence = { q: 0.35, raw: 0.35, sim: true };
       else { S.evidence.q = S.evidence.q * 0.7 + 0.35 * 0.3; S.evidence.raw = 0.35; }
       return;
@@ -957,17 +1100,17 @@ const LECTURE_CLOSED = false;
   /* ── HUD ─────────────────────────────── */
   function effMode() {
     var p = S.st.phase;
-    if (p === "running") return S.st.mode === "team" ? "team" : "solo";
+    if (p === "running" || p === "countdown") return S.st.mode === "team" ? "team" : "solo";
     return S.cfg.mode;
   }
   function effTeamCount() {
     var p = S.st.phase;
-    if (p === "running") return Math.min(9, Math.max(2, (S.st.teamCount | 0) || 2));
+    if (p === "running" || p === "countdown") return Math.min(9, Math.max(2, (S.st.teamCount | 0) || 2));
     return S.cfg.teamCount;
   }
   function effDuration() {
     var p = S.st.phase;
-    if (p === "running" || p === "ended") return (S.st.duration === 0 ? 0 : (S.st.duration | 0) || 60);
+    if (p === "running" || p === "countdown" || p === "ended") return (S.st.duration === 0 ? 0 : (S.st.duration | 0) || 60);
     return S.cfg.duration;
   }
   function paintHp() {
@@ -1007,9 +1150,10 @@ const LECTURE_CLOSED = false;
   }
   function paintClock() {
     var st = S.st;
+    var dur = effDuration();
+    if (st.phase === "countdown") { $("gTimer").textContent = dur > 0 ? fmtClock(dur) : "00:00"; return; }
     if (st.phase !== "running") return;
     var now = nowSrv(), started = Number(st.startedAt) || 0;
-    var dur = effDuration();
     if (now < started) { $("gTimer").textContent = dur > 0 ? fmtClock(dur) : "00:00"; return; }
     if (dur > 0) $("gTimer").textContent = fmtClock(Math.max(0, ((Number(st.endsAt) || 0) - now) / 1000));
     else $("gTimer").textContent = fmtClock(Math.max(0, (now - started) / 1000));
@@ -1074,7 +1218,7 @@ const LECTURE_CLOSED = false;
       else {
         txt = (kt ? kt.emoji : "") + " " + esc(f.killer) + " 🔫 " + (vt ? vt.emoji : "") + " " + esc(f.victim);
       }
-      html += '<div class="klItem ' + cls + '">' + txt + (f.headshot ? ' <span class="hs">HEADSHOT</span>' : '') + '</div>';
+      html += '<div class="klItem ' + cls + '">' + txt + '</div>';
     }
     box.innerHTML = html;
   }
@@ -1096,6 +1240,7 @@ const LECTURE_CLOSED = false;
     document.body.classList.add("hurt");
     clearTimeout(hurtT); hurtT = setTimeout(function () { document.body.classList.remove("hurt"); }, 220);
     haptic(35);
+    sfx("hurt");
     if (by) toast("⚠ " + by + "의 사격! -" + dmg, true);
   }
   var popT = null;
@@ -1111,6 +1256,48 @@ const LECTURE_CLOSED = false;
     var x = $("hitX");
     x.classList.remove("on"); x.classList.toggle("crit", !!crit);
     void x.offsetWidth; x.classList.add("on");
+  }
+
+  /* ── 카운트다운 3·2·1 (진행자 시작 → 3초 뒤 전투) ─────────────── */
+  var CD = { last: -1, fightPlayed: false };
+  function sfxCount(n) {
+    if (!S.sound) return;
+    sndInit(); if (!SND.ctx) return;
+    if (n === "fight") { sndTone(660, 0.5, "sawtooth", 0.13, 1760); sndTone(1320, 0.3, "square", 0.06, 1980, 0.04); sndNoise(0.25, 5200, 0.10); }
+    else sndTone(880, 0.15, "square", 0.12);
+  }
+  function paintCountdown() {
+    var ov = $("cdOv"), numEl = $("cdNum"), subEl = $("cdSub");
+    if (!ov) return;
+    var st = S.st, ph = st.phase || "idle", now = nowSrv();
+    var end = Number(st.countdownEndAt) || 0;
+    function showFight() {
+      ov.classList.add("on");
+      if (CD.last !== "fight") {
+        CD.last = "fight";
+        numEl.textContent = "FIGHT!"; numEl.className = "cdNum go";
+        void numEl.offsetWidth; numEl.classList.add("pop");
+        subEl.textContent = "전투 개시!"; subEl.className = "cdSub go";
+        if (!CD.fightPlayed) { CD.fightPlayed = true; sfxCount("fight"); }
+      }
+    }
+    function hide() { if (ov.classList.contains("on")) ov.classList.remove("on"); CD.last = -1; CD.fightPlayed = false; }
+    if (ph === "countdown") {
+      var left = end - now;
+      if (left > 0) {
+        var n = Math.max(1, Math.min(3, Math.ceil(left / 1000)));
+        ov.classList.add("on");
+        if (CD.last !== n) {
+          CD.last = n;
+          numEl.textContent = String(n); numEl.className = "cdNum";
+          void numEl.offsetWidth; numEl.classList.add("pop");
+          subEl.textContent = "곧 전장이 열립니다"; subEl.className = "cdSub";
+          sfxCount(n);
+        }
+      } else showFight();
+    } else if (ph === "running") {
+      if (end && now < end + 900) showFight(); else hide();
+    } else hide();
   }
 
   /* ── 사격 ─────────────────────────────── */
@@ -1149,7 +1336,10 @@ const LECTURE_CLOSED = false;
   function fire() {
     if (S.view !== "game" || !S.joined) return;
     var st = S.st;
-    if (st.phase !== "running") return;
+    if (st.phase !== "running") {
+      if (st.phase === "countdown") { var tc = Date.now(); if (!S._cdToastAt || tc - S._cdToastAt > 1400) { S._cdToastAt = tc; toast("3 · 2 · 1 카운트다운 중 — 아직 발사 잠금!"); } }
+      return;
+    }
     var now = nowSrv();
     if (now < (Number(st.startedAt) || 0)) { toast("아직 시작 전! 곧 전장이 열립니다"); return; }
     var me = S.me;
@@ -1171,7 +1361,7 @@ const LECTURE_CLOSED = false;
     var t = S.target;
     if (!t || !t.uid) { popMsg("MISS", "miss"); sfx("miss"); return; }
     var crit = critReady();
-    var dmg = crit ? 50 : 25;
+    var dmg = HIT_DMG;   /* 어디를 맞든 항상 -34 (100→66→32→0, 정확히 3방에 TAGGED OUT) */
     var teamMode = effMode() === "team";
     var myTeam = S.team;
     var myName = S.name, myUid = S.uid;
@@ -1206,19 +1396,19 @@ const LECTURE_CLOSED = false;
       });
       if (killed) {
         hitMarker(crit);
-        popMsg((crit ? "HEADSHOT · KILL" : "KILL") + " +" + sc, "kill");
+        popMsg("KILL +" + sc, "kill");
         haptic([25, 40, 60]);
-        sfx(crit ? "crit" : "kill");
+        sfx("kill");
         FB.root.child("feed").push({
           t: nowSrv(), killer: myName, killerUid: myUid, kTeam: myTeam || 0,
-          victim: v.name || t.name || "???", victimUid: t.uid, vTeam: v.team || 0, headshot: !!crit
+          victim: v.name || t.name || "???", victimUid: t.uid, vTeam: v.team || 0, dmg: HIT_DMG
         });
         if (S.target && S.target.uid === t.uid) { S.target = null; renderLock(); }
       } else {
         hitMarker(crit);
-        popMsg((crit ? "HEADSHOT -" : "-") + dmg, crit ? "crit" : "");
+        popMsg((crit ? "CRITICAL! -" : "HIT! -") + dmg, crit ? "crit" : "");
         haptic(18);
-        sfx("hit");
+        sfx(crit ? "crit" : "hit");
       }
     }).catch(function () {
       S.pendingFire = Math.max(0, S.pendingFire - 1);
@@ -1335,12 +1525,12 @@ const LECTURE_CLOSED = false;
       $("waitMsg").innerHTML = "다음 판을 준비 중입니다. 진행자가 다시 시작하면 자동으로 출격합니다.";
     } else {
       $("waitTitle").textContent = "출격 대기 중…";
-      $("waitMsg").innerHTML = "진행자가 [게임 시작]을 누르면 전장이 열립니다.<br>폰은 손에 쥐고, 카메라는 상대를 향하세요.";
+      $("waitMsg").innerHTML = "진행자가 [게임 시작]을 누르면 3·2·1 카운트다운 후 전장이 열립니다.<br>폰은 손에 쥐고, 카메라는 상대를 향하세요.";
     }
     if (mode === "team") {
-      rules = '<b>🛡️ 팀전 ' + n + '팀 · 팀당 최대 10명</b><br>· 같은 팀은 <b>아군</b>(오발 없음) — 다른 팀만 조준됩니다.<br>· ' + (dur === 0 ? '데스매치 — 부활 없음 · 최후의 1팀 승리!' : TIME_LABEL[dur] + ' 제한 — 사망 후 3초 뒤 부활 · 팀 킬 점수가 높은 팀 승리!') + '<br>· 카메라 화면에 움직임·색이 들어오면 <b>헤드샷(-50)</b>, AIM 정조준은 더 쉽게 헤드샷!';
+      rules = '<b>🛡️ 팀전 ' + n + '팀 · 팀당 최대 10명</b><br>· 같은 팀은 <b>아군</b>(오발 없음) — 다른 팀만 조준됩니다.<br>· ' + (dur === 0 ? '데스매치 — 부활 없음 · 최후의 1팀 승리!' : TIME_LABEL[dur] + ' 제한 — 사망 후 3초 뒤 부활 · 팀 킬 점수가 높은 팀 승리!') + '<br>· <b>3번 맞으면 아웃 (1방 -34)</b> — 어디를 맞든 피격 3회면 TAGGED OUT!';
     } else {
-      rules = '<b>⚔️ 개인전 · 최후의 1인</b><br>· HP 0 → <b>TAGGED OUT</b> (부활 없음).<br>· ' + (dur === 0 ? '데스매치 — 마지막 1명이 살아남으면 즉시 VICTORY!' : TIME_LABEL[dur] + ' 제한 — 종료 시 생존자 중 킬 수 1위가 VICTORY! 단 1명만 남으면 즉시 종료.') + '<br>· 카메라 화면에 움직임·색이 들어오면 <b>헤드샷(-50)</b>, AIM 정조준은 더 쉽게 헤드샷!';
+      rules = '<b>⚔️ 개인전 · 최후의 1인</b><br>· <b>3번 맞으면 아웃 (1방 -34)</b> — 어디를 맞든 피격 3회면 TAGGED OUT (부활 없음).<br>· ' + (dur === 0 ? '데스매치 — 마지막 1명이 살아남으면 즉시 VICTORY!' : TIME_LABEL[dur] + ' 제한 — 종료 시 생존자 중 킬 수 1위가 VICTORY! 단 1명만 남으면 즉시 종료.');
     }
     $("waitRules").innerHTML = rules;
     renderTeamPick();
@@ -1348,6 +1538,7 @@ const LECTURE_CLOSED = false;
 
   /* ── 메인 루프 ─────────────────────────────── */
   setInterval(function () {
+    paintCountdown();
     if (S.view === "game") {
       paintClock(); paintSignal();
       if (S.reloading && Date.now() >= S.reloadEnd) { S.reloading = false; S.ammo = 12; paintAmmo(); }
@@ -1395,9 +1586,20 @@ const LECTURE_CLOSED = false;
   $("camBtn").addEventListener("click", function () { S.camTried = false; startCam(); });
   $("sndBtn").addEventListener("click", function () {
     S.sound = !S.sound;
-    if (S.sound) { sndInit(); if (SND.ctx && SND.ctx.state === "suspended") SND.ctx.resume(); }
     $("sndBtn").textContent = S.sound ? "🔊" : "🔇";
-    toast(S.sound ? "효과음 켜짐 🔊" : "무음 모드 🔇");
+    if (S.sound) { sndResume(); toast("소리 켜짐 🔊 — 출격 BGM ON"); }
+    else { stopBgm(); toast("무음 모드 🔇"); }
+  });
+  /* 첫 터치(닉네임 입력칸·화면·키보드) 순간 바로 출격 BGM — 모바일 자동재생 정책 대응 */
+  var sndUnlocked = false;
+  function unlockAudioOnce(e) {
+    if (e && e.target && e.target.closest && e.target.closest("#sndBtn")) return;
+    if (sndUnlocked) return;
+    sndUnlocked = true;
+    sndResume();
+  }
+  ["pointerdown", "touchstart", "keydown", "focusin"].forEach(function (ev) {
+    document.addEventListener(ev, unlockAudioOnce, { capture: true, passive: true });
   });
   document.addEventListener("keydown", function (e) {
     if (S.view !== "game") return;
@@ -1411,6 +1613,7 @@ const LECTURE_CLOSED = false;
   /* ── 부트 ─────────────────────────────── */
   $("eRoom").textContent = ROOM;
   $("waitRoom").textContent = ROOM;
+  $("sndBtn").textContent = S.sound ? "🔊" : "🔇";
   try {
     var savedName = localStorage.getItem("rfpsName"); if (savedName) $("nickInput").value = savedName;
     S.uid = localStorage.getItem("rfpsUid") || "";
@@ -1419,7 +1622,8 @@ const LECTURE_CLOSED = false;
   initFB();
   window.__RF = {
     S: S, FB: FB, fire: fire, join: join, setAim: setAim, reload: startReload,
-    nextTarget: requestNextTarget, nowSrv: nowSrv,
+    nextTarget: requestNextTarget, nowSrv: nowSrv, SND: SND, CD: CD,
+    bgm: function () { return { on: S.sound, mode: SND.bgmMode, timer: !!SND.bgmTimer, ctx: !!SND.ctx, state: SND.ctx ? SND.ctx.state : "none" }; },
     role: function () { return { view: S.view, phase: S.st.phase, room: ROOM, uid: S.uid }; }
   };
 })();

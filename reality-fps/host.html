@@ -246,6 +246,18 @@ window.addEventListener("unhandledrejection", function (e) {
   #bannerTxt.time{color:#ff5d6e;text-shadow:0 0 40px rgba(255,59,78,.8)}
   @keyframes bPop{0%{transform:scale(.5);opacity:0}22%{transform:scale(1.12);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.08);opacity:0}}
 
+  /* ── 카운트다운 3·2·1 ─────────────── */
+  #cdOv{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;
+    background:radial-gradient(60% 56% at 50% 46%,rgba(10,16,28,.55),rgba(4,6,11,.88) 78%)}
+  #cdOv.on{display:flex}
+  .cdNum{font-family:var(--mono);font-weight:900;font-size:clamp(140px,24vw,360px);line-height:.9;color:#fff;letter-spacing:-.02em;
+    text-shadow:0 0 60px rgba(255,59,78,.9),0 0 130px rgba(95,227,255,.6),0 8px 0 rgba(0,0,0,.45)}
+  .cdNum.pop{animation:cdPop .95s cubic-bezier(.16,.9,.25,1) both}
+  @keyframes cdPop{0%{transform:scale(2.2);opacity:0}20%{transform:scale(1);opacity:1}78%{transform:scale(.96);opacity:1}100%{transform:scale(.88);opacity:.25}}
+  .cdNum.go{font-size:clamp(110px,20vw,300px);letter-spacing:.02em;color:#ffe14a;text-shadow:0 0 60px rgba(255,200,50,.95),0 0 140px rgba(255,90,60,.75),0 8px 0 rgba(0,0,0,.45)}
+  .cdSub{font-size:clamp(14px,1.5vw,22px);font-weight:900;letter-spacing:.32em;color:#cfe4ff;text-shadow:0 2px 12px #000}
+  .cdSub.go{color:#ffe14a}
+
   #toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);z-index:99;padding:10px 18px;border-radius:99px;background:rgba(8,14,24,.96);border:1px solid rgba(95,227,255,.4);color:#e8f6ff;font-size:13.5px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
   #toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -365,7 +377,7 @@ window.addEventListener("unhandledrejection", function (e) {
     <img id="qrBig" src="qr-join.png" alt="청중 입장 QR">
     <h3>📱 폰으로 스캔 → 닉네임만 입력하면 출격!</h3>
     <div class="qcode">방 코드 <b id="qrRoom">JY43</b></div>
-    <div class="qsub">카메라 권한 허용 → 현실이 1인칭 전장으로</div>
+    <div class="qsub">🔫 3번 맞으면 아웃 (1방 -34) · 카메라 권한 허용 → 현실이 1인칭 전장으로</div>
     <div class="qurl" id="qrUrl"></div>
   </div>
 </div>
@@ -374,6 +386,8 @@ window.addEventListener("unhandledrejection", function (e) {
 <div class="ov" id="endOv"><div class="endCard" id="endCard"></div></div>
 
 <div id="banner"><div id="bannerTxt"></div></div>
+<!-- 카운트다운 3·2·1 -->
+<div id="cdOv"><div class="cdNum" id="cdNum">3</div><div class="cdSub" id="cdSub">곧 전장이 열립니다</div></div>
 <div id="toast"></div>
 
 <script src="../voice-horse/vendor/firebase-app-compat.js"></script>
@@ -418,7 +432,8 @@ window.addEventListener("unhandledrejection", function (e) {
     parts: {}, feed: [], locks: {}, reqSeen: {}, feedSeen: {},
     dirty: true, lastRender: 0, lastMaint: 0, lastLive: 0, lastSec: -1,
     balancing: false, rebalTimer: null, ending: false,
-    lastEndKey: "", soundOn: true
+    lastEndKey: "", soundOn: true,
+    cdLast: -1, cdFightPlayed: false, cdRunWriting: false
   };
   var FB = { ok: false, db: null, root: null, off: 0 };
 
@@ -430,9 +445,9 @@ window.addEventListener("unhandledrejection", function (e) {
   function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ":" + pad2(sec % 60); }
   var toastT = null;
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2400); }
-  function effMode() { var p = S.st.phase; if (p === "running") return S.st.mode === "team" ? "team" : "solo"; if (p === "ended" && S.st.mode) return S.st.mode === "team" ? "team" : "solo"; return S.cfg.mode; }
-  function effTeamCount() { var p = S.st.phase; if (p === "running") return Math.min(9, Math.max(2, (S.st.teamCount | 0) || 2)); return S.cfg.teamCount; }
-  function effDuration() { var p = S.st.phase; if (p === "running" || p === "ended") return S.st.duration === 0 ? 0 : ((S.st.duration | 0) || 60); return S.cfg.duration; }
+  function effMode() { var p = S.st.phase; if (p === "running" || p === "countdown") return S.st.mode === "team" ? "team" : "solo"; if (p === "ended" && S.st.mode) return S.st.mode === "team" ? "team" : "solo"; return S.cfg.mode; }
+  function effTeamCount() { var p = S.st.phase; if (p === "running" || p === "countdown") return Math.min(9, Math.max(2, (S.st.teamCount | 0) || 2)); return S.cfg.teamCount; }
+  function effDuration() { var p = S.st.phase; if (p === "running" || p === "countdown" || p === "ended") return S.st.duration === 0 ? 0 : ((S.st.duration | 0) || 60); return S.cfg.duration; }
 
   /* ── Firebase ─────────────────────────────── */
   function initFB() {
@@ -465,7 +480,7 @@ window.addEventListener("unhandledrejection", function (e) {
   function onConfig(c) {
     S.cfg = { mode: (c.mode === "team" || c.mode === "solo") ? c.mode : DEFAULTS.mode, duration: c.duration === 0 ? 0 : ((c.duration | 0) || DEFAULTS.duration), teamCount: Math.min(9, Math.max(2, (c.teamCount | 0) || DEFAULTS.teamCount)) };
     paintSetup(); S.dirty = true;
-    if (S.cfg.mode === "team" && S.st.phase !== "running") scheduleRebalance();
+    if (S.cfg.mode === "team" && S.st.phase !== "running" && S.st.phase !== "countdown") scheduleRebalance();
   }
   function onState(st) {
     S.st = st || { phase: "idle" };
@@ -475,11 +490,11 @@ window.addEventListener("unhandledrejection", function (e) {
     if (S.st.phase === "ended" && S.st.result) {
       var key = String(S.st.matchId || "") + "|" + String(S.st.endedAt || "");
       if (S.lastEndKey !== key) { S.lastEndKey = key; showResult(S.st.result); }
-    } else if (S.st.phase === "idle") { hideEnd(); }
+    } else if (S.st.phase === "idle" || S.st.phase === "countdown") { hideEnd(); }
     clockTick();
   }
   function onPartsChange() {
-    if (S.cfg.mode === "team" && S.st.phase !== "running") scheduleRebalance();
+    if (S.cfg.mode === "team" && S.st.phase !== "running" && S.st.phase !== "countdown") scheduleRebalance();
   }
 
   /* ── 팀 자동 배정 (호스트 단독 트랜잭션) ─────────────── */
@@ -535,7 +550,7 @@ window.addEventListener("unhandledrejection", function (e) {
 
   /* ── 설정 ─────────────────────────────── */
   function setConfig(patch) {
-    if (S.st.phase === "running") return;
+    if (S.st.phase === "running" || S.st.phase === "countdown") return;
     var cur = S.cfg;
     var next = {
       mode: patch.mode || cur.mode,
@@ -551,7 +566,7 @@ window.addEventListener("unhandledrejection", function (e) {
     clockTick();
   }
   function paintSetup() {
-    var c = S.cfg, locked = S.st.phase === "running";
+    var c = S.cfg, locked = S.st.phase === "running" || S.st.phase === "countdown";
     $("setupBox").classList.toggle("locked", locked);
     Array.prototype.forEach.call(document.querySelectorAll("#modeSeg .sbtn"), function (b) { b.classList.toggle("on", b.getAttribute("data-mode") === c.mode); });
     Array.prototype.forEach.call(document.querySelectorAll("#timeSeg .sbtn"), function (b) { b.classList.toggle("on", (b.getAttribute("data-dur") | 0) === (c.duration | 0)); });
@@ -561,18 +576,18 @@ window.addEventListener("unhandledrejection", function (e) {
     var rn = "";
     if (c.mode === "team") {
       var cap = c.teamCount * TEAM_MAX;
-      if (c.duration === 0) rn = "<b>🛡️ 팀전 " + c.teamCount + "팀 · 데스매치</b> — 팀당 최대 10명(정원 " + cap + "명) · 부활 없음 · <b>최후의 1팀</b>만 남으면 자동 종료! 타이머는 경과 시간(00:00 카운트업) · 같은 팀은 아군(오발 없음).";
-      else rn = "<b>🛡️ 팀전 " + c.teamCount + "팀 · " + TIME_LABEL[c.duration] + "</b> — 팀당 최대 10명(정원 " + cap + "명) · 사망 후 3초 부활 · 팀 킬 점수가 높은 팀 승리! 같은 팀은 아군(오발 없음).";
+      if (c.duration === 0) rn = "<b>🛡️ 팀전 " + c.teamCount + "팀 · 데스매치</b> — 팀당 최대 10명(정원 " + cap + "명) · 부활 없음 · <b>3번 맞으면 아웃 (1방 -34)</b> · <b>최후의 1팀</b>만 남으면 자동 종료! 타이머는 경과 시간(00:00 카운트업) · 같은 팀은 아군(오발 없음).";
+      else rn = "<b>🛡️ 팀전 " + c.teamCount + "팀 · " + TIME_LABEL[c.duration] + "</b> — 팀당 최대 10명(정원 " + cap + "명) · 사망 후 3초 부활 · <b>3번 맞으면 아웃 (1방 -34)</b> · 팀 킬 점수가 높은 팀 승리! 같은 팀은 아군(오발 없음).";
     } else {
-      if (c.duration === 0) rn = "<b>⚔️ 개인전 · 데스매치</b> — 부활 없음 · <b>최후의 1인</b>만 남으면 자동 종료! 타이머는 경과 시간(00:00 카운트업).";
-      else rn = "<b>⚔️ 개인전 · " + TIME_LABEL[c.duration] + "</b> — HP 0이면 TAGGED OUT(부활 없음) · 종료 시 생존자 중 킬 수 1위가 VICTORY! 단 1명만 남으면 즉시 종료.";
+      if (c.duration === 0) rn = "<b>⚔️ 개인전 · 데스매치</b> — 부활 없음 · <b>3번 맞으면 아웃 (1방 -34)</b> · <b>최후의 1인</b>만 남으면 자동 종료! 타이머는 경과 시간(00:00 카운트업).";
+      else rn = "<b>⚔️ 개인전 · " + TIME_LABEL[c.duration] + "</b> — <b>3번 맞으면 아웃 (1방 -34)</b> → TAGGED OUT(부활 없음) · 종료 시 생존자 중 킬 수 1위가 VICTORY! 단 1명만 남으면 즉시 종료.";
     }
     $("ruleNote").innerHTML = rn;
   }
   function paintPhase() {
     var p = $("phasePill"), t = $("phaseTxt"), ph = S.st.phase || "idle";
-    p.className = "pill " + (ph === "running" ? "run" : ph === "ended" ? "end" : "idle");
-    t.textContent = ph === "running" ? "진행 중" : ph === "ended" ? "종료" : "대기";
+    p.className = "pill " + ((ph === "running" || ph === "countdown") ? "run" : ph === "ended" ? "end" : "idle");
+    t.textContent = ph === "running" ? "진행 중" : ph === "countdown" ? "카운트다운" : ph === "ended" ? "종료" : "대기";
   }
 
   /* ── 보드 렌더 ─────────────────────────────── */
@@ -679,7 +694,7 @@ window.addEventListener("unhandledrejection", function (e) {
         '<span class="fK" style="color:' + (kt ? kt.color : '#fff') + '">' + (kt ? kt.emoji : '') + ' ' + esc(f.killer) + '</span>' +
         '<span class="fGun">🔫</span>' +
         '<span class="fV" style="color:' + (vt ? vt.color : '#fff') + '">' + (vt ? vt.emoji : '') + ' ' + esc(f.victim) + '</span>' +
-        (f.headshot ? '<span class="fHs">HEADSHOT</span>' : '') + '</div>';
+        '</div>';
     }
     list.innerHTML = html;
     $("feedEmpty").style.display = arr.length ? "none" : "flex";
@@ -780,14 +795,16 @@ window.addEventListener("unhandledrejection", function (e) {
 
   /* ── 게임 진행 ─────────────────────────────── */
   function startGame() {
-    if (S.st.phase === "running") return;
+    if (S.st.phase === "running" || S.st.phase === "countdown") return;
     if (!FB.ok) { toast("연결 중이에요 — 잠시 후 다시 시도해 주세요"); return; }
     var cfg = S.cfg, dur = cfg.duration | 0, mode = cfg.mode, n = cfg.teamCount;
     var now = nowSrv();
-    var startedAt = now + 700;
+    var cdEnd = now + 3000;                 /* 3·2·1 카운트다운 3초 */
+    var startedAt = cdEnd;
     var endsAt = dur > 0 ? startedAt + dur * 1000 : 0;
     var matchId = "m" + now;
     S.ending = false; hideEnd(); audioResume();
+    S.cdLast = -1; S.cdFightPlayed = false; S.cdRunWriting = false;
     FB.root.child("players").transaction(function (all) {
       all = all || {};
       if (mode === "team") assignTeamsInPlace(all, n);
@@ -806,12 +823,12 @@ window.addEventListener("unhandledrejection", function (e) {
       FB.root.child("live").remove().catch(function () {});
       S.locks = {}; S.reqSeen = {}; S.feedSeen = {}; S.lastSec = -1;
       return FB.root.child("state").set({
-        phase: "running", mode: mode, duration: dur, teamCount: n,
+        phase: "countdown", mode: mode, duration: dur, teamCount: n,
+        countdownStartAt: now, countdownEndAt: cdEnd,
         startedAt: startedAt, endsAt: endsAt, matchId: matchId
       });
     }).then(function () {
-      flashBanner("GET READY", "ready", 650);
-      setTimeout(function () { if (S.st.phase === "running") flashBanner("FIGHT!", "go", 900); }, 700);
+      paintPhase(); paintCountdown();
     }).catch(function () { toast("시작에 실패했어요 — 다시 시도해 주세요"); });
   }
 
@@ -898,7 +915,15 @@ window.addEventListener("unhandledrejection", function (e) {
   function clockTick() {
     var st = S.st, now = nowSrv(), dur = effDuration();
     var txt = "", label = "남은 시간", urgent = false, dm = false;
-    if (st.phase === "running") {
+    if (st.phase === "countdown") {
+      var cdEnd = Number(st.countdownEndAt) || 0;
+      if (dur === 0) { dm = true; label = "경과 시간"; txt = "00:00"; } else { txt = fmtClock(dur); }
+      if (now >= cdEnd && !S.cdRunWriting) {
+        /* 3초 카운트다운 종료 → 자동으로 running 전환 */
+        S.cdRunWriting = true;
+        FB.root.child("state").update({ phase: "running" }).then(function () { S.cdRunWriting = false; }).catch(function () { S.cdRunWriting = false; });
+      }
+    } else if (st.phase === "running") {
       var started = Number(st.startedAt) || 0, ends = Number(st.endsAt) || 0;
       if (dur > 0) {
         var rem = Math.max(0, (ends - now) / 1000);
@@ -922,9 +947,11 @@ window.addEventListener("unhandledrejection", function (e) {
     $("clockBox").classList.toggle("dm", dm);
     /* 버튼 상태 */
     var running = st.phase === "running";
-    $("startBtn").hidden = running;
+    var counting = st.phase === "countdown";
+    $("startBtn").hidden = running || counting;
     $("stopBtn").hidden = !running;
     $("startBtn").textContent = st.phase === "ended" ? "🚀 한 판 더" : "🚀 게임 시작";
+    paintCountdown();
   }
 
   function autoEndCheck() {
@@ -966,16 +993,18 @@ window.addEventListener("unhandledrejection", function (e) {
     }
     syncBgm();
   }
-  function tone(freq, dur, type, vol, when, slideTo) {
+  function tone(freq, dur, type, vol, when, slideTo, filt) {
     if (!AUD.ctx) return;
     try {
       var c = AUD.ctx, t = c.currentTime + (when || 0);
       var o = c.createOscillator(), g = c.createGain();
       o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
-      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(AUD.master); o.start(t); o.stop(t + dur + 0.03);
+      if (filt) { var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(filt, t); o.connect(f); f.connect(g); }
+      else o.connect(g);
+      g.connect(AUD.master); o.start(t); o.stop(t + dur + 0.03);
     } catch (e) {}
   }
   function noiseHit(dur, freq, vol, when) {
@@ -988,37 +1017,73 @@ window.addEventListener("unhandledrejection", function (e) {
       src.connect(f); f.connect(g); g.connect(AUD.master); src.start(t); src.stop(t + dur + 0.02);
     } catch (e) {}
   }
-  function audShot() { if (!AUD.on) return; audioInit(); noiseHit(0.16, 2600, 0.34); tone(150, 0.14, "sine", 0.3, 0, 48); }
-  function audHit() { if (!AUD.on) return; tone(1250, 0.08, "square", 0.09, 0, 760); }
+  function brass(freq, dur, vol, when, peak, attack) {
+    if (!AUD.ctx) return;
+    try {
+      var c = AUD.ctx, t = c.currentTime + (when || 0);
+      var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = "sawtooth"; o2.type = "sawtooth";
+      o.frequency.setValueAtTime(freq, t); o2.frequency.setValueAtTime(freq * 1.004, t);
+      f.type = "lowpass"; f.Q.value = 1.1;
+      f.frequency.setValueAtTime(240, t); f.frequency.exponentialRampToValueAtTime(peak || 1500, t + (attack || 0.08)); f.frequency.exponentialRampToValueAtTime(360, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.03, t + (attack || 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(AUD.master); o.start(t); o2.start(t); o.stop(t + dur + 0.03); o2.stop(t + dur + 0.03);
+    } catch (e) {}
+  }
+  function drum(vol, when) {
+    if (!AUD.ctx) return;
+    tone(96, 0.36, "sine", vol || 0.2, when || 0, 36);
+    noiseHit(0.14, 760, (vol || 0.2) * 0.6, when || 0);
+  }
+  function audShot() {
+    if (!AUD.on) return; audioInit(); if (!AUD.ctx) return;
+    /* 탕! — 화이트노이즈 버스트 + 빠른 저음 펀치 + 짧은 크랙 */
+    noiseHit(0.17, 3600, 0.42); tone(170, 0.19, "sine", 0.38, 0, 42); tone(760, 0.055, "square", 0.09, 0.004, 150); noiseHit(0.05, 7200, 0.22);
+  }
+  function audHit() { if (!AUD.on) return; tone(1320, 0.05, "square", 0.11, 0, 1760); tone(2100, 0.035, "triangle", 0.07); noiseHit(0.025, 5200, 0.10); }
   function audTick() { if (!AUD.on) return; tone(1040, 0.07, "square", 0.09); }
   function audTick_safe() { audTick(); }
+  function audCountSnd(n) {
+    if (!AUD.on) return; audioInit(); if (!AUD.ctx) return;
+    if (n === "fight") { tone(660, 0.5, "sawtooth", 0.16, 0, 1760); tone(1320, 0.3, "square", 0.07, 0.04, 1980); noiseHit(0.25, 5200, 0.12); }
+    else tone(880, 0.16, "square", 0.15);
+  }
   function audFanfare() {
     if (!AUD.on) return; audioInit(); if (!AUD.ctx) return;
     var seq = [523.25, 659.25, 783.99, 1046.5], t = 0;
     seq.forEach(function (f) { tone(f, 0.28, "sawtooth", 0.14, t); t += 0.15; });
     tone(523.25, 0.8, "triangle", 0.14, t); tone(659.25, 0.8, "triangle", 0.12, t); tone(783.99, 0.8, "triangle", 0.12, t); tone(1046.5, 0.9, "triangle", 0.14, t);
   }
-  var BASS = [55, 55, 65.41, 55, 82.41, 55, 49, 55, 55, 55, 65.41, 55, 73.42, 82.41, 98, 82.41];
-  var LEAD = [0, 0, 220, 0, 261.63, 0, 220, 0, 0, 293.66, 0, 261.63, 220, 0, 196, 0];
-  var LOBBY_ROOT = [110, 110, 87.31, 87.31, 130.81, 130.81, 98, 98];
-  var LOBBY_ARP = [220, 329.63, 440, 392, 261.63, 349.23, 440, 293.66];
-  function desiredBgm() { var p = S.st.phase || "idle"; return p === "running" ? "battle" : (p === "idle" ? "lobby" : ""); }
+  /* 비장한 출격 BGM — 웅장한 저음 드론 + 긴장감 있는 브라스/신스 아르페지오 */
+  var EPIC_CH = [
+    { bass: 73.42, br: [146.83, 174.61, 220.00], arp: [146.83, 220.00, 174.61, 293.66, 220.00, 174.61, 293.66, 220.00] },   /* Dm */
+    { bass: 58.27, br: [116.54, 146.83, 174.61], arp: [116.54, 174.61, 146.83, 233.08, 174.61, 146.83, 233.08, 174.61] },   /* Bb */
+    { bass: 87.31, br: [174.61, 220.00, 261.63], arp: [174.61, 261.63, 220.00, 349.23, 261.63, 220.00, 349.23, 261.63] },   /* F */
+    { bass: 55.00, br: [110.00, 138.59, 164.81], arp: [110.00, 164.81, 138.59, 220.00, 164.81, 138.59, 220.00, 164.81] }    /* A (긴장) */
+  ];
+  function desiredBgm() { var p = S.st.phase || "idle"; return p === "running" ? "battle" : ((p === "idle" || p === "countdown") ? "lobby" : ""); }
   function bgmBattleStep() {
     if (!AUD.ctx || !AUD.on) return;
-    var i = AUD.step % 16, b = BASS[i], l = LEAD[i];
-    tone(b, 0.22, "sawtooth", 0.11);
-    noiseHit(0.03, 8000, 0.05);
-    if (i % 4 === 0) noiseHit(0.09, 1400, 0.16);
-    if (l) tone(l, 0.18, "square", 0.035);
+    var i = AUD.step % 16, c = EPIC_CH[Math.floor(AUD.step / 8) % 4];
+    var b = (i % 4 === 0) ? c.bass : (i % 4 === 2 ? c.bass * 1.5 : c.bass);
+    tone(b, 0.17, "sawtooth", 0.085, 0, 0, 700);
+    if (i % 4 === 0) { drum(0.22); c.br.forEach(function (f) { brass(f, 0.38, 0.032, 0.01, 1500, 0.05); }); }
+    if (i % 8 === 4) noiseHit(0.09, 2300, 0.09);
+    tone(c.arp[(i * 3) % 8] * 2, 0.12, "square", 0.024, 0, 0, 2400);
     AUD.step++;
   }
   function bgmLobbyStep() {
     if (!AUD.ctx || !AUD.on) return;
-    var i = AUD.step % 16, root = LOBBY_ROOT[Math.floor(i / 2) % 8];
-    if (i % 2 === 0) tone(root, 1.0, "sine", 0.05);
-    if (i % 4 === 0) tone(root * 2, 1.3, "triangle", 0.02);
-    tone(LOBBY_ARP[AUD.step % 8], 0.34, "sine", 0.016);
-    if (i % 8 === 4) noiseHit(0.02, 5200, 0.02);
+    var i = AUD.step % 16, c = EPIC_CH[Math.floor(AUD.step / 4) % 4];
+    if (i % 4 === 0) {
+      drum(0.22);
+      brass(c.bass, 1.3, 0.09, 0, 250, 0.28);
+      brass(c.bass * 2, 1.08, 0.05, 0, 330, 0.26);
+      c.br.forEach(function (f) { brass(f, 0.98, 0.04, 0.02, 1650, 0.11); });
+    }
+    if (i % 2 === 1) brass(c.bass, 0.56, 0.04, 0, 220, 0.1);
+    tone(c.arp[i % 8], 0.25, "square", 0.024, 0, 0, 2300);
+    if (i === 8) noiseHit(0.5, 5400, 0.045);
     AUD.step++;
   }
   function bgmTick() {
@@ -1032,7 +1097,7 @@ window.addEventListener("unhandledrejection", function (e) {
     if (AUD.bgmTimer && AUD.bgmMode === want) return;
     if (AUD.bgmTimer) { clearInterval(AUD.bgmTimer); AUD.bgmTimer = null; }
     AUD.bgmMode = want; AUD.step = 0;
-    AUD.bgmTimer = setInterval(bgmTick, want === "battle" ? 236 : 640);
+    AUD.bgmTimer = setInterval(bgmTick, want === "battle" ? 200 : 320);
   }
   function stopBgm() { if (AUD.bgmTimer) { clearInterval(AUD.bgmTimer); AUD.bgmTimer = null; } AUD.bgmMode = ""; }
   function syncBgm() {
@@ -1041,6 +1106,41 @@ window.addEventListener("unhandledrejection", function (e) {
     if (!want) { stopBgm(); return; }
     if (AUD.bgmTimer && AUD.bgmMode === want) return;
     startBgm(want);
+  }
+
+  /* ── 카운트다운 3·2·1 (3초 뒤 자동으로 running) ─────────────── */
+  function paintCountdown() {
+    var ov = $("cdOv"), numEl = $("cdNum"), subEl = $("cdSub");
+    if (!ov) return;
+    var st = S.st, ph = st.phase || "idle", now = nowSrv();
+    var end = Number(st.countdownEndAt) || 0;
+    function showFight() {
+      ov.classList.add("on");
+      if (S.cdLast !== "fight") {
+        S.cdLast = "fight";
+        numEl.textContent = "FIGHT!"; numEl.className = "cdNum go";
+        void numEl.offsetWidth; numEl.classList.add("pop");
+        subEl.textContent = "전투 개시!"; subEl.className = "cdSub go";
+        if (!S.cdFightPlayed) { S.cdFightPlayed = true; audCountSnd("fight"); }
+      }
+    }
+    function hide() { if (ov.classList.contains("on")) ov.classList.remove("on"); S.cdLast = -1; S.cdFightPlayed = false; }
+    if (ph === "countdown") {
+      var left = end - now;
+      if (left > 0) {
+        var n = Math.max(1, Math.min(3, Math.ceil(left / 1000)));
+        ov.classList.add("on");
+        if (S.cdLast !== n) {
+          S.cdLast = n;
+          numEl.textContent = String(n); numEl.className = "cdNum";
+          void numEl.offsetWidth; numEl.classList.add("pop");
+          subEl.textContent = "곧 전장이 열립니다"; subEl.className = "cdSub";
+          audCountSnd(n);
+        }
+      } else showFight();
+    } else if (ph === "running") {
+      if (end && now < end + 900) showFight(); else hide();
+    } else hide();
   }
 
   /* ── 배너 ─────────────────────────────── */
