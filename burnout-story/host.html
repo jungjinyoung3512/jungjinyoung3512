@@ -490,7 +490,7 @@ window.addEventListener("unhandledrejection", function (e) {
   var bgTop = $("bgA"), bgBot = $("bgB"), curBg = "";
   function applyTheme(key) {
     var th = THEMES[key] || THEMES.sunrise;
-    if (key === curBg) return curBg;
+    if (key === curBg) return THEMES[curBg] || th;
     curBg = key;
     var show = bgTop.classList.contains("on") ? bgBot : bgTop;
     var hide = show === bgTop ? bgBot : bgTop;
@@ -916,7 +916,7 @@ window.addEventListener("unhandledrejection", function (e) {
     if (S.cfg.preset === "custom" && document.activeElement !== $("customRole")) $("customRole").value = S.cfg.customRole || "";
     var tk = tokens();
     var po = presetObj();
-    $("presetNow").innerHTML = "주인공: <b>" + esc(STORY.renderText("{NAME} ({ROLE})", tk)) + "</b> · " + esc(po.label + (S.cfg.preset === "custom" && S.cfg.customRole ? " · " + S.cfg.customRole : ""));
+    $("presetNow").innerHTML = "주인공: <b>" + esc(STORY.renderText(S.cfg.preset === "custom" ? "{NAME}" : "{NAME} ({ROLE})", tk)) + "</b> · " + esc(po.label);
   }
   var ROUTE_LABEL = {
     start: "출근 준비", overload: "🔥 과부하 루트", conflict: "❄️ 눈치·갈등 루트", fog: "🌫️ 혼자 버티기 루트",
@@ -1388,6 +1388,9 @@ window.addEventListener("unhandledrejection", function (e) {
   paintAll();
   initFB();
   applyMode("dawn", { tr: 0, tempo: 1 });
+  window.__HOST_DEBUG = function () {
+    return { phase: S.phase, nodeId: S.nodeId, nodeIdInObj: curNode() ? curNode().id : null, parts: S.participants, tally: tally(), reveal: S.reveal, path: S.path, chosen: S.chosen };
+  };
 })();
 </script>
 </body>
