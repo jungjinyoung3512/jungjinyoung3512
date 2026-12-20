@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+/* 진단용: 페이지 안에서 난 스크립트 오류를 모아 둡니다 (화면에는 영향 없음) */
+window.__ERRS = [];
+window.addEventListener("error", function (e) {
+  try { window.__ERRS.push((e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno); } catch (x) {}
+});
+window.addEventListener("unhandledrejection", function (e) {
+  try { window.__ERRS.push("rejection: " + String(e.reason)); } catch (x) {}
+});
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🔫 리얼리티 FPS 배틀 | 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영</title>
+<meta name="description" content="강연장·모임용 실시간 AR FPS 슈팅 게임 『리얼리티 FPS 배틀』 — 폰 후면 카메라로 현실을 1인칭 전장으로, 조준·발사·재장전·HP·킬 로그 HUD. 개인전(최후의 1인)과 팀전(최대 9팀×10명) · 30초/1분/1분30초/2분/데스매치. 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="강연 크리에이터 정진영">
+<meta property="og:title" content="🔫 리얼리티 FPS 배틀 | 소진예방 컨설턴트 정진영">
+<meta property="og:description" content="현실 카메라 1인칭 FPS 배틀 — 조준하고 쏴라! 개인전·팀전(최대 9팀×10명) · 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영">
+<meta property="og:url" content="https://jungjinyoung3512.github.io/jungjinyoung3512/reality-fps/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://jungjinyoung3512.github.io/jungjinyoung3512/og-image-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🔫 리얼리티 FPS 배틀 | 소진예방 컨설턴트 정진영">
+<meta name="twitter:description" content="현실 카메라 1인칭 FPS 배틀 — 조준하고 쏴라! 소진예방 컨설턴트 정진영 · 강연 크리에이터 정진영">
+<meta name="twitter:image" content="https://jungjinyoung3512.github.io/jungjinyoung3512/og-image-v2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  :root{
+    --bg:#05080d; --ink:#eef4ff; --muted:#9fb0c8; --muted2:#6f7f96;
+    --cyan:#5fe3ff; --gold:#ffd24a; --red:#ff3b4e; --green:#38e07b;
+    --line:rgba(255,255,255,.13); --line2:rgba(255,255,255,.22);
+    --sans:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  }
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.4;letter-spacing:-.01em;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  button{font:inherit;color:inherit}
+
+  /* ── 배경 레이어 ─────────────────────────────── */
+  #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000;
+    transform:scale(1.02);transition:transform .16s ease, filter .25s ease;will-change:transform;pointer-events:none}
+  body.aiming #cam{transform:scale(1.3)}
+  body:not(.cam-on) #cam{opacity:0}
+  body.pre #cam{filter:blur(12px) brightness(.4) saturate(.85);transform:scale(1.12)}
+  #fallback{position:fixed;inset:0;z-index:0;overflow:hidden;
+    background:
+      radial-gradient(90% 56% at 50% 42%, rgba(255,59,78,.14), transparent 62%),
+      radial-gradient(80% 52% at 16% 92%, rgba(64,160,255,.16), transparent 66%),
+      linear-gradient(180deg,#0b1220 0%,#070b12 48%,#04060a 100%);}
+  #fallback::before{content:"";position:absolute;inset:-40% -20% -10% -20%;
+    background-image:linear-gradient(rgba(95,227,255,.16) 1.5px,transparent 1.5px),linear-gradient(90deg,rgba(95,227,255,.16) 1.5px,transparent 1.5px);
+    background-size:46px 46px;transform:perspective(520px) rotateX(64deg) translateY(14%);transform-origin:50% 100%;
+    -webkit-mask-image:linear-gradient(180deg,transparent 20%,#000 62%,#000 100%);mask-image:linear-gradient(180deg,transparent 20%,#000 62%,#000 100%);opacity:.75}
+  #fallback::after{content:"";position:absolute;left:0;right:0;top:0;height:26%;background:linear-gradient(180deg,transparent,rgba(95,227,255,.10),transparent);animation:scanY 5.5s linear infinite}
+  @keyframes scanY{0%{transform:translateY(-30%)}100%{transform:translateY(430%)}}
+  body.cam-on #fallback{display:none}
+  #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 88% at 50% 44%,transparent 52%,rgba(0,0,0,.58) 100%)}
+  #scan{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.45;mix-blend-mode:overlay;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px)}
+  #hurtFx{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 50%,transparent 42%,rgba(255,30,50,.62) 100%);transition:opacity .12s ease}
+  body.hurt #hurtFx{opacity:1}
+
+  /* ── 뷰 공통 ──────────────── */
+  .view{position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .view.on{display:block}
+  .footbrand{margin:14px 0 0;text-align:center;font-size:11px;color:#8ea0ba;letter-spacing:.02em}
+  .footbrand b{color:#dbe7fb}
+
+  /* ── ENTRY ──────────────── */
+  #v-entry{background:linear-gradient(180deg,rgba(4,7,12,.80) 0%,rgba(4,7,12,.92) 58%,rgba(4,7,12,.97) 100%)}
+  .entryWrap{max-width:440px;margin:0 auto;min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .eTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .roomchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid rgba(95,227,255,.42);background:rgba(95,227,255,.10);font-size:11.5px;font-weight:900;color:#c9f4ff;letter-spacing:.02em}
+  .roomchip b{font-family:var(--mono);letter-spacing:.06em}
+  .brandMini{font-size:10px;font-weight:800;letter-spacing:.12em;color:#8ea0ba}
+  .hero{padding:26px 0 14px;text-align:center}
+  .heroIco{font-size:40px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,59,78,.6))}
+  .hero h1{margin:8px 0 0;font-size:34px;font-weight:900;letter-spacing:-.05em;line-height:1.1;color:#fff;text-shadow:0 0 26px rgba(95,227,255,.28)}
+  .hero h1 em{font-style:normal;color:var(--cyan)}
+  .hero p{margin:8px 0 0;font-size:13px;line-height:1.65;color:#b9c8de}
+  .card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(16,24,38,.92),rgba(7,11,18,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -34px #000;padding:16px}
+  .entryCard{display:flex;flex-direction:column;gap:10px}
+  .modeChip{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:rgba(255,210,74,.12);border:1px solid rgba(255,210,74,.35);color:#ffe8a3;font-size:12px;font-weight:900}
+  .flabel{margin:2px 0 -2px;font-size:11.5px;font-weight:900;letter-spacing:.05em;color:#a9bbd4}
+  .flabel span{font-weight:700;color:#6f849f;font-size:11px}
+  .input{width:100%;padding:15px 14px;border-radius:14px;border:1.5px solid var(--line2);background:rgba(3,6,11,.75);color:#fff;font:inherit;font-size:17px;font-weight:800;outline:none;text-align:center}
+  .input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(95,227,255,.15)}
+  .input::placeholder{color:#5c6e86;font-weight:600;font-size:14px}
+  .teamPick{display:flex;flex-direction:column;gap:8px}
+  .teamGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .teamOpt{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:13px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;font-weight:800;font-size:14px;cursor:pointer;text-align:left;transition:transform .08s ease,border-color .12s ease}
+  .teamOpt:active{transform:scale(.97)}
+  .teamOpt .tDot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--tc);box-shadow:0 0 10px var(--tc)}
+  .teamOpt small{margin-left:auto;font-size:11px;color:#93a7c2;font-weight:800;font-family:var(--mono);white-space:nowrap}
+  .teamOpt.sel{border-color:var(--tc);background:rgba(255,255,255,.08);box-shadow:0 0 0 1.5px var(--tc),0 0 20px -6px var(--tc)}
+  .teamOpt.full{opacity:.36;cursor:not-allowed;filter:grayscale(.5)}
+  .teamOpt.full small{color:#ff9fae}
+  .teamOpt.auto{grid-column:1 / -1;justify-content:center;border-style:dashed}
+  .teamOpt.auto .tDot{display:none}
+  .cta{width:100%;padding:17px 16px;border-radius:15px;border:none;cursor:pointer;font-size:18px;font-weight:900;letter-spacing:-.02em;
+    background:linear-gradient(180deg,#ff5a6b,#e11d3a);color:#fff;box-shadow:0 14px 34px -14px #ff3b4e;margin-top:2px}
+  .cta:active{transform:scale(.98)}
+  .cta:disabled{opacity:.6}
+  .fine{margin:0;font-size:11px;line-height:1.6;color:#7e90aa;text-align:center}
+
+  /* ── WAIT ──────────────── */
+  #v-wait{background:linear-gradient(180deg,rgba(4,7,12,.78),rgba(4,7,12,.93))}
+  .waitWrap{max-width:440px;margin:0 auto;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+  .waitIco{font-size:44px;filter:drop-shadow(0 0 16px rgba(95,227,255,.55))}
+  .waitWrap h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.03em}
+  .waitWrap p{margin:0;font-size:13.5px;line-height:1.65;color:#b9c8de}
+  .idRow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .nickchip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;border:1px solid rgba(95,227,255,.4);background:rgba(95,227,255,.1);font-size:12.5px;font-weight:900;color:#c9f4ff}
+  .teamBadge{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:99px;border:1.5px solid var(--tc,#7c8ba3);background:rgba(255,255,255,.06);font-size:12.5px;font-weight:900;color:#fff}
+  .teamBadge .tDot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+  .waitInfo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:360px}
+  .wiBox{padding:11px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(10,16,26,.75)}
+  .wiBox small{display:block;font-size:10.5px;color:#7e90aa;font-weight:800;letter-spacing:.06em}
+  .wiBox b{display:block;margin-top:3px;font-size:17px;font-weight:900;color:#fff}
+  .wiBox b.mono{font-family:var(--mono);letter-spacing:.02em}
+  .rules{width:100%;max-width:380px;margin-top:4px;padding:12px 14px;border-radius:16px;border:1px dashed rgba(255,255,255,.16);background:rgba(8,13,22,.7);text-align:left;font-size:12px;line-height:1.75;color:#a9bbd4}
+  .rules b{color:#e8f2ff}
+  .dots{display:flex;gap:6px;justify-content:center}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--cyan);opacity:.35;animation:dot 1.2s infinite}
+  .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+  @keyframes dot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+  .waitPick{width:100%;max-width:380px;display:none;flex-direction:column;gap:8px;text-align:left}
+  .waitPick.on{display:flex}
+
+  /* ── GAME HUD ──────────────── */
+  #v-game{background:transparent;overflow:hidden}
+  .hudTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none;z-index:6}
+  .hudTL{display:flex;flex-direction:column;gap:4px;min-width:78px;flex:none}
+  .clockRow{display:flex;align-items:center;gap:6px}
+  .liveDot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .gTimer{font-family:var(--mono);font-size:23px;font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8);letter-spacing:0}
+  .scoreRow{font-family:var(--mono);font-size:12.5px;font-weight:800;color:#ffe08a;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+  .hudTC{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .rankPill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;background:rgba(4,8,14,.66);border:1px solid rgba(95,227,255,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;font-weight:900;color:#d7f6ff;white-space:nowrap}
+  .teamPill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(4,8,14,.66);border:1.5px solid var(--tc,#5fe3ff);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:11px;font-weight:900;color:#fff;white-space:nowrap;max-width:100%;overflow:hidden}
+  .teamPill .tDot{width:9px;height:9px;border-radius:50%;background:var(--tc)}
+  .hudTR{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:110px}
+  .ammoBox{display:flex;align-items:baseline;gap:4px;padding:3px 10px 3px 11px;border-radius:12px;background:rgba(4,8,14,.66);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .ammoBox span{font-family:var(--mono);font-size:23px;font-weight:900;color:#fff;line-height:1.1}
+  .ammoBox span.low{color:#ff5d6e}
+  .ammoBox i{font-style:normal;font-family:var(--mono);font-size:12px;font-weight:800;color:#8fa3bd}
+  .hpBox{width:128px;padding:5px 8px 6px;border-radius:11px;background:rgba(4,8,14,.66);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .hpHead{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;color:#b7c7dd;letter-spacing:.04em}
+  .hpHead b{font-family:var(--mono);font-size:13px;color:#fff}
+  .hpTrack{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+  .hpFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2ee67f,#9cff6b);transition:width .18s ease,background .2s ease}
+  .hpFill.mid{background:linear-gradient(90deg,#ffc14a,#ffe27a)}
+  .hpFill.low{background:linear-gradient(90deg,#ff3b4e,#ff7a6b);animation:pulseHp .6s infinite}
+  @keyframes pulseHp{50%{opacity:.6}}
+
+  .lockChip{position:absolute;top:calc(84px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;
+    background:rgba(4,8,14,.74);border:1.5px solid rgba(255,77,94,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12.5px;font-weight:900;color:#fff;white-space:nowrap;
+    box-shadow:0 0 22px -8px rgba(255,77,94,.8);cursor:pointer;touch-action:manipulation}
+  .lockChip.none{border-color:rgba(255,255,255,.22);box-shadow:none;color:#a9bbd4}
+  .lockChip .lkDot{width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 8px currentColor}
+  .lockChip .lkLabel{font-size:10px;letter-spacing:.1em;color:#ff8f9d}
+  .lockChip.none .lkLabel{color:#8ea0ba}
+  .lockChip .lkSwitch{margin-left:3px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.12);font-size:10.5px;color:#dbe7fb}
+  .lockChip .lkHp{font-family:var(--mono);font-size:10.5px;font-weight:900;color:#ffd9de}
+  .lockChip.none .lkHp{display:none}
+  .allyChip{position:absolute;top:calc(132px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;font-size:10.5px;font-weight:800;color:#b8c9df;text-shadow:0 1px 6px #000;white-space:nowrap;pointer-events:none}
+
+  .killLog{position:absolute;left:10px;top:calc(160px + env(safe-area-inset-top));z-index:5;display:flex;flex-direction:column;gap:4px;max-width:64%;pointer-events:none}
+  .klItem{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;background:rgba(3,6,11,.6);border-left:2.5px solid #5fe3ff;font-size:10.5px;font-weight:800;color:#dce8f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:klIn .25s ease-out}
+  .klItem.me{border-left-color:#ffd24a;background:rgba(40,28,4,.72);color:#ffe9a8}
+  .klItem.hurt{border-left-color:#ff3b4e;background:rgba(40,6,10,.72);color:#ffc2c9}
+  .klItem .hs{font-size:9px;font-weight:900;color:#ffd24a;letter-spacing:.04em}
+  @keyframes klIn{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+
+  .camTag{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;padding:4px 9px;border-radius:8px;background:rgba(3,6,11,.6);font-size:10px;font-weight:800;color:#9fb3cc;pointer-events:none;letter-spacing:.02em}
+  .camTag.live{color:#8ff2c0}
+  .camBtn{position:absolute;left:10px;bottom:calc(38px + env(safe-area-inset-bottom));z-index:8;padding:7px 12px;border-radius:99px;border:1px solid rgba(95,227,255,.5);background:rgba(4,10,18,.8);color:#c9f4ff;font-size:11.5px;font-weight:900;cursor:pointer}
+  .sndBtn{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(4,8,14,.7);font-size:15px;display:grid;place-items:center;cursor:pointer}
+
+  /* crosshair */
+  .aimStage{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none;padding-bottom:12vh}
+  .aimStage.shoot{animation:shake .12s ease-out}
+  @keyframes shake{0%{transform:translate(0,0)}30%{transform:translate(2px,-3px)}60%{transform:translate(-2px,2px)}100%{transform:none}}
+  .crosshair{position:relative;width:170px;height:170px;--gap:26px;--col:#eaf7ff;--glow:rgba(95,227,255,.55);transition:--gap .12s ease}
+  .crosshair .ch{position:absolute;background:var(--col);box-shadow:0 0 7px var(--glow);border-radius:2px;transition:background .12s ease, box-shadow .12s ease}
+  .ch.t{left:50%;top:calc(50% - var(--gap) - 15px);width:2.5px;height:15px;transform:translateX(-50%)}
+  .ch.b{left:50%;top:calc(50% + var(--gap));width:2.5px;height:15px;transform:translateX(-50%)}
+  .ch.l{top:50%;left:calc(50% - var(--gap) - 15px);height:2.5px;width:15px;transform:translateY(-50%)}
+  .ch.r{top:50%;left:calc(50% + var(--gap));height:2.5px;width:15px;transform:translateY(-50%)}
+  .ch.dot{left:50%;top:50%;width:5px;height:5px;border-radius:50%;transform:translate(-50%,-50%)}
+  .crosshair .chRing{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;border:1.5px dashed rgba(234,247,255,.34);opacity:0;transition:opacity .15s ease, transform .15s ease;transform:scale(1.3)}
+  body.aiming .crosshair{--gap:12px}
+  body.aiming .crosshair .chRing{opacity:1;transform:scale(1)}
+  .crosshair .lockBk{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;opacity:.9;transition:opacity .15s ease}
+  .crosshair .lockBk i{position:absolute;width:20px;height:20px;border:2.5px solid rgba(255,77,94,.9);border-radius:3px}
+  .crosshair .lockBk i:nth-child(1){left:0;top:0;border-right:none;border-bottom:none}
+  .crosshair .lockBk i:nth-child(2){right:0;top:0;border-left:none;border-bottom:none}
+  .crosshair .lockBk i:nth-child(3){left:0;bottom:0;border-right:none;border-top:none}
+  .crosshair .lockBk i:nth-child(4){right:0;bottom:0;border-left:none;border-top:none}
+  .crosshair.crit{--col:#ff4d5e;--glow:rgba(255,77,94,.9)}
+  .crosshair.crit .lockBk{animation:lockPulse .5s infinite}
+  body.aiming .crosshair:not(.crit) .lockBk i{border-color:rgba(95,227,255,.85)}
+  @keyframes lockPulse{50%{opacity:.55;transform:scale(.96)}}
+  .crosshair .hitX{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;font-size:44px;font-weight:900;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.9),0 0 26px rgba(255,77,94,.8);line-height:1}
+  .crosshair .hitX.on{animation:hitx .26s ease-out}
+  .crosshair .hitX.crit{color:#ffe14a;text-shadow:0 0 16px rgba(255,225,74,.95),0 0 30px rgba(255,120,40,.85)}
+  @keyframes hitx{0%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(0)}70%{opacity:1;transform:translate(-50%,-50%) scale(.92)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+  .dmgPop{position:absolute;left:50%;top:calc(50% - 9vh);transform:translateX(-50%);font-family:var(--mono);font-size:30px;font-weight:900;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9);opacity:0;white-space:nowrap;pointer-events:none}
+  .dmgPop.on{animation:popUp .62s ease-out}
+  .dmgPop.crit{color:#ffe14a;font-size:32px;text-shadow:0 0 18px rgba(255,200,60,.85),0 2px 10px rgba(0,0,0,.9)}
+  .dmgPop.miss{color:#a8b8cd;font-size:22px}
+  .dmgPop.kill{color:#8ff2c0;text-shadow:0 0 18px rgba(80,255,160,.8)}
+  @keyframes popUp{0%{opacity:0;transform:translateX(-50%) translateY(12px) scale(.8)}18%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.08)}72%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-26px) scale(1)}}
+
+  .signalMeter{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(3,6,11,.55);border:1px solid rgba(255,255,255,.12);font-size:9.5px;font-weight:900;letter-spacing:.12em;color:#8ea0ba}
+  .signalMeter .sigBars{display:flex;align-items:flex-end;gap:2px;height:12px}
+  .signalMeter .sigBars i{width:3.5px;background:rgba(255,255,255,.18);border-radius:1px}
+  .signalMeter .sigBars i:nth-child(1){height:4px}.signalMeter .sigBars i:nth-child(2){height:6px}.signalMeter .sigBars i:nth-child(3){height:8px}.signalMeter .sigBars i:nth-child(4){height:10px}.signalMeter .sigBars i:nth-child(5){height:12px}
+  .signalMeter .sigBars i.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+  .signalMeter.ready{border-color:rgba(255,210,74,.6);color:#ffe14a}
+  .signalMeter.ready .sigBars i.on{background:#ffe14a;box-shadow:0 0 7px #ffe14a}
+
+  /* gun */
+  .gunWrap{position:absolute;left:50%;bottom:0px;width:min(62vw,276px);z-index:3;pointer-events:none;transform:translateX(-34%);transform-origin:50% 100%;filter:drop-shadow(0 -8px 26px rgba(0,0,0,.65))}
+  .gunSvg{display:block;width:100%;height:auto;transform-origin:50% 100%}
+  .gunWrap.shoot .gunSvg{animation:recoil .15s ease-out}
+  @keyframes recoil{0%{transform:none}22%{transform:translateY(12px) rotate(2.2deg) scale(.985)}100%{transform:none}}
+  .muzzle{position:absolute;left:50%;top:0;width:82%;aspect-ratio:1/1;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.4);z-index:-1}
+  .muzzle svg{display:block;width:100%;height:100%}
+  .gunWrap.shoot .muzzle{animation:mflash .12s ease-out}
+  @keyframes mflash{0%{opacity:1;transform:translate(-50%,-44%) scale(.5) rotate(var(--mr,0deg))}35%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(var(--mr,0deg))}100%{opacity:0;transform:translate(-50%,-55%) scale(1.22) rotate(var(--mr,0deg))}}
+
+  /* round buttons */
+  .roundBtn{position:absolute;z-index:8;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;touch-action:none;
+    color:#eef4ff;font-weight:900;letter-spacing:.08em;border:2px solid rgba(235,244,255,.62);background:radial-gradient(circle at 50% 35%,rgba(40,52,70,.62),rgba(6,10,16,.78));
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 10px 26px -10px #000, inset 0 1px 0 rgba(255,255,255,.18);user-select:none}
+  .roundBtn:active{transform:scale(.94)}
+  .roundBtn span{pointer-events:none}
+  .aimBtn{left:16px;bottom:29%;width:76px;height:76px;font-size:13px}
+  .aimBtn.on{border-color:var(--cyan);background:radial-gradient(circle at 50% 35%,rgba(60,180,220,.5),rgba(6,16,24,.82));box-shadow:0 0 24px -4px rgba(95,227,255,.8), inset 0 1px 0 rgba(255,255,255,.25)}
+  .fireBtn{right:14px;bottom:24%;width:98px;height:98px;font-size:15px;border-color:rgba(255,120,130,.85);background:radial-gradient(circle at 50% 35%,rgba(120,26,38,.72),rgba(22,5,8,.86));box-shadow:0 0 28px -6px rgba(255,59,78,.85), inset 0 1px 0 rgba(255,255,255,.2)}
+  .fireBtn:active{background:radial-gradient(circle at 50% 35%,rgba(255,90,106,.85),rgba(60,10,16,.9))}
+  .fireBtn.cool{opacity:.55}
+  .reloadBtn{position:absolute;right:32px;bottom:calc(24% + 108px);z-index:8;width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,210,74,.66);background:rgba(8,10,16,.75);color:#ffe9a8;font-size:10.5px;font-weight:900;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:manipulation}
+  .reloadBtn b{font-family:var(--mono);font-size:11px;color:#fff}
+  .reloadBtn.busy{border-color:var(--cyan);color:#bff2ff;animation:reloadSpin .5s linear infinite}
+  @keyframes reloadSpin{50%{opacity:.45}}
+  .reloadBtn.warn{border-color:#ff4d5e;color:#ffc2c9;animation:reloadWarn .5s infinite}
+  @keyframes reloadWarn{50%{transform:scale(1.06)}}
+
+  /* ── DEAD ──────────────── */
+  #v-dead{background:radial-gradient(90% 60% at 50% 30%,rgba(120,10,24,.55),rgba(10,2,4,.92) 70%),rgba(6,2,4,.94)}
+  .deadWrap{max-width:440px;margin:0 auto;min-height:100dvh;padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+  .deadIco{font-size:46px;filter:drop-shadow(0 0 18px rgba(255,59,78,.7))}
+  .deadKicker{font-size:11px;font-weight:900;letter-spacing:.3em;color:#ff9fae}
+  .deadBig{margin:0;font-size:52px;font-weight:900;letter-spacing:.02em;line-height:1;color:#fff;text-shadow:0 0 30px rgba(255,59,78,.8),0 4px 0 rgba(0,0,0,.4);font-family:var(--mono)}
+  .deadSub{font-size:24px;font-weight:900;letter-spacing:.24em;color:#ff4d5e;margin-top:2px}
+  .deadBy{margin-top:6px;font-size:13px;font-weight:800;color:#ffc2c9}
+  .respawnBox{display:none;align-items:center;gap:12px;margin-top:14px;padding:10px 16px;border-radius:99px;border:1px solid rgba(95,227,255,.45);background:rgba(8,20,30,.72);font-size:13px;font-weight:900;color:#c9f4ff}
+  .respawnBox.on{display:inline-flex}
+  .respawnRing{width:42px;height:42px;border-radius:50%;border:3px solid rgba(95,227,255,.3);border-top-color:var(--cyan);display:grid;place-items:center;animation:spin 1s linear infinite}
+  .respawnRing b{font-family:var(--mono);font-size:17px;color:#fff;animation:spinR 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinR{to{transform:rotate(-360deg)}}
+  .deadStats{display:flex;gap:8px;margin-top:16px}
+  .dsBox{min-width:84px;padding:9px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(10,6,8,.6)}
+  .dsBox small{display:block;font-size:10px;font-weight:800;color:#a98d93;letter-spacing:.06em}
+  .dsBox b{display:block;margin-top:2px;font-family:var(--mono);font-size:18px;color:#fff}
+  .deadNote{margin:14px 0 0;font-size:12px;line-height:1.6;color:#c5aeb3}
+
+  /* ── END ──────────────── */
+  #v-end{background:radial-gradient(100% 60% at 50% 24%,rgba(40,50,80,.55),rgba(4,6,12,.95) 70%),rgba(4,6,12,.96)}
+  .endWrap{max-width:440px;margin:0 auto;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+  .endTag{display:inline-flex;padding:5px 13px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#c8d6ea}
+  .endBig{margin:2px 0 0;font-family:var(--mono);font-size:56px;font-weight:900;letter-spacing:.04em;line-height:1;color:#fff}
+  .endCard.win .endBig{color:#ffe14a;text-shadow:0 0 34px rgba(255,200,50,.85),0 4px 0 rgba(0,0,0,.35);animation:vic 1.1s ease-out}
+  .endCard.lose .endBig{color:#ff4d5e;text-shadow:0 0 30px rgba(255,59,78,.6)}
+  .endCard.draw .endBig{color:#c8d6ea}
+  @keyframes vic{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.14);opacity:1}100%{transform:scale(1)}}
+  .endWinner{font-size:15px;font-weight:900;color:#e8f2ff}
+  .mvpBadge{margin-top:2px;padding:8px 16px;border-radius:99px;background:linear-gradient(180deg,#ffe27a,#ffb400);color:#2b1a00;font-size:14px;font-weight:900;box-shadow:0 10px 30px -10px #ffc53d}
+  .statRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px}
+  .stBox{padding:11px 6px;border-radius:15px;border:1px solid rgba(255,255,255,.14);background:rgba(10,16,28,.72)}
+  .stBox small{display:block;font-size:10.5px;font-weight:800;color:#8ea0ba;letter-spacing:.05em}
+  .stBox b{display:block;margin-top:3px;font-family:var(--mono);font-size:21px;font-weight:900;color:#fff}
+  .endNote{margin:10px 0 0;font-size:12px;color:#8ea0ba;line-height:1.6}
+  .endTeamTitle{font-size:14px;font-weight:900;margin-top:2px}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;padding:10px 16px;border-radius:99px;background:rgba(8,14,24,.95);border:1px solid rgba(95,227,255,.4);color:#e8f6ff;font-size:12.5px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:88vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #toast.warn{border-color:rgba(255,90,106,.6);color:#ffd6db}
+</style>
+</head>
+<body class="pre">
+<video id="cam" playsinline autoplay muted></video>
+<div id="fallback"></div>
+<div id="vignette"></div>
+<div id="scan"></div>
+<div id="hurtFx"></div>
+
+<!-- ══════════ ENTRY ══════════ -->
+<section class="view on" id="v-entry">
+  <div class="entryWrap">
+    <div class="eTop">
+      <span class="roomchip">방 코드 <b id="eRoom">JY43</b></span>
+      <span class="brandMini">소진예방 컨설턴트 · 강연 크리에이터 정진영</span>
+    </div>
+    <div class="hero">
+      <div class="heroIco">🔫</div>
+      <h1>리얼리티 <em>FPS</em> 배틀</h1>
+      <p>폰 카메라로 현실을 조준하고 쏴라!<br>마지막까지 살아남는 자가 승자다.</p>
+    </div>
+    <div class="card entryCard">
+      <div class="modeChip" id="eMode">⚔️ 개인전 · 최후의 1인 · 1분</div>
+      <label class="flabel" for="nickInput">닉네임</label>
+      <input id="nickInput" class="input" maxlength="12" placeholder="닉네임 입력" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="teamPick" id="teamPick" hidden>
+        <div class="flabel">우리 팀 선택 <span id="teamPickHint">· 팀당 최대 10명 · 만석 팀은 선택 불가</span></div>
+        <div class="teamGrid" id="teamGrid"></div>
+      </div>
+      <button class="cta" id="joinBtn" type="button">🎮 출격 준비</button>
+      <p class="fine">카메라 권한을 허용하면 현실이 배경이 됩니다 · 거부해도 전술 HUD로 플레이</p>
+    </div>
+    <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
+  </div>
+</section>
+
+<!-- ══════════ WAIT ══════════ -->
+<section class="view" id="v-wait">
+  <div class="waitWrap">
+    <div class="waitIco">🎯</div>
+    <h2 id="waitTitle">출격 대기 중…</h2>
+    <div class="idRow">
+      <span class="nickchip">👤 <b id="waitName">-</b></span>
+      <span class="teamBadge" id="waitTeam" hidden style="--tc:#FF4D5E"><i class="tDot"></i><span id="waitTeamTxt">레드팀</span></span>
+    </div>
+    <p id="waitMsg">진행자가 [게임 시작]을 누르면 전장이 열립니다.<br>폰은 손에 쥐고, 카메라는 상대를 향하세요.</p>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="waitInfo">
+      <div class="wiBox"><small>방 코드</small><b class="mono" id="waitRoom">JY43</b></div>
+      <div class="wiBox"><small>참가자</small><b class="mono" id="waitCount">0명</b></div>
+      <div class="wiBox"><small>모드</small><b id="waitMode">개인전</b></div>
+      <div class="wiBox"><small>제한시간</small><b id="waitTime">1분</b></div>
+    </div>
+    <div class="waitPick" id="waitPick">
+      <div class="flabel">아직 팀이 없어요 — 팀을 선택하세요 <span>· 만석 팀 선택 불가</span></div>
+      <div class="teamGrid" id="waitTeamGrid"></div>
+    </div>
+    <div class="rules" id="waitRules"></div>
+    <div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>
+  </div>
+</section>
+
+<!-- ══════════ GAME HUD ══════════ -->
+<section class="view" id="v-game">
+  <div class="hudTop">
+    <div class="hudTL">
+      <div class="clockRow"><i class="liveDot"></i><span class="gTimer" id="gTimer">01:00</span></div>
+      <div class="scoreRow" id="gScore">SCORE 0</div>
+    </div>
+    <div class="hudTC">
+      <div class="rankPill" id="gRank">#- · 생존 -</div>
+      <div class="teamPill" id="gTeamPill" hidden style="--tc:#FF4D5E"><i class="tDot"></i><span id="gTeamTxt">레드팀 · -위 · 0킬</span></div>
+    </div>
+    <div class="hudTR">
+      <div class="ammoBox"><span id="gAmmo">12</span><i>/ ∞</i></div>
+      <div class="hpBox">
+        <div class="hpHead"><span>❤ HP</span><b id="gHpNum">100</b></div>
+        <div class="hpTrack"><div class="hpFill" id="gHpFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lockChip none" id="lockChip">
+    <i class="lkDot" id="lkDot"></i><span class="lkLabel">🎯 LOCK</span><b id="lkName">타겟 탐색…</b><span class="lkHp" id="lkHp"></span><span class="lkSwitch">변경 ↻</span>
+  </div>
+  <div class="allyChip" id="allyChip" hidden></div>
+
+  <div class="killLog" id="killLog"></div>
+
+  <div class="aimStage" id="aimStage">
+    <div class="crosshair" id="crosshair">
+      <i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i><i class="ch dot"></i>
+      <div class="chRing"></div>
+      <div class="lockBk"><i></i><i></i><i></i><i></i></div>
+      <div class="hitX" id="hitX">✕</div>
+    </div>
+    <div class="dmgPop" id="dmgPop"></div>
+    <div class="signalMeter" id="signalMeter">
+      <span>CAM SIGNAL</span>
+      <div class="sigBars"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div class="gunWrap" id="gunWrap">
+    <div class="muzzle" id="muzzle">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="mzG" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffe066"/><stop offset=".7" stop-color="#ff8a1e" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <polygon points="100,2 116,72 166,30 130,86 198,100 130,114 166,170 116,128 100,198 84,128 34,170 70,114 2,100 70,86 34,30 84,72" fill="url(#mzG)"/>
+        <circle cx="100" cy="100" r="30" fill="#fffdf0" opacity=".95"/>
+      </svg>
+    </div>
+    <svg class="gunSvg" viewBox="0 0 420 450" aria-hidden="true">
+      <defs>
+        <linearGradient id="gSlide" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#59646f"/><stop offset=".22" stop-color="#333c47"/><stop offset=".62" stop-color="#1a2028"/><stop offset="1" stop-color="#0a0d12"/>
+        </linearGradient>
+        <linearGradient id="gBevelL" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="rgba(255,255,255,.22)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/>
+        </linearGradient>
+        <linearGradient id="gBevelR" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.5)"/>
+        </linearGradient>
+        <linearGradient id="gGlove" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#404954"/><stop offset=".4" stop-color="#20262e"/><stop offset="1" stop-color="#05070a"/>
+        </linearGradient>
+        <linearGradient id="gGloveThumb" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4b5562"/><stop offset=".5" stop-color="#232a33"/><stop offset="1" stop-color="#0b0e13"/>
+        </linearGradient>
+        <linearGradient id="gFinger" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a434f"/><stop offset=".55" stop-color="#1c222a"/><stop offset="1" stop-color="#090c10"/>
+        </linearGradient>
+        <linearGradient id="gTan" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0b76e"/><stop offset=".55" stop-color="#cf8b43"/><stop offset="1" stop-color="#7d4a1b"/>
+        </linearGradient>
+        <radialGradient id="gHole" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#000"/><stop offset=".62" stop-color="#0a0d11"/><stop offset="1" stop-color="#3b4552"/>
+        </radialGradient>
+      </defs>
+      <!-- far end: muzzle / front sight -->
+      <path d="M182 2 h56 l7 66 h-70 z" fill="#1a2028"/>
+      <path d="M182 2 h56 l2 14 h-60 z" fill="#4e5966"/>
+      <rect x="196" y="0" width="28" height="12" rx="3" fill="#2c3540"/>
+      <ellipse cx="210" cy="18" rx="16" ry="6.5" fill="url(#gHole)"/>
+      <!-- slide (tapered toward far end) -->
+      <path d="M150 68 L270 68 L282 300 L138 300 Z" fill="url(#gSlide)"/>
+      <path d="M150 68 L176 68 L166 300 L138 300 Z" fill="url(#gBevelL)"/>
+      <path d="M244 68 L270 68 L282 300 L254 300 Z" fill="url(#gBevelR)"/>
+      <path d="M176 68 L244 68 L248 128 L172 128 Z" fill="rgba(255,255,255,.07)"/>
+      <!-- rear sight: two blocks + notch -->
+      <path d="M160 84 h26 v42 h-10 v-26 h-6 v26 h-10 z" fill="#080b0f"/>
+      <path d="M160 84 h26 v6 h-26 z" fill="#39424e"/>
+      <path d="M234 84 h26 v42 h-10 v-26 h-6 v26 h-10 z" fill="#080b0f"/>
+      <path d="M234 84 h26 v6 h-26 z" fill="#39424e"/>
+      <rect x="192" y="90" width="36" height="30" rx="4" fill="#0b0f14"/>
+      <!-- tan accent plate -->
+      <rect x="180" y="138" width="60" height="52" rx="7" fill="url(#gTan)" stroke="rgba(0,0,0,.55)" stroke-width="2"/>
+      <rect x="188" y="146" width="44" height="8" rx="4" fill="rgba(0,0,0,.32)"/>
+      <rect x="188" y="160" width="26" height="6" rx="3" fill="rgba(0,0,0,.24)"/>
+      <!-- rear serrations -->
+      <g stroke="rgba(255,255,255,.12)" stroke-width="3" stroke-linecap="round">
+        <line x1="148" y1="212" x2="180" y2="212"/><line x1="148" y1="228" x2="180" y2="228"/>
+        <line x1="148" y1="244" x2="180" y2="244"/><line x1="148" y1="260" x2="180" y2="260"/>
+        <line x1="240" y1="212" x2="272" y2="212"/><line x1="240" y1="228" x2="272" y2="228"/>
+        <line x1="240" y1="244" x2="272" y2="244"/><line x1="240" y1="260" x2="272" y2="260"/>
+      </g>
+      <!-- slide back plate -->
+      <path d="M139 300 h142 l-8 28 h-126 z" fill="#0c1015"/>
+      <path d="M147 304 h126 v4 h-126 z" fill="rgba(255,255,255,.10)"/>
+      <!-- grip lower (into glove) -->
+      <path d="M158 326 h104 v92 h-104 z" fill="#0a0d11"/>
+
+      <!-- ══ GLOVED HAND ══ -->
+      <!-- palm / back of hand -->
+      <path d="M26 450 C32 402 66 362 108 344 L312 344 C354 362 388 402 394 450 Z" fill="url(#gGlove)"/>
+      <!-- left thumb wrapping up the slide -->
+      <path d="M34 450 C40 402 74 350 126 308 C148 290 176 288 188 304 C198 318 190 338 172 352 C136 378 112 410 104 450 Z" fill="url(#gGloveThumb)" stroke="rgba(255,255,255,.07)" stroke-width="2"/>
+      <path d="M138 320 C154 302 174 298 186 310" stroke="rgba(255,255,255,.22)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M104 450 C108 420 122 392 142 372" stroke="rgba(0,0,0,.45)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- right fingers wrapping the grip (3 segments) -->
+      <path d="M300 344 C338 356 366 386 376 424 C380 438 364 450 342 450 L312 450 C318 428 312 400 292 378 Z" fill="url(#gFinger)" stroke="rgba(255,255,255,.07)" stroke-width="2"/>
+      <path d="M322 356 C348 368 366 390 372 416" stroke="rgba(255,255,255,.14)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M268 344 C296 354 320 372 334 398 C342 414 336 436 314 450 L284 450 C294 428 290 400 262 366 Z" fill="#232a33" stroke="rgba(255,255,255,.06)" stroke-width="2"/>
+      <path d="M288 360 C306 372 318 388 326 406" stroke="rgba(255,255,255,.12)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- middle knuckle shadow -->
+      <path d="M236 450 C240 422 238 396 226 372 L262 356 C276 380 284 414 278 450 Z" fill="#181e25"/>
+      <!-- knuckle seams -->
+      <g stroke="rgba(255,255,255,.09)" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M258 372 C272 380 284 392 292 408"/>
+        <path d="M300 356 C312 362 322 372 330 384"/>
+        <path d="M88 408 C108 384 132 366 154 356"/>
+      </g>
+      <!-- wrist cuff -->
+      <path d="M14 450 q196 -36 392 0 z" fill="#030508"/>
+    </svg>
+  </div>
+
+  <button class="roundBtn aimBtn" id="aimBtn" type="button"><span>AIM</span></button>
+  <button class="roundBtn fireBtn" id="fireBtn" type="button"><span>FIRE</span></button>
+  <button class="reloadBtn" id="reloadBtn" type="button"><span>RELOAD</span><b id="reloadTxt">12</b></button>
+
+  <div class="camTag" id="camTag">📷 카메라 연결 중…</div>
+  <button class="camBtn" id="camBtn" type="button" hidden>📷 카메라 켜기</button>
+  <button class="sndBtn" id="sndBtn" type="button" aria-label="효과음">🔇</button>
+</section>
+
+<!-- ══════════ DEAD ══════════ -->
+<section class="view" id="v-dead">
+  <div class="deadWrap">
+    <div class="deadIco">💀</div>
+    <div class="deadKicker">YOU ARE DOWN</div>
+    <h1 class="deadBig">TAGGED OUT</h1>
+    <div class="deadSub" id="deadSub">DEFEAT</div>
+    <div class="deadBy" id="deadBy"></div>
+    <div class="respawnBox" id="respawnBox">
+      <span class="respawnRing"><b id="respawnNum">3</b></span>
+      <span>초 후 전장 복귀</span>
+    </div>
+    <div class="deadStats" id="deadStats"></div>
+    <p class="deadNote" id="deadNote"></p>
+  </div>
+</section>
+
+<!-- ══════════ END ══════════ -->
+<section class="view" id="v-end">
+  <div class="endWrap" id="endWrap"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+window.__HUB_LOCK = { slug: "reality-fps", closed: false, mode: "overlay" };
+const LECTURE_CLOSED = false;
+</script>
+<script src="../hub-lock.js"></script>
+<script src="../voice-horse/vendor/firebase-app-compat.js"></script>
+<script src="../voice-horse/vendor/firebase-database-compat.js"></script>
+<script>
+"use strict";
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var QS = new URLSearchParams(location.search);
+  var ROOM = (QS.get("room") || "JY43").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "JY43";
+  var FB_CONFIG = {
+    apiKey: "AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA",
+    authDomain: "jy-run-100m.firebaseapp.com",
+    databaseURL: "https://jy-run-100m-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "jy-run-100m",
+    storageBucket: "jy-run-100m.firebasestorage.app",
+    messagingSenderId: "977342156141",
+    appId: "1:977342156141:web:f9842fcc67a819ce621e64"
+  };
+
+  var TEAMS = {
+    1: { id: 1, name: "레드팀", emoji: "🔴", color: "#FF4D5E" },
+    2: { id: 2, name: "블루팀", emoji: "🔵", color: "#4D8DFF" },
+    3: { id: 3, name: "그린팀", emoji: "🟢", color: "#2ED573" },
+    4: { id: 4, name: "옐로팀", emoji: "🟡", color: "#FFD32E" },
+    5: { id: 5, name: "퍼플팀", emoji: "🟣", color: "#B36BFF" },
+    6: { id: 6, name: "오렌지팀", emoji: "🟠", color: "#FF8A3D" },
+    7: { id: 7, name: "시안팀", emoji: "🩵", color: "#2EE6E6" },
+    8: { id: 8, name: "핑크팀", emoji: "🩷", color: "#FF6BC1" },
+    9: { id: 9, name: "라임팀", emoji: "🟩", color: "#B8F23C" }
+  };
+  var TEAM_MAX = 10;
+  var FIRE_CD = 430;          /* 발사 쿨타임(ms) — 초당 쓰기 폭주 방지 */
+  var RELOAD_MS = 950;
+  var RESPAWN_MS = 3000;
+  var TIME_LABEL = { 30: "30초", 60: "1분", 90: "1분 30초", 120: "2분", 0: "♾️ 데스매치" };
+
+  var S = {
+    uid: "", name: "", joined: false, hadMe: false, joining: false,
+    team: null, pickTeam: "auto",
+    cfg: { mode: "solo", duration: 60, teamCount: 2 },
+    st: { phase: "idle" },
+    me: null, target: null, live: null,
+    view: "entry", lastMatch: "", lastPhase: "idle",
+    ammo: 12, reloading: false, reloadEnd: 0, aiming: false,
+    shots: 0, hits: 0, kills: 0,
+    targetUid: null, targetHP: null, targetAlive: false, targetRef: null,
+    lastFire: 0, pendingFire: 0,
+    camOn: false, camTried: false, sound: false,
+    evidence: { q: 0.35, raw: 0.35, sim: true },
+    prevHp: null, deadStart: 0, respawning: false,
+    feed: [], seats: {}
+  };
+  var FB = { ok: false, db: null, root: null, me: null, off: 0 };
+
+  /* ── utils ─────────────────────────────── */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function teamOf(id) { return TEAMS[id] || null; }
+  function validTeam(t, n) { return (t | 0) >= 1 && (t | 0) <= (n | 0) && (t | 0) <= 9; }
+  function nowSrv() { return Date.now() + (FB.off || 0); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ":" + pad2(sec % 60); }
+  function genUid() { var s = "p"; for (var i = 0; i < 8; i++) s += "abcdefghjkmnpqrstuvwxyz23456789".charAt(Math.floor(Math.random() * 31)); return s + Date.now().toString(36).slice(-3); }
+  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 18); } catch (e) {} }
+  var toastT = null;
+  function toast(msg, warn) {
+    var t = $("toast"); if (!t) return;
+    t.textContent = msg; t.classList.toggle("warn", !!warn); t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 2400);
+  }
+  function setView(v) {
+    S.view = v;
+    ["entry", "wait", "game", "dead", "end"].forEach(function (k) { $("v-" + k).classList.toggle("on", k === v); });
+    document.body.classList.toggle("pre", v === "entry" || v === "wait" || v === "end");
+    document.body.classList.toggle("in-game", v === "game");
+    if (v !== "game") setAim(false);
+  }
+
+  /* ── 효과음 (선택 · 기본 무음) ───────────── */
+  var SND = { ctx: null };
+  function sndInit() {
+    if (SND.ctx) return;
+    try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) SND.ctx = new AC(); } catch (e) {}
+  }
+  function sndTone(freq, dur, type, vol, slideTo) {
+    if (!S.sound || !SND.ctx) return;
+    try {
+      var c = SND.ctx; if (c.state === "suspended") c.resume();
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "square"; o.frequency.setValueAtTime(freq, c.currentTime);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.08, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfx(name) {
+    if (!S.sound) return;
+    sndInit();
+    if (name === "shot") { sndTone(320, 0.09, "sawtooth", 0.09, 60); sndTone(900, 0.05, "square", 0.05, 200); }
+    else if (name === "hit") sndTone(880, 0.07, "square", 0.07, 1200);
+    else if (name === "kill") { sndTone(660, 0.07, "square", 0.08); setTimeout(function () { sndTone(990, 0.12, "square", 0.08, 1320); }, 70); }
+    else if (name === "crit") { sndTone(1100, 0.06, "square", 0.08); setTimeout(function () { sndTone(1500, 0.14, "square", 0.08, 1900); }, 60); }
+    else if (name === "reload") sndTone(240, 0.08, "triangle", 0.07, 140);
+    else if (name === "ready") sndTone(520, 0.09, "triangle", 0.07, 780);
+    else if (name === "miss") sndTone(140, 0.08, "square", 0.06, 80);
+  }
+
+  /* ── Firebase ─────────────────────────────── */
+  function initFB() {
+    if (typeof firebase === "undefined" || !firebase.initializeApp) { toast("연결에 실패했어요 — 새로고침 해 주세요", true); return; }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      FB.db = firebase.database();
+      FB.root = FB.db.ref("rooms/reality-fps/" + ROOM);
+      FB.db.ref(".info/serverTimeOffset").on("value", function (s) { FB.off = Number(s.val()) || 0; });
+      /* 경량 리스너: 설정·상태·내 노드·내 타겟·내 통계·최근 킬 4개만 구독 */
+      FB.root.child("config").on("value", function (s) { onConfig(s.val() || {}); });
+      FB.root.child("state").on("value", function (s) { onState(s.val() || {}); });
+      FB.root.child("teamSeats").on("value", function (s) { S.seats = s.val() || {}; if (S.view === "entry" || S.view === "wait") renderTeamPick(); });
+      FB.root.child("feed").limitToLast(4).on("value", function (s) { onFeed(s); });
+      FB.ok = true;
+    } catch (e) { toast("Firebase 연결 실패 — 새로고침 해 주세요", true); }
+  }
+
+  function onConfig(c) {
+    var n = { mode: c.mode === "team" ? "team" : "solo", duration: (c.duration === 0 ? 0 : (c.duration | 0) || 60), teamCount: Math.min(9, Math.max(2, (c.teamCount | 0) || 2)) };
+    S.cfg = n;
+    paintEntryMode(); renderTeamPick(); renderWait();
+  }
+  function onState(st) {
+    var prevPhase = S.st.phase;
+    var prevMatch = S.lastMatch;
+    S.st = st || { phase: "idle" };
+    var phase = S.st.phase || "idle";
+    S.lastPhase = phase;
+    if (phase === "running") {
+      var mid = S.st.matchId || "";
+      var isNew = (mid !== prevMatch);
+      if (isNew) { S.lastMatch = mid; roundLocalReset(); }
+      if (S.joined && S.hadMe) {
+        if (S.me && S.me.alive === false && !isNew) { if (S.view === "game" || S.view === "wait") showDead(); }
+        else if (S.view !== "game" && S.view !== "dead") { setView("game"); }
+        else if (isNew) { setView("game"); }
+      }
+    } else if (phase === "ended") {
+      if (S.joined && S.hadMe) renderEnd(S.st.result || {});
+      else if (prevPhase === "running" && !S.joined) { /* 관전자 없음 */ }
+    } else {
+      if (S.joined && S.hadMe) { if (S.view !== "wait") { renderWait(); setView("wait"); } }
+    }
+    paintHud();
+  }
+
+  function roundLocalReset() {
+    S.ammo = 12; S.reloading = false; S.reloadEnd = 0;
+    S.shots = 0; S.hits = 0; S.kills = 0; S.pendingFire = 0;
+    S.target = null; S.lastFire = 0; S.prevHp = null; S.deadStart = 0;
+    $("killLog").innerHTML = "";
+    renderLock();
+    paintAmmo();
+  }
+
+  /* ── 입장 ─────────────────────────────── */
+  function readSeat(t) { return Math.max(0, S.seats && S.seats[t] ? (S.seats[t] | 0) : 0); }
+  function countSeats() {
+    var o = {};
+    for (var t = 1; t <= 9; t++) o[t] = readSeat(t);
+    return o;
+  }
+  function renderTeamPick() {
+    var cfg = S.cfg, teamMode = cfg.mode === "team";
+    var wrap = $("teamPick"); if (wrap) wrap.hidden = !teamMode;
+    if (!teamMode) return;
+    var cnt = countSeats();
+    var n = cfg.teamCount;
+    var html = '<button class="teamOpt auto' + (S.pickTeam === "auto" ? " sel" : "") + '" data-team="auto" type="button" style="--tc:#8fb7ff">🎲 <span>빈 팀 자동 배정</span><small>인원 적은 팀 우선</small></button>';
+    for (var t = 1; t <= n; t++) {
+      var tm = teamOf(t), c = cnt[t] || 0, full = c >= TEAM_MAX;
+      var sel = String(S.pickTeam) === String(t);
+      if (full && sel) S.pickTeam = "auto";
+      html += '<button class="teamOpt' + (sel && !full ? " sel" : "") + (full ? " full" : "") + '" data-team="' + t + '" type="button" ' + (full ? "disabled" : "") + ' style="--tc:' + tm.color + '">'
+        + '<i class="tDot"></i><span>' + tm.emoji + ' ' + tm.name + '</span>'
+        + '<small>' + (full ? '(만석 10/10)' : c + '/10') + '</small></button>';
+    }
+    $("teamGrid").innerHTML = html;
+    /* 대기 화면의 팀 선택(팀 미배정자용) */
+    var wp = $("waitPick");
+    if (wp) {
+      var needPick = teamMode && S.joined && !validTeam(S.team, n);
+      wp.classList.toggle("on", !!needPick);
+      if (needPick) {
+        var h2 = "";
+        for (var t2 = 1; t2 <= n; t2++) {
+          var tm2 = teamOf(t2), c2 = cnt[t2] || 0, full2 = c2 >= TEAM_MAX;
+          h2 += '<button class="teamOpt' + (full2 ? " full" : "") + '" data-wteam="' + t2 + '" type="button" ' + (full2 ? "disabled" : "") + ' style="--tc:' + tm2.color + '">'
+            + '<i class="tDot"></i><span>' + tm2.emoji + ' ' + tm2.name + '</span>'
+            + '<small>' + (full2 ? '(만석 10/10)' : c2 + '/10') + '</small></button>';
+        }
+        $("waitTeamGrid").innerHTML = h2;
+      }
+    }
+  }
+  function paintEntryMode() {
+    var el = $("eMode"); if (!el) return;
+    var cfg = S.cfg;
+    if (cfg.mode === "team") el.textContent = "🛡️ 팀전 " + cfg.teamCount + "팀 · 팀당 최대 10명 · " + TIME_LABEL[cfg.duration];
+    else el.textContent = (cfg.duration === 0 ? "⚔️ 개인전 · 최후의 1인 · " : "⚔️ 개인전 · 최후의 1인 · ") + TIME_LABEL[cfg.duration];
+  }
+
+  function takeSeat(tid) {
+    var ref = FB.root.child("teamSeats/" + tid);
+    return ref.transaction(function (cur) {
+      var n = (cur == null) ? 0 : (cur | 0);
+      if (n >= TEAM_MAX) return;      /* abort → 만석 */
+      return n + 1;
+    }).then(function (res) { return res.committed ? tid : null; }).catch(function () { return null; });
+  }
+  function seatOrderOnce(n) {
+    return FB.root.child("teamSeats").once("value").then(function (s) {
+      var v = s.val() || {}, arr = [];
+      for (var t = 1; t <= n; t++) arr.push([t, Math.max(0, v[t] ? (v[t] | 0) : 0)]);
+      arr.sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+      return arr.map(function (x) { return x[0]; });
+    }).catch(function () {
+      var arr = []; for (var t = 1; t <= n; t++) arr.push(t); return arr;
+    });
+  }
+
+  function join() {
+    if (!FB.ok) { toast("아직 연결 중이에요 — 잠시 후 다시 시도해 주세요", true); return; }
+    if (S.joining) return;
+    var name = ($("nickInput").value || "").trim().replace(/\s+/g, " ").slice(0, 12);
+    if (!name) { toast("닉네임을 입력해 주세요", true); $("nickInput").focus(); return; }
+    /* 사용자 제스처 안에서 카메라 권한 요청 (iOS는 클릭 직후를 요구) */
+    requestCamera();
+    sndInit();
+    S.joining = true; $("joinBtn").disabled = true;
+    if (!S.uid) {
+      try { S.uid = localStorage.getItem("rfpsUid") || ""; } catch (e) {}
+      if (!S.uid) { S.uid = genUid(); try { localStorage.setItem("rfpsUid", S.uid); } catch (e) {} }
+    }
+    S.name = name;
+    var cfg = S.cfg;
+    var meRef = FB.root.child("players/" + S.uid);
+    var existing = null;
+    meRef.once("value").then(function (snap) {
+      existing = snap.val();
+      var now = nowSrv();
+      if (cfg.mode === "team") {
+        var curTeam = existing && validTeam(existing.team, cfg.teamCount) ? (existing.team | 0) : null;
+        if (curTeam) {
+          return (existing
+            ? meRef.update({ name: name, ts: now })
+            : meRef.set({ name: name, team: curTeam, hp: 100, alive: true, kills: 0, deaths: 0, shots: 0, hits: 0, score: 0, ts: now })
+          ).then(function () { return curTeam; });
+        }
+        var tryList = [];
+        if (S.pickTeam !== "auto" && validTeam(S.pickTeam, cfg.teamCount)) tryList.push(S.pickTeam | 0);
+        return seatOrderOnce(cfg.teamCount).then(function (order) {
+          order.forEach(function (t) { if (tryList.indexOf(t) === -1) tryList.push(t); });
+          var idx = 0;
+          function attempt() {
+            if (idx >= tryList.length) return Promise.resolve(null);
+            var t = tryList[idx++];
+            return takeSeat(t).then(function (got) { return got ? got : attempt(); });
+          }
+          return attempt();
+        }).then(function (team) {
+          if (!team) { toast("활성 팀 정원(팀당 10명)이 모두 찼어요 — 진행자에게 팀 수를 늘려달라고 말씀해 주세요", true); return null; }
+          return (existing
+            ? meRef.update({ name: name, team: team, ts: now })
+            : meRef.set({ name: name, team: team, hp: 100, alive: true, kills: 0, deaths: 0, shots: 0, hits: 0, score: 0, ts: now })
+          ).then(function () { return team; });
+        });
+      }
+      /* 개인전 */
+      return (existing
+        ? meRef.update({ name: name, ts: now })
+        : meRef.set({ name: name, team: null, hp: 100, alive: true, kills: 0, deaths: 0, shots: 0, hits: 0, score: 0, ts: now })
+      ).then(function () { return true; });
+    }).then(function (res) {
+      if (res === null) return;   /* 만석 등 실패 */
+      S.joined = true;
+      FB.me = meRef;
+      FB.me.on("value", onMe);
+      FB.root.child("targets/" + S.uid).on("value", function (s) { S.target = s.val() || null; setTargetNode(S.target); renderLock(); });
+      FB.root.child("live/" + S.uid).on("value", function (s) { S.live = s.val() || null; paintLive(); });
+      try { localStorage.setItem("rfpsName", name); } catch (e) {}
+      meRef.once("value").then(function (snap) {
+        var v = snap.val(); if (v) onMeRaw(v, true);
+        if (S.st.phase === "running") {
+          var mid = S.st.matchId || "";
+          if (S.lastMatch !== mid) { S.lastMatch = mid; roundLocalReset(); }
+          if (S.me && S.me.alive === false) showDead(); else setView("game");
+        } else { renderWait(); setView("wait"); }
+      });
+      toast("입장 완료! 진행자가 시작하면 출격합니다 🔫");
+    }).catch(function (e) {
+      toast("입장에 실패했어요 — 다시 시도해 주세요", true);
+    }).then(function () {
+      S.joining = false; $("joinBtn").disabled = false;
+    });
+  }
+
+  function onMe(snap) { onMeRaw(snap.val(), false); }
+  function onMeRaw(v, quiet) {
+    if (v == null) {
+      if (S.joined && S.hadMe) resetToEntry("진행자가 참가자를 비웠어요 · 다시 입장해 주세요");
+      return;
+    }
+    if (!S.joined) return;
+    S.hadMe = true; S.me = v; S.team = v.team || null;
+    if (!quiet) {
+      if (S.prevHp != null && (v.hp | 0) < S.prevHp && S.st.phase === "running") hurtFlash(S.prevHp - (v.hp | 0), v.lastHitBy);
+      S.prevHp = v.hp | 0;
+    }
+    S.kills = v.kills | 0;
+    if (S.st.phase === "running") {
+      if (v.alive === false) { if (S.view === "game") showDead(); }
+      else if (S.view === "dead") { S.ammo = 12; S.reloading = false; paintAmmo(); setView("game"); popMsg("BACK IN ACTION", "", 900); }
+    } else if (S.view === "wait" || S.view === "entry") {
+      renderWait();
+    }
+    paintHp(); paintLive(); paintScore();
+  }
+  function resetToEntry(msg) {
+    S.joined = false; S.hadMe = false;
+    if (FB.me) { try { FB.me.off(); } catch (e) {} FB.me = null; }
+    try { FB.root.child("targets/" + S.uid).off(); FB.root.child("live/" + S.uid).off(); } catch (e) {}
+    setTargetNode(null);
+    S.me = null; S.target = null; S.live = null; S.prevHp = null;
+    $("nickInput").value = S.name || "";
+    renderTeamPick();
+    setView("entry");
+    if (msg) toast(msg, true);
+  }
+
+  /* 팀 미배정자(대기 화면) 팀 선택 */
+  function pickTeamInWait(tid) {
+    if (!FB.me || !validTeam(tid, S.cfg.teamCount)) return;
+    takeSeat(tid).then(function (got) {
+      if (!got) { toast("그 팀은 만석이에요 · 다른 팀을 골라 주세요", true); return; }
+      FB.me.update({ team: tid }).then(function () { toast("팀 배정 완료!"); });
+    });
+  }
+
+  /* ── 카메라 ─────────────────────────────── */
+  var camEl = $("cam");
+  function requestCamera() {
+    if (S.camOn || S.camTried) { if (!S.camOn) startCam(); return; }
+    S.camTried = true;
+    startCam();
+  }
+  function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camFail(); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+      .then(function (stream) {
+        S.camStream = stream;
+        camEl.srcObject = stream;
+        var p = camEl.play(); if (p && p.catch) p.catch(function () {});
+        S.camOn = true;
+        document.body.classList.add("cam-on");
+        var tag = $("camTag"); if (tag) { tag.textContent = "📷 LIVE CAMERA"; tag.classList.add("live"); }
+        $("camBtn").hidden = true;
+      }).catch(function () { camFail(); });
+  }
+  function camFail() {
+    S.camOn = false; document.body.classList.remove("cam-on");
+    var tag = $("camTag");
+    if (tag) { tag.textContent = "⚠ 카메라 꺼짐 · 전술 HUD 모드"; tag.classList.remove("live"); }
+    $("camBtn").hidden = false;
+  }
+  var detCanvas = document.createElement("canvas"); detCanvas.width = 64; detCanvas.height = 64;
+  var detCtx = detCanvas.getContext("2d", { willReadFrequently: true });
+  var prevLum = null;
+  function sampleCam() {
+    if (!S.camOn || !camEl || camEl.readyState < 2) {
+      /* 카메라 없이도 손맛은 보장 — 중립 신호(0.35): 정조준(AIM) 시 크리티컬 */
+      if (S.evidence.sim !== true) S.evidence = { q: 0.35, raw: 0.35, sim: true };
+      else { S.evidence.q = S.evidence.q * 0.7 + 0.35 * 0.3; S.evidence.raw = 0.35; }
+      return;
+    }
+    try {
+      detCtx.drawImage(camEl, 0, 0, 64, 64);
+      var d = detCtx.getImageData(0, 0, 64, 64).data;
+      var lum = new Float32Array(4096), changed = 0, tot = 0, vivid = 0, cnt = 0;
+      for (var y = 0; y < 64; y++) {
+        for (var x = 0; x < 64; x++) {
+          var i = (y * 64 + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+          lum[y * 64 + x] = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (x >= 16 && x < 48 && y >= 16 && y < 48) {
+            cnt++;
+            var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            var sat = mx > 0 ? (mx - mn) / mx : 0;
+            if (sat > 0.42 && mx > 105) vivid++;
+          }
+        }
+      }
+      if (prevLum) {
+        for (var yy = 16; yy < 48; yy++) for (var xx = 16; xx < 48; xx++) {
+          var k = yy * 64 + xx; tot++;
+          if (Math.abs(lum[k] - prevLum[k]) > 24) changed++;
+        }
+      }
+      prevLum = lum;
+      var motion = Math.min(1, (changed / Math.max(1, tot)) * 5.5);
+      var color = Math.min(1, (vivid / Math.max(1, cnt)) * 13);
+      var raw = Math.max(motion, color);
+      S.evidence.sim = false; S.evidence.raw = raw;
+      /* 빠르게 올라가고 천천히 식음 (사격 순간의 움직임 포착) */
+      S.evidence.q = raw > S.evidence.q ? raw : S.evidence.q * 0.8 + raw * 0.2;
+    } catch (e) { S.evidence = { q: 0.35, raw: 0.35, sim: true }; }
+  }
+  setInterval(sampleCam, 130);
+
+  /* ── HUD ─────────────────────────────── */
+  function effMode() {
+    var p = S.st.phase;
+    if (p === "running") return S.st.mode === "team" ? "team" : "solo";
+    return S.cfg.mode;
+  }
+  function effTeamCount() {
+    var p = S.st.phase;
+    if (p === "running") return Math.min(9, Math.max(2, (S.st.teamCount | 0) || 2));
+    return S.cfg.teamCount;
+  }
+  function effDuration() {
+    var p = S.st.phase;
+    if (p === "running" || p === "ended") return (S.st.duration === 0 ? 0 : (S.st.duration | 0) || 60);
+    return S.cfg.duration;
+  }
+  function paintHp() {
+    var hp = S.me ? Math.max(0, S.me.hp | 0) : 100;
+    $("gHpNum").textContent = hp;
+    var f = $("gHpFill"); f.style.width = Math.max(0, Math.min(100, hp)) + "%";
+    f.classList.toggle("mid", hp <= 60 && hp > 30); f.classList.toggle("low", hp <= 30);
+  }
+  function paintAmmo() {
+    var a = $("gAmmo"); a.textContent = S.reloading ? "··" : S.ammo;
+    a.classList.toggle("low", !S.reloading && S.ammo <= 3);
+    var rb = $("reloadBtn"); rb.classList.toggle("busy", S.reloading); rb.classList.toggle("warn", !S.reloading && S.ammo <= 0);
+    $("reloadTxt").textContent = S.reloading ? "…" : S.ammo;
+  }
+  function paintScore() {
+    var me = S.me;
+    $("gScore").textContent = "SCORE " + ((me && me.score) | 0);
+  }
+  function paintHud() {
+    paintHp(); paintScore(); paintLive(); paintAmmo(); paintClock(); renderLock();
+    if (S.view === "game") renderFeedLog();
+  }
+  function paintLive() {
+    var mode = effMode();
+    var l = S.live || {};
+    if (mode === "team" && S.team && teamOf(S.team)) {
+      $("gRank").style.display = "none";
+      var tp = $("gTeamPill"); tp.hidden = false; tp.style.setProperty("--tc", teamOf(S.team).color);
+      $("gTeamTxt").textContent = teamOf(S.team).emoji + " " + teamOf(S.team).name + " " + (l.rank ? l.rank + "위" : "-위") + " · " + (l.tk != null ? l.tk : 0) + "킬";
+      $("allyChip").hidden = false;
+      $("allyChip").textContent = "🛡 아군 " + (l.ta != null ? l.ta : "-") + "/" + (l.tt != null ? l.tt : "-") + " 생존 · 같은 팀은 오발 없음";
+    } else {
+      $("gTeamPill").hidden = true; $("gRank").style.display = "";
+      $("gRank").textContent = "#" + (l.rank ? l.rank : "-") + " · 생존 " + (l.alive != null ? l.alive : "-") + (l.total != null ? " / " + l.total : "");
+      $("allyChip").hidden = true;
+    }
+  }
+  function paintClock() {
+    var st = S.st;
+    if (st.phase !== "running") return;
+    var now = nowSrv(), started = Number(st.startedAt) || 0;
+    var dur = effDuration();
+    if (now < started) { $("gTimer").textContent = dur > 0 ? fmtClock(dur) : "00:00"; return; }
+    if (dur > 0) $("gTimer").textContent = fmtClock(Math.max(0, ((Number(st.endsAt) || 0) - now) / 1000));
+    else $("gTimer").textContent = fmtClock(Math.max(0, (now - started) / 1000));
+  }
+  /* 현재 조준 중인 적 노드만 1개 구독(캐시 워밍 + HP 표시) — 트랜잭션이 즉시 커밋되게 */
+  function setTargetNode(t) {
+    var uid = (t && t.uid) ? String(t.uid) : null;
+    if (S.targetUid === uid && S.targetRef) return;
+    if (S.targetRef) { try { S.targetRef.off(); } catch (e) {} S.targetRef = null; }
+    S.targetUid = uid; S.targetHP = null; S.targetAlive = false;
+    if (uid) {
+      S.targetRef = FB.root.child("players/" + uid);
+      S.targetRef.on("value", function (s) {
+        var v = s.val();
+        S.targetHP = v ? (v.hp | 0) : null;
+        S.targetAlive = v ? v.alive !== false : false;
+        renderLock();
+      });
+    }
+  }
+  function renderLock() {
+    var chip = $("lockChip"), nm = $("lkName"), dot = $("lkDot"), hpEl = $("lkHp");
+    var t = S.target;
+    var tm = t && teamOf(t.team);
+    if (t && t.uid) {
+      chip.classList.remove("none");
+      nm.textContent = t.name || "???";
+      dot.style.background = tm ? tm.color : "#ff4d5e";
+      chip.style.borderColor = tm ? tm.color : "rgba(255,77,94,.6)";
+      chip.style.boxShadow = "0 0 22px -8px " + (tm ? tm.color : "rgba(255,77,94,.8)");
+      if (hpEl) hpEl.textContent = (S.targetHP != null ? "HP " + S.targetHP : "");
+    } else {
+      chip.classList.add("none");
+      nm.textContent = (S.st.phase === "running" ? "타겟 탐색 중…" : "대기 중");
+      chip.style.borderColor = ""; chip.style.boxShadow = "";
+      if (hpEl) hpEl.textContent = "";
+    }
+  }
+  function critReady() {
+    if (!S.target || !S.target.uid) return false;
+    var th = S.aiming ? 0.22 : 0.5;
+    return S.evidence.q >= th;
+  }
+  function paintSignal() {
+    var ch = $("crosshair"), sm = $("signalMeter");
+    var ready = critReady();
+    ch.classList.toggle("crit", ready);
+    sm.classList.toggle("ready", ready);
+    var q = S.evidence.q, bars = sm.querySelectorAll(".sigBars i");
+    var ths = [0.07, 0.16, 0.3, 0.48, 0.72];
+    for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("on", q >= ths[i]);
+  }
+  function renderFeedLog() {
+    var box = $("killLog"); if (!box) return;
+    var items = S.feed.slice(-3).reverse();
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var f = items[i], cls = "", txt = "";
+      var kt = teamOf(f.kTeam), vt = teamOf(f.vTeam);
+      if (f.victimUid === S.uid) { cls = "hurt"; txt = "💀 " + esc(f.killer) + " → 나 (TAGGED OUT)"; }
+      else if (f.killerUid === S.uid) { cls = "me"; txt = "🔫 나 → " + esc(f.victim) + " 처치!"; }
+      else {
+        txt = (kt ? kt.emoji : "") + " " + esc(f.killer) + " 🔫 " + (vt ? vt.emoji : "") + " " + esc(f.victim);
+      }
+      html += '<div class="klItem ' + cls + '">' + txt + (f.headshot ? ' <span class="hs">HEADSHOT</span>' : '') + '</div>';
+    }
+    box.innerHTML = html;
+  }
+  function onFeed(snap) {
+    var arr = [];
+    snap.forEach(function (ch) { var v = ch.val(); if (v) { v._k = ch.key; arr.push(v); } });
+    S.feed = arr;
+    if (S.view === "game") renderFeedLog();
+    /* 내가 처치당한 순간 즉시 반영 */
+    var lastF = arr.length ? arr[arr.length - 1] : null;
+    if (lastF && lastF.victimUid === S.uid && S.st.phase === "running" && lastF._k !== S._lastFeedSeen) {
+      S._lastFeedSeen = lastF._k;
+    }
+  }
+
+  /* ── 피격·팝업 ─────────────────────────────── */
+  var hurtT = null;
+  function hurtFlash(dmg, by) {
+    document.body.classList.add("hurt");
+    clearTimeout(hurtT); hurtT = setTimeout(function () { document.body.classList.remove("hurt"); }, 220);
+    haptic(35);
+    if (by) toast("⚠ " + by + "의 사격! -" + dmg, true);
+  }
+  var popT = null;
+  function popMsg(text, cls, dur) {
+    var el = $("dmgPop");
+    el.textContent = text;
+    el.className = "dmgPop " + (cls || "");
+    void el.offsetWidth;
+    el.classList.add("on");
+    clearTimeout(popT); popT = setTimeout(function () { el.classList.remove("on"); }, dur || 620);
+  }
+  function hitMarker(crit) {
+    var x = $("hitX");
+    x.classList.remove("on"); x.classList.toggle("crit", !!crit);
+    void x.offsetWidth; x.classList.add("on");
+  }
+
+  /* ── 사격 ─────────────────────────────── */
+  function setAim(on) {
+    if (S.aiming === !!on) return;
+    S.aiming = !!on;
+    document.body.classList.toggle("aiming", S.aiming);
+    var b = $("aimBtn"); if (b) b.classList.toggle("on", S.aiming);
+  }
+  function recoilFx() {
+    var g = $("gunWrap");
+    g.style.setProperty("--mr", (Math.random() * 50 - 25).toFixed(0) + "deg");
+    g.classList.remove("shoot"); void g.offsetWidth; g.classList.add("shoot");
+    var st = $("aimStage"); st.classList.remove("shoot"); void st.offsetWidth; st.classList.add("shoot");
+  }
+  function startReload(auto) {
+    if (S.reloading) return;
+    S.reloading = true; S.reloadEnd = Date.now() + RELOAD_MS;
+    paintAmmo(); sfx("reload");
+    setTimeout(function () {
+      if (!S.reloading) return;
+      S.reloading = false; S.ammo = 12; paintAmmo();
+      if (S.view === "game") sfx("ready");
+    }, RELOAD_MS);
+  }
+  function bumpMy(fn) {
+    if (!FB.me) return;
+    try {
+      FB.me.transaction(function (cur) {
+        if (!cur) return;                 /* 내 노드가 없으면 중단 */
+        var out = fn(cur);
+        return (out === undefined) ? cur : out;
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function fire() {
+    if (S.view !== "game" || !S.joined) return;
+    var st = S.st;
+    if (st.phase !== "running") return;
+    var now = nowSrv();
+    if (now < (Number(st.startedAt) || 0)) { toast("아직 시작 전! 곧 전장이 열립니다"); return; }
+    var me = S.me;
+    if (!me || me.alive === false) return;
+    if (S.reloading) return;
+    var tnow = Date.now();
+    if (tnow - S.lastFire < FIRE_CD) return;      /* 쿨타임 430ms */
+    S.lastFire = tnow;
+    var fb = $("fireBtn"); fb.classList.add("cool"); setTimeout(function () { fb.classList.remove("cool"); }, FIRE_CD);
+    if (S.ammo <= 0) { startReload(true); return; }
+
+    S.ammo--; S.shots++;
+    paintAmmo();
+    recoilFx();
+    haptic(12);
+    sfx("shot");
+    bumpMy(function (cur) { cur.shots = (cur.shots | 0) + 1; return cur; });
+
+    var t = S.target;
+    if (!t || !t.uid) { popMsg("MISS", "miss"); sfx("miss"); return; }
+    var crit = critReady();
+    var dmg = crit ? 50 : 25;
+    var teamMode = effMode() === "team";
+    var myTeam = S.team;
+    var myName = S.name, myUid = S.uid;
+    S.pendingFire++;
+    FB.root.child("players/" + t.uid).transaction(function (cur) {
+      if (!cur) return;                                        /* 이미 퇴장 */
+      if (cur.alive === false) return;                         /* 이미 TAGGED OUT → abort */
+      if (cur.protUntil && cur.protUntil > now) return;        /* 부활 직후 보호 */
+      if (teamMode && myTeam && cur.team === myTeam) return;   /* 아군 오발 방지 */
+      var nhp = Math.max(0, (cur.hp | 0) - dmg);
+      cur.hp = nhp;
+      cur.lastHitBy = myName; cur.lastHitByUid = myUid; cur.lastHitAt = now;
+      if (nhp <= 0) {
+        cur.alive = false; cur.hp = 0;
+        cur.deaths = (cur.deaths | 0) + 1;
+        cur.killedBy = myName; cur.killedByUid = myUid; cur.killedAt = now;
+      }
+      return cur;
+    }).then(function (res) {
+      S.pendingFire = Math.max(0, S.pendingFire - 1);
+      if (!res.committed) { popMsg("MISS", "miss"); sfx("miss"); return; }
+      var v = res.snapshot.val() || {};
+      var killed = (v.alive === false);
+      S.hits++;
+      var sc = killed ? 100 : 10;
+      if (killed) S.kills++;
+      bumpMy(function (cur) {
+        cur.hits = (cur.hits | 0) + 1;
+        cur.score = (cur.score | 0) + sc;
+        if (killed) cur.kills = (cur.kills | 0) + 1;
+        return cur;
+      });
+      if (killed) {
+        hitMarker(crit);
+        popMsg((crit ? "HEADSHOT · KILL" : "KILL") + " +" + sc, "kill");
+        haptic([25, 40, 60]);
+        sfx(crit ? "crit" : "kill");
+        FB.root.child("feed").push({
+          t: nowSrv(), killer: myName, killerUid: myUid, kTeam: myTeam || 0,
+          victim: v.name || t.name || "???", victimUid: t.uid, vTeam: v.team || 0, headshot: !!crit
+        });
+        if (S.target && S.target.uid === t.uid) { S.target = null; renderLock(); }
+      } else {
+        hitMarker(crit);
+        popMsg((crit ? "HEADSHOT -" : "-") + dmg, crit ? "crit" : "");
+        haptic(18);
+        sfx("hit");
+      }
+    }).catch(function () {
+      S.pendingFire = Math.max(0, S.pendingFire - 1);
+      popMsg("MISS", "miss");
+    });
+  }
+  function requestNextTarget() {
+    if (S.view !== "game" || S.st.phase !== "running") return;
+    FB.root.child("requests/" + S.uid).set({ ts: nowSrv(), type: "next" });
+  }
+
+  /* ── TAGGED OUT / 부활 ─────────────────────────────── */
+  function respawnable() { return effMode() === "team" && effDuration() > 0; }
+  function showDead() {
+    var me = S.me || {};
+    var can = respawnable();
+    setView("dead");
+    $("deadSub").style.display = can ? "none" : "";
+    $("deadBy").textContent = me.killedBy ? "🔫 " + me.killedBy + "에게 태그아웃" : "전장 이탈 — TAGGED OUT";
+    var rb = $("respawnBox"); rb.classList.toggle("on", can);
+    var stats = me.stats || {};
+    $("deadStats").innerHTML =
+      '<div class="dsBox"><small>내 킬</small><b>' + (me.kills | 0) + '</b></div>' +
+      '<div class="dsBox"><small>점수</small><b>' + (me.score | 0) + '</b></div>' +
+      '<div class="dsBox"><small>남은 생존</small><b>' + (S.live && S.live.alive != null ? S.live.alive : "-") + '</b></div>';
+    if (can) {
+      $("deadNote").textContent = "잠시 후 자동으로 전장에 복귀합니다 · 부활 직후 1.5초 보호";
+      if (!S.me || !S.me.respawnAt) {
+        var at = nowSrv() + RESPAWN_MS;
+        S.deadStart = at;
+        bumpMy(function (cur) { if (cur.alive === false && !cur.respawnAt) cur.respawnAt = at; return cur; });
+      } else { S.deadStart = S.me.respawnAt; }
+    } else {
+      $("deadNote").textContent = (effDuration() === 0 ? "데스매치 — 부활 없음 · " : "부활 없음 · ") + "관전 중… 최종 결과를 기다려 주세요.";
+    }
+    renderFeedLog();
+  }
+  function respawnOnce() {
+    if (S.respawning || !FB.me) return;
+    S.respawning = true;
+    var now = nowSrv();
+    FB.me.transaction(function (cur) {
+      if (!cur) return;
+      if (cur.alive === true) return cur;      /* 이미 살아있음 */
+      cur.alive = true; cur.hp = 100; cur.respawnAt = null; cur.protUntil = now + 1500;
+      cur.killedBy = null; cur.killedByUid = null;
+      return cur;
+    }).then(function () { S.respawning = false; }).catch(function () { S.respawning = false; });
+  }
+
+  /* ── 결과 화면 ─────────────────────────────── */
+  var REASON_LABEL = { time: "⏱ 시간 종료", lastStanding: "👑 최후의 1인 탄생", lastTeamStanding: "👑 최후의 1팀 탄생", manual: "⏹ 진행자 종료" };
+  function renderEnd(r) {
+    var me = S.me || {};
+    var teamMode = (r.mode || effMode()) === "team";
+    var win = false, draw = false, rank = 0, tRank = 0, winTeam = null, winTxt = "";
+    if (teamMode) {
+      if (r.winnerTeam == null || r.winnerTeam === 0) draw = true;
+      else { winTeam = teamOf(r.winnerTeam); win = (me.team | 0) === (r.winnerTeam | 0); }
+      (r.teamStats || []).forEach(function (t, i) { if ((t.id | 0) === (me.team | 0)) tRank = i + 1; });
+      if (winTeam) winTxt = winTeam.emoji + " " + winTeam.name + " 우승! · 팀 킬 " + (r.winnerKills != null ? r.winnerKills : "-");
+    } else {
+      win = (r.winnerUid === S.uid);
+      var rk = r.rankings || [];
+      for (var i = 0; i < rk.length; i++) if (rk[i].uid === S.uid) rank = i + 1;
+      winTxt = "👑 우승: " + (r.winnerName || "-");
+    }
+    var mvpMe = (r.mvpUid === S.uid);
+    var shots = me.shots | 0, hits = me.hits | 0;
+    var acc = shots > 0 ? Math.round(Math.min(1, hits / shots) * 100) : 0;
+    var myRankTxt = teamMode ? (tRank ? tRank + "위 / " + (r.teamStats || []).length + "팀" : "-") : (rank ? rank + "위" : "-");
+    var reason = REASON_LABEL[r.reason] || "경기 종료";
+    var cls = draw ? "draw" : (win ? "win" : "lose");
+    var bigTxt = draw ? "DRAW" : (win ? "VICTORY" : "DEFEAT");
+    var html =
+      '<div class="endCard ' + cls + '">' +
+        '<div class="endTag">' + reason + ' · ' + (teamMode ? "팀전" : "개인전") + '</div>' +
+        '<h1 class="endBig">' + bigTxt + '</h1>' +
+        '<div class="endWinner">' + esc(winTxt) + '</div>' +
+        (mvpMe ? '<div class="mvpBadge">🏅 MVP — 오늘의 에이스!</div>' : '<div class="endTeamTitle">' + (r.mvpName ? "MVP · " + esc(r.mvpName) : "") + '</div>') +
+        '<div class="statRow">' +
+          '<div class="stBox"><small>내 킬</small><b>' + (me.kills | 0) + '</b></div>' +
+          '<div class="stBox"><small>명중률</small><b>' + acc + '%</b></div>' +
+          '<div class="stBox"><small>점수</small><b>' + (me.score | 0) + '</b></div>' +
+        '</div>' +
+        '<div class="statRow">' +
+          '<div class="stBox"><small>내 순위</small><b>' + myRankTxt + '</b></div>' +
+          '<div class="stBox"><small>발사</small><b>' + shots + '</b></div>' +
+          '<div class="stBox"><small>명중</small><b>' + hits + '</b></div>' +
+        '</div>' +
+        '<p class="endNote">진행자가 다음 판을 시작하면 자동으로 출전합니다.</p>' +
+        '<div class="footbrand">소진예방 컨설턴트 · 강연 크리에이터 <b>정진영</b></div>' +
+      '</div>';
+    $("endWrap").innerHTML = html;
+    setView("end");
+  }
+
+  /* ── 대기 화면 ─────────────────────────────── */
+  function renderWait() {
+    if (!S.joined) return;
+    var cfg = S.cfg, mode = effMode(), n = effTeamCount(), dur = effDuration();
+    $("waitName").textContent = S.name || "-";
+    var tb = $("waitTeam"), tm = teamOf(S.team);
+    var showTeam = (mode === "team") && tm;
+    tb.hidden = !showTeam;
+    if (showTeam) { tb.style.setProperty("--tc", tm.color); $("waitTeamTxt").textContent = tm.emoji + " " + tm.name; }
+    $("waitRoom").textContent = ROOM;
+    $("waitCount").textContent = (S.live && S.live.total != null ? S.live.total : (S.me ? "1" : "1")) + "명";
+    $("waitMode").textContent = mode === "team" ? "팀전 " + n + "팀" : "개인전";
+    $("waitTime").textContent = TIME_LABEL[dur] || (dur + "초");
+    var rules = "";
+    if (S.st.phase === "ended") {
+      $("waitTitle").textContent = "방금 라운드가 끝났어요!";
+      $("waitMsg").innerHTML = "다음 판을 준비 중입니다. 진행자가 다시 시작하면 자동으로 출격합니다.";
+    } else {
+      $("waitTitle").textContent = "출격 대기 중…";
+      $("waitMsg").innerHTML = "진행자가 [게임 시작]을 누르면 전장이 열립니다.<br>폰은 손에 쥐고, 카메라는 상대를 향하세요.";
+    }
+    if (mode === "team") {
+      rules = '<b>🛡️ 팀전 ' + n + '팀 · 팀당 최대 10명</b><br>· 같은 팀은 <b>아군</b>(오발 없음) — 다른 팀만 조준됩니다.<br>· ' + (dur === 0 ? '데스매치 — 부활 없음 · 최후의 1팀 승리!' : TIME_LABEL[dur] + ' 제한 — 사망 후 3초 뒤 부활 · 팀 킬 점수가 높은 팀 승리!') + '<br>· 카메라 화면에 움직임·색이 들어오면 <b>헤드샷(-50)</b>, AIM 정조준은 더 쉽게 헤드샷!';
+    } else {
+      rules = '<b>⚔️ 개인전 · 최후의 1인</b><br>· HP 0 → <b>TAGGED OUT</b> (부활 없음).<br>· ' + (dur === 0 ? '데스매치 — 마지막 1명이 살아남으면 즉시 VICTORY!' : TIME_LABEL[dur] + ' 제한 — 종료 시 생존자 중 킬 수 1위가 VICTORY! 단 1명만 남으면 즉시 종료.') + '<br>· 카메라 화면에 움직임·색이 들어오면 <b>헤드샷(-50)</b>, AIM 정조준은 더 쉽게 헤드샷!';
+    }
+    $("waitRules").innerHTML = rules;
+    renderTeamPick();
+  }
+
+  /* ── 메인 루프 ─────────────────────────────── */
+  setInterval(function () {
+    if (S.view === "game") {
+      paintClock(); paintSignal();
+      if (S.reloading && Date.now() >= S.reloadEnd) { S.reloading = false; S.ammo = 12; paintAmmo(); }
+    } else if (S.view === "dead") {
+      var can = respawnable();
+      if (can) {
+        var at = S.deadStart || (S.me && S.me.respawnAt) || 0;
+        var left = Math.max(0, Math.ceil((at - nowSrv()) / 1000));
+        $("respawnNum").textContent = left;
+        if (nowSrv() >= at) respawnOnce();
+      }
+    } else if (S.view === "wait" && S.joined) {
+      /* 참가자 수 표시(가벼운 갱신) */
+    }
+  }, 100);
+  /* 대기 중 참가자 수는 host가 아니어도 알 수 있게 live가 아니라 별도 조회하지 않음(경량 유지) */
+
+  /* ── UI 바인딩 ─────────────────────────────── */
+  $("joinBtn").addEventListener("click", join);
+  $("nickInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); join(); } });
+  $("teamGrid").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".teamOpt") : null;
+    if (!b || b.classList.contains("full")) return;
+    var v = b.getAttribute("data-team");
+    S.pickTeam = (v === "auto") ? "auto" : (v | 0);
+    renderTeamPick();
+  });
+  $("waitTeamGrid").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".teamOpt") : null;
+    if (!b || b.classList.contains("full")) return;
+    pickTeamInWait(b.getAttribute("data-wteam") | 0);
+  });
+  var fireBtn = $("fireBtn");
+  fireBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); fire(); });
+  fireBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  var aimBtn = $("aimBtn");
+  ["pointerdown"].forEach(function (ev) {
+    aimBtn.addEventListener(ev, function (e) { e.preventDefault(); setAim(true); });
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+    aimBtn.addEventListener(ev, function () { setAim(false); });
+  });
+  $("reloadBtn").addEventListener("click", function () { if (!S.reloading) startReload(false); });
+  $("lockChip").addEventListener("click", requestNextTarget);
+  $("camBtn").addEventListener("click", function () { S.camTried = false; startCam(); });
+  $("sndBtn").addEventListener("click", function () {
+    S.sound = !S.sound;
+    if (S.sound) { sndInit(); if (SND.ctx && SND.ctx.state === "suspended") SND.ctx.resume(); }
+    $("sndBtn").textContent = S.sound ? "🔊" : "🔇";
+    toast(S.sound ? "효과음 켜짐 🔊" : "무음 모드 🔇");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (S.view !== "game") return;
+    if (e.code === "Space" || e.key === "f" || e.key === "F") { e.preventDefault(); fire(); }
+    if (e.key === "a" || e.key === "A" || e.shiftKey) setAim(true);
+    if (e.key === "r" || e.key === "R") { if (!S.reloading) startReload(false); }
+  });
+  document.addEventListener("keyup", function (e) { if (e.key === "a" || e.key === "A" || e.key === "Shift") setAim(false); });
+  document.addEventListener("contextmenu", function (e) { if (S.view === "game") e.preventDefault(); });
+
+  /* ── 부트 ─────────────────────────────── */
+  $("eRoom").textContent = ROOM;
+  $("waitRoom").textContent = ROOM;
+  try {
+    var savedName = localStorage.getItem("rfpsName"); if (savedName) $("nickInput").value = savedName;
+    S.uid = localStorage.getItem("rfpsUid") || "";
+  } catch (e) {}
+  paintEntryMode();
+  initFB();
+  window.__RF = {
+    S: S, FB: FB, fire: fire, join: join, setAim: setAim, reload: startReload,
+    nextTarget: requestNextTarget, nowSrv: nowSrv,
+    role: function () { return { view: S.view, phase: S.st.phase, room: ROOM, uid: S.uid }; }
+  };
+})();
+</script>
+</body>
+</html>
