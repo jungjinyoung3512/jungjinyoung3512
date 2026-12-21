@@ -1859,10 +1859,9 @@
         '</div></div>';
     }
     if (st === 'full') {
-      return '<div class="free30 on-full">' +
-        '<div class="f30-top"><b>선착순 30명 무료 체험이 마감되었습니다</b></div>' +
-        '<div class="f30-sub">지금부터는 건당 결제(1단계 5,900원 · 2단계 9,900원 · 3단계 12,900원)로 열리며, 강연장에서 받은 패스 코드도 그대로 쓸 수 있습니다.</div>' +
-        '</div>';
+      /* 2026-12-21: 첫 화면 상단 '선착순 30명 무료 체험이 마감되었습니다' 배너 박스 제거.
+         마감 상태에서는 안내 배너를 그리지 않는다. (다른 상태·결제·패스 코드에는 영향 없음) */
+      return '';
     }
     return '<div class="free30">' +
       '<div class="f30-top"><b>선착순 30명 무료 전체 체험</b><span class="f30-count">' + free30CountText() + '</span></div>' +
@@ -1900,7 +1899,11 @@
 
   function refreshFree30Slots() {
     var bar = $('#free30Bar');
-    if (bar) bar.innerHTML = free30BarHtml();
+    if (bar) {
+      var barHtml = free30BarHtml();
+      bar.innerHTML = barHtml;
+      bar.hidden = !barHtml;
+    }
     renderEntryBar();
     $$('[data-free30-slot]').forEach(function (el) { el.innerHTML = free30MiniHtml(); });
     var wrap = $('#payBody .free30-mini-wrap');
