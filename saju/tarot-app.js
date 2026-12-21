@@ -485,7 +485,7 @@ function redeemTarotCode(raw,errEl){
     lsSet(TOKEN_KEY,tok);
     lsSet(UNLOCK_KEY,JSON.stringify({sig:pickSig(),exp:info.exp||0,ts:Date.now()}));
     lsDel(PENDING_KEY);
-    closePay();
+    if(window.SEOA_DEEP && SEOA_DEEP.closePay) SEOA_DEEP.closePay();
     state.deep=true;
     toast('심층 리딩이 열렸어요 — 테이블에서 다섯 장을 더 뽑아 주세요');
     var rest=state.picks.length<6;
@@ -493,6 +493,23 @@ function redeemTarotCode(raw,errEl){
     if(rest) goPickDeep();
     return true;
   });
+}
+
+/* 카드 결제(이지페이·KICC) 후 워커(/verify-payment)가 발급한 HMAC 이용권 토큰으로
+ * 여섯 장 심층 리딩을 연다 — 계좌이체 이용권 코드와 같은 토큰 형식(v1.…)이다. */
+function applyCardToken(tok){
+  var info=parseTarotToken(tok);
+  if(!info) return false;
+  lsSet(TOKEN_KEY,String(tok));
+  lsSet(UNLOCK_KEY,JSON.stringify({sig:pickSig(),exp:info.exp||0,ts:Date.now()}));
+  lsDel(PENDING_KEY);
+  if(window.SEOA_DEEP && SEOA_DEEP.closePay) SEOA_DEEP.closePay();
+  state.deep=true;
+  toast('카드 결제가 확인되어 심층 리딩이 열렸어요 — 테이블에서 다섯 장을 더 뽑아 주세요');
+  var rest=state.picks.length<6;
+  renderResult();
+  if(rest) goPickDeep();
+  return true;
 }
 
 /* ══ 유료 화면 전환 ════════════════════════════════════════════ */
@@ -804,7 +821,7 @@ window.SEOA_APP={
   state:state, AI:AI, POS:POS, THEMES:THEMES, CARDS:CARDS,
   esc:esc, inline:inline, toast:toast, $:$, TAROT_BIZ:TAROT_BIZ,
   savedToken:savedToken, pendingToken:pendingToken, pickSig:pickSig,
-  BANK_ACCOUNT:BANK_ACCOUNT, redeemTarotCode:redeemTarotCode
+  BANK_ACCOUNT:BANK_ACCOUNT, redeemTarotCode:redeemTarotCode, applyCardToken:applyCardToken
 };
 
 })();
