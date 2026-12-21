@@ -7,6 +7,8 @@ var state=A.state, AI=A.AI, POS=A.POS, THEMES=A.THEMES, CARDS=A.CARDS;
 var $=A.$, esc=A.esc, toast=A.toast, TAROT_BIZ=A.TAROT_BIZ;
 var savedToken=A.savedToken, pendingToken=A.pendingToken;
 var BANK_ACCOUNT=A.BANK_ACCOUNT, redeemTarotCode=A.redeemTarotCode;
+/* 2026-12-21 — 실운영 카드 결제(포트원 V2 · 이지페이 KICC). 사주 앱(app.js)과 같은 상점·채널·검증서버를 쓴다. */
+var CARD_PAY={storeId:'store-1884eb8a-c506-4d95-af9c-c3e742cbd981',channelKey:'channel-key-24d6cfdf-43c8-4691-a8c9-8e8078984475',verifyUrl:'https://saju-payment.saju-jungjinyoung.workers.dev/verify-payment',tier:1,price:5900};
 function inline(s){ return A.inline(s); }
 
 /* ══ PDF 저장 ══════════════════════════════════════════════════ */
@@ -348,6 +350,50 @@ function savePdf(){
     });
 }
 $('btnPdf').addEventListener('click',savePdf);/* ══ 결제 모달 본문 ════════════════════════════════════════════ */
+/* ══ 카드 결제 — 포트원 V2 브라우저 SDK → 워커 /verify-payment → 이용권 토큰 ──
+ * 결제창이 성공하면 서버가 포트원에서 결제를 다시 조회해 확인한 뒤에만
+ * HMAC 서명 이용권 토큰(vb.token)을 발급한다. 그 토큰으로 여섯 장 심층을 연다. */
+function payByCard(){
+  var err=$('payErr');
+  if(err) err.textContent='';
+  var agree=$('payAgree');
+  if(!agree||!agree.checked){ if(err) err.innerHTML='이용약관 및 환불 규정에 <b>동의</b>하시면 결제할 수 있어요.'; return; }
+  if(typeof PortOne==='undefined'||!PortOne.requestPayment){ if(err) err.textContent='결제 모듈을 불러오지 못했어요. 새로고침한 뒤 다시 시도해 주세요.'; return; }
+  var btn=$('payCard'); if(btn) btn.disabled=true;
+  var paymentId='tarot-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  PortOne.requestPayment({
+    storeId:CARD_PAY.storeId,
+    channelKey:CARD_PAY.channelKey,
+    paymentId:paymentId,
+    orderName:'서아 · 속마음 타로 · 심층 리딩 (1건)',
+    totalAmount:CARD_PAY.price,
+    currency:'CURRENCY_KRW',
+    payMethod:'CARD'
+  }).then(function(res){
+    if(btn) btn.disabled=false;
+    if(!res||res.code){
+      if(err) err.textContent='결제가 완료되지 않았어요. '+(res&&res.message?res.message:'결제창을 닫으셨다면 다시 시도해 주세요.');
+      return;
+    }
+    if(err) err.textContent='결제를 확인하는 중이에요…';
+    fetch(CARD_PAY.verifyUrl,{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({paymentId:paymentId,tier:CARD_PAY.tier})
+    }).then(function(r){ return r.json(); }).then(function(vb){
+      if(!vb||!vb.ok||!vb.token){
+        if(err) err.textContent='결제는 됐는데 확인에 실패했어요. 고객문의 '+TAROT_BIZ.mail+' 로 알려 주세요.'+(vb&&vb.code?' ('+vb.code+')':'');
+        return;
+      }
+      A.applyCardToken(vb.token);
+    }).catch(function(){
+      if(err) err.textContent='결제는 됐는데 확인에 실패했어요. 고객문의 '+TAROT_BIZ.mail+' 로 알려 주세요.';
+    });
+  }).catch(function(e){
+    if(btn) btn.disabled=false;
+    if(err) err.textContent='결제창을 여는 중 문제가 생겼어요. '+(e&&e.message?e.message:'잠시 후 다시 시도해 주세요.');
+  });
+}
+
 function payBodyHtml(){
   var won='5,900원';
   var smsBody=encodeURIComponent('서아 타로 심층 리딩 '+won+' 입금했어요 · 이름: ');
@@ -360,6 +406,11 @@ function payBodyHtml(){
       '<li>피해야 할 말 · 그대로 보낼 카톡 한마디 · 디데이</li>'+
       '<li>PDF 저장 — 카드와 리딩 전문을 한 파일로</li>'+
     '</ul>'+
+    '<div class="bank-box" style="border-color:rgba(244,228,192,.8);background:rgba(244,228,192,.10)">'+
+      '<div class="bank-head"><b>💳 카드로 결제하기</b><span>'+won+'</span></div>'+
+      '<div class="bank-note" style="border-top:0;padding-top:6px">이지페이(KICC) 결제창에서 카드로 결제하시면 확인 즉시 여섯 장 심층 리딩이 열립니다.</div>'+
+      '<button type="button" class="cta" id="payCard" style="margin-top:10px;height:46px;font-size:13.5px">카드로 결제하기 (이지페이·KICC)</button>'+
+    '</div>'+
     '<div class="bank-box">'+
       '<div class="bank-head"><b>🏦 계좌이체로 열기</b><span>'+won+'</span></div>'+
       '<div class="bank-num"><b>'+BANK_ACCOUNT.bank+'</b> <span>'+BANK_ACCOUNT.number+'</span><br />예금주 <b>'+BANK_ACCOUNT.holder+'</b></div>'+
@@ -388,6 +439,7 @@ function openPay(){
   body.innerHTML=payBodyHtml();
   m.classList.add('on'); m.setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
+  var pc=$('payCard'); if(pc) pc.onclick=payByCard;
   var cp=$('bankCopy');
   if(cp) cp.onclick=function(){
     var txt=BANK_ACCOUNT.bank+' '+BANK_ACCOUNT.number;
