@@ -2150,16 +2150,16 @@
       ? (pair ? '<b>' + esc(pair.me.name) + ' 님 ↔ ' + esc(pair.other.name) + ' 님</b> 궁합 1건' : '<b>궁합 1건</b> (상대를 정하면 처음 계산한 조합에 쓰입니다)')
       : '<b>' + esc(S.calc ? S.calc.name : '입력한 분') + ' 님</b> 사주 1건';
     var soonHtml = paidMode()
-      ? '<div class="pay-soon"><b>' + esc(T.name) + ' 열기</b>' +
+      ? '<div class="pay-soon"><b>' + (payOpen() ? '24시간 카드 결제로 바로 열기' : esc(T.name) + ' 열기') + '</b>' +
         '<span>' + (payOpen()
-          ? '아래 <b>카드로 결제하기</b>(이지페이·KICC)를 누르면 결제창이 열리고, 결제가 확인되면 이 단계가 바로 열립니다.' +
-            (bankReady() ? ' <b>계좌이체</b>로 입금하신 뒤 <b>이용권 코드</b>를 넣어 여는 방법도 그대로 쓸 수 있어요.' : '')
+          ? '이지페이(KICC) 카드 결제 · 승인 즉시 열립니다.' +
+            (bankReady() ? ' 카드가 안 될 때만 아래 <b>계좌이체 · 이용권 코드</b>를 펼쳐 쓰세요.' : '')
           : (bankReady()
             ? '아래 <b>계좌이체</b>로 입금하시면 확인 후 <b>이용권 코드</b>를 보내 드려요. 받은 코드를 넣으면 이 단계가 바로 열립니다.'
             : '카드로 결제하면 이 단계가 바로 열립니다. 결제는 <b>이지페이(KICC)</b> 결제창에서 안전하게 진행됩니다.')) + '</span></div>'
       : (testPayMode()
         ? '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
-          '<span>카드 결제는 <b>이지페이(KICC) 테스트(심사용)</b>입니다. 아래 <b>카드로 결제하기</b>를 누르면 테스트 결제창이 열리고, ' +
+          '<span>카드 결제는 <b>이지페이(KICC) 테스트(심사용)</b>입니다. 아래 <b>카드로 바로 결제하기</b>를 누르면 테스트 결제창이 열리고, ' +
           '테스트 결제를 마쳐도 유료 리포트는 <b>정식 오픈 전까지 열리지 않습니다.</b> ' +
           '강연장에서 받은 <b>패스 코드</b>가 있으면 아래에서 바로 열 수 있습니다.</span></div>'
         : '<div class="pay-soon"><b>지금은 무료 요약만 열려 있어요</b>' +
@@ -2174,7 +2174,7 @@
       '<div class="pay-note">' +
         (paidMode()
           ? (payOpen() && bankReady()
-            ? '결제 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. <b>카드 결제</b>는 결제가 확인되는 즉시, <b>계좌이체</b>는 입금 확인 후 보내 드리는 <b>이용권 코드</b>를 넣으면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 열립니다.'
+            ? '결제 금액은 <b>' + won(T.price) + '</b>(부가세 포함). <b>카드 결제</b>는 승인 즉시, <b>계좌이체</b>는 입금 확인 후 <b>이용권 코드</b>로 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 열립니다.'
             : (bankReady()
               ? '계좌이체 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. 입금 확인 후 보내 드리는 <b>이용권 코드</b>를 넣으면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 열립니다.'
               : '결제 금액은 <b>' + won(T.price) + '</b>(부가세 포함)입니다. 결제가 확인되면 이 사주 <b>1건</b>에 ' + esc(T.label) + '가 바로 열립니다.'))
@@ -2186,7 +2186,6 @@
         '<b>1건 기준 안내</b> — 이용권은 <b>1건</b>입니다. 1건 = 입력한 <b>1인</b>의 사주(1·2단계) 또는 <b>2인 조합 1건</b>의 궁합(3단계)입니다. ' +
         '다른 사람의 사주를 보거나 다른 상대방과 궁합을 보려면 <b>건당 새로 결제</b>합니다. 같은 사람·같은 조합을 다시 볼 때는 열린 단계가 이 브라우저에 유지됩니다.' +
       '</div>' +
-      bankPayHtml(t) +
       '<div class="free30-mini-wrap">' + free30MiniHtml() + '</div>' +
       '<label class="consent"><input type="checkbox" id="payAgree" />' +
         '<span><b>[필수]</b> 이용약관 및 디지털 콘텐츠 환불 규정에 동의합니다.<br />' +
@@ -2196,12 +2195,26 @@
         '<button type="button" data-legal="refund">환불규정</button><span>·</span>' +
         '<button type="button" data-legal="privacy">개인정보처리방침</button>' +
       '</div>' +
-      '<div class="code-row"><input type="text" id="payCode" placeholder="이용권 코드 또는 패스 코드" autocomplete="off" maxlength="400" />' +
-        '<button class="btn btn-main" type="button" id="payApply">열기</button></div>' +
-      '<div class="err" id="payErr" role="alert"></div>' +
       (cardPayEnabled()
-        ? '<button class="btn ' + (payOpen() ? 'btn-main' : (bankReady() ? 'btn-ghost' : 'btn-main')) + '" type="button" id="payCard" style="margin-top:8px">카드로 결제하기' + (payOpen() ? ' (이지페이·KICC)' : (testPayMode() ? ' (이지페이·KICC 테스트)' : '')) + '</button>'
+        ? '<div class="pay-card-hero">' +
+            '<button class="btn btn-main pay-card-btn" type="button" id="payCard">' +
+              '<span class="pcb-main">카드로 바로 결제하기</span>' +
+              '<span class="pcb-sub">' + (payOpen() ? '이지페이(KICC) · 신용·체크카드 · 24시간 언제든 바로' : (testPayMode() ? '이지페이(KICC) 테스트(심사용)' : '')) + '</span>' +
+            '</button>' +
+            '<div class="pay-card-note">승인 즉시 이 단계가 열립니다 · 카드 정보는 결제사가 직접 처리합니다</div>' +
+          '</div>'
         : '<button class="btn btn-ghost" type="button" id="payCard" disabled style="margin-top:8px">카드로 결제하기 (PG 오픈 준비 중)</button>') +
+      '<div class="err" id="payErr" role="alert"></div>' +
+      '<details class="pay-alt" id="payAlt">' +
+        '<summary><span>카드가 안 될 때 / 계좌이체로 결제하기</span><i aria-hidden="true">▾</i></summary>' +
+        '<div class="pay-alt-body">' +
+          bankPayHtml(t) +
+          '<div class="pay-code-label">강연장 패스 코드 · 이용권 코드로 열기</div>' +
+          '<div class="code-row"><input type="text" id="payCode" placeholder="이용권 코드 또는 패스 코드" autocomplete="off" maxlength="400" />' +
+            '<button class="btn btn-ghost" type="button" id="payApply">열기</button></div>' +
+          '<div class="err" id="payErrAlt" role="alert"></div>' +
+        '</div>' +
+      '</details>' +
       '<div class="help" style="margin-top:8px">결제·환불 문의: ' + BIZ.mail + ' · 메일 주시면 ' + TEL_CTA + ' (' + BIZ.name + ' · 대표 ' + BIZ.ceo + ')</div>';
   }
 
@@ -2251,12 +2264,14 @@
     $('#payCode').onkeydown = function (e) { if (e.key === 'Enter') applyCode(); };
     var cardBtn = $('#payCard');
     if (cardBtn && cardPayEnabled()) cardBtn.onclick = function () { payByCard(t); };
-    setTimeout(function () { var c = $('#payCode'); if (c) c.focus(); }, 120);
+    /* 카드 결제가 주 버튼이라 이용권 코드 칸으로 자동 포커스하지 않는다(모달은 맨 위부터). */
+    var mi = document.querySelector('#payModal .modal-inner');
+    if (mi) mi.scrollTop = 0;
   }
   function closePay() { $('#payModal').classList.remove('on'); }
 
   function applyCode() {
-    var err = $('#payErr');
+    var err = ($('#payErrAlt') || $('#payErr'));
     err.textContent = '';
     var agree = $('#payAgree');
     if (!agree || !agree.checked) { err.innerHTML = '이용약관 및 환불 규정에 <b>동의</b>해야 열 수 있습니다.'; return; }
@@ -2370,7 +2385,7 @@
 
   /* 코드 입력·링크 열기 공통 — 사주를 아직 조회하지 않았으면 보관했다가 조회 때 적용 */
   function redeemBankCode(raw, fromInput) {
-    var err = fromInput ? $('#payErr') : null;
+    var err = fromInput ? ($('#payErrAlt') || $('#payErr')) : null;
     var tok = String(raw || '').trim();
     var info = parseBankToken(tok);
     if (!info) {

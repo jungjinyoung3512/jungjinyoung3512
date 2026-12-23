@@ -406,30 +406,37 @@ function payBodyHtml(){
       '<li>피해야 할 말 · 그대로 보낼 카톡 한마디 · 디데이</li>'+
       '<li>PDF 저장 — 카드와 리딩 전문을 한 파일로</li>'+
     '</ul>'+
-    '<div class="bank-box" style="border-color:rgba(244,228,192,.8);background:rgba(244,228,192,.10)">'+
-      '<div class="bank-head"><b>💳 카드로 결제하기</b><span>'+won+'</span></div>'+
-      '<div class="bank-note" style="border-top:0;padding-top:6px">이지페이(KICC) 결제창에서 카드로 결제하시면 확인 즉시 여섯 장 심층 리딩이 열립니다.</div>'+
-      '<button type="button" class="cta" id="payCard" style="margin-top:10px;height:46px;font-size:13.5px">카드로 결제하기 (이지페이·KICC)</button>'+
-    '</div>'+
-    '<div class="bank-box">'+
-      '<div class="bank-head"><b>🏦 계좌이체로 열기</b><span>'+won+'</span></div>'+
-      '<div class="bank-num"><b>'+BANK_ACCOUNT.bank+'</b> <span>'+BANK_ACCOUNT.number+'</span><br />예금주 <b>'+BANK_ACCOUNT.holder+'</b></div>'+
-      '<button type="button" class="copy-btn" id="bankCopy">계좌번호 복사</button>'+
-      '<ol>'+
-        '<li>위 계좌로 <b>'+won+'</b>을 입금해 주세요.</li>'+
-        '<li><b>입금자명을 본인 이름</b>으로 넣어 주세요.</li>'+
-        '<li>입금하시면 카카오톡·문자로 <b>이용권 코드</b>를 보내 드려요. 받은 코드를 아래 칸에 넣으시면 여섯 장이 열려요.<br />'+
-          '<a href="sms:01085447009?body='+smsBody+'">카톡·문자로 한 줄</a> 남겨 주시면 더 빠릅니다.</li>'+
-      '</ol>'+
-      '<div class="bank-note">⏱ 입금 확인 후 보통 <b>10분 안에</b> 코드를 보내 드려요. 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드립니다.<br />'+
-        '<b>현금영수증</b> 발급해 드려요 — 입금 후 휴대폰번호나 사업자등록번호를 남겨 주세요.<br />'+
-        '<b>환불</b> — 리딩을 열기 전에는 7일 이내 전액 환불되고, 코드로 여는 순간부터는 디지털 콘텐츠 제공이 시작되어 환불이 제한됩니다(전자상거래법 제17조 제2항).</div>'+
-    '</div>'+
     '<label class="consent"><input type="checkbox" id="payAgree" />'+
       '<span><b>[필수]</b> 이용약관 및 디지털 콘텐츠 환불 규정에 동의합니다.</span></label>'+
-    '<div class="code-row"><input type="text" id="payCode" placeholder="이용권 코드 또는 받은 링크" autocomplete="off" maxlength="400" />'+
-      '<button type="button" id="payApply">열기</button></div>'+
+    '<button type="button" class="pay-card-btn" id="payCard">'+
+      '<span class="pcb-main">카드로 바로 결제하기</span>'+
+      '<span class="pcb-sub">이지페이(KICC) · 신용·체크카드 · 24시간 언제든 바로</span>'+
+    '</button>'+
+    '<div class="pay-card-note">승인 즉시 여섯 장 심층 리딩이 열립니다 · 카드 정보는 결제사가 직접 처리해요</div>'+
     '<div class="err" id="payErr" role="alert"></div>'+
+    '<details class="pay-alt">'+
+      '<summary><span>카드가 안 될 때 / 계좌이체로 결제하기</span><i aria-hidden="true">▾</i></summary>'+
+      '<div class="pay-alt-body">'+
+        '<div class="bank-box">'+
+          '<div class="bank-head"><b>🏦 계좌이체로 열기</b><span>'+won+'</span></div>'+
+          '<div class="bank-num"><b>'+BANK_ACCOUNT.bank+'</b> <span>'+BANK_ACCOUNT.number+'</span><br />예금주 <b>'+BANK_ACCOUNT.holder+'</b></div>'+
+          '<button type="button" class="copy-btn" id="bankCopy">계좌번호 복사</button>'+
+          '<ol>'+
+            '<li>위 계좌로 <b>'+won+'</b>을 입금해 주세요.</li>'+
+            '<li><b>입금자명을 본인 이름</b>으로 넣어 주세요.</li>'+
+            '<li>입금하시면 카카오톡·문자로 <b>이용권 코드</b>를 보내 드려요. 받은 코드를 아래 칸에 넣으시면 여섯 장이 열려요.<br />'+
+              '<a href="sms:01085447009?body='+smsBody+'">카톡·문자로 한 줄</a> 남겨 주시면 더 빠릅니다.</li>'+
+          '</ol>'+
+          '<div class="bank-note">⏱ 입금 확인 후 보통 <b>10분 안에</b> 코드를 보내 드려요. 밤 10시 이후·새벽 입금은 다음 날 오전에 보내 드립니다.<br />'+
+            '<b>현금영수증</b> 발급해 드려요 — 입금 후 휴대폰번호나 사업자등록번호를 남겨 주세요.<br />'+
+            '<b>환불</b> — 리딩을 열기 전에는 7일 이내 전액 환불되고, 코드로 여는 순간부터는 디지털 콘텐츠 제공이 시작되어 환불이 제한됩니다(전자상거래법 제17조 제2항).</div>'+
+        '</div>'+
+        '<div class="pay-code-label">강연장 패스 코드 · 이용권 코드로 열기</div>'+
+        '<div class="code-row"><input type="text" id="payCode" placeholder="이용권 코드 또는 받은 링크" autocomplete="off" maxlength="400" />'+
+          '<button type="button" id="payApply">열기</button></div>'+
+        '<div class="err" id="payErrAlt" role="alert"></div>'+
+      '</div>'+
+    '</details>'+
     '<div class="pay-help">결제·환불 문의: '+TAROT_BIZ.mail+' · '+TAROT_BIZ.tel+' ('+TAROT_BIZ.name+' · 대표 '+TAROT_BIZ.ceo+')</div>';
 }
 
@@ -447,7 +454,7 @@ function openPay(){
       navigator.clipboard.writeText(txt).then(function(){toast('계좌번호를 복사했어요')},function(){toast('복사가 막혔어요. 번호를 길게 눌러 선택해 주세요')});
     }else{ toast('번호를 길게 눌러 선택해 주세요'); }
   };
-  var apply=$('payApply'), input=$('payCode'), err=$('payErr');
+  var apply=$('payApply'), input=$('payCode'), err=($('payErrAlt')||$('payErr'));
   function submit(){
     err.textContent='';
     var agree=$('payAgree');
@@ -461,7 +468,7 @@ function openPay(){
   }
   apply.onclick=submit;
   input.onkeydown=function(e){ if(e.key==='Enter') submit(); };
-  setTimeout(function(){ if(input) input.focus(); },150);
+  var mc=m.querySelector('.modal-card'); if(mc) mc.scrollTop=0;
 }
 function closePay(){
   var m=$('payModal'); if(!m) return;
