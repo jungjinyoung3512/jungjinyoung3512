@@ -658,11 +658,12 @@
       return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
     };
     const poly = (v) => AXES.map((_, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ');
-    const grid = dark ? 'rgba(247,243,234,.17)' : 'rgba(13,32,56,.13)';
-    const spoke = dark ? 'rgba(247,243,234,.15)' : 'rgba(13,32,56,.11)';
+    const grid = '#2b2b30';
+    const gridOuter = '#3d3d44';
+    const spoke = '#232327';
     let s = '<svg class="radar' + (dark ? ' radar-dark' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="5축 케미 레이더 차트" data-testid="radar-svg">';
     [25, 50, 75, 100].forEach(v => {
-      s += '<polygon points="' + poly(v) + '" fill="none" stroke="' + grid + '" stroke-width="' + (v === 100 ? 1.5 : 1) + '"' + (v === 50 ? ' stroke-dasharray="2 4"' : '') + '/>';
+      s += '<polygon points="' + poly(v) + '" fill="none" stroke="' + (v === 100 ? gridOuter : grid) + '" stroke-width="' + (v === 100 ? 1.5 : 1) + '"' + (v === 50 ? ' stroke-dasharray="2 4"' : '') + '/>';
     });
     for (let i = 0; i < 5; i++) {
       const p = pt(i, 100);
@@ -670,9 +671,10 @@
     }
     series.forEach(se => {
       const pts = se.axes.map((v, i) => pt(i, v));
-      s += '<polygon points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="' + se.fill + '" stroke="' + se.color + '" stroke-width="2.5" stroke-linejoin="round"/>';
+      const glow = se.glow || '';
+      s += '<polygon points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="' + se.fill + '" stroke="' + se.color + '" stroke-width="2.5" stroke-linejoin="round"' + (glow ? ' style="filter:' + glow + '"' : '') + '/>';
       pts.forEach(p => {
-        s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.8" fill="' + se.color + '" stroke="' + (dark ? '#0d2038' : '#fbf9f3') + '" stroke-width="1.6"/>';
+        s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.8" fill="' + se.color + '" stroke="#060606" stroke-width="1.6"' + (glow ? ' style="filter:' + glow + '"' : '') + '/>';
       });
     });
     for (let i = 0; i < 5; i++) {
@@ -683,7 +685,7 @@
       if (Math.cos(ang) > 0.25) anchor = 'start';
       else if (Math.cos(ang) < -0.25) anchor = 'end';
       const dy = i === 0 ? 1 : (Math.sin(ang) > 0 ? 13 : 0);
-      s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anchor + '" class="rd-label" fill="' + (dark ? '#efe8d8' : '#0d2038') + '">' + AXES[i].low + '<tspan fill="' + (dark ? '#d9bd85' : '#b8893a') + '"> ↔ </tspan>' + AXES[i].high + '</text>';
+      s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anchor + '" class="rd-label" fill="#f7f7f5">' + AXES[i].low + '<tspan fill="#ff2424"> ↔ </tspan>' + AXES[i].high + '</text>';
     }
     s += '</svg>';
     return s;
@@ -754,8 +756,8 @@
       const base = location.href.split('?')[0].split('#')[0];
       const shareLink = base + '?ceo=' + encodeCeo(state.ceo, false);
       const profileCode = encodeCeo(state.ceo, true);
-      const legend = '<div class="legend"><span class="lg"><i style="background:#d9bd85"></i>전정화 대표</span></div>';
-      const radar = radarSVG([{ name: '전정화 대표', axes: a, color: '#e0c084', fill: 'rgba(224,192,132,.22)' }], { dark: true });
+      const legend = '<div class="legend"><span class="lg"><i style="background:#e2b13c"></i>전정화 대표</span></div>';
+      const radar = radarSVG([{ name: '전정화 대표', axes: a, color: '#e2b13c', fill: 'rgba(226,177,60,.18)', glow: 'drop-shadow(0 0 6px rgba(226,177,60,.6))' }], { dark: true });
       const pills = a.map((v, i) => '<span class="pill"><b>' + poleWord(i, v) + '</b> ' + v + '</span>').join('');
       return '<section class="p-result">' +
         '<div class="profile-hero">' +
@@ -819,7 +821,7 @@
         '<div class="fact"><b>1</b><span>면접자 전달용 링크</span></div>' +
       '</div>' +
       (saved ?
-        '<div class="saved-banner"><div class="sb-t">저장된 진단이 있어요 · <b>' + saved.title + '</b> <span style="color:var(--slate)">— ' + saved.sub + '</span></div>' +
+        '<div class="saved-banner"><div class="sb-t">저장된 진단이 있어요 · <b>' + saved.title + '</b> <span style="color:var(--dim)">— ' + saved.sub + '</span></div>' +
         '<div class="sb-b"><button class="btn btn-primary btn-sm" type="button" data-act="s1-view" data-testid="s1-view">저장된 결과 보기</button>' +
         '<button class="btn btn-ghost btn-sm" type="button" data-act="s1-redo">다시 진단</button></div></div>' : '') +
       '<div class="cta-row">' +
@@ -887,13 +889,13 @@
             '<div class="copy-row"><input class="input" id="shareLink2" readonly value="' + esc(link) + '" aria-label="면접자 전달용 링크">' +
             '<button class="btn btn-outline" type="button" data-act="copy-share2">링크 복사</button></div>' +
             '<p class="hint">이 링크를 면접자에게 보내면 바로 20문항 응답이 시작돼요.</p>' :
-            '<p class="hint" style="border-left:2px solid var(--brass);padding-left:10px">STEP 01에서 대표님 성향 진단을 마치면 면접자 전달용 링크가 만들어집니다.</p>') +
+            '<p class="hint" style="border-left:2px solid var(--red);padding-left:10px">STEP 01에서 대표님 성향 진단을 마치면 면접자 전달용 링크가 만들어집니다.</p>') +
           '<div class="mode-cta"><button class="btn btn-outline btn-block" type="button" data-act="s2-self" data-testid="self-mode-start">셀프 응답 모드 화면 미리보기 / 시작</button></div>' +
         '</section>' +
       '</div>' +
 
       '<details class="panel qpreview">' +
-        '<summary>면접 질문 20개 한눈에 보기 <span style="font-weight:500;color:var(--slate);font-size:11.5px">· Q01 – Q20 · 5축 × 4문항</span></summary>' +
+        '<summary>면접 질문 20개 한눈에 보기 <span style="font-weight:500;color:var(--dim);font-size:11.5px">· Q01 – Q20 · 5축 × 4문항</span></summary>' +
         '<div class="details-body"><div class="qlist">' + qrows + '</div></div>' +
       '</details>' +
     '</section>';
@@ -908,9 +910,9 @@
           '<div class="eyebrow">STEP 02 · 대표님 직접 체크</div>' +
           '<h2 class="sec-title" style="font-size:clamp(22px,3vw,30px)">누구와의 케미를 볼까요?</h2>' +
           '<p class="sec-lead" style="margin-bottom:18px">면접자 이름과 떠오르는 한 줄 메모를 적어 주세요. 이어서 20문항이 하나씩 열립니다.</p>' +
-          '<div class="field"><label for="candName">면접자 이름 <span style="color:var(--terra)">*</span></label>' +
+          '<div class="field"><label for="candName">면접자 이름 <span style="color:var(--red)">*</span></label>' +
             '<input class="input" id="candName" data-testid="cand-name" maxlength="30" placeholder="예: 김하늘" autocomplete="off" value="' + esc(s2.name) + '"></div>' +
-          '<div class="field"><label for="candMemo">한 줄 메모 <span style="color:var(--slate);font-weight:500">(선택)</span></label>' +
+          '<div class="field"><label for="candMemo">한 줄 메모 <span style="color:var(--dim);font-weight:500">(선택)</span></label>' +
             '<input class="input" id="candMemo" data-testid="cand-memo" maxlength="120" placeholder="예: 12/24 1차 면접 · 이전 행사 운영 경험" autocomplete="off" value="' + esc(s2.memo) + '"></div>' +
           '<button class="btn btn-primary btn-block" type="button" data-act="s2-begin" data-testid="direct-begin">질문 시작 (Q01) →</button>' +
           '<p class="hint">면접자의 말을 다 들은 뒤, 가장 가까운 선택지를 탭하시면 돼요. 언제든 이전 문항으로 돌아갈 수 있습니다.</p>' +
@@ -994,7 +996,7 @@
       '<div class="codebox"><label for="selfCode">대표님께 보낼 답변 코드</label>' +
         '<textarea class="code-area" id="selfCode" data-testid="self-code" rows="3" readonly>' + esc(s.code) + '</textarea></div>' +
       '<div class="done-actions">' +
-        '<button class="btn btn-primary" type="button" data-act="self-copy" data-testid="self-copy">📋 답변 코드 복사해서 대표님께 보내기</button>' +
+        '<button class="btn btn-primary" type="button" data-act="self-copy" data-testid="self-copy">답변 코드 복사해서 대표님께 보내기</button>' +
         (s.ctx === 'ceo' ? '<button class="btn btn-outline" type="button" data-act="self-open-report" data-testid="self-open-report">이 코드로 케미 리포트 열기</button>' : '') +
       '</div>' +
       '<p class="hint">복사한 코드를 문자·카카오톡 등 대표님이 편한 방법으로 보내주세요. 케미 결과는 대표님이 코드를 불러온 뒤에만 확인할 수 있어요.</p>' +
@@ -1015,17 +1017,17 @@
   function reportHTML(rep) {
     const ceoA = state.ceo.a, item = rep.item, name = esc(item.n), memo = item.m ? esc(item.m) : '';
     const b = rep.badge;
-    const legend = '<div class="legend"><span class="lg"><i style="background:#b8893a"></i>전정화 대표</span><span class="lg"><i style="background:#2f5d50"></i>면접자 ' + name + '</span></div>';
+    const legend = '<div class="legend"><span class="lg"><i style="background:#e2b13c"></i>전정화 대표</span><span class="lg"><i style="background:#ff2424"></i>면접자 ' + name + '</span></div>';
     const radar = radarSVG([
-      { name: '전정화 대표', axes: ceoA, color: '#b8893a', fill: 'rgba(184,137,58,.17)' },
-      { name: item.n, axes: rep.candA, color: '#2f5d50', fill: 'rgba(47,93,80,.16)' }
+      { name: '전정화 대표', axes: ceoA, color: '#e2b13c', fill: 'rgba(226,177,60,.16)', glow: 'drop-shadow(0 0 5px rgba(226,177,60,.6))' },
+      { name: item.n, axes: rep.candA, color: '#ff2424', fill: 'rgba(255,36,36,.14)', glow: 'drop-shadow(0 0 6px rgba(255,36,36,.85))' }
     ]);
     const bars = AXES.map((a, i) => {
       const cv = ceoA[i], v = rep.candA[i], d = rep.diffs[i];
       return '<div class="arow">' +
         '<div class="arow-top"><span class="pole">' + a.low + '</span><span class="arow-name">' + a.lowDesc + ' ↔ ' + a.highDesc + '</span><span class="pole">' + a.high + '</span></div>' +
         '<div class="track"><span class="tick" style="left:50%"></span><span class="dot ceo" style="left:' + cv + '%"></span><span class="dot cand" style="left:' + v + '%"></span></div>' +
-        '<div class="arow-meta"><span><i class="lgd ceo" style="background:#b8893a"></i>대표 <b>' + cv + '</b></span><span><i class="lgd cand" style="background:#2f5d50"></i>면접자 <b>' + v + '</b></span><span class="diff">차이 <b>' + d + '</b></span></div>' +
+        '<div class="arow-meta"><span><i class="lgd ceo" style="background:#e2b13c"></i>대표 <b>' + cv + '</b></span><span><i class="lgd cand" style="background:#ff2424"></i>면접자 <b>' + v + '</b></span><span class="diff">차이 <b>' + d + '</b></span></div>' +
       '</div>';
     }).join('');
     const strengths = rep.strengths.map((s, n) =>
@@ -1080,8 +1082,8 @@
       '</div>' +
 
       '<div class="report-actions">' +
-        '<button class="btn btn-primary" type="button" data-act="save-png" data-testid="save-png">🖼 리포트 이미지 저장 (PNG)</button>' +
-        '<button class="btn btn-outline" type="button" data-act="copy-summary" data-testid="copy-summary">📋 텍스트 요약 복사</button>' +
+        '<button class="btn btn-primary" type="button" data-act="save-png" data-testid="save-png">리포트 이미지 저장 (PNG) ↓</button>' +
+        '<button class="btn btn-outline" type="button" data-act="copy-summary" data-testid="copy-summary">텍스트 요약 복사</button>' +
       '</div>' +
     '</article>';
   }
@@ -1435,7 +1437,7 @@
     L.push('■ 추가 확인 추천 질문 3개');
     rep.follow.forEach((f, i) => L.push((i + 1) + '. [' + f.axis + '] ' + f.q));
     L.push('');
-    L.push('For 전정화 대표 · 경제배움연구소 · Christmas Edition');
+    L.push('FOR 전정화 대표 · 영주를 대표하는 제작자 · 경제배움연구소 · EXECUTIVE EDITION');
     L.push('※ 자동 합격·불합격 판정이 아닌, 협업 스타일을 이해하기 위한 가이드입니다.');
     return L.join('\n');
   }
@@ -1446,15 +1448,10 @@
     cv.width = W; cv.height = H;
     const c = cv.getContext('2d');
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
-    const F_SERIF = '"Noto Serif KR","Noto Serif CJK KR",Georgia,serif';
     const F_SANS = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
-    const F_DISP = '"Cormorant Garamond","Noto Serif KR",Georgia,serif';
+    const F_DISP = '"Anton","Noto Sans KR",sans-serif';
+    const F_MONO = '"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
     const font = (w, s, f) => w + ' ' + s + 'px ' + f;
-    const rr = (x, y, w, h, r) => {
-      c.beginPath(); c.moveTo(x + r, y);
-      c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
-      c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
-    };
     const fit = (t, maxW) => {
       t = String(t);
       if (c.measureText(t).width <= maxW) return t;
@@ -1471,124 +1468,150 @@
       if (line) out.push(line);
       return out;
     };
+    const C = { bg: '#060606', surface: '#111113', line: '#26262a', red: '#ff2424', white: '#f7f7f5', amber: '#e2b13c', dim: '#68686f', body: '#b4b4ba' };
+    const glow = (color, blur) => { c.shadowColor = color; c.shadowBlur = blur; };
+    const noGlow = () => { c.shadowColor = 'transparent'; c.shadowBlur = 0; };
 
-    // background
-    c.fillStyle = '#f7f3ea'; c.fillRect(0, 0, W, H);
-    let g = c.createRadialGradient(960, 30, 10, 960, 30, 560);
-    g.addColorStop(0, 'rgba(184,137,58,.16)'); g.addColorStop(1, 'rgba(184,137,58,0)');
+    // background — pitch black + faint signal red blooms
+    c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
+    let g = c.createRadialGradient(980, 20, 10, 980, 20, 560);
+    g.addColorStop(0, 'rgba(255,36,36,.20)'); g.addColorStop(1, 'rgba(255,36,36,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    g = c.createRadialGradient(30, 1290, 10, 30, 1290, 520);
-    g.addColorStop(0, 'rgba(47,93,80,.10)'); g.addColorStop(1, 'rgba(47,93,80,0)');
+    g = c.createRadialGradient(20, 1310, 10, 20, 1310, 460);
+    g.addColorStop(0, 'rgba(255,36,36,.09)'); g.addColorStop(1, 'rgba(255,36,36,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    // frame
-    c.strokeStyle = 'rgba(13,32,56,.16)'; c.lineWidth = 2; c.strokeRect(40, 40, W - 80, H - 80);
-    c.strokeStyle = 'rgba(184,137,58,.5)'; c.lineWidth = 1; c.strokeRect(52, 52, W - 104, H - 104);
+
+    // outer frame + vertical signal red rail (iT iS ME)
+    c.strokeStyle = C.line; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
+    glow('rgba(255,36,36,.55)', 22);
+    c.fillStyle = C.red; c.fillRect(58, 58, 10, H - 116);
+    noGlow();
 
     c.textBaseline = 'alphabetic';
-    c.textAlign = 'left'; c.fillStyle = '#4b5d72'; c.font = font(600, 23, F_SANS);
-    c.fillText('경제배움연구소 · 협업 케미 리포트', 96, 120);
-    c.textAlign = 'right'; c.fillStyle = '#b8893a'; c.font = font(600, 20, F_SANS);
-    c.fillText('CHRISTMAS EDITION · 2026', W - 96, 120);
-    c.textAlign = 'left'; c.strokeStyle = 'rgba(13,32,56,.16)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(96, 140); c.lineTo(W - 96, 140); c.stroke();
+    c.textAlign = 'left'; c.fillStyle = C.white; c.font = font(700, 22, F_SANS);
+    c.fillText('경제배움연구소 · 협업 케미 리포트', 96, 114);
+    c.textAlign = 'right'; c.fillStyle = C.red; c.font = font(700, 18, F_MONO);
+    glow('rgba(255,36,36,.55)', 14);
+    c.fillText('N:OW · EXECUTIVE EDITION 2026', W - 96, 112);
+    noGlow();
+    c.textAlign = 'left'; c.strokeStyle = C.line; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(96, 138); c.lineTo(W - 96, 138); c.stroke();
 
     // name / meta
-    c.fillStyle = '#0d2038'; c.font = font(700, 68, F_SERIF);
-    c.fillText(fit(rep.item.n, 888), 96, 234);
-    c.fillStyle = '#4b5d72'; c.font = font(500, 22, F_SANS);
+    c.fillStyle = C.white; c.font = font(900, 64, F_SANS);
+    c.fillText(fit(rep.item.n, 560), 96, 222);
+    c.fillStyle = C.body; c.font = font(500, 20, F_SANS);
     const meta = fmtDate(rep.item.d) + (rep.item.m ? '  ·  ' + rep.item.m : '');
-    c.fillText(fit(meta, 888), 96, 274);
+    c.fillText(fit(meta, 560), 96, 260);
 
-    // score
-    c.fillStyle = '#8d6a36'; c.font = font(700, 19, F_SANS);
-    c.fillText('협업 케미 · 5축 평균 일치도', 96, 330);
+    // score — giant white numeral, signal red %
+    c.fillStyle = C.red; c.font = font(700, 17, F_MONO);
+    c.fillText('협업 케미 · 5축 평균 일치도', 96, 312);
     const sTxt = String(rep.score);
-    c.fillStyle = '#0d2038'; c.font = font(700, 172, F_DISP); c.fillText(sTxt, 92, 482);
+    c.font = font(400, 168, F_DISP);
+    c.fillStyle = C.white;
+    glow('rgba(247,247,245,.22)', 26);
+    c.fillText(sTxt, 92, 462);
+    noGlow();
     const nw = c.measureText(sTxt).width;
-    c.fillStyle = '#b8893a'; c.font = font(600, 60, F_DISP); c.fillText('%', 92 + nw + 6, 482);
+    c.fillStyle = C.red; c.font = font(400, 58, F_DISP);
+    glow('rgba(255,36,36,.65)', 18);
+    c.fillText('%', 92 + nw + 8, 462);
+    noGlow();
 
-    // badge
-    const bx = 596, by = 304, bw = 388, bh = 64;
+    // badge — ON glow
+    const bx = 580, by = 286, bw = 404, bh = 62;
     const cls = rep.badge.cls;
-    const badgeColor = cls === 'forest' ? '#2f5d50' : cls === 'brass' ? '#8d6a36' : '#9c4330';
-    const badgeFill = cls === 'forest' ? 'rgba(47,93,80,.12)' : cls === 'brass' ? 'rgba(184,137,58,.16)' : 'rgba(180,83,60,.12)';
-    rr(bx, by, bw, bh, 32); c.fillStyle = badgeFill; c.fill();
-    c.strokeStyle = badgeColor; c.lineWidth = 2; c.stroke();
-    c.fillStyle = badgeColor; c.font = font(600, 31, F_SERIF); c.textAlign = 'center';
-    c.fillText(rep.badge.label, bx + bw / 2, by + 43);
+    const badgeColor = cls === 'forest' ? C.white : cls === 'brass' ? C.amber : C.red;
+    const badgeFill = cls === 'forest' ? 'rgba(247,247,245,.07)' : cls === 'brass' ? 'rgba(226,177,60,.10)' : 'rgba(255,36,36,.12)';
+    glow(cls === 'forest' ? 'rgba(247,247,245,.45)' : cls === 'brass' ? 'rgba(226,177,60,.4)' : 'rgba(255,36,36,.55)', 18);
+    c.fillStyle = badgeFill; c.fillRect(bx, by, bw, bh);
+    c.strokeStyle = badgeColor; c.lineWidth = 2; c.strokeRect(bx, by, bw, bh);
+    noGlow();
+    c.fillStyle = badgeColor; c.font = font(800, 29, F_SANS); c.textAlign = 'center';
+    c.fillText(rep.badge.label, bx + bw / 2, by + 42);
     c.textAlign = 'left';
-    c.fillStyle = '#4b5d72'; c.font = font(500, 23, F_SANS);
-    const dlines = wrap(rep.badge.desc, 388).slice(0, 3);
-    dlines.forEach((ln, i) => c.fillText(fit(ln, 388), bx, 420 + i * 33));
+    c.fillStyle = C.body; c.font = font(500, 21, F_SANS);
+    const dlines = wrap(rep.badge.desc, 404).slice(0, 3);
+    dlines.forEach((ln, i) => c.fillText(fit(ln, 404), bx, 400 + i * 32));
 
-    c.strokeStyle = 'rgba(13,32,56,.16)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(96, 548); c.lineTo(W - 96, 548); c.stroke();
+    c.strokeStyle = C.line; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(96, 520); c.lineTo(W - 96, 520); c.stroke();
 
     // 5-axis section
-    c.textAlign = 'left'; c.fillStyle = '#0d2038'; c.font = font(700, 21, F_SANS);
-    c.fillText('5축 비교', 96, 586);
-    c.textAlign = 'right'; c.font = font(500, 18, F_SANS); c.fillStyle = '#4b5d72';
+    c.textAlign = 'left'; c.fillStyle = C.white; c.font = font(800, 21, F_SANS);
+    c.fillText('5축 비교', 96, 562);
+    c.textAlign = 'right'; c.font = font(500, 17, F_SANS); c.fillStyle = C.dim;
     const candLabel = '면접자  ' + rep.item.n;
-    c.fillText(candLabel, W - 96, 586);
+    c.fillText(candLabel, W - 96, 562);
     const lw = c.measureText(candLabel).width;
-    c.beginPath(); c.fillStyle = '#2f5d50'; c.arc(W - 96 - lw - 14, 580, 7, 0, Math.PI * 2); c.fill();
-    c.fillText('전정화 대표', W - 96 - lw - 30, 586);
+    c.beginPath(); c.fillStyle = C.red; c.arc(W - 96 - lw - 14, 556, 7, 0, Math.PI * 2); c.fill();
+    c.fillText('전정화 대표', W - 96 - lw - 30, 562);
     const lw2 = c.measureText('전정화 대표').width;
-    c.beginPath(); c.fillStyle = '#b8893a'; c.arc(W - 96 - lw - 30 - lw2 - 14, 580, 7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.fillStyle = C.amber; c.arc(W - 96 - lw - 30 - lw2 - 14, 556, 7, 0, Math.PI * 2); c.fill();
     c.textAlign = 'left';
 
     const x1 = 120, x2 = 960, tw = x2 - x1;
     for (let i = 0; i < 5; i++) {
-      const y = 626 + i * 64;
+      const y = 604 + i * 64;
       const a = AXES[i], cvv = state.ceo.a[i], v = rep.candA[i], d = rep.diffs[i];
-      c.fillStyle = '#4b5d72'; c.font = font(600, 20, F_SANS); c.textAlign = 'left'; c.fillText(a.low, 96, y);
+      c.fillStyle = C.body; c.font = font(600, 19, F_SANS); c.textAlign = 'left'; c.fillText(a.low, 96, y);
       c.textAlign = 'right'; c.fillText(a.high, 984, y);
-      c.textAlign = 'center'; c.fillStyle = '#0d2038'; c.font = font(500, 19, F_SANS);
+      c.textAlign = 'center'; c.fillStyle = C.white; c.font = font(500, 18, F_SANS);
       c.fillText('대표 ' + cvv + '  ·  면접자 ' + v + '  ·  차이 ' + d, 540, y);
-      const ty = y + 22;
-      c.strokeStyle = 'rgba(13,32,56,.14)'; c.lineWidth = 3;
+      const ty = y + 24;
+      c.strokeStyle = '#26262a'; c.lineWidth = 3;
       c.beginPath(); c.moveTo(x1, ty); c.lineTo(x2, ty); c.stroke();
-      c.strokeStyle = 'rgba(13,32,56,.25)'; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(540, ty - 5); c.lineTo(540, ty + 5); c.stroke();
+      c.strokeStyle = '#3a3a40'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(540, ty - 6); c.lineTo(540, ty + 6); c.stroke();
       const cx1 = x1 + tw * cvv / 100, cx2 = x1 + tw * v / 100;
-      c.beginPath(); c.fillStyle = '#b8893a'; c.arc(cx1, ty - 5, 9, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#fbf9f3'; c.lineWidth = 2; c.stroke();
-      c.beginPath(); c.fillStyle = '#2f5d50'; c.arc(cx2, ty + 8, 9, 0, Math.PI * 2); c.fill(); c.stroke();
+      glow('rgba(226,177,60,.85)', 14);
+      c.beginPath(); c.fillStyle = C.amber; c.arc(cx1, ty - 5, 9, 0, Math.PI * 2); c.fill();
+      noGlow();
+      c.strokeStyle = C.bg; c.lineWidth = 2; c.stroke();
+      glow('rgba(255,36,36,.9)', 16);
+      c.beginPath(); c.fillStyle = C.red; c.arc(cx2, ty + 8, 9, 0, Math.PI * 2); c.fill();
+      noGlow();
+      c.strokeStyle = C.bg; c.lineWidth = 2; c.stroke();
       c.textAlign = 'left';
     }
 
-    c.strokeStyle = 'rgba(13,32,56,.16)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(96, 946); c.lineTo(W - 96, 946); c.stroke();
+    c.strokeStyle = C.line; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(96, 932); c.lineTo(W - 96, 932); c.stroke();
 
     // strengths
-    c.fillStyle = '#0d2038'; c.font = font(700, 21, F_SANS); c.fillText('잘 맞는 포인트 TOP 3', 96, 986);
+    c.fillStyle = C.amber; c.fillRect(96, 964, 7, 16);
+    c.fillStyle = C.white; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
+    c.fillText('잘 맞는 포인트 TOP 3', 114, 978);
     rep.strengths.forEach((s, i) => {
-      const y = 1020 + i * 31;
-      c.fillStyle = '#b8893a'; c.font = font(600, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
-      c.fillStyle = '#0d2038'; c.font = font(500, 20, F_SANS);
+      const y = 1014 + i * 32;
+      c.fillStyle = C.amber; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
+      c.fillStyle = C.white; c.font = font(500, 19, F_SANS);
       const line = s.short + '  ·  ' + AXES[s.i].low + '↔' + AXES[s.i].high + '  ' + s.qnums[0] + '–' + s.qnums[s.qnums.length - 1];
       c.fillText(fit(line, 812), 140, y);
     });
 
     // frictions
-    c.fillStyle = '#0d2038'; c.font = font(700, 21, F_SANS); c.fillText('미리 알면 좋을 마찰 포인트 TOP 2', 96, 1120);
+    c.fillStyle = C.red; c.fillRect(96, 1110, 7, 16);
+    c.fillStyle = C.white; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
+    c.fillText('미리 알면 좋을 마찰 포인트 TOP 2', 114, 1124);
     rep.frictions.forEach((f, i) => {
-      const y = 1154 + i * 31;
-      c.fillStyle = '#b4533c'; c.font = font(600, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
-      c.fillStyle = '#0d2038'; c.font = font(500, 20, F_SANS);
+      const y = 1160 + i * 32;
+      c.fillStyle = C.red; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
+      c.fillStyle = C.white; c.font = font(500, 19, F_SANS);
       const line = AXES[f.i].low + '↔' + AXES[f.i].high + ': 대표 ' + f.ceo + ' · 면접자 ' + f.cand + ' — ' + f.short;
       c.fillText(fit(line, 812), 140, y);
     });
 
     // footer
-    c.strokeStyle = 'rgba(13,32,56,.16)'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(96, 1222); c.lineTo(W - 96, 1222); c.stroke();
-    c.fillStyle = '#0d2038'; c.font = font(600, 20, F_SERIF); c.textAlign = 'left';
-    c.fillText('For 전정화 대표 · 경제배움연구소 · Christmas Edition', 96, 1258);
-    c.fillStyle = '#8d6a36'; c.font = font(500, 17, F_SANS); c.textAlign = 'right';
-    c.fillText('자동 판정 아닌 협업 스타일 가이드', W - 96, 1258);
-    c.textAlign = 'center'; c.fillStyle = '#7c878f'; c.font = font(400, 14, F_SANS);
-    c.fillText('이 리포트는 서로의 일하는 방식을 미리 이해하기 위한 참고 자료입니다.', W / 2, 1282);
+    c.strokeStyle = C.line; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(96, 1214); c.lineTo(W - 96, 1214); c.stroke();
+    c.fillStyle = C.white; c.font = font(700, 18, F_SANS); c.textAlign = 'left';
+    c.fillText(fit('FOR 전정화 대표 · 영주를 대표하는 제작자 · 경제배움연구소', 700), 96, 1248);
+    c.fillStyle = C.red; c.font = font(700, 15, F_MONO); c.textAlign = 'right';
+    c.fillText('EXECUTIVE EDITION', W - 96, 1248);
+    c.textAlign = 'center'; c.fillStyle = C.dim; c.font = font(400, 14, F_SANS);
+    c.fillText('이 리포트는 서로의 일하는 방식을 미리 이해하기 위한 참고 자료입니다.', W / 2, 1278);
     c.textAlign = 'left';
 
     const fname = '케미리포트_' + String(rep.item.n).replace(/[\\/:*?"<>|\s]/g, '_') + '_' + String(rep.item.d || '').replace(/-/g, '') + '.png';
