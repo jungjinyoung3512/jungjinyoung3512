@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0F172A">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>나의 소통 컬러 찾기 | 강연 크리에이터 · 정진영</title>
+<title>나의 소통 컬러 찾기 | 소진예방 컨설턴트 · 정진영</title>
 <meta name="description" content="색깔을 거울 삼아 보는 나의 소통 본색과 사회생활 무기 — 12가지 색 소통 스타일 체험. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -407,7 +407,7 @@
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
-  /* ── 채널 CTA : 강연 크리에이터 · 정진영 ── */
+  /* ── 채널 CTA : 소진예방 컨설턴트 · 정진영 ── */
   .ctaHub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
     margin-top:16px;width:100%;flex:0 0 auto}
   @media (min-width:600px){.ctaHub{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -453,6 +453,81 @@
   .closedDivider{height:1px;background:var(--line);margin:22px 0 16px}
   .closedNote{font-size:11.8px;color:#94A3B8;line-height:1.75;margin:0;letter-spacing:-.02em}
   .closedFoot{margin:18px 0 0;text-align:center;font-size:11.5px;color:#7C8BA3;letter-spacing:-.01em}
+
+  /* ══════════════════════════════════════════════════════════════
+     12색 결과 화면 — 바우하우스 동그라미 사람들 모자이크 (전시 포스터 무드)
+     · 바탕: 세이지 미스트 #eaf0e8 + 크림 #f9f9f6 · 직접 그린 오리지널 SVG(bauhaus-bg.svg)
+     · 그 위에 반투명 크림 베일 .72~.85 → 카드·글자·짝꿍 컬러 가독성 100%
+     ══════════════════════════════════════════════════════════════ */
+  #resultBg{display:none}
+  body.result-mode{background:#eaf0e8;color:#17212e}
+  body.result-mode::before{display:none}
+  body.result-mode #resultBg{
+    display:block;position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:#eaf0e8 url("bauhaus-bg.svg") center top/cover no-repeat;
+  }
+  body.result-mode #resultBg::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(249,249,246,.84) 0%,rgba(249,249,246,.78) 20%,rgba(249,249,246,.72) 45%,rgba(249,249,246,.78) 72%,rgba(249,249,246,.85) 100%);
+  }
+  body.result-mode #resultBg .bar{
+    position:absolute;top:0;left:0;right:0;height:8px;z-index:2;
+    background:linear-gradient(90deg,#14284b 0 20%,#f0ba3c 20% 40%,#e25a4a 40% 60%,#2f6a73 60% 80%,#7c2e66 80% 100%);
+  }
+  body.result-mode .brand{color:#55655f}
+  body.result-mode .brand b{color:#1b2b40}
+  body.result-mode .brand .dot{background:#e25a4a;box-shadow:0 0 0 3px rgba(226,90,74,.16)}
+  body.result-mode .title{
+    background:none;-webkit-background-clip:border-box;background-clip:border-box;
+    color:#14284b;-webkit-text-fill-color:#14284b;
+  }
+  body.result-mode .title .hl{color:#d1493a;-webkit-text-fill-color:#d1493a}
+  body.result-mode .progress .bar{background:rgba(20,40,75,.12)}
+  body.result-mode .progress .bar i{background:linear-gradient(90deg,#14284b,#2f6a73)}
+  body.result-mode .progress .stepnum{color:#5b6a63}
+  body.result-mode .progress .stepnum em{color:#c0452f}
+  body.result-mode .step-kicker{color:#b0422e;background:rgba(226,90,74,.10);border-color:rgba(226,90,74,.34)}
+  body.result-mode h2.q{color:#14284b}
+  body.result-mode p.help{color:#4c5a5a}
+  body.result-mode p.help b{color:#1b2b40}
+
+  body.result-mode .panel{
+    background:rgba(255,255,255,.93);
+    border:1px solid rgba(20,40,75,.10);
+    box-shadow:0 22px 44px -30px rgba(15,30,50,.42),inset 0 1px 0 rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  body.result-mode .panel-label{color:#5e6b67}
+  body.result-mode .panel-label .num{background:#14284b;color:#fbf7ee}
+  body.result-mode .big-swatch{box-shadow:inset 0 0 0 1px rgba(20,40,75,.14),0 10px 20px -12px rgba(20,40,50,.45)}
+  body.result-mode .idcard .who .nm{color:#132033}
+  body.result-mode .idcard .who .tp{color:#b0422e}
+  body.result-mode .core{background:rgba(234,240,232,.88);color:#1e2b37;border-left:2px solid #e25a4a}
+  body.result-mode .ex-list li{color:#36424e}
+  body.result-mode .ex-list li::before{color:#c0452f}
+  body.result-mode .panel-intro{color:#5e6b67}
+  body.result-mode .match-row{background:#f5f7f3;border:1px solid rgba(20,40,75,.08)}
+  body.result-mode .match-row.hi{background:rgba(240,186,60,.18);border-color:rgba(196,148,30,.55)}
+  body.result-mode .match-dot{box-shadow:inset 0 0 0 1px rgba(20,40,75,.16)}
+  body.result-mode .match-body .k{color:#5e6b67}
+  body.result-mode .match-body .v{color:#14284b}
+  body.result-mode .match-body .why{color:#3f4c58}
+  body.result-mode .match-body .tip{color:#5a4a1e;border-left:2px solid rgba(226,90,74,.7)}
+  body.result-mode .match-body .tip b{color:#b0422e}
+  body.result-mode .btn-line{background:rgba(255,255,255,.72);border:1.5px solid #14284b;color:#14284b;font-weight:800}
+  body.result-mode .disclaimer{color:#5b6864}
+
+  body.result-mode .ctaHub a{color:#182638;background:rgba(255,255,255,.84);border:1px solid rgba(20,40,75,.16);box-shadow:0 8px 18px -14px rgba(15,30,50,.35)}
+  body.result-mode .ctaHub a.hot{color:#1c1405;background:#f0ba3c;border-color:#f0ba3c;box-shadow:0 10px 20px -14px rgba(190,130,10,.6)}
+  body.result-mode .ctaHub a.book{background:#14284b;color:#fbf7ee;border-color:#14284b}
+  body.result-mode .ctaHub a.saju{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#efe7fb,#fdf1e2);border:1px solid #b9a6e0;color:#4a2d78;font-weight:800}
+
+  body.result-mode footer{border-top:1px solid rgba(20,40,75,.14);color:#59665f}
+  body.result-mode footer b{color:#1b2b40}
+  body.result-mode footer a{color:#b0422e}
+
+  body.result-mode #stickyCta{background:rgba(249,249,246,.9);border-top:1px solid rgba(20,40,75,.12);box-shadow:0 -16px 30px -22px rgba(20,30,45,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  body.result-mode #stickyCta button{background:#14284b;color:#fbf7ee;box-shadow:0 12px 26px -14px rgba(20,40,75,.75)}
 </style>
 <!-- ══════════════════════════════════════════════════════════════
      강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
@@ -470,9 +545,11 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
 <script src="../hub-lock.js"></script>
 </head>
 <body>
+<!-- 12색 결과 화면 전용 배경: 오리지널 바우하우스 동그라미 사람들 모자이크 + 크림 베일 -->
+<div id="resultBg" aria-hidden="true"><i class="bar"></i></div>
 <div class="shell">
 
-  <div class="brand"><span class="dot"></span><b>강연 크리에이터 · 정진영</b> <span>| 소통 컬러 체험</span></div>
+  <div class="brand"><span class="dot"></span><b>소진예방 컨설턴트 · 정진영</b> <span>| 소통 컬러 체험</span></div>
 
   <!-- ── 강연 종료 안내 화면 (LECTURE_CLOSED = true 일 때만 보임) ── -->
   <section id="closedView" aria-labelledby="closedTitle">
@@ -539,14 +616,14 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
       <a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🧵</span>스레드</a>
       <a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🌙</span>1월 리셋밤</a>
       <a class="book" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">📘</span>책 보러가기</a>
-    <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(245,158,11,.16));border-color:rgba(167,139,250,.45);color:#EDE0FF !important;"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>
+    <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>
     </div>
   </section>
 
   </div><!-- /#gameRoot -->
 
   <footer>
-    <b>강연 크리에이터 · 정진영 (스마일브라더)</b><br>
+    <b>소진예방 컨설턴트 · 정진영 (스마일브라더)</b><br>
     <a href="https://jungjinyoung3512.github.io/jungjinyoung3512/" target="_blank" rel="noopener">https://jungjinyoung3512.github.io/jungjinyoung3512/</a>
   </footer>
 </div>
@@ -1112,7 +1189,7 @@ document.addEventListener("keydown", e => {
 
 /* boot */
 if (LECTURE_CLOSED) {
-  document.title = "오늘 강연이 종료되었습니다 | 강연 크리에이터 · 정진영";
+  document.title = "오늘 강연이 종료되었습니다 | 소진예방 컨설턴트 · 정진영";
 } else {
   goStep(1);
 }
