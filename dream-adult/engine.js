@@ -594,7 +594,7 @@
         "돈 얘기 나오면 움츠러드는 그 버릇, 그거 그런 거지 뭐."
       ],
       f: [
-        "월급날이면 통장부터 보던 그 마음, 알았지. 숫자가 넉넉해진 건 아니어도 덜 무서워지기까지 시간이 좀 걸렸어.",
+        "월급날이면 통장부터 보던 그 마음, 알았지. 그 버릇은 지금도 못 버렸다. ㅋㅋ",
         "월세 걱정 하느라 잠 못 잔 밤, 다 지나갔다. ㅋㅋ 그런 밤이 또 오더라도 잠은 자라.",
         "그때의 쪼들림은 네가 게을러서가 아니었다. 다 견뎌 온 거다."
       ] },
@@ -1091,13 +1091,12 @@
     var n = C.fN; /* [Q, R, T, C, extra] */
     var wq = w ? quoteOf("f", "note", w) : emptyOf("f");
     var quoteTop = Math.random() < 0.5;
+    var head = n[0] + " " + n[1];
+    var turn = n[2] + (kw ? " " + kw : "");
     var out;
-    if (quoteTop) {
-      out = [addr + "\n" + wq, n[0] + " " + n[1], n[2] + " " + (Math.random() < 0.65 ? n[3] : n[4])];
-    } else {
-      out = [addr, n[0] + " " + n[1], n[2] + " " + n[3], w ? wq : n[4]];
-    }
-    if (kw) out.push(kw);
+    if (quoteTop) out = [addr + "\n" + wq, head, turn, n[3]];
+    else out = [addr, head, turn, wq + " " + n[3]];
+    if (Math.random() < 0.35) out.push(n[4]);
     return out.map(trimP);
   }
 
