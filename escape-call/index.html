@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
-<title>합법적 자리 탈출기 · 강연 크리에이터 정진영</title>
-<meta name="theme-color" content="#05070c" />
+<title>합법적 자리 탈출기 · 소진예방 강사 정진영</title>
+<meta name="theme-color" content="#f8faf8" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="apple-mobile-web-app-title" content="자리 탈출기" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="description" content="회식·야근 자리에서 3초 만에 도망가는 가짜 긴급전화. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연." />
@@ -260,6 +264,114 @@
   .follows .fbtn.hot{background:linear-gradient(135deg,#FFE49A,#FFD24A 60%,#FFB01F);color:#141005;
     box-shadow:0 10px 26px rgba(255,210,74,.22)}
   .follows .fbtn.book{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.26)}
+
+  /* ══════════════════════════════════════════════════════════════
+     THEME v2 · Crisp White + Emergency Exit Green + Deep Ink
+     QR 포스터(qr_escape_call_exit_v2.png)와 톤 통일 — 순수 CSS
+     ※ 수신/통화 화면(#call)은 실제 아이폰·갤럭시처럼 보여야 하므로 원형 유지
+     ══════════════════════════════════════════════════════════════ */
+  :root{
+    --bg:#f8faf8; --paper:#ffffff; --ink:#111a14; --green:#19b14c; --green-d:#0c7a33; --green-l:#eaf8ee;
+    --gold:#19b14c; --aqua:#19b14c; --dim:#5f6e64; --muted:#4d5b52; --line:#111a14; --card:#ffffff;
+    --font-sign:'Black Han Sans',"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --font-body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  }
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-body)}
+  #setup,#wait,#done{background:var(--bg);box-shadow:inset 0 9px 0 var(--green),inset 0 -9px 0 var(--green)}
+
+  .signrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.02em;
+    color:var(--ink);border:2px solid var(--ink);background:#fff;padding:6px 12px;border-radius:99px}
+  .brand::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);display:block}
+  .exitplate{font-family:var(--font-sign);font-size:19px;line-height:1;letter-spacing:.07em;color:#fff;background:var(--green);
+    border:2px solid var(--ink);border-radius:6px;padding:6px 12px 4px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+  #setup h1{font-family:var(--font-sign);font-size:clamp(37px,11.6vw,52px);line-height:1.06;letter-spacing:-.005em;font-weight:400;
+    color:var(--ink);margin:20px 0 12px}
+  #setup h1 .fire{display:none}
+  #setup h1 em{font-style:normal;color:var(--green)}
+  .sub{margin:0;color:#37463c;font-size:15px;line-height:1.55;font-weight:600}
+  .sub b{color:var(--ink);font-weight:900;background:linear-gradient(transparent 62%, rgba(25,177,76,.28) 62%)}
+
+  .card{margin-top:16px;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 15px 15px;
+    backdrop-filter:none;box-shadow:5px 5px 0 rgba(25,177,76,.30)}
+  .label{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:900;color:var(--green);letter-spacing:.02em;margin:0 0 11px 0}
+  .label::before{content:"";width:4px;height:12px;border-radius:1px;background:var(--ink)}
+
+  .chip{border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-family:inherit;font-size:14px;font-weight:800;
+    padding:10px 13px;border-radius:10px;transition:transform .12s,background .15s,color .15s,box-shadow .12s}
+  .chip.sel{background:var(--green);border-color:var(--green);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+
+  .direct input{background:var(--bg);border:1.5px solid var(--ink);color:var(--ink);border-radius:10px}
+  .direct input::placeholder{color:#7b897f;font-weight:600}
+  .direct input:focus{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(25,177,76,.18)}
+
+  .preview{border:1.5px dashed var(--green);background:var(--green-l);border-radius:12px}
+  .preview .dot{background:var(--green);box-shadow:0 0 0 4px rgba(25,177,76,.16)}
+  .preview .txt{color:#3b4a40;font-weight:700}
+  .preview .txt b{color:var(--ink)}
+  .preview .txt i{color:#6d7b71}
+
+  .seg-btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:11px;font-weight:800}
+  .seg-btn.sel{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:2px 2px 0 var(--green)}
+  .label2{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:900;color:var(--green);letter-spacing:.02em;margin:18px 0 10px 0}
+  .label2::before{content:"";width:4px;height:12px;border-radius:1px;background:var(--ink)}
+
+  .cta{margin-top:18px;border:2px solid var(--ink);border-radius:14px;padding:19px 16px;font-family:var(--font-body);
+    font-size:18px;font-weight:900;letter-spacing:-.02em;color:#fff;background:var(--green);
+    box-shadow:0 6px 0 var(--green-d), 0 14px 24px rgba(17,26,20,.14);transition:transform .12s,box-shadow .12s}
+  .cta:active{transform:translateY(4px);box-shadow:0 2px 0 var(--green-d), 0 6px 14px rgba(17,26,20,.12)}
+  .note{margin:12px 0 0;text-align:center;font-size:12.5px;color:#4d5b52;font-weight:700}
+
+  .minirow button{border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;border-radius:10px;
+    font-family:var(--font-body)}
+  .minirow button:active{transform:translateY(2px)}
+  .tips{color:#66756b;font-weight:600}
+  .tips b{color:var(--ink)}
+
+  .foot{margin-top:22px;border-top:2px solid var(--ink);padding-top:16px}
+  .foot .fb{font-size:12px;font-weight:900;color:var(--ink);letter-spacing:.02em}
+  .foot .fb::before{content:"● ";color:var(--green)}
+
+  /* 채널 CTA — QR 포스터 팔레트(먹·초록·흰색)로 통일 */
+  .fbtn,.foot .fbtn,.follows .fbtn{background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:11px;box-shadow:none}
+  .fbtn.ig,.foot .fbtn.ig,.follows .fbtn.ig{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
+  .fbtn.th,.foot .fbtn.th,.follows .fbtn.th{background:#fff;color:var(--ink);border-color:var(--ink);box-shadow:none}
+  .fbtn.hot,.foot .fbtn.hot,.follows .fbtn.hot{background:var(--green);color:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .fbtn.book,.foot .fbtn.book,.follows .fbtn.book{background:var(--green-l);color:var(--ink);border-color:var(--ink);box-shadow:none}
+  .fbtn.saju,.foot .fbtn.saju,.follows .fbtn.saju{background:#fff !important;border-color:var(--ink) !important;color:var(--ink) !important;box-shadow:none !important;font-weight:800 !important}
+
+  /* 대기 — 초록 출입문 + EXIT 표지 */
+  #wait{padding:24px;align-items:center;justify-content:center}
+  .wait-box::before{content:"EXIT";display:inline-block;font-family:var(--font-sign);font-size:30px;line-height:1.05;letter-spacing:.06em;
+    color:#fff;background:var(--green);border:3px solid var(--ink);border-radius:8px;padding:6px 20px 4px;
+    box-shadow:4px 4px 0 var(--ink);margin:0 0 26px}
+  .ring{width:180px;height:180px;margin:0 0 24px}
+  .ring .track{stroke:#d7e8dc}
+  .ring .prog{stroke:var(--green);filter:none}
+  .ring .num b{font-family:var(--font-sign);font-weight:400;color:var(--ink);font-size:56px}
+  .ring .num i{color:var(--green);font-weight:900;letter-spacing:.16em}
+  .wait-title{color:var(--ink);font-weight:900}
+  .wait-title em{color:var(--green)}
+  .wait-sub{color:#4d5b52;font-weight:600}
+  .cancel{border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;border-radius:10px;
+    padding:13px 38px;box-shadow:3px 3px 0 var(--green)}
+  .cancel:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--green)}
+  .wake{color:#78867c;font-weight:700}
+
+  /* 탈출 완료 — 흰 종료 카드 */
+  #done{padding:26px 20px}
+  #done .done-card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:26px 18px 22px;
+    box-shadow:6px 6px 0 rgba(25,177,76,.32)}
+  .done-t{color:var(--ink);font-weight:900}
+  .done-t em{color:var(--green)}
+  .done-sub{color:#4d5b52}
+  .done-meta{border:1.5px solid var(--ink);background:var(--green-l);color:var(--ink);font-weight:800}
+  .done-meta b{color:var(--ink)}
+  .follow-label{color:#4d5b52;font-weight:900}
+  .again{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:12px}
+  .again:active{transform:translateY(2px)}
+  .done-brand{margin-top:20px;font-size:12px;font-weight:900;letter-spacing:.02em;color:#4d5b52}
+  .done-brand::before{content:"● ";color:var(--green)}
 </style>
 <!-- ══════════════════════════════════════════════════════════════
      강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
@@ -280,8 +392,11 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 <!-- ══════════════════════════ 설정 -->
 <section class="screen on" id="setup">
   <div class="wrap">
-    <div class="brand">강연 크리에이터 · 정진영</div>
-    <h1><span class="fire">🚨</span> 합법적 자리 탈출기</h1>
+    <div class="signrow">
+      <div class="brand">소진예방 강사 정진영</div>
+      <div class="exitplate" aria-hidden="true">EXIT</div>
+    </div>
+    <h1><span class="fire">🚨</span>합법적 자리<br /><em>탈출기</em></h1>
     <p class="sub">회식·야근 자리에서 <b>3초 만에 도망가는</b> 가짜 긴급전화</p>
 
     <div class="card">
@@ -331,7 +446,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     </div>
 
     <footer class="foot">
-      <span class="fb">강연 크리에이터 · 정진영</span>
+      <span class="fb">소진예방 강사 정진영</span>
       <div class="socials">
         <a class="fbtn ig" href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.6.23 1 .5 1.4.9.4.4.7.8.9 1.4.17.4.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.23.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42-.6-.23-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.17-.4-.36-1-.42-2.2C2.21 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.23-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.17 1-.36 2.2-.42C8.4 2.21 8.8 2.2 12 2.2zm0 3.3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 10.7a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm6.8-11a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
@@ -462,7 +577,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       </a>
     </div>
     <button class="again" id="againBtn">📞 다시 예약하기</button>
-    <p class="done-brand">강연 크리에이터 · 정진영</p>
+    <p class="done-brand">소진예방 강사 정진영</p>
   </div>
 </section>
 

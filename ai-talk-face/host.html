@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050A16">
+<meta name="theme-color" content="#f4e5a8">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🔮</text></svg>">
-<title>진행자 · AI 카톡·말투 관상가 | 강연 크리에이터 · 정진영</title>
+<title>진행자 · AI 카톡·말투 관상가 | 소진예방 강사 정진영</title>
 <meta name="description" content="진행자 · AI 카톡·말투 관상가 — 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,14 +165,120 @@
     .dgrid{grid-template-columns:1fr 1fr}
     .avgbox{grid-template-columns:1fr 1fr}
   }
+
+  /* ══════════════════════════════════════════════════════════════
+     THEME v2 · Warm Yellow Hanji + Espresso Ink + Seal Red (진행자 화면)
+     QR 포스터(qr_ai_talk_face_hybrid.png)와 톤 통일
+     ══════════════════════════════════════════════════════════════ */
+  :root{
+    --bg:#f4e5a8; --panel:#f8edd0; --panel2:#f4e5a8;
+    --line:rgba(44,31,22,.22); --line2:rgba(184,50,38,.55);
+    --amber:#b83226; --amber2:#2c1f16; --aqua:#5b4635; --violet:#8a6d3b;
+    --rose:#b83226; --mint:#6f7a3a;
+    --text:#2c1f16; --muted:#6a5540; --dim:#8a7357;
+    --ink:#2c1f16; --ink2:#4f3a28; --hanji:#f4e5a8; --hanji2:#f8edd0; --seal:#b83226;
+    --sans:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,"Malgun Gothic",sans-serif;
+    --serif:"Noto Serif KR",Georgia,serif;
+  }
+  html,body{background:#efe0a4;color:var(--ink)}
+  body::before{z-index:5;inset:8px;border:1.5px solid rgba(44,31,22,.58);pointer-events:none;
+    box-shadow:inset 0 0 0 3px var(--hanji), inset 0 0 0 4px rgba(44,31,22,.20);
+    background:radial-gradient(110% 60% at 50% 0%, rgba(255,248,214,.45) 0%, rgba(255,248,214,0) 60%);
+    transition:none}
+  body::after{z-index:0;opacity:.5;
+    background:repeating-linear-gradient(180deg, rgba(44,31,22,.026) 0 1px, rgba(0,0,0,0) 1px 4px)}
+  .host{padding:10px}
+
+  /* 헤더 */
+  .hbar{border-bottom:2px solid var(--ink);background:rgba(248,237,208,.90);backdrop-filter:none;border-radius:10px 10px 0 0}
+  .brand b{font-family:var(--serif);color:var(--ink);text-shadow:none;letter-spacing:-.04em}
+  .brand span{color:var(--seal);font-weight:800}
+  .seal{display:inline-grid;place-items:center;width:25px;height:25px;flex:0 0 auto;border-radius:4px;
+    background:var(--seal);color:var(--hanji2);font-family:var(--serif);font-weight:900;font-size:17px;line-height:1;
+    box-shadow:0 0 0 1.5px var(--hanji2), 0 0 0 2.5px var(--seal);transform:rotate(-3deg)}
+  .chip{color:var(--ink2);border:1.5px solid rgba(44,31,22,.48);background:var(--hanji2)}
+  .chip.room{color:var(--ink);border-color:var(--ink);background:var(--hanji)}
+  .chip i{background:var(--dim)}
+  .chip.on i{background:var(--seal);box-shadow:none}
+
+  /* 컨트롤 */
+  .cbar{border-bottom:1px solid rgba(44,31,22,.24);background:rgba(244,229,168,.78)}
+  .cbtn{background:var(--hanji2);border:1.5px solid var(--ink);color:var(--ink)}
+  .cbtn.snd{background:var(--seal);color:var(--hanji2);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .cbtn.snd.muted{background:var(--hanji2);color:#7a6349;border-color:var(--ink);box-shadow:none}
+  .cbtn.gold{background:var(--hanji2);border-color:var(--ink);color:var(--ink)}
+  .cbtn.gold:hover{background:#fbf3d9}
+  .cbtn.ghost:hover{background:#fbf3d9}
+  .cbtn.danger{background:rgba(184,50,38,.08);border-color:var(--seal);color:var(--seal)}
+  .cbtn.danger:hover{background:rgba(184,50,38,.16)}
+  .cbtn.armed{background:var(--seal);border-color:var(--ink);color:var(--hanji2)}
+  .cbar .hint{color:#7a6349}
+  .cbar .hint kbd{background:var(--hanji2);border:1px solid rgba(44,31,22,.42);color:var(--ink2)}
+
+  /* 무대 패널 — 목판 이중 테두리 */
+  main{padding:14px 8px 12px;gap:14px}
+  .panel{border:2px solid var(--ink);border-radius:10px;
+    background:linear-gradient(172deg,#fbf3d9 0%,#f8edd0 48%,#f2e2a3 100%);
+    box-shadow:inset 0 0 0 4px var(--hanji2), inset 0 0 0 5.5px rgba(44,31,22,.42),
+      5px 5px 0 rgba(184,50,38,.26), 0 12px 26px rgba(44,31,22,.14)}
+  .panel .ph{border-bottom:1px solid rgba(44,31,22,.24);padding:16px 20px 12px}
+  .panel .ph b{font-family:var(--serif);color:var(--ink);letter-spacing:-.04em}
+  .panel .ph .cnt{color:var(--muted)}
+  .panel .ph .cnt b{color:var(--seal)}
+
+  /* 유형 분포 */
+  .trow .te{filter:none}
+  .trow .tn{color:var(--ink)}
+  .trow .tc{color:var(--seal)}
+  .trow .tc small{color:var(--dim)}
+  .trow .tb{background:rgba(44,31,22,.14);border-radius:2px}
+  .trow .tb i{background:linear-gradient(90deg,rgba(184,50,38,.55),var(--seal));border-radius:2px}
+  .trow.zero{opacity:.42}
+  .trow.zero .tb i{background:rgba(44,31,22,.28)}
+  .dempty{color:#7a6349}
+
+  /* 평균 · 피드 */
+  .avg{border:1.5px solid rgba(44,31,22,.42);background:var(--hanji2);
+    box-shadow:inset 0 0 0 3px var(--hanji2), inset 0 0 0 4px rgba(44,31,22,.16), 3px 3px 0 rgba(44,31,22,.14)}
+  .avg .al{color:var(--ink2)}
+  .avg .av b{color:var(--ac,#b83226);text-shadow:none}
+  .avg .av span{color:var(--dim)}
+  .avg .ab{background:rgba(44,31,22,.14)}
+  .avg .an{color:#7a6349}
+  .avg[style*="#FFB01F"]{--ac:#b83226 !important}
+  .avg[style*="#FF5C7A"]{--ac:#2c1f16 !important}
+  .feed{background:transparent}
+  .fitem{background:var(--hanji2);border:1px solid rgba(44,31,22,.26);border-radius:8px}
+  .fitem.mint{border-color:rgba(154,116,38,.65);background:rgba(201,161,74,.18)}
+  .fitem .fn{color:var(--ink)}
+  .fitem .fn small{color:#7a6349}
+  .fitem .fp{color:var(--ink2)}
+  .fempty{color:#7a6349}
+
+  .bottombar{color:#7a6349}
+  .bottombar b{color:var(--ink)}
+
+  /* QR 모달 */
+  .modal{background:rgba(24,15,8,.84);backdrop-filter:blur(5px)}
+  .msheet{background:linear-gradient(170deg,#f8edd0,#f1e0a0);border:2px solid var(--ink);border-radius:14px;
+    box-shadow:inset 0 0 0 5px var(--hanji2), inset 0 0 0 7px rgba(44,31,22,.42), 10px 10px 0 rgba(184,50,38,.28), 0 30px 80px rgba(20,13,7,.45)}
+  .msheet .qwrap2{background:var(--hanji2);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 rgba(44,31,22,.18)}
+  .msheet .kick{color:var(--seal)}
+  .msheet h2{font-family:var(--serif);color:var(--ink);letter-spacing:-.045em}
+  .msheet p{color:var(--ink2)}
+  .msheet p b{color:var(--seal) !important}
+  .msheet .url{color:var(--ink);background:var(--hanji2);border:1.5px solid rgba(44,31,22,.48)}
+  .msheet .roomno{color:var(--ink);background:var(--hanji2);border:1.5px solid var(--ink)}
+  .mclose{background:var(--seal);color:var(--hanji2);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .toast{background:var(--ink);border:1.5px solid var(--ink);color:var(--hanji2)}
 </style>
 </head>
 <body>
 <div class="host">
   <header class="hbar">
     <div class="brand">
-      <b>🔮 AI 카톡·말투 관상가</b>
-      <span>강연 크리에이터 · 정진영</span>
+      <b><span class="seal">相</span> AI 카톡·말투 관상가</b>
+      <span>소진예방 강사 정진영</span>
     </div>
     <div class="hspacer"></div>
     <div class="chip room" id="roomChip">ROOM JY28</div>
@@ -231,7 +337,7 @@
   </main>
 
   <div class="bottombar">
-    <div>🔮 AI 카톡·말투 관상가 · 강연 크리에이터 · 정진영</div>
+    <div>相 AI 카톡·말투 관상가 · 소진예방 강사 정진영</div>
     <div class="rt">
       <span>유형 <b>12종</b></span>
       <span>다시 하면 <b>같은 사람 집계 1건</b>으로 갱신</span>
