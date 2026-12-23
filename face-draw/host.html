@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#05070F">
-<title>🎨 내 얼굴 그리기 대회 · 진행자 | 강연 크리에이터 · 정진영</title>
+<meta name="theme-color" content="#fcfaf5">
+<title>🎨 내 얼굴 그리기 대회 · 진행자 | 소진예방 강사 정진영</title>
 <meta name="description" content="내 얼굴 그리기 대회 — 참가자 얼굴이 둥둥 떠다니는 진행자 전광판, AI 베스트 1~3위 발표 화면. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,6 +264,168 @@
     .btn{padding:10px 12px;font-size:12px}
     .bt-t{font-size:20px}
   }
+
+/* THEME OVERRIDE START */
+
+/* ═══════════════════════════════════════════════════════════════════
+   🖍 스케치북 테마 — 진행자(프로젝터) 전광판·발표 화면
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#fcfaf5; --bg-2:#fffef9; --bg-3:#f6f1e4;
+  --panel:#fffef9;
+  --line:rgba(28,26,24,.16); --line-strong:#1c1a18;
+  --amber:#e84a3a; --amber-lt:#ecb834; --amber-soft:rgba(236,184,52,.2);
+  --text:#1c1a18; --muted:#6b655c; --dim:#8b8377;
+  --ink:#1c1a18; --ink-2:#3d3832; --ink-3:#8b8377;
+  --cobalt:#245ca8; --mustard:#ecb834; --cheek:#e84a3a;
+  --paper:#fcfaf5; --paper-2:#fffef9;
+}
+html,body{background:var(--bg)}
+body{
+  color:var(--ink);font-weight:500;
+  background-color:var(--bg);
+  background-image:radial-gradient(rgba(28,26,24,.10) 1px, transparent 1.3px);
+  background-size:24px 24px;
+}
+body::before{
+  background:
+    radial-gradient(70% 46% at 50% -12%, rgba(36,92,168,.12) 0%, rgba(36,92,168,0) 62%),
+    radial-gradient(60% 46% at 100% 110%, rgba(236,184,52,.2) 0%, rgba(236,184,52,0) 70%),
+    radial-gradient(50% 40% at 0% 90%, rgba(232,74,58,.12) 0%, rgba(232,74,58,0) 70%);
+}
+
+/* header */
+.brand .dot{background:var(--cheek);box-shadow:none}
+.bt-k{color:#6b655c;font-weight:700}
+.bt-k b{color:var(--ink);font-weight:800}
+.bt-t{color:var(--ink);letter-spacing:-0.04em}
+.bt-t .em{color:var(--cobalt)}
+.pill{
+  color:var(--ink);background:var(--paper-2);
+  border:2px solid var(--ink);border-radius:999px;font-weight:800;
+  padding:6px 13px;
+}
+.pill b{color:var(--ink)}
+.pill.room{background:var(--mustard);border-color:var(--ink)}
+.pill.room b{color:var(--ink)}
+.pill.timer{border:2px solid var(--ink);background:var(--paper-2);color:var(--ink)}
+.pill.timer.big b{font-size:15px}
+.pill.live{background:var(--paper-2)}
+.pill.live .lv{color:var(--cheek)}
+.pill.live .lv i{background:var(--cheek)}
+.net{background:#b9b1a4}
+.net.on{background:var(--cobalt);box-shadow:0 0 0 2px rgba(36,92,168,.22)}
+
+/* sky board */
+.skyWrap{
+  border:3px solid var(--ink);border-radius:22px;
+  background:var(--paper-2);
+  box-shadow:5px 5px 0 var(--mustard);
+}
+.skyWrap::before{
+  background-image:radial-gradient(rgba(28,26,24,.085) 1px, transparent 1.25px);
+  background-size:26px 26px;opacity:.85;
+}
+.bub img{
+  border:3px solid var(--ink);border-radius:14px;background:#fff;
+  box-shadow:3px 3px 0 rgba(28,26,24,.85);
+}
+.bub:hover img{border-color:var(--cobalt);box-shadow:4px 4px 0 var(--cobalt)}
+.bub .nm{
+  color:var(--ink);background:var(--mustard);
+  border:2px solid var(--ink);border-radius:999px;font-weight:800;
+  box-shadow:1px 2px 0 rgba(28,26,24,.7);
+}
+.empty .ee{filter:none}
+.empty h2{color:var(--ink);letter-spacing:-0.04em}
+.empty p{color:#5f594f}
+.empty p b{color:var(--cobalt)}
+.arrive{color:#fcfaf5;background:var(--ink);border-radius:999px;box-shadow:3px 3px 0 rgba(236,184,52,.9)}
+
+/* control bar */
+.bar{
+  border:2px solid var(--ink);border-radius:999px;
+  background:var(--paper-2);padding:6px 8px;
+  box-shadow:3px 3px 0 rgba(28,26,24,.85);
+}
+.btn{
+  color:var(--ink);background:#fffdf7;border:2px solid var(--ink);
+  border-radius:999px;font-weight:800;
+}
+.btn:hover{background:#f3eee2}
+.btn:active{transform:translate(1px,1px)}
+.btn.go{background:var(--cobalt);color:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.btn.go:hover{filter:brightness(1.06)}
+.btn.win{background:var(--cheek);color:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.btn.danger.arm{background:var(--cheek);color:#fff;border-color:var(--ink)}
+.btn:disabled{opacity:.36}
+.seg{background:#f3eee2;border:2px solid var(--ink);border-radius:999px}
+.seg button{color:#5f594f;border-radius:999px}
+.seg button.on{background:var(--ink);color:#fcfaf5}
+.kbdhint{color:#8b8377}
+.kbdhint kbd{color:var(--ink);background:#fff;border:1.5px solid var(--ink);font-weight:800}
+
+/* zoom */
+.zoom{background:rgba(252,250,245,.95)}
+.zoom-card img{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);border-radius:20px;background:#fff}
+.zoom-card .zn{color:var(--ink)}
+.zoom-card .zs{color:#5f594f}
+.zoom-hint{color:#6b655c}
+
+/* AI podium */
+.podium{
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(36,92,168,.14) 0%, rgba(36,92,168,0) 62%),
+    radial-gradient(60% 50% at 50% 100%, rgba(236,184,52,.34) 0%, rgba(236,184,52,0) 66%),
+    var(--bg);
+}
+.phead .pk{color:var(--cobalt)}
+.phead h2{color:var(--ink);letter-spacing:-0.045em}
+.phead h2 .em{color:var(--cheek)}
+.phead p{color:#5f594f}
+.pcol .rk{color:#5f594f}
+.pcol.p1 .rk{color:var(--cheek)}
+.pcol .pi{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.pcol.p1 .pi{box-shadow:6px 6px 0 var(--cheek)}
+.pcol.p2 .pi,.pcol.p3 .pi{box-shadow:4px 4px 0 var(--ink)}
+.pcol .nm{color:var(--ink)}
+.pcol .tt{color:var(--cobalt)}
+.pcol .sc{color:#6b655c}
+.pcol .cm{
+  color:var(--ink);background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;
+}
+.pcol.p1 .cm{color:var(--ink);background:var(--mustard);border-color:var(--ink)}
+.pcol .cm b{color:var(--cobalt);font-weight:900}
+.pcol.p1 .cm b{color:var(--ink)}
+.pfoot{border-top:2px solid var(--ink);background:#f6f1e4}
+.pfoot .note{color:#6b655c}
+
+/* QR */
+.qr-overlay{background:rgba(252,250,245,.94);backdrop-filter:blur(8px)}
+.qr-card{
+  background:var(--paper-2);border:3px solid var(--ink);border-radius:24px;
+  box-shadow:6px 6px 0 var(--ink);padding-top:32px;
+}
+.qr-card::before{
+  content:"SCAN ME";position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  background:var(--cheek);color:#fff;border:2px solid var(--ink);border-radius:999px;
+  font-size:12px;font-weight:900;letter-spacing:.12em;padding:5px 20px;
+  box-shadow:2px 2px 0 var(--ink);font-family:var(--sans);
+}
+.qr-card .qk{color:var(--cobalt)}
+.qr-card .qt{color:var(--ink)}
+.qr-card .qt .em{color:var(--cheek)}
+.qr-box{background:#fff;border:2px solid var(--ink);border-radius:16px}
+.qr-card .qs{color:var(--ink)}
+.qr-card .qd{color:#6b655c}
+.qr-card .qr-room{color:var(--ink);background:var(--mustard);border:2px solid var(--ink);font-weight:900}
+.qr-card .qr-room b{color:var(--ink)}
+.qr-close{background:#fffdf7;border:2px solid var(--ink);color:var(--ink)}
+.qr-close:hover{background:#f3eee2}
+.qr-hint{color:#6b655c}
+.toast{color:#fcfaf5;background:var(--ink);border:2px solid var(--ink);border-radius:999px}
+
+/* THEME OVERRIDE END */
 </style>
 </head>
 <body>
@@ -272,7 +434,7 @@
     <div class="brand">
       <span class="dot"></span>
       <div class="bt">
-        <span class="bt-k">강연 크리에이터 · <b>정진영</b> · 진행자 화면</span>
+        <span class="bt-k">소진예방 강사 <b>정진영</b> · 진행자 화면</span>
         <div class="bt-t"><span class="emj" aria-hidden="true">🎨</span><span class="txt">내 얼굴 <span class="em">그리기 대회</span></span></div>
       </div>
     </div>
@@ -346,7 +508,7 @@
     <div class="qs">카메라로 QR을 스캔해 주세요</div>
     <div class="qd">닉네임 → 얼굴형 → 색칠 → 내 얼굴 띄우기</div>
     <div class="qr-room">방 코드 <b id="qrRoom">JY22</b></div>
-    <div class="qr-hint">화면을 누르거나 ESC를 누르면 닫힙니다 · 강연 크리에이터 · 정진영</div>
+    <div class="qr-hint">화면을 누르거나 ESC를 누르면 닫힙니다 · 소진예방 강사 정진영</div>
   </div>
 </div>
 

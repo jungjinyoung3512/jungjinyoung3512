@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0B1220">
+<meta name="theme-color" content="#141618">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⏱</text></svg>">
-<title>10초를 잡아라 · 진행자 | 강연 크리에이터 정진영</title>
+<title>10초를 잡아라 · 진행자 | 소진예방 강사 정진영</title>
 <meta name="description" content="10초를 잡아라 · 진행자 — 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,12 +228,156 @@
   ::-webkit-scrollbar{width:8px}
   ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
   ::-webkit-scrollbar-track{background:transparent}
+
+/* THEME OVERRIDE START */
+
+/* ═══════════════════════════════════════════════════════════════════
+   🛣 아스팔트 스트리트 테마 — 진행자(프로젝터) 화면
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#141618; --bg2:#191c1f; --panel:#1b1e22; --panel2:#21252a;
+  --line:rgba(244,242,238,.10); --line2:rgba(244,242,238,.22);
+  --amber:#e0352e; --amber-lt:#f4f2ee; --amber-soft:rgba(217,38,38,.16);
+  --mint:#d92626; --cyan:#f4f2ee; --rose:#d92626;
+  --text:#f4f2ee; --muted:#a3a7ac; --dim:#7c8085;
+  --red:#d92626; --red-txt:#ff5a4c; --red-dk:#a81916; --white:#f4f2ee;
+}
+html{box-shadow:inset 0 -3px 0 #d92626}
+body{background:#141618;color:var(--white);font-weight:500}
+body::before{
+  background:
+    radial-gradient(90% 55% at 50% -10%, rgba(217,38,38,.22) 0%, rgba(217,38,38,0) 62%),
+    radial-gradient(70% 50% at 100% 108%, rgba(244,242,238,.05) 0%, rgba(244,242,238,0) 70%),
+    radial-gradient(rgba(244,242,238,.09) 1px, transparent 1.3px),
+    radial-gradient(rgba(0,0,0,.5) 1px, transparent 1.3px),
+    repeating-linear-gradient(112deg, rgba(255,255,255,.014) 0 2px, transparent 2px 6px);
+  background-size:auto,auto,4px 4px,7px 7px,auto;
+  background-position:0 0,0 0,0 0,2px 3px,0 0;
+}
+.stage::before{content:"";position:fixed;left:0;right:0;top:0;height:3px;background:var(--red);z-index:999;pointer-events:none}
+
+/* bar */
+.bar{border-bottom:1px solid rgba(244,242,238,.14)}
+.bar .brandline{color:var(--muted);font-weight:700}
+.bar .brandline b{color:var(--white);font-weight:800}
+.bar .brandline .dot{background:var(--red);box-shadow:0 0 12px rgba(217,38,38,.9)}
+.bar .mid{color:var(--white)}
+.pill{color:#d4d0c9;background:#1b1e22;border:1px solid rgba(244,242,238,.16);font-weight:800}
+.pill b{color:var(--white)}
+.pill .live{background:var(--red);box-shadow:0 0 10px rgba(217,38,38,.9)}
+.pill.off .live{background:#6d7176;box-shadow:none}
+
+/* controls */
+.btn{
+  background:#1d2024;border:1px solid rgba(244,242,238,.2);color:var(--white);
+  border-radius:999px;
+}
+.btn:hover{border-color:rgba(244,242,238,.42);background:#23272c}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 26px -14px rgba(217,38,38,.9)}
+.btn.gold{background:var(--red);border:1px solid var(--red);color:#fff;font-weight:900;box-shadow:0 10px 26px -14px rgba(217,38,38,.9)}
+.btn.result{background:var(--white);border:1px solid var(--white);color:#141618;font-weight:900;box-shadow:0 10px 26px -14px rgba(244,242,238,.55)}
+.btn.result.pulse{animation:pulseBtnW 1.15s infinite}
+@keyframes pulseBtnW{0%,100%{box-shadow:0 10px 26px -14px rgba(244,242,238,.5)}50%{box-shadow:0 0 0 3px rgba(244,242,238,.45),0 10px 30px -8px rgba(244,242,238,.8)}}
+.btn.ghost{background:transparent}
+.btn.danger{border-color:rgba(217,38,38,.5);color:#ff8b80}
+.btn.danger.armed{background:rgba(217,38,38,.28);border-color:var(--red);color:#fff}
+.blindset{background:#1b1e22;border:1px solid rgba(244,242,238,.16);border-radius:999px;padding:4px 5px 4px 13px}
+.blindset .lbl{color:#8b9096}
+.seg{background:#141618;color:#a3a7ac;border-radius:999px;border:1px solid transparent}
+.seg:hover{background:#23272c;color:var(--white)}
+.seg.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 16px -10px rgba(217,38,38,.95)}
+
+/* idle */
+.idle-left{
+  background:linear-gradient(170deg,rgba(217,38,38,.18) 0%,#1b1e22 46%,#15181b 100%);
+  border:1px solid rgba(244,242,238,.12);border-top:4px solid var(--red);border-radius:18px;
+  box-shadow:0 24px 50px -34px #000;
+}
+.idle-kicker{color:#ff6a5c}
+.idle-left h1{color:var(--white)}
+.idle-left p{color:var(--muted)}
+.qr-frame{background:#fff;border-radius:14px;box-shadow:0 18px 42px -20px #000}
+.idle-room{color:var(--muted)}
+.idle-room b{color:var(--white)}
+.idle-url{color:#6d7176}
+.roster-head{color:#d4d0c9}
+.roster-head .n{color:var(--white)}
+.roster-head .hint{color:var(--dim)}
+.pcard{border:1px solid rgba(244,242,238,.12);background:linear-gradient(180deg,#1f2328,#191c20);color:var(--white);border-radius:11px}
+.pdot{box-shadow:none}
+.pchk{color:#ff6a5c}
+.pcard.done{border-color:rgba(217,38,38,.65);background:linear-gradient(180deg,rgba(217,38,38,.26),#1a1d21)}
+.pcard.pop{animation:popcardW .8s ease}
+@keyframes popcardW{0%{transform:scale(1)}18%{transform:scale(1.07);box-shadow:0 0 0 2px rgba(217,38,38,.8),0 0 34px rgba(217,38,38,.5)}100%{transform:scale(1)}}
+.pcard.empty{background:transparent;border:1px dashed rgba(244,242,238,.12);color:#5d6166}
+.pcard.empty .pdot{background:#2c2f33}
+
+/* running */
+.phase-tag{color:#ff8b80;border:1px solid rgba(217,38,38,.5);background:rgba(217,38,38,.14)}
+.phase-tag i{background:var(--red);box-shadow:0 0 10px rgba(217,38,38,.9)}
+.big-timer{color:var(--white);text-shadow:0 0 90px rgba(217,38,38,.35)}
+.big-timer .u{color:var(--muted)}
+.big-timer.blind{color:#ff5a4c}
+.big-note{color:#8b9096}
+.meter{background:#1b1e22;border:1px solid rgba(244,242,238,.12)}
+.meter-fill{background:linear-gradient(90deg,#a81916,#d92626 55%,#ff6a5c)}
+.meter-mark{background:rgba(244,242,238,.6)}
+.meter.off{opacity:.25}
+.meter.off .meter-fill{background:linear-gradient(90deg,#3a3e43,#55595e)}
+.check-count{color:#c8c2b8}
+.check-count b{color:var(--white)}
+.check-count .sl{color:#5d6166}
+.run-side{border-left:1px solid rgba(244,242,238,.12)}
+.side-head{color:#8b9096}
+.countdown-big{background:rgba(12,13,15,.93)}
+.countdown-big .num{color:var(--white);text-shadow:0 0 90px rgba(217,38,38,.7)}
+.closed-ov{background:radial-gradient(120% 80% at 50% 0%,#23262b 0%,#141618 62%,#0f1113 100%)}
+.closed-ov .tag{color:#ff6a5c}
+.closed-ov .ttl{color:var(--white)}
+.closed-ov .sub{color:var(--muted)}
+.closed-ov .hint{color:var(--dim)}
+
+/* result */
+.res-top h2{color:var(--white)}
+.res-top .sub{color:var(--muted)}
+.res-top .right{color:var(--dim)}
+.pod{border:1px solid rgba(244,242,238,.14);background:linear-gradient(180deg,#1e2226,#17191c)}
+.pod .nm{color:var(--white)}
+.pod .tm{color:#d4d0c9}
+.pod .tm em{color:#8b9096}
+.pod.p1{border-color:rgba(217,38,38,.8);background:linear-gradient(180deg,rgba(217,38,38,.28),#1a1d21);box-shadow:0 16px 40px -28px rgba(217,38,38,.9)}
+.pod.p2{border-color:rgba(244,242,238,.4)}
+.pod.p3{border-color:rgba(190,120,80,.55)}
+.res-list{border-top:1px solid rgba(244,242,238,.12)}
+.rl-head{border-bottom:1px solid rgba(244,242,238,.12)}
+.rl-head span{color:#8b9096}
+.rrow{border-bottom:1px solid rgba(244,242,238,.07)}
+.rrow .rk{color:#8b9096}
+.rrow.top .rk{color:var(--white)}
+.rrow .nm{color:#eae7e1}
+.rrow .tm{color:#fff}
+.rrow.out .tm,.rrow.out .dl{color:#5d6166}
+.dp{color:#ff8b80}.dm{color:#b9d0ea}.d0{color:#ffd24a}
+.res-empty{color:#5d6166}
+
+/* modal */
+.modal{background:rgba(8,9,10,.86);backdrop-filter:blur(6px)}
+.modal .box{background:linear-gradient(180deg,#1f2226,#17191c);border:1px solid rgba(244,242,238,.18);border-radius:20px;border-top:5px solid var(--red)}
+.modal h3{color:var(--white)}
+.modal p{color:var(--muted)}
+.modal .roomline{color:var(--muted)}
+.modal .roomline b{color:var(--white)}
+.modal .url{color:#6d7176}
+.toast{background:var(--white);color:#141618;border:1px solid var(--white);font-weight:800;border-radius:999px}
+::-webkit-scrollbar-thumb{background:rgba(244,242,238,.18)}
+
+/* THEME OVERRIDE END */
 </style>
 </head>
 <body>
 <div class="stage">
   <div class="bar">
-    <div class="brandline"><span class="dot"></span><b>강연 크리에이터 · 정진영</b><span style="color:#3F5070">|</span><span>아이스브레이킹</span></div>
+    <div class="brandline"><span class="dot"></span><b>소진예방 강사 정진영</b><span style="color:#4a4e54">|</span><span>아이스브레이킹</span></div>
     <div class="mid"><span class="tm">⏱️</span> 10초를 잡아라!</div>
     <div class="right">
       <span class="pill off" id="netPill"><span class="live"></span><span id="netTxt">연결 중</span></span>
@@ -271,7 +415,7 @@
       </div>
       <div class="roster-wrap">
         <div class="roster-head">
-          <span>입장한 참가자 <span class="n" id="idleCount">0</span> <span style="font-size:12px;color:#64748B">/ 96명</span></span>
+          <span>입장한 참가자 <span class="n" id="idleCount">0</span> <span style="font-size:12px;color:#8b9096">/ 96명</span></span>
           <span class="hint">최대 96명 · 이름(닉네임)으로 입장</span>
         </div>
         <div class="roster" id="idleRoster"></div>
@@ -793,7 +937,7 @@
         + '</div>';
     }).join("");
     if (!ids.length){
-      html = '<div style="grid-column:1/-1;text-align:center;color:#4B5C75;font-size:13px;font-weight:700;padding:36px 0">아직 입장한 참가자가 없습니다 · QR을 스캔해 주세요<br><span style="font-size:12px;color:#3E4E67">이름(닉네임)만 입력하면 바로 입장됩니다 · 최대 96명</span></div>';
+      html = '<div style="grid-column:1/-1;text-align:center;color:#8b9096;font-size:13px;font-weight:700;padding:36px 0">아직 입장한 참가자가 없습니다 · QR을 스캔해 주세요<br><span style="font-size:12px;color:#6d7176">이름(닉네임)만 입력하면 바로 입장됩니다 · 최대 96명</span></div>';
     }
     return html;
   }
@@ -1098,7 +1242,7 @@
     $("podiums").innerHTML = (function(){
       const top = rows.filter(r => r.hit != null).slice(0, 3);
       if (!top.length){
-        return '<div style="grid-column:1/-1;border:1px dashed rgba(255,255,255,.14);border-radius:16px;padding:18px;text-align:center;color:#7C8BA3;font-size:14px;font-weight:700">아직 기록이 없습니다 — 한 판 더 진행해 주세요</div>';
+        return '<div style="grid-column:1/-1;border:1px dashed rgba(244,242,238,.18);border-radius:16px;padding:18px;text-align:center;color:#8b9096;font-size:14px;font-weight:700">아직 기록이 없습니다 — 한 판 더 진행해 주세요</div>';
       }
       return top.map((r, i) => {
         return '<div class="pod p' + (i + 1) + '">'

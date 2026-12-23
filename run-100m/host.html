@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0F172A">
-<title>100m 아이스브레이킹 레이스 | 강연 크리에이터 · 정진영</title>
+<meta name="theme-color" content="#f5f0e6">
+<title>100m 아이스브레이킹 레이스 | 소진예방 강사 정진영</title>
 <meta name="description" content="강연장 프로젝터용 100m 달리기 실황 중계 화면. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -291,6 +291,169 @@
   .qr-card .hint2{font-size:12.5px;font-weight:700;color:#64748B}
   .lane .dist.done small::before{content:none}
   .lane .dist.done small{color:var(--amber);font-weight:800}
+
+/* THEME OVERRIDE START */
+
+/* ═══════════════════════════════════════════════════════════════════
+   🖌 한지 먹 수묵 테마 — 진행자(프로젝터) 화면
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#f5f0e6; --bg-deep:#eae3d3; --panel:#fbf8f0; --panel-2:#fffdf7;
+  --line:rgba(26,25,23,.14); --line-strong:rgba(26,25,23,.30);
+  --amber:#c82820; --amber-lt:#c82820; --amber-soft:rgba(200,40,32,.09);
+  --text:#1a1917; --muted:#6a6155; --track:#efe7d6;
+  --ink:#1a1917; --ink-2:#3d372f; --ink-3:#8a8173;
+  --red:#c82820; --red-lt:#e0402f; --red-dk:#9c1e18;
+  --paper:#f5f0e6; --paper-lt:#fffdf7;
+}
+html,body{background:var(--bg-deep)}
+body{color:var(--ink);font-weight:500}
+body::before{
+  background:
+    radial-gradient(120% 50% at 50% -8%, rgba(200,40,32,.07) 0%, rgba(200,40,32,0) 60%),
+    radial-gradient(80% 50% at 100% 104%, rgba(26,25,23,.10) 0%, rgba(26,25,23,0) 70%),
+    repeating-linear-gradient(0deg, rgba(26,25,23,.022) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(26,25,23,.014) 0 1px, transparent 1px 5px);
+}
+
+/* top bar */
+.brand .dot{background:var(--red);box-shadow:none;border-radius:1px;transform:rotate(12deg);width:9px;height:9px}
+.brand .t{
+  background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);
+  font-family:var(--serif);font-weight:900;letter-spacing:-0.045em;
+}
+.brand .t .hl{color:var(--red);-webkit-text-fill-color:var(--red)}
+.pill{border:1.5px solid rgba(26,25,23,.24);background:#fffdf7;color:var(--ink-2);font-weight:700}
+.pill b{color:var(--ink)}
+.pill .k{color:var(--red)}
+.pill.room{border-color:var(--red);background:var(--red)}
+.pill.room b{color:#fffdf7}
+.pill.room{color:#fffdf7}
+.btn{
+  border-radius:999px;border:1.5px solid rgba(26,25,23,.32);background:#fffdf7;color:var(--ink);
+  font-weight:800;
+}
+.btn-start{
+  background:var(--red);color:#fffdf7;border-color:var(--red);
+  box-shadow:3px 3px 0 rgba(26,25,23,.85);
+}
+.btn-start:hover{filter:brightness(1.04)}
+.btn-start:disabled{opacity:.4;box-shadow:none}
+.btn-reset{background:#fffdf7;color:var(--ink);border:1.5px solid rgba(26,25,23,.32)}
+.btn-reset:hover{background:#f4eddd}
+.btn-clear{background:rgba(200,40,32,.08);color:var(--red-dk);border:1.5px solid rgba(200,40,32,.42)}
+.btn-clear:hover{background:rgba(200,40,32,.16);color:var(--red-dk);border-color:var(--red)}
+.btn-sound{background:#fffdf7;color:var(--ink);border:1.5px solid rgba(26,25,23,.32)}
+.btn-sound:hover{background:#f4eddd;color:var(--ink)}
+.btn-sound.off{background:#f4eddd;color:var(--ink-3);border-color:rgba(26,25,23,.22)}
+.btn-qr{background:var(--ink);color:var(--paper);border:1.5px solid var(--ink)}
+.btn-qr:hover{background:#2c2823;color:#fffdf7}
+
+/* track board */
+.board{
+  border:1.5px solid rgba(26,25,23,.22);border-radius:20px;
+  background:linear-gradient(180deg,#fffdf7,#fbf7ee);
+  box-shadow:6px 6px 0 rgba(26,25,23,.09), 0 26px 60px -44px rgba(26,25,23,.6);
+}
+.bh-l{color:var(--muted)}
+.bh-l .live{color:var(--red)}
+.bh-l .live i{background:var(--red)}
+.bh-l .live.off{color:var(--ink-3)}
+.bh-l .live.off i{background:var(--ink-3)}
+.bh-r{color:var(--ink-3)}
+.lanes{
+  background:linear-gradient(180deg,#f3ecdc 0%,#ebe3d0 100%);
+  border:1.5px solid rgba(26,25,23,.22);border-radius:14px;
+  box-shadow:inset 0 2px 8px rgba(26,25,23,.08);
+}
+.lane{border-bottom:1px dashed rgba(26,25,23,.24)}
+.lane:nth-child(odd){background:rgba(26,25,23,.028)}
+.lane .no{background:#fffdf7;border:1.5px solid rgba(26,25,23,.26);color:#5a5247}
+.lane .who .nm{color:var(--ink)}
+.lane.first .who .nm{color:var(--red)}
+.lane.first .no{background:var(--red);border-color:var(--red);color:#fffdf7}
+.lane .dist{color:var(--ink)}
+.lane .dist small{color:var(--ink-3)}
+.lane.first .dist,.lane .dist.done{color:var(--red)}
+.lane .dist.done small{color:var(--red)}
+.lane .bar{background:linear-gradient(90deg,rgba(200,40,32,0),var(--c,rgba(200,40,32,.3)));opacity:.2}
+.runner .rshadow{fill:rgba(26,25,23,.2)}
+.runner .rhead{fill:#e8b48c}
+.runner .rleg,.runner .rarm{stroke:#e8b48c}
+.runner .rshoe{fill:#1a1917}
+.runner .rcap,.runner .rband{fill:#1a1917}
+.mark{background:rgba(26,25,23,.16)}
+.mark span{color:var(--ink-3)}
+.startline{background:repeating-linear-gradient(180deg,#1a1917 0 7px,rgba(26,25,23,.16) 7px 14px);opacity:.55}
+.finish{
+  width:20px;
+  background:repeating-linear-gradient(180deg,#e0402f 0 9px,#c82820 9px 20px);
+  box-shadow:-7px 0 0 rgba(200,40,32,.18), 0 0 0 1px rgba(26,25,23,.35);
+}
+.finish::after{background:linear-gradient(90deg,rgba(200,40,32,.22),rgba(200,40,32,0) 70%);mix-blend-mode:normal}
+.finish-tag{color:var(--red);font-weight:900}
+
+/* countdown */
+.countdown{background:radial-gradient(60% 60% at 50% 45%,rgba(245,240,230,.95),rgba(234,227,211,.985))}
+.cd-num{color:var(--ink);text-shadow:0 8px 0 rgba(200,40,32,.16)}
+.cd-num.go{color:var(--red);text-shadow:0 8px 0 rgba(26,25,23,.12)}
+.cd-sub{color:var(--muted)}
+.cd-sub b{color:var(--red)}
+
+/* idle overlay */
+.idle-note .card{
+  background:rgba(255,253,247,.96);border:1.5px solid rgba(26,25,23,.28);border-radius:18px;
+  box-shadow:6px 6px 0 rgba(26,25,23,.16);backdrop-filter:blur(2px);
+}
+.idle-note .w{color:var(--ink)}
+.idle-note .w .hl{color:var(--red)}
+.idle-note .s{color:var(--muted)}
+.idle-note .s b{color:var(--red)}
+.idle-note .qr-mini{background:#fff;border:1.5px solid rgba(26,25,23,.25);border-top:6px solid var(--red);border-radius:14px;box-shadow:4px 4px 0 rgba(26,25,23,.15)}
+.idle-note .qr-mini span{color:var(--ink)}
+.wait-chips b{color:var(--ink-2);border:1.5px solid rgba(26,25,23,.24);background:#fffdf7}
+.wait-chips b.more{color:var(--red);border-color:var(--red);background:rgba(200,40,32,.08)}
+.wait-empty{color:var(--ink-3)}
+
+/* QR modal */
+.qr-modal{background:rgba(26,25,23,.6);backdrop-filter:blur(4px)}
+.qr-card{
+  background:#fffdf7;border-radius:20px;border-top:8px solid var(--red);
+  box-shadow:8px 8px 0 rgba(26,25,23,.35);padding-top:34px;
+}
+.qr-card .t1{color:var(--ink)}
+.qr-card .t1 span{color:var(--red)}
+.qr-card .u{color:var(--ink-2)}
+.qr-card .c{color:var(--ink)}
+.qr-card .c b{color:var(--red)}
+.qr-card .hint2{color:var(--ink-3)}
+
+/* podium */
+.podium{background:radial-gradient(70% 70% at 50% 40%,rgba(245,240,230,.96),rgba(234,227,211,.99))}
+.pod-title{color:var(--ink);text-shadow:0 6px 0 rgba(200,40,32,.16)}
+.pod-title .hl{color:var(--red)}
+.pod .medal{box-shadow:0 0 0 3px var(--paper), 0 0 0 5px rgba(26,25,23,.6), 4px 5px 0 rgba(26,25,23,.35)}
+.pod.p1 .medal{background:linear-gradient(180deg,#e0402f,#c82820)}
+.pod.p2 .medal{background:linear-gradient(180deg,#3d372f,#1a1917)}
+.pod.p3 .medal{background:linear-gradient(180deg,#b07a52,#8a5a3c)}
+.pod .block{
+  background:linear-gradient(180deg,#fffdf7,#fbf7ee);
+  border:1.5px solid rgba(26,25,23,.28);border-bottom:4px solid var(--red);
+  box-shadow:4px 4px 0 rgba(26,25,23,.12);
+}
+.pod .rk{color:var(--red)}
+.pod .nm{color:var(--ink)}
+.pod .tm{color:var(--ink-2)}
+.pod .tm small{color:var(--ink-3)}
+.pod-foot{color:var(--muted)}
+.pod-foot b{color:var(--ink)}
+.pod-foot .dim{color:#b3a999}
+.brand-foot{color:var(--ink-3)}
+#netTag{color:var(--ink-3)}
+#netTag.on{color:var(--red)}
+.pod.p1 .block{border-color:rgba(200,40,32,.75)}
+
+/* THEME OVERRIDE END */
 </style>
 </head>
 <body>
@@ -299,7 +462,7 @@
   <div class="top">
     <div class="brand">
       <span class="dot"></span>
-      <div class="t">강연 크리에이터 · 정진영 · <span class="hl">100m 레이스</span></div>
+      <div class="t">소진예방 강사 정진영 · <span class="hl">100m 레이스</span></div>
     </div>
     <div class="top-right">
       <span id="netTag">연결 중…</span>
@@ -372,7 +535,7 @@
       </div>
     </div>
   </div>
-  <div class="brand-foot">강연 크리에이터 · 정진영</div>
+  <div class="brand-foot">소진예방 강사 정진영</div>
 </div>
 
 <!-- QR 큰 보기 -->
