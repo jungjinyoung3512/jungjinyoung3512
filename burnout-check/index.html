@@ -630,26 +630,26 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   ];
   /* 영역별 회복 컬러 — 가장 지친 영역에 맞춰 곁에 두는 색 (기분 환기·시각적 리셋 제안, 의학적 치료 아님) */
   const RECOVERY_COLORS = [
-    { name:"미스트 블루", en:"Mist Blue", hex:"#8FB8D4",
+    { name:"미스트 블루", en:"Mist Blue", hex:"#8FB8D4", line:"과열된 감정의 열기를 식히고 호흡을 넓혀 주는 색",
       why:"감정까지 다 써 버린 날, 과열된 마음을 잠시 식혀 주는 창문 같은 색. 안개처럼 옅은 하늘이 한 호흡 쉴 공간을 열어 줘요.",
       tip:"폰 배경화면이나 창가 쪽 책상 위 텀블러처럼, 눈에 띄는 한곳에만 가볍게 곁에 두어 보세요." },
-    { name:"웜 샌드", en:"Warm Sand", hex:"#E2B88E",
+    { name:"웜 샌드", en:"Warm Sand", hex:"#E2B88E", line:"지친 마음에 모래처럼 따뜻한 온기를 더해 주는 색",
       why:"마음을 지키려고 차가운 거리를 두었을 때, 그 거리에 모래처럼 따뜻한 온도를 더해 주는 색. 나도 남도 조금 덜 날카롭게 만들어 줘요.",
       tip:"니트·머그·수첩 표지처럼 손에 닿는 물건 하나를 이 색으로 골라, 하루 몇 번은 온기를 느껴 보세요." },
-    { name:"버터 옐로", en:"Butter Yellow", hex:"#F2D27E",
+    { name:"버터 옐로", en:"Butter Yellow", hex:"#F2D27E", line:"해낸 일에 작은 빛을 켜 주는 색",
       why:"해내도 남는 게 없이 느껴질 때, ‘여기 한 줄 쌓였어’를 작은 빛으로 보여 주는 색. 큰 성과가 아니어도 오늘 끝낸 일에 불을 켜 줘요.",
       tip:"해낸 일 체크 표시, 포스트잇 한 장, 탁상 작은 조명처럼 눈에 남는 자리에 가볍게 써 보세요." },
-    { name:"세이지 그린", en:"Sage Green", hex:"#8FB39A",
+    { name:"세이지 그린", en:"Sage Green", hex:"#8FB39A", line:"긴장한 몸과 마음을 천천히 내려놓게 돕는 색",
       why:"쉬어도 풀리지 않는 몸에 ‘괜찮아, 천천히’를 건네는 이끼빛 초록. 긴장한 몸과 마음이 잠시 내려놓도록 돕는 차분한 색이에요.",
       tip:"베개 커버·수건·양치컵처럼 잠들기 전 눈에 닿는 곳에 두고, 밤에 딱 한 번 지나쳐 보세요." },
-    { name:"라벤더 애쉬", en:"Lavender Ash", hex:"#A99BC4",
+    { name:"라벤더 애쉬", en:"Lavender Ash", hex:"#A99BC4", line:"굳은 어깨를 풀고 내 호흡의 속도를 찾아 주는 색",
       why:"끝이 안 보이는 일 더미 앞에서 굳은 어깨를 풀어 주는, 재를 섞은 듯 차분한 라벤더. 일의 속도보다 내 호흡의 속도를 먼저 데려와요.",
       tip:"일을 시작하기 전 2분, 라벤더색 메모 한 장이나 손목의 고무줄 하나를 보며 ‘하나만’을 떠올려 보세요." },
-    { name:"포레스트 딥", en:"Forest Deep", hex:"#6B9C84",
+    { name:"포레스트 딥", en:"Forest Deep", hex:"#6B9C84", line:"사람에게 쓴 에너지를 나로 다시 채우는 깊은 숲의 색",
       why:"사람에게 에너지를 많이 꺼내 준 날, ‘내 공간’으로 돌아오는 깊은 숲의 색. 사람을 피하는 게 아니라, 나를 다시 채우는 고요한 거리예요.",
       tip:"퇴근 후 혼자 있는 10분, 숲 사진을 배경으로 두거나 이 색 머그잔에 물을 담아 천천히 마셔 보세요." }
   ];
-  const SAFE_COLOR = { name:"테라코타 피치", en:"Terracotta Peach", hex:"#E0A283",
+  const SAFE_COLOR = { name:"테라코타 피치", en:"Terracotta Peach", hex:"#E0A283", line:"넉넉한 지금의 균형을 따뜻하게 감싸 주는 흙빛",
     why:"잔량이 넉넉한 지금의 균형을 핫초코처럼 따뜻하게 감싸 주는 흙빛. 배터리가 충분할 때 곁에 둔 온기가 지칠 때 나를 지켜 줘요.",
     tip:"주말 산책 코트나 커피 브레이크의 컵처럼, 여유가 있을 때 이 색을 일부러 한 번 골라 보세요." };
   /* 16문항 — 기존 문항 11개는 문장 그대로 유지하고, 심화 5문항(add:true)을 추가 */
@@ -1272,42 +1272,67 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     }catch(e){ return Promise.resolve(); }
   }
   async function buildStoryCardBlob(m, text){
-    await storyFontsReady();
+    const bg = (await Promise.all([storyFontsReady(), loadStoryBg()]))[1];
     const cv = document.createElement("canvas");
     cv.width = 1080; cv.height = 1920;
     const ctx = cv.getContext("2d");
     if(!ctx) throw new Error("canvas 2d unavailable");
-    drawStoryCard(ctx, m, text);
+    drawStoryCard(ctx, m, text, bg);
     return await new Promise((resolve, reject) => {
       try{ cv.toBlob(b => b ? resolve(b) : reject(new Error("toBlob failed")), "image/png"); }
       catch(e){ reject(e); }
     });
   }
-  function cnRound(ctx, x, y, w, h, r){
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-  function cnWrap(ctx, text, maxW){
-    const out = [];
-    const NO_START = "”’」』）》.,!?:;~…";   /* 닫는 문장부호는 줄 첫머리에 홀로 오지 않게 */
-    String(text).split("\n").forEach(par => {
-      let line = "";
-      Array.from(par).forEach(ch => {
-        const test = line + ch;
-        if(ctx.measureText(test).width > maxW && line.length && NO_START.indexOf(ch) < 0){
-          out.push(line);
-          line = (ch === " ") ? "" : ch;
-        } else line = test;
-      });
-      out.push(line);
+  /* ---------- 🎨 A안 배경 — 12색 지형 등고선 + 먹선 + 한지 그레인 (story-topo-bg.jpg · 100% 자체 제작) ---------- */
+  const STORY_BG_SRC = "story-topo-bg.jpg";
+  let storyBgImg = null, storyBgPromise = null;
+  function loadStoryBg(){
+    if(storyBgImg) return Promise.resolve(storyBgImg);
+    if(storyBgPromise) return storyBgPromise;
+    storyBgPromise = new Promise(resolve => {
+      let done = false;
+      const finish = val => { if(done) return; done = true; resolve(val || null); };
+      try{
+        const img = new Image();
+        img.crossOrigin = "anonymous";             /* 같은 출처 → CORS taint 없음 */
+        img.onload = () => { if(img.naturalWidth > 0) storyBgImg = img; finish(img); };
+        img.onerror = () => finish(null);
+        img.src = STORY_BG_SRC;
+        setTimeout(() => finish(null), 2600);      /* 느린 망에서도 카드가 멈추지 않게 */
+      }catch(e){ finish(null); }
     });
-    return out.length ? out : [""];
+    return storyBgPromise;
+  }
+
+  const STORY_STAGE_TAG = {
+    "안전":"충전이 넉넉한 날", "주의":"미리 충전이 필요한 날",
+    "경고":"리셋이 필요한 날", "위험":"지금 멈춤이 필요한 날"
+  };
+  const STORY_NOTE_DEFAULT = "오늘 하루도 버텨낸 나에게, 고맙다는 말을 건네 주세요.";
+
+  function cnRelLum(hex){
+    const h = String(hex || "#000000").replace("#", "");
+    const v = [0, 2, 4].map(i => {
+      const c = parseInt(h.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function cnContrast(a, b){
+    const l1 = Math.max(cnRelLum(a), cnRelLum(b)), l2 = Math.min(cnRelLum(a), cnRelLum(b));
+    return (l1 + 0.05) / (l2 + 0.05);
+  }
+  /* 밝은 스와치 → 딥 네이비 잉크(#0c1c2c), 어두운 스와치 → 크리스프 화이트(#fcfaf6) — WCAG 대비 자동 선택 */
+  function storyInkFor(bgHex){
+    const ink = "#0c1c2c", light = "#fcfaf6";
+    return cnContrast(bgHex, ink) >= cnContrast(bgHex, light) ? ink : light;
+  }
+  function withIeyo(word){
+    const s = String(word || "");
+    if(!s) return "";
+    const c = s.charCodeAt(s.length - 1);
+    if(c < 0xAC00 || c > 0xD7A3) return s + "이에요";
+    return s + (((c - 0xAC00) % 28) ? "이에요" : "예요");
   }
   function cnTracked(ctx, txt, cx, y, font, color, track){
     ctx.save();
@@ -1320,293 +1345,221 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.restore();
     return total;
   }
-  function drawStoryCard(ctx, m, noteText){
+  /* 한국어 어절 단위 줄바꿈(word-break: keep-all) — 닫는 문장부호는 줄 첫머리에 혼자 오지 않게 */
+  function cnWrapWords(ctx, text, maxW){
+    const out = [];
+    const NO_START = "”’」』）》.,!?:;~…";
+    String(text == null ? "" : text).split("\n").forEach(par => {
+      const words = par.split(/\s+/).filter(Boolean);
+      if(!words.length){ out.push(""); return; }
+      let line = "";
+      words.forEach(word => {
+        const test = line ? (line + " " + word) : word;
+        if(ctx.measureText(test).width <= maxW){ line = test; return; }
+        if(line){ out.push(line); line = ""; }
+        if(ctx.measureText(word).width <= maxW){ line = word; return; }
+        let chunk = "";                         /* 어절 하나가 한 줄보다 길면 글자 단위로 */
+        Array.from(word).forEach(ch => {
+          const t = chunk + ch;
+          if(ctx.measureText(t).width > maxW && chunk.length && NO_START.indexOf(ch) < 0){
+            out.push(chunk); chunk = ch;
+          } else chunk = t;
+        });
+        line = chunk;
+      });
+      if(line) out.push(line);
+    });
+    return out.length ? out : [""];
+  }
+  function cnEllipsis(ctx, line, maxW){
+    let s = String(line || "");
+    if(ctx.measureText(s).width <= maxW) return s;
+    const chars = Array.from(s);
+    while(chars.length > 1 && ctx.measureText(chars.join("") + "…").width > maxW) chars.pop();
+    return chars.join("") + "…";
+  }
+  function cnShrink(ctx, text, maxW, start, min, weight, family){
+    let s = start;
+    ctx.font = weight + " " + s + "px " + family;
+    while(s > min && ctx.measureText(text).width > maxW){ s -= 1; ctx.font = weight + " " + s + "px " + family; }
+    return s;
+  }
+
+  /* ---------- 📥 A안 — 12색 지형 등고선 배경 + 모던 갤러리 6단 결과 카드 (1080×1920) ---------- */
+  function drawStoryCard(ctx, m, noteText, bgImg){
     const W = 1080, H = 1920;
-    const rc = m.recolor, rcHex = rc.hex, rcInk = mixHex(rcHex, .5);
     const SANS = '"Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     const SERIF = '"Noto Serif KR", Georgia, "Times New Roman", serif';
-    const dateStr = dateDot();
-    const healLine = (m.healBlocks && m.healBlocks[0] && m.healBlocks[0].quotes && m.healBlocks[0].quotes[0]) || "";
-    const plain = String(noteText == null ? "" : noteText).replace(/\r\n?/g, "\n").trim().slice(0, NOTE_MAX);
-    const len = Array.from(plain).length;
 
-    /* 배경 — 조용한 밤 + 회복 컬러 아우라 */
+    /* ── 1. 배경: 12색 지형 등고선 A안 — 자체 제작 이미지, 실패 시 딥톤 폴백 ── */
+    ctx.save();
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#0b0c09"; ctx.fillRect(0, 0, W, H);
-    let bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "rgba(243,201,120,.13)"); bg.addColorStop(.38, "rgba(243,201,120,.03)"); bg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    let topBeam = ctx.createRadialGradient(220, -80, 40, 220, -80, 760);
-    topBeam.addColorStop(0, "rgba(243,201,120,.20)"); topBeam.addColorStop(1, "rgba(243,201,120,0)");
-    ctx.fillStyle = topBeam; ctx.fillRect(0, 0, W, 900);
-    let aura = ctx.createRadialGradient(540, 930, 60, 540, 930, 840);
-    aura.addColorStop(0, hexA(rcHex, .34)); aura.addColorStop(.42, hexA(rcHex, .14)); aura.addColorStop(1, hexA(rcHex, 0));
-    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
-    let ember = ctx.createRadialGradient(540, 1900, 30, 540, 1900, 640);
-    ember.addColorStop(0, "rgba(243,201,120,.20)"); ember.addColorStop(1, "rgba(243,201,120,0)");
-    ctx.fillStyle = ember; ctx.fillRect(0, 1260, W, 660);
-    let vg = ctx.createRadialGradient(540, 960, 430, 540, 960, 1180);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.58)");
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    /* 은은한 필름 그레인 */
-    let seed = 20261223;
-    function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    for(let i = 0; i < 2200; i++){
-      const gx = rnd() * W, gy = rnd() * H;
-      ctx.fillStyle = rnd() > .5 ? "rgba(255,240,210,.045)" : "rgba(0,0,0,.07)";
-      ctx.fillRect(gx, gy, rnd() * 2 + 1, rnd() * 2 + 1);
+    ctx.fillStyle = "#0e141c"; ctx.fillRect(0, 0, W, H);
+    if(bgImg){
+      try{ ctx.drawImage(bgImg, 0, 0, W, H); }catch(e){ bgImg = null; }
     }
-    /* 에디토리얼 프레임 */
-    ctx.save();
-    ctx.strokeStyle = "rgba(243,201,120,.30)"; ctx.lineWidth = 2.5;
-    cnRound(ctx, 44, 44, W - 88, H - 88, 44); ctx.stroke();
-    ctx.restore();
-    ctx.save();
-    ctx.shadowColor = hexA(rcHex, .85); ctx.shadowBlur = 26;
-    cnRound(ctx, 540 - 56, 86, 112, 7, 4); ctx.fillStyle = rcHex; ctx.fill();
+    if(!bgImg){
+      const fb = ctx.createLinearGradient(0, 0, W, H);
+      fb.addColorStop(0, "#17222f"); fb.addColorStop(.30, "#263a4e"); fb.addColorStop(.55, "#44545e");
+      fb.addColorStop(.78, "#4a8676"); fb.addColorStop(1, "#101a28");
+      ctx.fillStyle = fb; ctx.fillRect(0, 0, W, H);
+      const fv = ctx.createRadialGradient(540, 960, 140, 540, 960, 1150);
+      fv.addColorStop(0, "rgba(14,20,28,0)"); fv.addColorStop(1, "rgba(8,12,18,.60)");
+      ctx.fillStyle = fv; ctx.fillRect(0, 0, W, H);
+    }
     ctx.restore();
 
-    /* 문구 길이에 따른 3단 레이아웃 — 짧은 한 줄(46px) / 61~140자(38px) / 141~300자(32px) */
-    const longMode = len > 60;
-    const M = longMode ? {
-      kickerF:24, kickerTrack:3, kickerY:132,
-      labelF:22, labelTrack:7, gKL:74,
-      numF:176, pctF:76, gLN:194,
-      gradeF:26, gradeH:56, gradePad:86, gradeDotX:32, gradeDotR:10, gradeTextX:52, gNG:32,
-      subF:22, gGS:44, gSD:34, divHalf:160, gDC:72,
-      comboF:42, comboLH:58, gCH:58, healF:29, healLH:46, gHB:40,
-      bandH:136, bandR:30, swR:38, swOff:76, bandTextOff:150,
-      bandKickF:19, bandKickBase:46, bandNameF:42, bandNameBase:96, bandHexF:19, bandHexH:32, bandHexTop:62,
-      gBN:34, noteR:30, notePadX:42, noteHeadF:25, noteHeadBase:56, noteTextBase:98, noteBottomPad:26,
-      noteLH: function(sz){ return Math.round(sz * 1.42); }
-    } : {
-      kickerF:27, kickerTrack:4, kickerY:160,
-      labelF:28, labelTrack:9, gKL:102,
-      numF:296, pctF:128, gLN:284,
-      gradeF:32, gradeH:66, gradePad:104, gradeDotX:40, gradeDotR:12, gradeTextX:66, gNG:42,
-      subF:26, gGS:54, gSD:56, divHalf:160, gDC:94,
-      comboF:52, comboLH:74, gCH:92, healF:35, healLH:56, gHB:60,
-      bandH:196, bandR:34, swR:50, swOff:98, bandTextOff:192,
-      bandKickF:24, bandKickBase:66, bandNameF:58, bandNameBase:134, bandHexF:25, bandHexH:44, bandHexTop:87,
-      gBN:44, noteR:34, notePadX:46, noteHeadF:30, noteHeadBase:68, noteTextBase:118, noteBottomPad:30,
-      noteLH: function(sz){ return Math.round(sz * 1.44); }
-    };
-    const ruleY = 1754, footerY = 1806, noteX = 96, noteW = W - 192, maxTW = noteW - M.notePadX * 2;
-
-    /* 줄바꿈 계산 — 진단 한 줄 · 힐링 문장 · 한마디 */
+    /* ── 2. 아이브로우 ── */
     ctx.save();
-    ctx.font = "700 " + M.comboF + "px " + SERIF;
-    const cl = cnWrap(ctx, "“" + m.combo.title + "”", 880);
-    ctx.font = "600 " + M.healF + "px " + SERIF;
-    const hl = cnWrap(ctx, "“" + healLine + "”", 860);
+    ctx.shadowColor = "rgba(0,0,0,.62)"; ctx.shadowBlur = 8; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 2;
+    cnTracked(ctx, "MIND BATTERY · 12 COLORS", 540, 224, "800 24px " + SANS, "#fcfaf6", 0.8);
     ctx.restore();
 
-    const tierFonts = longMode
-      ? (len <= 140 ? [38, 36, 34, 32, 30, 28, 26, 24] : [32, 30, 28, 26, 24, 22])
-      : [46, 42, 38, 34, 30];
-    function noteBox(font){
-      ctx.save();
-      ctx.font = "700 " + font + "px " + SERIF;
-      const ls = len ? cnWrap(ctx, "“" + plain + "”", maxTW) : [];
-      ctx.restore();
-      const lh = M.noteLH(font);
-      const h = len ? (M.noteTextBase + (ls.length - 1) * lh + Math.round(font * .34) + M.noteBottomPad) : 0;
-      return { font:font, lines:ls, lh:lh, h:h };
-    }
-    function baseNoteTop(){
-      let y = M.kickerY + M.gKL + M.gLN + M.gNG + M.gradeH + M.gGS + M.gSD + M.gDC;
-      y += (cl.length - 1) * M.comboLH + M.gCH;
-      y += (hl.length - 1) * M.healLH + M.gHB;
-      return y + M.bandH + M.gBN;
-    }
-    const nTop0 = baseNoteTop();
-    let NB = null;
-    if(!len){
-      NB = { font:0, lines:[], lh:0, h:0 };
-    } else {
-      for(const f of tierFonts){
-        const b = noteBox(f);
-        if(nTop0 + b.h <= ruleY - 20){ NB = b; break; }
-      }
-      if(!NB){
-        /* 줄바꿈이 아주 많아도 절대 넘치지 않게 — 최소 글자 크기에서 꼬리만 말줄임 */
-        const f = tierFonts[tierFonts.length - 1];
-        const b = noteBox(f);
-        const room = (ruleY - 20) - nTop0 - M.noteTextBase - Math.round(f * .34) - M.noteBottomPad;
-        const maxLines = Math.max(1, Math.floor(room / b.lh) + 1);
-        if(b.lines.length > maxLines){
-          b.lines = b.lines.slice(0, maxLines);
-          const last = b.lines[maxLines - 1] || "";
-          b.lines[maxLines - 1] = (last.length > 1 ? last.slice(0, last.length - 1) : last) + "…";
-        }
-        b.h = M.noteTextBase + (b.lines.length - 1) * b.lh + Math.round(f * .34) + M.noteBottomPad;
-        NB = b;
-      }
-    }
-    const noteEnd0 = nTop0 + NB.h;
-    const sp = Math.max(0, Math.min(40, (ruleY - 20 - noteEnd0) / 9));   /* 남는 여백을 9개 간격에 골고루 */
+    /* ── 3. 카드 콘텐츠 ── */
+    const rc = m.recolor || {};
+    const rcHex = rc.hex || "#8FB8D4";
+    const rcInk = storyInkFor(rcHex);
+    const rcName = rc.name || "";
+    const rcLine = rc.line || "";
+    const cardX = 162, cardW = 756, padX = 48, innerW = cardW - padX * 2, TX = cardX + padX;   // 210
+    const r1H = 240, r2H = 186, r3H = 204, r4MinH = 266, r5H = 236, r6H = 242;
+    const r4MaxH = 426;                       /* 300자 장문도 카드가 화면 밖으로 넘치지 않게 */
 
-    /* 세로 흐름 배치 */
-    let y = M.kickerY;
-    const yKicker = y;
-    y += M.gKL + sp;  const yLabel = y;
-    y += M.gLN + sp;  const yNum = y;
-    y += M.gNG + sp;  const yGrade = y;
-    y += M.gradeH + M.gGS + sp;  const ySub = y;
-    y += M.gSD + sp;  const yDiv = y;
-    y += M.gDC + sp;  const yCombo = y;
-    const comboEnd = yCombo + (cl.length - 1) * M.comboLH;
-    const yHeal = comboEnd + M.gCH + sp;
-    const quoteEnd = yHeal + (hl.length - 1) * M.healLH;
-    const yBand = quoteEnd + M.gHB + sp;
-    const bandBottom = yBand + M.bandH;
-    const yNote = bandBottom + M.gBN + sp;
+    /* ✍️ 한마디 — 없으면 다정한 기본 문장 */
+    const rawNote = String(noteText == null ? "" : noteText).replace(/\r\n?/g, "\n").trim().slice(0, NOTE_MAX);
+    const hasNote = rawNote.length > 0;
+    const noteShown = hasNote ? rawNote : STORY_NOTE_DEFAULT;
 
-    /* 키커 */
-    cnTracked(ctx, "TODAY'S MIND BATTERY · " + dateStr, 540, yKicker, "800 " + M.kickerF + "px " + SANS, "#f3c978", M.kickerTrack);
-    cnTracked(ctx, "마음 배터리 잔량", 540, yLabel, "700 " + M.labelF + "px " + SANS, "#b3a88f", M.labelTrack);
+    /* 💬 힐링 되는 말 — 가장 지친 축(top1) 기준, 2줄 안에 들어오는 가장 큰 세리프 크기 */
+    const healLine = (m.healBlocks && m.healBlocks[0] && m.healBlocks[0].quotes && m.healBlocks[0].quotes[0]) || "오늘도 정말 수고 많았어요.";
+    const quoteTxt = "“" + healLine + "”";
+    let r3Font = 24, r3Lines = null;
+    [34, 32, 30, 28, 26, 24].some(s => {
+      ctx.font = "700 " + s + "px " + SERIF;
+      const ls = cnWrapWords(ctx, quoteTxt, innerW);
+      if(ls.length <= 2){ r3Font = s; r3Lines = ls; return true; }
+      return false;
+    });
+    if(!r3Lines){
+      ctx.font = "700 " + r3Font + "px " + SERIF;
+      r3Lines = cnWrapWords(ctx, quoteTxt, innerW).slice(0, 2);
+      const closeW = ctx.measureText("”").width;
+      r3Lines[1] = cnEllipsis(ctx, r3Lines[1], innerW - closeW) + "”";
+    }
+    const r3LH = Math.round(r3Font * 1.34);
 
-    /* 거대한 잔량 % */
-    const numFont = "900 " + M.numF + "px " + SERIF;
-    const pctFont = "900 " + M.pctF + "px " + SERIF;
+    /* ✍️ 한마디 줄바꿈 — 기본 27px, 길어지면 블록이 조금 자라고(최대 426) 더 길면 글자를 줄여 절대 안 잘리게 */
+    let r4Font = 19, r4Lines = [], r4LH = 28, r4FirstBase = 53 + 38, r4H = r4MaxH;
+    [27, 26, 25, 24, 23, 22, 21, 20, 19].some(s => {
+      ctx.font = "600 " + s + "px " + SANS;
+      const ls = cnWrapWords(ctx, noteShown, innerW);
+      const lh = Math.round(s * 1.48);
+      const fb = 53 + Math.round(s * 2.0);
+      const need = fb + (Math.max(1, ls.length) - 1) * lh + Math.round(s * 1.4);
+      if(need <= r4MaxH){ r4Font = s; r4Lines = ls; r4LH = lh; r4FirstBase = fb; r4H = Math.max(r4MinH, need); return true; }
+      return false;
+    });
+    if(!r4Lines.length){
+      const s = r4Font, lh = r4LH, fb = r4FirstBase;
+      ctx.font = "600 " + s + "px " + SANS;
+      const all = cnWrapWords(ctx, noteShown, innerW);
+      const room = r4MaxH - fb - Math.round(s * 1.4);
+      const maxLines = Math.max(1, Math.floor(room / lh) + 1);
+      r4Lines = all.slice(0, maxLines);
+      r4Lines[maxLines - 1] = cnEllipsis(ctx, r4Lines[maxLines - 1], innerW);
+      r4H = r4MaxH;
+    }
+
+    /* 세로 흐름 — 장문일 때만 카드가 살짝 위로 균형 이동 */
+    const grow = Math.max(0, r4H - r4MinH);
+    const cardY = 292 - Math.min(24, Math.round(grow * 0.25));
+    const r1Y = cardY, r2Y = r1Y + r1H, r3Y = r2Y + r2H, r4Y = r3Y + r3H, r5Y = r4Y + r4H, r6Y = r5Y + r5H;
+    const totalH = r6Y + r6H - cardY;
+
+    /* ── 4. 카드 실루엣 드롭 섀도 + 6단 에디토리얼 블록 ── */
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.68)"; ctx.shadowBlur = 48; ctx.shadowOffsetX = 8; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = "#07111d"; ctx.fillRect(cardX, cardY, cardW, totalH);
+    ctx.restore();
+    ctx.fillStyle = "#07111d"; ctx.fillRect(cardX, r1Y, cardW, r1H);
+    ctx.fillStyle = "#39444d"; ctx.fillRect(cardX, r2Y, cardW, r2H);
+    ctx.fillStyle = "#5d5d5d"; ctx.fillRect(cardX, r3Y, cardW, r3H);
+    ctx.fillStyle = "#e5e5df"; ctx.fillRect(cardX, r4Y, cardW, r4H);
+    ctx.fillStyle = rcHex;     ctx.fillRect(cardX, r5Y, cardW, r5H);
+    ctx.fillStyle = "#ae2c11"; ctx.fillRect(cardX, r6Y, cardW, r6H);
+
+    /* ── 5. 블록 1 — 날짜 · 마음 배터리 % · 주 축 ── */
     ctx.save();
     ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-    ctx.font = numFont; const nw = ctx.measureText(String(m.remaining)).width;
-    ctx.font = pctFont; const pw = ctx.measureText("%").width;
-    const gap = Math.round(M.numF * .034), total = nw + gap + pw;
-    let nx = 540 - total / 2;
-    ctx.font = numFont; ctx.fillStyle = "#f8f2e2";
-    ctx.shadowColor = "rgba(243,201,120,.55)"; ctx.shadowBlur = 46;
-    ctx.fillText(String(m.remaining), nx, yNum);
-    nx += nw + gap;
-    ctx.font = pctFont; ctx.fillStyle = "#f3c978";
-    ctx.shadowColor = "rgba(243,201,120,.62)"; ctx.shadowBlur = 30;
-    ctx.fillText("%", nx, yNum);
+    ctx.font = "600 22px " + SANS; ctx.fillStyle = "#b8c2d0";
+    ctx.fillText(dateDot().replace(/\./g, ". ") + "  ·  마음 배터리", TX, r1Y + 52);
+    ctx.font = "900 118px " + SERIF; ctx.fillStyle = "#fcfaf6";
+    ctx.fillText(String(m.remaining) + "%", TX - 2, r1Y + 208);
+    ctx.font = "700 24px " + SANS; ctx.fillStyle = "#db9941"; ctx.textAlign = "right";
+    ctx.fillText(rc.area || "", cardX + cardW - padX, r1Y + 194);
     ctx.restore();
 
-    /* 등급 배지 */
-    const gradeTxt = m.grade.name + "  ·  " + m.grade.desc;
+    /* ── 6. 블록 2 — 진단 상태 ── */
     ctx.save();
-    ctx.font = "900 " + M.gradeF + "px " + SANS;
-    const gtW = ctx.measureText(gradeTxt).width;
-    const gw = gtW + M.gradePad, gh = M.gradeH, gx = 540 - gw / 2, gy = yGrade;
-    cnRound(ctx, gx, gy, gw, gh, gh / 2);
-    ctx.fillStyle = hexA(m.grade.color, .18); ctx.fill();
-    ctx.strokeStyle = hexA(m.grade.color, .62); ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(gx + M.gradeDotX, gy + gh / 2, M.gradeDotR, 0, Math.PI * 2);
-    ctx.fillStyle = m.grade.color; ctx.shadowColor = m.grade.color; ctx.shadowBlur = 18; ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = m.grade.color; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(gradeTxt, gx + M.gradeTextX, gy + gh / 2 + 2);
-    ctx.restore();
-
-    cnTracked(ctx, "16문항 중 " + m.score + "개 해당 · " + m.grade.range + " 구간", 540, ySub, "600 " + M.subF + "px " + SANS, "#b3a88f", 1);
-
-    /* 구분선 */
-    ctx.save();
-    let dl = ctx.createLinearGradient(540 - M.divHalf, 0, 540 + M.divHalf, 0);
-    dl.addColorStop(0, "rgba(243,201,120,0)"); dl.addColorStop(.5, "rgba(243,201,120,.45)"); dl.addColorStop(1, "rgba(243,201,120,0)");
-    ctx.strokeStyle = dl; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(540 - M.divHalf, yDiv); ctx.lineTo(540 + M.divHalf, yDiv); ctx.stroke();
-    ctx.restore();
-
-    /* 진단 한 줄 */
-    ctx.save();
-    ctx.font = "700 " + M.comboF + "px " + SERIF;
-    ctx.fillStyle = "#fbf3e1"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-    ctx.shadowColor = "rgba(243,201,120,.28)"; ctx.shadowBlur = 26;
-    cl.forEach((ln, i) => ctx.fillText(ln, 540, yCombo + i * M.comboLH));
-    ctx.restore();
-
-    /* 힐링 문장 1줄 */
-    ctx.save();
-    ctx.font = "600 " + M.healF + "px " + SERIF;
-    ctx.fillStyle = "#cfc3a9"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-    hl.forEach((ln, i) => ctx.fillText(ln, 540, yHeal + i * M.healLH));
-    ctx.restore();
-
-    /* 회복 컬러 밴드 */
-    const bandX = 96, bandW = W - 192;
-    const scx = bandX + M.swOff, scy = yBand + M.bandH / 2, sr = M.swR;
-    let sa = ctx.createRadialGradient(scx, scy, 8, scx, scy, M.bandH * .9);
-    sa.addColorStop(0, hexA(rcHex, .62)); sa.addColorStop(.45, hexA(rcHex, .25)); sa.addColorStop(1, hexA(rcHex, 0));
-    ctx.fillStyle = sa; ctx.fillRect(bandX - 70, yBand - 70, bandW + 140, M.bandH + 140);
-    ctx.save();
-    cnRound(ctx, bandX, yBand, bandW, M.bandH, M.bandR);
-    let bgr = ctx.createLinearGradient(bandX, yBand, bandX + bandW, yBand + M.bandH);
-    bgr.addColorStop(0, hexA(rcHex, .22)); bgr.addColorStop(.55, hexA(rcHex, .07)); bgr.addColorStop(1, "rgba(255,255,255,.02)");
-    ctx.fillStyle = bgr; ctx.fill();
-    ctx.strokeStyle = hexA(rcHex, .55); ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.restore();
-    ctx.save();
-    let sg = ctx.createRadialGradient(scx - sr * .32, scy - sr * .36, 3, scx, scy, sr);
-    sg.addColorStop(0, "rgba(255,255,255,.78)"); sg.addColorStop(.42, rcHex); sg.addColorStop(1, rcHex);
-    ctx.beginPath(); ctx.arc(scx, scy, sr, 0, Math.PI * 2);
-    ctx.fillStyle = sg; ctx.shadowColor = hexA(rcHex, .8); ctx.shadowBlur = 38; ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.beginPath(); ctx.arc(scx, scy, sr, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2.5; ctx.stroke();
-    let ss = ctx.createRadialGradient(scx - sr * .24, scy - sr * .32, 8, scx, scy, sr);
-    ss.addColorStop(0, "rgba(0,0,0,0)"); ss.addColorStop(.72, "rgba(0,0,0,0)"); ss.addColorStop(1, "rgba(0,0,0,.25)");
-    ctx.beginPath(); ctx.arc(scx, scy, sr - 1, 0, Math.PI * 2); ctx.fillStyle = ss; ctx.fill();
-    ctx.restore();
-    const tx = bandX + M.bandTextOff;
-    ctx.save();
-    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.font = "800 " + M.bandKickF + "px " + SANS; ctx.fillStyle = rcInk;
-    ctx.fillText("오늘의 회복 컬러", tx, yBand + M.bandKickBase);
-    ctx.font = "800 " + M.bandNameF + "px " + SERIF; ctx.fillStyle = "#faf3e3";
-    ctx.shadowColor = hexA(rcHex, .45); ctx.shadowBlur = 28;
-    ctx.fillText(rc.name, tx, yBand + M.bandNameBase);
-    const nameW = ctx.measureText(rc.name).width;
-    ctx.shadowBlur = 0;
-    const hx = tx + nameW + (longMode ? 20 : 24), htxt = rc.hex.toUpperCase();
-    ctx.font = "800 " + M.bandHexF + "px " + SANS;
-    const hw = ctx.measureText(htxt).width + M.bandHexH, hh = M.bandHexH, hy = yBand + M.bandHexTop;
-    cnRound(ctx, hx, hy, hw, hh, hh / 2);
-    ctx.fillStyle = hexA(rcHex, .18); ctx.fill();
-    ctx.strokeStyle = hexA(rcHex, .6); ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = rcInk; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(htxt, hx + hw / 2, hy + hh / 2 + 1);
-    ctx.restore();
-
-    /* ✍️ 오늘의 나에게 남긴 한마디 박스 — 한마디가 없으면 깔끔하게 생략 */
-    if(len && NB){
-      ctx.save();
-      cnRound(ctx, noteX, yNote, noteW, NB.h, M.noteR);
-      let ng = ctx.createLinearGradient(noteX, yNote, noteX, yNote + NB.h);
-      ng.addColorStop(0, hexA(rcHex, .18)); ng.addColorStop(.5, "rgba(24,22,17,.86)"); ng.addColorStop(1, "rgba(13,13,10,.94)");
-      ctx.fillStyle = ng; ctx.shadowColor = hexA(rcHex, .35); ctx.shadowBlur = 34; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.strokeStyle = hexA(rcHex, .58); ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.save(); cnRound(ctx, noteX, yNote, noteW, NB.h, M.noteR); ctx.clip();
-      let tg = ctx.createLinearGradient(noteX, 0, noteX + noteW, 0);
-      tg.addColorStop(0, hexA(rcHex, 0)); tg.addColorStop(.3, rcHex); tg.addColorStop(.5, "#fff6dd"); tg.addColorStop(.7, rcHex); tg.addColorStop(1, hexA(rcHex, 0));
-      ctx.fillStyle = tg; ctx.fillRect(noteX, yNote, noteW, longMode ? 4 : 5);
-      ctx.restore();
-      ctx.restore();
-      ctx.save();
-      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-      ctx.font = "800 " + M.noteHeadF + "px " + SANS; ctx.fillStyle = "#f0d192";
-      ctx.fillText("오늘의 나에게 남긴 한마디", noteX + M.notePadX, yNote + M.noteHeadBase);
-      ctx.font = "700 " + NB.font + "px " + SERIF; ctx.fillStyle = "#fbf1dc";
-      ctx.shadowColor = hexA(rcHex, .35); ctx.shadowBlur = 22;
-      NB.lines.forEach((ln, i) => ctx.fillText(ln, noteX + M.notePadX, yNote + M.noteTextBase + i * NB.lh));
-      ctx.restore();
-    }
-
-    /* 푸터 — 소진예방 컨설턴트 정진영 · 링크 */
-    ctx.save();
-    let rg = ctx.createLinearGradient(300, 0, 780, 0);
-    rg.addColorStop(0, "rgba(243,201,120,0)"); rg.addColorStop(.5, "rgba(243,201,120,.32)"); rg.addColorStop(1, "rgba(243,201,120,0)");
-    ctx.strokeStyle = rg; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(300, ruleY); ctx.lineTo(780, ruleY); ctx.stroke();
     ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-    const f1 = "소진예방 컨설턴트 정진영", f2 = "  ·  jylab.pages.dev/burnout-check/";
-    ctx.font = "800 26px " + SANS; const w1 = ctx.measureText(f1).width;
-    ctx.font = "600 25px " + SANS; const w2 = ctx.measureText(f2).width;
-    let fx = 540 - (w1 + w2) / 2;
-    ctx.font = "800 26px " + SANS; ctx.fillStyle = "#e4c78e"; ctx.fillText(f1, fx, footerY);
-    ctx.font = "600 25px " + SANS; ctx.fillStyle = "#9d9179"; ctx.fillText(f2, fx + w1, footerY);
+    ctx.font = "600 20px " + SANS; ctx.fillStyle = "#c0cad4";
+    ctx.fillText("진단 상태", TX, r2Y + 59);
+    const stageMain = m.grade.name + " · " + (STORY_STAGE_TAG[m.grade.name] || m.grade.desc);
+    cnShrink(ctx, stageMain, innerW, 36, 26, 800, SANS);
+    ctx.fillStyle = "#fcfaf6";
+    ctx.fillText(stageMain, TX, r2Y + 117);
+    const axisSub = m.safe ? "지금은 여섯 영역이 고르게 균형을 지키고 있어요"
+                           : ("지금 가장 지친 축은 " + withIeyo(m.top1 && m.top1.name));
+    cnShrink(ctx, axisSub, innerW, 22, 16, 600, SANS);
+    ctx.fillStyle = "#d6dee6";
+    ctx.fillText(axisSub, TX, r2Y + 156);
+    ctx.restore();
+
+    /* ── 7. 블록 3 — 지금 나에게 힐링이 되는 말 ── */
+    ctx.save();
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.font = "600 20px " + SANS; ctx.fillStyle = "#d6d6d2";
+    ctx.fillText("지금 나에게 힐링이 되는 말", TX, r3Y + 53);
+    const qTop = r3Y + 64, qBot = r3Y + r3H - 20;
+    const qTotal = (r3Lines.length - 1) * r3LH + r3Font;
+    const qStart = qTop + Math.max(0, (qBot - qTop - qTotal) / 2);
+    ctx.font = "700 " + r3Font + "px " + SERIF; ctx.fillStyle = "#fffdf8";
+    r3Lines.forEach((ln, i) => ctx.fillText(ln, TX, qStart + r3Font * 0.82 + i * r3LH));
+    ctx.restore();
+
+    /* ── 8. 블록 4 — 오늘의 나에게 쓰는 한마디 ── */
+    ctx.save();
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.font = "800 20px " + SANS; ctx.fillStyle = "#8c3e22";
+    ctx.fillText("오늘의 나에게 쓰는 한마디", TX, r4Y + 53);
+    ctx.font = "600 " + r4Font + "px " + SANS; ctx.fillStyle = hasNote ? "#1c222a" : "#48545f";
+    r4Lines.forEach((ln, i) => ctx.fillText(ln, TX, r4Y + r4FirstBase + i * r4LH));
+    ctx.restore();
+
+    /* ── 9. 블록 5 — 오늘 나에게 필요한 추천 컬러 (동적 스와치 · 자동 대비 잉크) ── */
+    ctx.save();
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.fillStyle = rcInk;                           /* 스와치 밝기에 따라 자동 선택된 잉크 — 전부 풀 강도로 또렷하게 */
+    ctx.font = "800 20px " + SANS;
+    ctx.fillText("오늘 나에게 필요한 추천 컬러", TX, r5Y + 53);
+    ctx.font = "800 46px " + SERIF;
+    ctx.fillText(rcName, TX, r5Y + 118);
+    ctx.font = "800 30px " + SANS; ctx.textAlign = "right";
+    ctx.fillText(String(rcHex).toUpperCase(), cardX + cardW - padX, r5Y + 110);
+    ctx.textAlign = "left";
+    cnShrink(ctx, rcLine, innerW, 22, 15, 600, SANS);
+    ctx.fillText(rcLine, TX, r5Y + 168);
+    ctx.restore();
+
+    /* ── 10. 블록 6 — 소진예방 컨설턴트 정진영 ── */
+    ctx.save();
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.font = "800 32px " + SANS; ctx.fillStyle = "#fcfaf6";
+    ctx.fillText("소진예방 컨설턴트 정진영", TX, r6Y + 70);
+    ctx.font = "600 22px " + SANS; ctx.fillStyle = "#f4d6ca";
+    ctx.fillText("나만의 마음 배터리 & 회복 컬러 찾기", TX, r6Y + 118);
+    ctx.font = "800 23px " + SANS; ctx.fillStyle = "#fffcf8";
+    ctx.fillText("jylab.pages.dev/burnout-check", TX, r6Y + 190);
     ctx.restore();
   }
 
