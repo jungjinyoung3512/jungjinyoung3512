@@ -658,9 +658,12 @@
       return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
     };
     const poly = (v) => AXES.map((_, i) => pt(i, v).map(x => x.toFixed(1)).join(',')).join(' ');
-    const grid = '#2b2b30';
-    const gridOuter = '#3d3d44';
-    const spoke = '#232327';
+    const grid = dark ? '#5E5054' : '#E3D6CB';
+    const gridOuter = dark ? '#8A767A' : '#C9B5A8';
+    const spoke = dark ? '#4C4044' : '#EADFD6';
+    const dotStroke = dark ? '#3B3136' : '#FBF7F2';
+    const labelFill = dark ? '#FDF9F4' : '#2E2427';
+    const linkFill = dark ? '#F07361' : '#C6432F';
     let s = '<svg class="radar' + (dark ? ' radar-dark' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="5축 케미 레이더 차트" data-testid="radar-svg">';
     [25, 50, 75, 100].forEach(v => {
       s += '<polygon points="' + poly(v) + '" fill="none" stroke="' + (v === 100 ? gridOuter : grid) + '" stroke-width="' + (v === 100 ? 1.5 : 1) + '"' + (v === 50 ? ' stroke-dasharray="2 4"' : '') + '/>';
@@ -674,7 +677,7 @@
       const glow = se.glow || '';
       s += '<polygon points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="' + se.fill + '" stroke="' + se.color + '" stroke-width="2.5" stroke-linejoin="round"' + (glow ? ' style="filter:' + glow + '"' : '') + '/>';
       pts.forEach(p => {
-        s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.8" fill="' + se.color + '" stroke="#060606" stroke-width="1.6"' + (glow ? ' style="filter:' + glow + '"' : '') + '/>';
+        s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.8" fill="' + se.color + '" stroke="' + dotStroke + '" stroke-width="1.6"' + (glow ? ' style="filter:' + glow + '"' : '') + '/>';
       });
     });
     for (let i = 0; i < 5; i++) {
@@ -685,7 +688,7 @@
       if (Math.cos(ang) > 0.25) anchor = 'start';
       else if (Math.cos(ang) < -0.25) anchor = 'end';
       const dy = i === 0 ? 1 : (Math.sin(ang) > 0 ? 13 : 0);
-      s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anchor + '" class="rd-label" fill="#f7f7f5">' + AXES[i].low + '<tspan fill="#ff2424"> ↔ </tspan>' + AXES[i].high + '</text>';
+      s += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + anchor + '" class="rd-label" fill="' + labelFill + '">' + AXES[i].low + '<tspan fill="' + linkFill + '"> ↔ </tspan>' + AXES[i].high + '</text>';
     }
     s += '</svg>';
     return s;
@@ -756,8 +759,8 @@
       const base = location.href.split('?')[0].split('#')[0];
       const shareLink = base + '?ceo=' + encodeCeo(state.ceo, false);
       const profileCode = encodeCeo(state.ceo, true);
-      const legend = '<div class="legend"><span class="lg"><i style="background:#e2b13c"></i>전정화 대표</span></div>';
-      const radar = radarSVG([{ name: '전정화 대표', axes: a, color: '#e2b13c', fill: 'rgba(226,177,60,.18)', glow: 'drop-shadow(0 0 6px rgba(226,177,60,.6))' }], { dark: true });
+      const legend = '<div class="legend"><span class="lg"><i style="background:#D9AE42"></i>전정화 대표</span></div>';
+      const radar = radarSVG([{ name: '전정화 대표', axes: a, color: '#D9AE42', fill: 'rgba(217,174,66,.20)', glow: 'drop-shadow(0 0 7px rgba(217,174,66,.55))' }], { dark: true });
       const pills = a.map((v, i) => '<span class="pill"><b>' + poleWord(i, v) + '</b> ' + v + '</span>').join('');
       return '<section class="p-result">' +
         '<div class="profile-hero">' +
@@ -1017,17 +1020,17 @@
   function reportHTML(rep) {
     const ceoA = state.ceo.a, item = rep.item, name = esc(item.n), memo = item.m ? esc(item.m) : '';
     const b = rep.badge;
-    const legend = '<div class="legend"><span class="lg"><i style="background:#e2b13c"></i>전정화 대표</span><span class="lg"><i style="background:#ff2424"></i>면접자 ' + name + '</span></div>';
+    const legend = '<div class="legend"><span class="lg"><i style="background:#D9AE42"></i>전정화 대표</span><span class="lg"><i style="background:#E35243"></i>면접자 ' + name + '</span></div>';
     const radar = radarSVG([
-      { name: '전정화 대표', axes: ceoA, color: '#e2b13c', fill: 'rgba(226,177,60,.16)', glow: 'drop-shadow(0 0 5px rgba(226,177,60,.6))' },
-      { name: item.n, axes: rep.candA, color: '#ff2424', fill: 'rgba(255,36,36,.14)', glow: 'drop-shadow(0 0 6px rgba(255,36,36,.85))' }
+      { name: '전정화 대표', axes: ceoA, color: '#D9AE42', fill: 'rgba(217,174,66,.20)', glow: 'drop-shadow(0 0 5px rgba(217,174,66,.5))' },
+      { name: item.n, axes: rep.candA, color: '#E35243', fill: 'rgba(227,82,67,.16)', glow: 'drop-shadow(0 0 6px rgba(227,82,67,.6))' }
     ]);
     const bars = AXES.map((a, i) => {
       const cv = ceoA[i], v = rep.candA[i], d = rep.diffs[i];
       return '<div class="arow">' +
         '<div class="arow-top"><span class="pole">' + a.low + '</span><span class="arow-name">' + a.lowDesc + ' ↔ ' + a.highDesc + '</span><span class="pole">' + a.high + '</span></div>' +
         '<div class="track"><span class="tick" style="left:50%"></span><span class="dot ceo" style="left:' + cv + '%"></span><span class="dot cand" style="left:' + v + '%"></span></div>' +
-        '<div class="arow-meta"><span><i class="lgd ceo" style="background:#e2b13c"></i>대표 <b>' + cv + '</b></span><span><i class="lgd cand" style="background:#ff2424"></i>면접자 <b>' + v + '</b></span><span class="diff">차이 <b>' + d + '</b></span></div>' +
+        '<div class="arow-meta"><span><i class="lgd ceo" style="background:#D9AE42"></i>대표 <b>' + cv + '</b></span><span><i class="lgd cand" style="background:#E35243"></i>면접자 <b>' + v + '</b></span><span class="diff">차이 <b>' + d + '</b></span></div>' +
       '</div>';
     }).join('');
     const strengths = rep.strengths.map((s, n) =>
@@ -1450,6 +1453,7 @@
     try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
     const F_SANS = '"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
     const F_DISP = '"Anton","Noto Sans KR",sans-serif';
+    const F_SERIF = '"Noto Serif KR","Noto Sans KR",serif';
     const F_MONO = '"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
     const font = (w, s, f) => w + ' ' + s + 'px ' + f;
     const fit = (t, maxW) => {
@@ -1468,87 +1472,132 @@
       if (line) out.push(line);
       return out;
     };
-    const C = { bg: '#060606', surface: '#111113', line: '#26262a', red: '#ff2424', white: '#f7f7f5', amber: '#e2b13c', dim: '#68686f', body: '#b4b4ba' };
+    const C = {
+      bg: '#3B3136', bg2: '#4A3E42', ivory: '#FDF9F4', body: '#E6DBD7', soft: '#D9CCC8', dim: '#AD9C9F',
+      line: 'rgba(253,249,244,.18)', lineSoft: 'rgba(253,249,244,.10)',
+      coral: '#E35243', coralHi: '#F07361', mustard: '#D9AE42', mustardHi: '#E5BE58', teal: '#5A7D7C'
+    };
     const glow = (color, blur) => { c.shadowColor = color; c.shadowBlur = blur; };
     const noGlow = () => { c.shadowColor = 'transparent'; c.shadowBlur = 0; };
+    const rrect = (x, y, w, h, r) => {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    };
 
-    // background — pitch black + faint signal red blooms
-    c.fillStyle = C.bg; c.fillRect(0, 0, W, H);
-    let g = c.createRadialGradient(980, 20, 10, 980, 20, 560);
-    g.addColorStop(0, 'rgba(255,36,36,.20)'); g.addColorStop(1, 'rgba(255,36,36,0)');
+    // background — twilight rose-brick film + warm window-glow blooms
+    let g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#3C3135'); g.addColorStop(.5, '#453940'); g.addColorStop(1, '#4A3E42');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    g = c.createRadialGradient(20, 1310, 10, 20, 1310, 460);
-    g.addColorStop(0, 'rgba(255,36,36,.09)'); g.addColorStop(1, 'rgba(255,36,36,0)');
+    g = c.createRadialGradient(1000, 10, 10, 1000, 10, 620);
+    g.addColorStop(0, 'rgba(229,190,88,.32)'); g.addColorStop(1, 'rgba(229,190,88,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(10, 1330, 10, 10, 1330, 560);
+    g.addColorStop(0, 'rgba(227,82,67,.26)'); g.addColorStop(1, 'rgba(227,82,67,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(540, 1420, 20, 540, 1420, 620);
+    g.addColorStop(0, 'rgba(90,125,124,.28)'); g.addColorStop(1, 'rgba(90,125,124,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
 
-    // outer frame + vertical signal red rail (iT iS ME)
-    c.strokeStyle = C.line; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
-    glow('rgba(255,36,36,.55)', 22);
-    c.fillStyle = C.red; c.fillRect(58, 58, 10, H - 116);
+    // 35mm film grain
+    try {
+      const nc = document.createElement('canvas'); nc.width = 180; nc.height = 180;
+      const nx = nc.getContext('2d'); const id = nx.createImageData(180, 180);
+      for (let i = 0; i < id.data.length; i += 4) {
+        const v = 140 + Math.random() * 115;
+        id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v;
+        id.data[i + 3] = Math.random() < 0.5 ? 16 : 0;
+      }
+      nx.putImageData(id, 0, 0);
+      c.fillStyle = c.createPattern(nc, 'repeat'); c.fillRect(0, 0, W, H);
+    } catch (e) {}
+
+    // warm vignette
+    g = c.createRadialGradient(W / 2, H * .44, 300, W / 2, H * .5, 920);
+    g.addColorStop(0, 'rgba(24,15,18,0)'); g.addColorStop(1, 'rgba(24,15,18,.34)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    // outer frame + mustard casing rail (traffic-light housing)
+    c.strokeStyle = C.line; c.lineWidth = 2;
+    rrect(26, 26, W - 52, H - 52, 30); c.stroke();
+    const rg = c.createLinearGradient(0, 58, 0, H - 58);
+    rg.addColorStop(0, C.mustardHi); rg.addColorStop(.5, C.mustard); rg.addColorStop(1, '#B18A2F');
+    glow('rgba(217,174,66,.55)', 24);
+    c.fillStyle = rg; rrect(54, 58, 10, H - 116, 5); c.fill();
     noGlow();
 
+    // header
     c.textBaseline = 'alphabetic';
-    c.textAlign = 'left'; c.fillStyle = C.white; c.font = font(700, 22, F_SANS);
+    c.textAlign = 'left'; c.fillStyle = C.ivory; c.font = font(700, 22, F_SANS);
     c.fillText('경제배움연구소 · 협업 케미 리포트', 96, 114);
-    c.textAlign = 'right'; c.fillStyle = C.red; c.font = font(700, 18, F_MONO);
-    glow('rgba(255,36,36,.55)', 14);
-    c.fillText('N:OW · EXECUTIVE EDITION 2026', W - 96, 112);
+    // GO. stamp (top-right)
+    c.font = font(400, 34, F_DISP);
+    const goFull = c.measureText('GO.').width, goOnly = c.measureText('GO').width;
+    const gx = W - 96 - goFull;
+    c.fillStyle = C.ivory; c.fillText('GO', gx, 90);
+    c.fillStyle = C.coralHi; c.fillText('.', gx + goOnly, 90);
+    c.textAlign = 'right'; c.fillStyle = C.coralHi; c.font = font(700, 15, F_MONO);
+    c.fillText('N:OW · EXECUTIVE EDITION 2026', W - 96, 118);
     noGlow();
     c.textAlign = 'left'; c.strokeStyle = C.line; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(96, 138); c.lineTo(W - 96, 138); c.stroke();
 
     // name / meta
-    c.fillStyle = C.white; c.font = font(900, 64, F_SANS);
+    c.fillStyle = C.ivory; c.font = font(900, 62, F_SERIF);
     c.fillText(fit(rep.item.n, 560), 96, 222);
-    c.fillStyle = C.body; c.font = font(500, 20, F_SANS);
+    c.fillStyle = C.soft; c.font = font(500, 20, F_SANS);
     const meta = fmtDate(rep.item.d) + (rep.item.m ? '  ·  ' + rep.item.m : '');
-    c.fillText(fit(meta, 560), 96, 260);
+    c.fillText(fit(meta, 560), 96, 262);
 
-    // score — giant white numeral, signal red %
-    c.fillStyle = C.red; c.font = font(700, 17, F_MONO);
+    // score — giant ivory numeral, glowing coral %
+    c.fillStyle = C.coralHi; c.font = font(700, 17, F_MONO);
     c.fillText('협업 케미 · 5축 평균 일치도', 96, 312);
     const sTxt = String(rep.score);
     c.font = font(400, 168, F_DISP);
-    c.fillStyle = C.white;
-    glow('rgba(247,247,245,.22)', 26);
+    c.fillStyle = C.ivory;
+    glow('rgba(253,249,244,.24)', 28);
     c.fillText(sTxt, 92, 462);
     noGlow();
     const nw = c.measureText(sTxt).width;
-    c.fillStyle = C.red; c.font = font(400, 58, F_DISP);
-    glow('rgba(255,36,36,.65)', 18);
+    c.fillStyle = C.coralHi; c.font = font(400, 58, F_DISP);
+    glow('rgba(227,82,67,.7)', 18);
     c.fillText('%', 92 + nw + 8, 462);
     noGlow();
 
-    // badge — ON glow
-    const bx = 580, by = 286, bw = 404, bh = 62;
+    // badge — pill
+    const bx = 580, by = 286, bw = 404, bh = 64;
     const cls = rep.badge.cls;
-    const badgeColor = cls === 'forest' ? C.white : cls === 'brass' ? C.amber : C.red;
-    const badgeFill = cls === 'forest' ? 'rgba(247,247,245,.07)' : cls === 'brass' ? 'rgba(226,177,60,.10)' : 'rgba(255,36,36,.12)';
-    glow(cls === 'forest' ? 'rgba(247,247,245,.45)' : cls === 'brass' ? 'rgba(226,177,60,.4)' : 'rgba(255,36,36,.55)', 18);
-    c.fillStyle = badgeFill; c.fillRect(bx, by, bw, bh);
-    c.strokeStyle = badgeColor; c.lineWidth = 2; c.strokeRect(bx, by, bw, bh);
+    const badgeColor = cls === 'forest' ? C.ivory : cls === 'brass' ? C.mustardHi : C.coralHi;
+    const badgeFill = cls === 'forest' ? 'rgba(253,249,244,.09)' : cls === 'brass' ? 'rgba(217,174,66,.15)' : 'rgba(227,82,67,.18)';
+    glow(cls === 'forest' ? 'rgba(253,249,244,.35)' : cls === 'brass' ? 'rgba(217,174,66,.45)' : 'rgba(227,82,67,.55)', 18);
+    c.fillStyle = badgeFill; rrect(bx, by, bw, bh, 32); c.fill();
+    c.strokeStyle = badgeColor; c.lineWidth = 2; rrect(bx, by, bw, bh, 32); c.stroke();
     noGlow();
     c.fillStyle = badgeColor; c.font = font(800, 29, F_SANS); c.textAlign = 'center';
-    c.fillText(rep.badge.label, bx + bw / 2, by + 42);
+    c.fillText(rep.badge.label, bx + bw / 2, by + 43);
     c.textAlign = 'left';
     c.fillStyle = C.body; c.font = font(500, 21, F_SANS);
     const dlines = wrap(rep.badge.desc, 404).slice(0, 3);
-    dlines.forEach((ln, i) => c.fillText(fit(ln, 404), bx, 400 + i * 32));
+    dlines.forEach((ln, i) => c.fillText(fit(ln, 404), bx, 404 + i * 32));
 
     c.strokeStyle = C.line; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(96, 520); c.lineTo(W - 96, 520); c.stroke();
 
     // 5-axis section
-    c.textAlign = 'left'; c.fillStyle = C.white; c.font = font(800, 21, F_SANS);
+    c.textAlign = 'left'; c.fillStyle = C.ivory; c.font = font(800, 21, F_SANS);
     c.fillText('5축 비교', 96, 562);
     c.textAlign = 'right'; c.font = font(500, 17, F_SANS); c.fillStyle = C.dim;
     const candLabel = '면접자  ' + rep.item.n;
     c.fillText(candLabel, W - 96, 562);
     const lw = c.measureText(candLabel).width;
-    c.beginPath(); c.fillStyle = C.red; c.arc(W - 96 - lw - 14, 556, 7, 0, Math.PI * 2); c.fill();
-    c.fillText('전정화 대표', W - 96 - lw - 30, 562);
+    c.beginPath(); c.fillStyle = C.coral; c.arc(W - 96 - lw - 14, 556, 7, 0, Math.PI * 2); c.fill();
+    c.fillText('전정화 대표', W - 96 - lw - 34, 562);
     const lw2 = c.measureText('전정화 대표').width;
-    c.beginPath(); c.fillStyle = C.amber; c.arc(W - 96 - lw - 30 - lw2 - 14, 556, 7, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.fillStyle = C.mustard; c.arc(W - 96 - lw - 34 - lw2 - 14, 556, 7, 0, Math.PI * 2); c.fill();
     c.textAlign = 'left';
 
     const x1 = 120, x2 = 960, tw = x2 - x1;
@@ -1557,22 +1606,22 @@
       const a = AXES[i], cvv = state.ceo.a[i], v = rep.candA[i], d = rep.diffs[i];
       c.fillStyle = C.body; c.font = font(600, 19, F_SANS); c.textAlign = 'left'; c.fillText(a.low, 96, y);
       c.textAlign = 'right'; c.fillText(a.high, 984, y);
-      c.textAlign = 'center'; c.fillStyle = C.white; c.font = font(500, 18, F_SANS);
+      c.textAlign = 'center'; c.fillStyle = C.ivory; c.font = font(500, 18, F_SANS);
       c.fillText('대표 ' + cvv + '  ·  면접자 ' + v + '  ·  차이 ' + d, 540, y);
       const ty = y + 24;
-      c.strokeStyle = '#26262a'; c.lineWidth = 3;
+      c.strokeStyle = C.line; c.lineWidth = 3;
       c.beginPath(); c.moveTo(x1, ty); c.lineTo(x2, ty); c.stroke();
-      c.strokeStyle = '#3a3a40'; c.lineWidth = 1.5;
+      c.strokeStyle = 'rgba(253,249,244,.36)'; c.lineWidth = 1.5;
       c.beginPath(); c.moveTo(540, ty - 6); c.lineTo(540, ty + 6); c.stroke();
       const cx1 = x1 + tw * cvv / 100, cx2 = x1 + tw * v / 100;
-      glow('rgba(226,177,60,.85)', 14);
-      c.beginPath(); c.fillStyle = C.amber; c.arc(cx1, ty - 5, 9, 0, Math.PI * 2); c.fill();
+      glow('rgba(217,174,66,.85)', 14);
+      c.beginPath(); c.fillStyle = C.mustard; c.arc(cx1, ty - 5, 9, 0, Math.PI * 2); c.fill();
       noGlow();
-      c.strokeStyle = C.bg; c.lineWidth = 2; c.stroke();
-      glow('rgba(255,36,36,.9)', 16);
-      c.beginPath(); c.fillStyle = C.red; c.arc(cx2, ty + 8, 9, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = C.bg; c.lineWidth = 2.5; c.stroke();
+      glow('rgba(227,82,67,.9)', 16);
+      c.beginPath(); c.fillStyle = C.coral; c.arc(cx2, ty + 8, 9, 0, Math.PI * 2); c.fill();
       noGlow();
-      c.strokeStyle = C.bg; c.lineWidth = 2; c.stroke();
+      c.strokeStyle = C.bg; c.lineWidth = 2.5; c.stroke();
       c.textAlign = 'left';
     }
 
@@ -1580,25 +1629,25 @@
     c.beginPath(); c.moveTo(96, 932); c.lineTo(W - 96, 932); c.stroke();
 
     // strengths
-    c.fillStyle = C.amber; c.fillRect(96, 964, 7, 16);
-    c.fillStyle = C.white; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
-    c.fillText('잘 맞는 포인트 TOP 3', 114, 978);
+    c.fillStyle = C.mustard; rrect(96, 964, 7, 16, 3); c.fill();
+    c.fillStyle = C.ivory; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
+    c.fillText('잘 맞는 포인트 TOP 3', 114, 979);
     rep.strengths.forEach((s, i) => {
       const y = 1014 + i * 32;
-      c.fillStyle = C.amber; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
-      c.fillStyle = C.white; c.font = font(500, 19, F_SANS);
+      c.fillStyle = C.mustard; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
+      c.fillStyle = C.ivory; c.font = font(500, 19, F_SANS);
       const line = s.short + '  ·  ' + AXES[s.i].low + '↔' + AXES[s.i].high + '  ' + s.qnums[0] + '–' + s.qnums[s.qnums.length - 1];
       c.fillText(fit(line, 812), 140, y);
     });
 
     // frictions
-    c.fillStyle = C.red; c.fillRect(96, 1110, 7, 16);
-    c.fillStyle = C.white; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
-    c.fillText('미리 알면 좋을 마찰 포인트 TOP 2', 114, 1124);
+    c.fillStyle = C.coral; rrect(96, 1110, 7, 16, 3); c.fill();
+    c.fillStyle = C.ivory; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
+    c.fillText('미리 알면 좋을 마찰 포인트 TOP 2', 114, 1125);
     rep.frictions.forEach((f, i) => {
       const y = 1160 + i * 32;
-      c.fillStyle = C.red; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
-      c.fillStyle = C.white; c.font = font(500, 19, F_SANS);
+      c.fillStyle = C.coral; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
+      c.fillStyle = C.ivory; c.font = font(500, 19, F_SANS);
       const line = AXES[f.i].low + '↔' + AXES[f.i].high + ': 대표 ' + f.ceo + ' · 면접자 ' + f.cand + ' — ' + f.short;
       c.fillText(fit(line, 812), 140, y);
     });
@@ -1606,10 +1655,10 @@
     // footer
     c.strokeStyle = C.line; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(96, 1214); c.lineTo(W - 96, 1214); c.stroke();
-    c.fillStyle = C.white; c.font = font(700, 18, F_SANS); c.textAlign = 'left';
+    c.fillStyle = C.ivory; c.font = font(700, 18, F_SANS); c.textAlign = 'left';
     c.fillText(fit('FOR 전정화 대표 · 영주를 대표하는 제작자 · 경제배움연구소', 700), 96, 1248);
-    c.fillStyle = C.red; c.font = font(700, 15, F_MONO); c.textAlign = 'right';
-    c.fillText('EXECUTIVE EDITION', W - 96, 1248);
+    c.fillStyle = C.coralHi; c.font = font(700, 15, F_MONO); c.textAlign = 'right';
+    c.fillText('EXECUTIVE EDITION · 2026', W - 96, 1248);
     c.textAlign = 'center'; c.fillStyle = C.dim; c.font = font(400, 14, F_SANS);
     c.fillText('이 리포트는 서로의 일하는 방식을 미리 이해하기 위한 참고 자료입니다.', W / 2, 1278);
     c.textAlign = 'left';
