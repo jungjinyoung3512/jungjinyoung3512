@@ -119,7 +119,7 @@
   ];
 
   /* ════════════════════════════════════════════
-     2. LEADERSHIP ARCHETYPES (5축 × 2극)
+     2. 리더십 아키타입 (5축 × 2극)
      ════════════════════════════════════════════ */
   const ARCH = {
     '0-low':  { title: '스피드 추진형',  sub: '기회를 잡는 결단 리더',            desc: '결정이 빠르고, 기회가 보이면 먼저 움직여 판을 여는 추진력이 있어요.' },
@@ -135,10 +135,11 @@
   };
 
   /* ════════════════════════════════════════════
-     3. STEP 01 — 전정화 대표님 성향 진단 12문항
-     (축 분포: 0번 3 · 1번 2 · 2번 3 · 3번 2 · 4번 2)
+     3. 1단계 — 전정화 대표님 성향 진단 20문항
+     (축마다 4문항 × 5축 = 20문항 · 면접 질문 20개와 축별 1:1 대응)
      ════════════════════════════════════════════ */
   const CEO_QS = [
+    /* ── 축 0 · 속도 ↔ 완성도 (질문 01–04) ── */
     { id: 'C01', axis: 0,
       q: '학교 담당자에게서 ‘행사 3일 전, 프로그램을 바꿔 달라’는 연락이 왔어요. 먼저 어떻게 하시나요?',
       intent: '변경 상황에서 속도와 완성도 중 어디에 무게를 두는지 봅니다.',
@@ -148,43 +149,7 @@
         { t: '담당자와 우선순위를 확인한 뒤 가능한 범위에서 조정한다', v: 64 },
         { t: '강사·자료·동선까지 전부 재점검한 뒤 일정을 조율해 확정한다', v: 90 }
       ] },
-    { id: 'C02', axis: 1,
-      q: '행사 운영 중, 예산 범위 안에서 지출 항목을 바꿔야 할 상황이 생겼어요.',
-      intent: '예산 변동 같은 판단 상황에서 자율과 공유의 비중을 봅니다.',
-      opts: [
-        { t: '내가 판단해서 바로 처리하고 결과만 공유한다', v: 12 },
-        { t: '처리하고 나중에 정산하면서 함께 공유한다', v: 38 },
-        { t: '근거를 남기고, 가능하면 중간에 공유한다', v: 64 },
-        { t: '결정 전에 함께 상의하고 승인 체계대로 진행한다', v: 90 }
-      ] },
-    { id: 'C03', axis: 2,
-      q: '담당자가 행사 후 ‘강의 시간이 짧았다’는 피드백을 보내왔어요.',
-      intent: '피드백을 받았을 때 관계와 기준 중 무엇을 앞세우는지 봅니다.',
-      opts: [
-        { t: '우선 공감하고, 다음에 보완하자고 다정하게 말씀드린다', v: 12 },
-        { t: '감사 인사를 전하고, 시간 운영은 함께 맞춰보자고 한다', v: 38 },
-        { t: '피드백을 수용하되, 운영 기준에 맞춰 개선안을 제시한다', v: 64 },
-        { t: '사실관계를 정리해 원인과 재발 방지 기준을 명확히 회신한다', v: 90 }
-      ] },
-    { id: 'C04', axis: 3,
-      q: '행사 전날, 운영 인력 한 명이 갑자기 못 나오게 됐어요.',
-      intent: '인력 공백 앞에서 현장 대응과 절차 중 어디에 기대는지 봅니다.',
-      opts: [
-        { t: '현장에서 역할을 바꿔 그때그때 메운다', v: 12 },
-        { t: '당장 가능한 대안부터 찾아 유연하게 조정한다', v: 38 },
-        { t: '미리 정리해 둔 대체 인력·운영표를 확인한다', v: 64 },
-        { t: '비상 절차와 대체 인력 기준에 따라 정해진 순서로 해결한다', v: 90 }
-      ] },
-    { id: 'C05', axis: 4,
-      q: '다음 분기 기관 연수 제안서를 준비할 시기가 됐어요. 어디에 먼저 시간을 쓰시나요?',
-      intent: '제안서 준비에서 새 기획과 실무 검증 중 어디에 시간을 쓰는지 봅니다.',
-      opts: [
-        { t: '새로운 프로그램 주제와 아이디어를 먼저 구상한다', v: 12 },
-        { t: '기존 프로그램에 새로운 체험 요소를 더해 본다', v: 38 },
-        { t: '잘 된 기존 프로그램을 다듬어 안정적으로 준비한다', v: 64 },
-        { t: '지난 연수 운영 데이터와 정산·행정 요건을 먼저 점검한다', v: 90 }
-      ] },
-    { id: 'C06', axis: 0,
+    { id: 'C02', axis: 0,
       q: '캠프 자료 제작 마감이 하루 앞으로 다가왔는데, 아직 다듬을 부분이 보여요.',
       intent: '마감 직전 자료 품질과 일정 중 무엇을 지키는지 봅니다.',
       opts: [
@@ -193,25 +158,7 @@
         { t: '꼭 필요한 부분만 점검해 밤새 마감한다', v: 66 },
         { t: '완성도를 위해 일정을 하루 조율해 마무리한다', v: 90 }
       ] },
-    { id: 'C07', axis: 1,
-      q: '업무가 바빠서 혼자 빠르게 처리하는 게 편할 때가 있어요. 진행 상황 공유는 어떻게 하시나요?',
-      intent: '바쁠 때 진행 상황을 얼마나 자주 나누는지 봅니다.',
-      opts: [
-        { t: '결과가 나오면 한 번에 공유하는 편', v: 12 },
-        { t: '주요 단계가 끝날 때마다 짧게 공유', v: 38 },
-        { t: '중요한 분기점에서는 함께 상의', v: 64 },
-        { t: '진행 상황을 수시로 공유하고 함께 결정', v: 90 }
-      ] },
-    { id: 'C08', axis: 2,
-      q: '기관에서 ‘예산이 조금 줄었다’며 단가를 낮춰 달라고 해요.',
-      intent: '단가·예산 조율 요청에서 관계와 원칙의 균형을 봅니다.',
-      opts: [
-        { t: '관계를 생각해 가능한 선에서 맞춰준다', v: 12 },
-        { t: '일단 들어주고, 우리 사정을 설명하며 조율한다', v: 38 },
-        { t: '원가를 계산해 가능한 범위와 조건을 분명히 안내한다', v: 64 },
-        { t: '계약 기준과 원칙을 근거로 정중하되 단호하게 설명한다', v: 90 }
-      ] },
-    { id: 'C09', axis: 0,
+    { id: 'C03', axis: 0,
       q: '기관 연수 견적 요청이 왔어요. 견적서를 언제 보내는 편인가요?',
       intent: '견적 회신의 속도와 꼼꼼함 사이의 균형을 봅니다.',
       opts: [
@@ -220,7 +167,103 @@
         { t: '강사·자료·운영비를 꼼꼼히 계산해 2~3일 안에 보낸다', v: 66 },
         { t: '단가·프로그램·산출근거를 모두 검토해 실수 없는 견적을 보낸다', v: 90 }
       ] },
-    { id: 'C10', axis: 3,
+    { id: 'C04', axis: 0,
+      q: '기관에서 ‘다음 주까지면 좋겠다’며 강의 일정을 급하게 잡아 달라고 연락이 왔어요. 준비할 시간이 빠듯해요.',
+      intent: '급한 섭외 앞에서 속도로 밀어붙이는지, 완성도를 위해 조율하는지 봅니다.',
+      opts: [
+        { t: '거칠어도 일단 일정을 잡고, 강의안은 바로바로 채운다', v: 12 },
+        { t: '시간대를 먼저 정하고, 핵심 구성부터 빠르게 짠다', v: 38 },
+        { t: '자료와 준비 순서를 정리해, 무리 없는 범위에서 수락한다', v: 64 },
+        { t: '강사·자료·현장 답사까지 가능한지 확인한 뒤 일정을 확정한다', v: 90 }
+      ] },
+
+    /* ── 축 1 · 자율 ↔ 공유 (질문 05–08) ── */
+    { id: 'C05', axis: 1,
+      q: '행사 운영 중, 예산 범위 안에서 지출 항목을 바꿔야 할 상황이 생겼어요.',
+      intent: '예산 변동 같은 판단 상황에서 자율과 공유의 비중을 봅니다.',
+      opts: [
+        { t: '내가 판단해서 바로 처리하고 결과만 공유한다', v: 12 },
+        { t: '처리하고 나중에 정산하면서 함께 공유한다', v: 38 },
+        { t: '근거를 남기고, 가능하면 중간에 공유한다', v: 64 },
+        { t: '결정 전에 함께 상의하고 승인 체계대로 진행한다', v: 90 }
+      ] },
+    { id: 'C06', axis: 1,
+      q: '업무가 바빠서 혼자 빠르게 처리하는 게 편할 때가 있어요. 진행 상황 공유는 어떻게 하시나요?',
+      intent: '바쁠 때 진행 상황을 얼마나 자주 나누는지 봅니다.',
+      opts: [
+        { t: '결과가 나오면 한 번에 공유하는 편', v: 12 },
+        { t: '주요 단계가 끝날 때마다 짧게 공유', v: 38 },
+        { t: '중요한 분기점에서는 함께 상의', v: 64 },
+        { t: '진행 상황을 수시로 공유하고 함께 결정', v: 90 }
+      ] },
+    { id: 'C07', axis: 1,
+      q: '행사 전날, 섭외한 강사 한 분이 개인 사정으로 어렵다고 연락이 왔어요. 대체 강사를 구해야 해요.',
+      intent: '돌발 섭외 상황에서 혼자 결정하는지, 함께 확인하는지 봅니다.',
+      opts: [
+        { t: '내가 바로 대체 강사를 구해서 정하고, 결정된 사실만 공유한다', v: 12 },
+        { t: '섭외를 진행하고, 확정되면 팀에 알린다', v: 38 },
+        { t: '후보와 조건을 정리한 뒤 팀장·담당자와 상의한다', v: 64 },
+        { t: '강사료·일정·기관 조건을 함께 확인한 뒤 정한다', v: 90 }
+      ] },
+    { id: 'C08', axis: 1,
+      q: '새 강의 프로그램의 제목과 소개 문구를 정해야 해요.',
+      intent: '기획 문구를 정할 때 혼자 정하는지, 의견을 모아 함께 정하는지 봅니다.',
+      opts: [
+        { t: '내 머릿속에서 정하고 바로 기관에 보낸다', v: 12 },
+        { t: '내 초안을 만들고, 한두 사람에게 의견만 묻는다', v: 38 },
+        { t: '팀 회의에서 초안을 함께 다듬는다', v: 64 },
+        { t: '강사·담당자·기관의 의견을 모아 함께 정한다', v: 90 }
+      ] },
+
+    /* ── 축 2 · 온기 ↔ 기준 (질문 09–12) ── */
+    { id: 'C09', axis: 2,
+      q: '담당자가 행사 후 ‘강의 시간이 짧았다’는 피드백을 보내왔어요.',
+      intent: '피드백을 받았을 때 관계와 기준 중 무엇을 앞세우는지 봅니다.',
+      opts: [
+        { t: '우선 공감하고, 다음에 보완하자고 다정하게 말씀드린다', v: 12 },
+        { t: '감사 인사를 전하고, 시간 운영은 함께 맞춰보자고 한다', v: 38 },
+        { t: '피드백을 수용하되, 운영 기준에 맞춰 개선안을 제시한다', v: 64 },
+        { t: '사실관계를 정리해 원인과 재발 방지 기준을 명확히 회신한다', v: 90 }
+      ] },
+    { id: 'C10', axis: 2,
+      q: '기관에서 ‘예산이 조금 줄었다’며 단가를 낮춰 달라고 해요.',
+      intent: '단가·예산 조율 요청에서 관계와 원칙의 균형을 봅니다.',
+      opts: [
+        { t: '관계를 생각해 가능한 선에서 맞춰준다', v: 12 },
+        { t: '일단 들어주고, 우리 사정을 설명하며 조율한다', v: 38 },
+        { t: '원가를 계산해 가능한 범위와 조건을 분명히 안내한다', v: 64 },
+        { t: '계약 기준과 원칙을 근거로 정중하되 단호하게 설명한다', v: 90 }
+      ] },
+    { id: 'C11', axis: 2,
+      q: '행사 후 팀 안에서 ‘한 사람이 일을 너무 많이 맡았다’는 이야기가 나왔어요.',
+      intent: '팀 내 업무 분담 이야기에서 배려와 기준 중 무엇을 앞세우는지 봅니다.',
+      opts: [
+        { t: '먼저 서운한 마음을 달래고, 함께 나눠 하자고 한다', v: 14 },
+        { t: '서로의 사정을 들어보며 부드럽게 조율한다', v: 40 },
+        { t: '업무 분장을 기준으로 정리해 다시 나눈다', v: 66 },
+        { t: '역할과 기준을 명확히 정하고 분장표를 확정한다', v: 90 }
+      ] },
+    { id: 'C12', axis: 2,
+      q: '함께 오래 일해 온 강사가 최근 지각과 준비 소홀로 행사 운영을 어렵게 했어요.',
+      intent: '강사의 반복된 약속 위반 앞에서 관계와 기준 중 무엇을 앞세우는지 봅니다.',
+      opts: [
+        { t: '힘든 사정이 있나 먼저 물어보고, 따뜻하게 다독인다', v: 12 },
+        { t: '이야기를 들어보고, 부드럽게 개선을 부탁한다', v: 38 },
+        { t: '사실을 짚어 주고, 다음 행사 전에 확인할 기준을 함께 정한다', v: 64 },
+        { t: '약속된 기준을 분명히 알리고, 반복되면 배정을 조정한다', v: 90 }
+      ] },
+
+    /* ── 축 3 · 유연 ↔ 체계 (질문 13–16) ── */
+    { id: 'C13', axis: 3,
+      q: '행사 전날, 운영 인력 한 명이 갑자기 못 나오게 됐어요.',
+      intent: '인력 공백 앞에서 현장 대응과 절차 중 어디에 기대는지 봅니다.',
+      opts: [
+        { t: '현장에서 역할을 바꿔 그때그때 메운다', v: 12 },
+        { t: '당장 가능한 대안부터 찾아 유연하게 조정한다', v: 38 },
+        { t: '미리 정리해 둔 대체 인력·운영표를 확인한다', v: 64 },
+        { t: '비상 절차와 대체 인력 기준에 따라 정해진 순서로 해결한다', v: 90 }
+      ] },
+    { id: 'C14', axis: 3,
       q: '행사 후 정산 서류가 마감일보다 일찍 필요해졌어요. 영수증이 몇 장 빠졌어요.',
       intent: '정산 서류가 급할 때 즉시 처리와 체크리스트 중 어디에 기대는지 봅니다.',
       opts: [
@@ -229,7 +272,36 @@
         { t: '증빙 가능한 항목부터 정리해, 빠진 것은 당일 채운다', v: 66 },
         { t: '모든 영수증·증빙을 체크리스트로 확인한 뒤 제출한다', v: 90 }
       ] },
-    { id: 'C11', axis: 4,
+    { id: 'C15', axis: 3,
+      q: '행사장에 도착했더니 준비한 교재가 절반만 도착했어요. 시작까지 30분 남았습니다.',
+      intent: '현장 변수 앞에서 즉석 대응과 매뉴얼 중 어디에 기대는지 봅니다.',
+      opts: [
+        { t: '지금 있는 자료로 활동을 바꿔서 바로 시작한다', v: 12 },
+        { t: '참석자 수에 맞춰 나누고, 부족한 활동은 현장에서 바꾼다', v: 38 },
+        { t: '미리 준비해 둔 예비 자료를 확인해 빠진 순서를 채운다', v: 64 },
+        { t: '운영 매뉴얼의 비상 절차대로 정해진 순서로 대응한다', v: 90 }
+      ] },
+    { id: 'C16', axis: 3,
+      q: '새 프로그램을 처음 맡은 보조 강사가 ‘제 방식대로 해도 될까요?’ 하고 묻습니다.',
+      intent: '처음 맡은 강사를 얼마나 자율에 맡기고, 어디까지 표준으로 묶는지 봅니다.',
+      opts: [
+        { t: '하고 싶은 대로 해 보라고 맡기고, 끝나고 함께 돌아본다', v: 12 },
+        { t: '큰 틀만 알려주고, 세부는 그분이 정하게 둔다', v: 38 },
+        { t: '기본 진행표를 주고, 필요한 부분만 함께 확인한다', v: 64 },
+        { t: '표준 진행안과 매뉴얼을 함께 익힌 뒤에 투입한다', v: 90 }
+      ] },
+
+    /* ── 축 4 · 확장 ↔ 실무 (질문 17–20) ── */
+    { id: 'C17', axis: 4,
+      q: '다음 분기 기관 연수 제안서를 준비할 시기가 됐어요. 어디에 먼저 시간을 쓰시나요?',
+      intent: '제안서 준비에서 새 기획과 실무 검증 중 어디에 시간을 쓰는지 봅니다.',
+      opts: [
+        { t: '새로운 프로그램 주제와 아이디어를 먼저 구상한다', v: 12 },
+        { t: '기존 프로그램에 새로운 체험 요소를 더해 본다', v: 38 },
+        { t: '잘 된 기존 프로그램을 다듬어 안정적으로 준비한다', v: 64 },
+        { t: '지난 연수 운영 데이터와 정산·행정 요건을 먼저 점검한다', v: 90 }
+      ] },
+    { id: 'C18', axis: 4,
       q: '1년에 여러 번 반복되는 학교 교육 프로그램이 늘어났어요. 개선 방향은?',
       intent: '반복 프로그램을 확장할지, 안정 운영으로 갈지 봅니다.',
       opts: [
@@ -238,22 +310,31 @@
         { t: '운영 안정성을 높이는 데 집중한다', v: 66 },
         { t: '매뉴얼·진행표를 정리해 누가 해도 똑같이 돌아가게 한다', v: 90 }
       ] },
-    { id: 'C12', axis: 2,
-      q: '행사 후 팀 안에서 ‘한 사람이 일을 너무 많이 맡았다’는 이야기가 나왔어요.',
-      intent: '팀 내 업무 분담 이야기에서 배려와 기준 중 무엇을 앞세우는지 봅니다.',
+    { id: 'C19', axis: 4,
+      q: '기관에서 ‘지금까지 없던 1박 2일 경제캠프를 함께 만들자’고 제안해 왔어요.',
+      intent: '새로운 형식의 제안 앞에서 확장 기획과 실무 검토 중 어디로 먼저 움직이는지 봅니다.',
       opts: [
-        { t: '먼저 서운한 마음을 달래고, 함께 나눠 하자고 한다', v: 14 },
-        { t: '서로의 사정을 들어보며 부드럽게 조율한다', v: 40 },
-        { t: '업무 분장을 기준으로 정리해 다시 나눈다', v: 66 },
-        { t: '역할과 기준을 명확히 정하고 분장표를 확정한다', v: 90 }
+        { t: '새로운 형식이니 해 보고 싶고, 기획안부터 떠오른다', v: 12 },
+        { t: '기존 프로그램을 응용해 새 형식으로 넓혀 본다', v: 38 },
+        { t: '수요와 운영 부담을 계산해, 가능한 범위부터 검토한다', v: 64 },
+        { t: '인력·예산·현장 동선을 먼저 따져 지금 할 수 있는지 본다', v: 90 }
+      ] },
+    { id: 'C20', axis: 4,
+      q: '한 해 동안 새로 시작한 프로그램과 반복 운영 프로그램이 섞여 있어요. 내년 시간표를 어떻게 짜시나요?',
+      intent: '새 기획과 반복 운영 사이에서 내년 판을 어떻게 설계하는지 봅니다.',
+      opts: [
+        { t: '새 아이디어를 더해 내년에는 새로운 프로그램을 늘린다', v: 12 },
+        { t: '반응 좋은 프로그램에 새 요소를 더해 폭을 넓힌다', v: 38 },
+        { t: '잘 돌아가는 프로그램 중심으로 안정적으로 편성한다', v: 64 },
+        { t: '운영 인원·일정·정산을 기준으로 빈틈없는 연간 계획표를 짠다', v: 90 }
       ] }
   ];
 
   /* ════════════════════════════════════════════
-     4. STEP 02 — 면접 질문 20개 (5축 × 4문항)
+     4. 2단계 — 면접 질문 20개 (5축 × 4문항)
      ════════════════════════════════════════════ */
   const CAND_QS = [
-    /* ── 축 0 · 속도 ↔ 완성도 (Q01–Q04) ── */
+    /* ── 축 0 · 속도 ↔ 완성도 (질문 01–04) ── */
     { id: 'Q01', axis: 0,
       q: '행사 3일 전, 학교 담당자가 ‘프로그램 순서를 바꿔 달라’고 연락했어요. 가장 먼저 어떻게 하시나요?',
       intent: '일정이 흔들릴 때 속도 쪽으로 움직이는지, 완성도 쪽으로 움직이는지 봅니다.',
@@ -291,7 +372,7 @@
         { t: '시작이 조금 늦어지더라도 전체를 점검하고 시작합니다.', v: 90 }
       ] },
 
-    /* ── 축 1 · 자율 ↔ 공유 (Q05–Q08) ── */
+    /* ── 축 1 · 자율 ↔ 공유 (질문 05–08) ── */
     { id: 'Q05', axis: 1,
       q: '행사 운영 중, 예산 범위 안에서 지출 항목을 바꿔야 할 상황이 생겼어요.',
       intent: '예산 변동 상황에서 혼자 판단하는지, 함께 확인하는지 봅니다.',
@@ -329,7 +410,7 @@
         { t: '선택 기준과 의견을 충분히 나눈 뒤 함께 결정합니다.', v: 90 }
       ] },
 
-    /* ── 축 2 · 온기 ↔ 기준 (Q09–Q12) ── */
+    /* ── 축 2 · 온기 ↔ 기준 (질문 09–12) ── */
     { id: 'Q09', axis: 2,
       q: '행사 후 담당자가 ‘강의 시간이 짧았다’는 피드백을 보내왔어요.',
       intent: '피드백을 받았을 때 관계를 먼저 챙기는지, 기준과 개선안을 먼저 말하는지 봅니다.',
@@ -367,7 +448,7 @@
         { t: '원칙과 계약 기준을 근거로 정중하되 단호하게 안내합니다.', v: 90 }
       ] },
 
-    /* ── 축 3 · 유연 ↔ 체계 (Q13–Q16) ── */
+    /* ── 축 3 · 유연 ↔ 체계 (질문 13–16) ── */
     { id: 'Q13', axis: 3,
       q: '행사 전날, 운영 인력 한 명이 갑자기 못 나오게 됐어요.',
       intent: '인력 공백 상황에서 즉시 유연하게 메우는지, 정해진 절차를 따르는지 봅니다.',
@@ -405,7 +486,7 @@
         { t: '요청 전부터 증빙·사진·점수·정산을 체크리스트로 챙겨 둡니다.', v: 90 }
       ] },
 
-    /* ── 축 4 · 확장 ↔ 실무 (Q17–Q20) ── */
+    /* ── 축 4 · 확장 ↔ 실무 (질문 17–20) ── */
     { id: 'Q17', axis: 4,
       q: '다음 분기 연수 제안서를 준비할 때, 어디에 먼저 시간을 쓰시나요?',
       intent: '제안서 준비에서 새 아이디어와 검증된 운영 중 어디에 시간을 쓰는지 봅니다.',
@@ -447,7 +528,7 @@
   const AXIS_QNUMS = AXES.map((_, i) => CAND_QS.filter(q => q.axis === i).map(q => q.id));
 
   /* ════════════════════════════════════════════
-     5. UTILITIES
+     5. 유틸리티
      ════════════════════════════════════════════ */
   const $ = (s, root) => (root || document).querySelector(s);
   const $$ = (s, root) => Array.prototype.slice.call((root || document).querySelectorAll(s));
@@ -460,6 +541,8 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function qNum(id) { return String(id || '').replace(/[^0-9]/g, ''); }
+  function qLabel(id) { return '질문 ' + qNum(id); }
   function todayISO() {
     const d = new Date();
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -507,7 +590,7 @@
   }
 
   /* ════════════════════════════════════════════
-     6. ENCODING / STORAGE
+     6. 코드 변환 · 저장
      ════════════════════════════════════════════ */
   const LS_CEO = 'gyeongje_fit_ceo_v1';
   const LS_BOARD = 'gyeongje_fit_board_v1';
@@ -562,7 +645,7 @@
   function saveBoard() { saveJSON(LS_BOARD, state.board); }
 
   /* ════════════════════════════════════════════
-     7. SCORING / REPORT
+     7. 점수 계산 · 리포트
      ════════════════════════════════════════════ */
   function calcAxes(qs, answers) {
     const buckets = [[], [], [], [], []];
@@ -646,7 +729,7 @@
   }
 
   /* ════════════════════════════════════════════
-     8. SVG RADAR
+     8. 5축 레이더 (SVG)
      ════════════════════════════════════════════ */
   function radarSVG(series, opt) {
     opt = opt || {};
@@ -695,7 +778,7 @@
   }
 
   /* ════════════════════════════════════════════
-     9. STATE
+     9. 상태
      ════════════════════════════════════════════ */
   function freshSelf(ctx) {
     return { ctx: ctx, phase: 'intro', idx: 0, name: '', answers: new Array(20).fill(null), code: '', result: null };
@@ -719,7 +802,7 @@
   };
 
   /* ════════════════════════════════════════════
-     10. VIEW: STEP 01
+     10. 화면: 1단계
      ════════════════════════════════════════════ */
   function qcardHTML(q, idx, total, actPrefix, testPrefix, selectedIdx) {
     return '<div class="panel qcard">' +
@@ -730,7 +813,7 @@
       '<div class="opts" role="group" aria-label="선택지">' +
       q.opts.map((o, i) =>
         '<button type="button" class="opt' + (selectedIdx === i ? ' is-selected' : '') + '" data-act="' + actPrefix + '-opt" data-i="' + i + '" data-testid="' + testPrefix + '-opt-' + i + '">' +
-          '<span class="opt-key" aria-hidden="true">' + 'ABCD'[i] + '</span><span class="opt-t">' + esc(o.t) + '</span>' +
+          '<span class="opt-key" aria-hidden="true">' + ['가', '나', '다', '라'][i] + '</span><span class="opt-t">' + esc(o.t) + '</span>' +
         '</button>'
       ).join('') +
       '</div></div>';
@@ -741,7 +824,7 @@
     if (p.phase === 'quiz') {
       const idx = p.idx, q = CEO_QS[idx];
       return '<section class="quiz">' +
-        '<div class="qbar"><span class="eyebrow">STEP 01 · 전정화 대표님 성향 진단</span><span class="qcount">C' + pad2(idx + 1) + ' <i>/ 12</i></span></div>' +
+        '<div class="qbar"><span class="eyebrow">1단계 · 전정화 대표님 성향 진단</span><span class="qcount"><em>질문</em> ' + pad2(idx + 1) + ' <i>/ 20</i></span></div>' +
         '<div class="progress"><span style="width:' + Math.round(idx / CEO_QS.length * 100) + '%"></span></div>' +
         qcardHTML(q, idx, CEO_QS.length, 's1', 'ceo', p.answers[idx]) +
         '<div class="quiz-foot">' +
@@ -765,7 +848,7 @@
       return '<section class="p-result">' +
         '<div class="profile-hero">' +
           '<div class="ph-l">' +
-            '<div class="eyebrow light">STEP 01 · 전정화 대표님의 리더십 아키타입</div>' +
+            '<div class="eyebrow light">1단계 · 전정화 대표님의 리더십 아키타입</div>' +
             '<h2 class="ph-title">' + arch.title + '<span class="arch-sub">' + arch.sub + '</span></h2>' +
             '<p class="ph-sub">' + arch.desc + '</p>' +
             '<p class="ph-second">두 번째 결은 <b>' + arch.secWord + '</b> — ' + ARCH[arch.sec + '-' + arch.secDir].desc + '</p>' +
@@ -814,11 +897,11 @@
     // intro
     const saved = state.ceo ? archFor(state.ceo.a) : null;
     return '<section class="panel intro-panel">' +
-      '<div class="eyebrow">STEP 01 · 전정화 대표님</div>' +
+      '<div class="eyebrow">1단계 · 전정화 대표님</div>' +
       '<h2 class="sec-title">전정화 대표님의 일하는 결을<br>먼저 읽습니다.</h2>' +
-      '<p class="sec-lead">12개의 짧은 상황 질문에 평소 대표님이 선택하시는 쪽을 골라 주세요. 5개 축 — 속도↔완성도 · 자율↔공유 · 온기↔기준 · 유연↔체계 · 확장↔실무 — 로 대표님의 리더십 아키타입을 정리해 드립니다. 약 2분이면 충분해요.</p>' +
+      '<p class="sec-lead">20개의 짧은 상황 질문에 평소 대표님이 선택하시는 쪽을 골라 주세요. 5개 축(속도↔완성도 · 자율↔공유 · 온기↔기준 · 유연↔체계 · 확장↔실무)마다 4문항씩, 면접 질문 20개와 같은 축으로 묶었습니다. 약 3분이면 충분해요.</p>' +
       '<div class="facts">' +
-        '<div class="fact"><b>12</b><span>상황 질문</span></div>' +
+        '<div class="fact"><b>20</b><span>상황 질문</span></div>' +
         '<div class="fact"><b>5</b><span>일하는 결의 축</span></div>' +
         '<div class="fact"><b>20</b><span>면접 질문과 연결</span></div>' +
         '<div class="fact"><b>1</b><span>면접자 전달용 링크</span></div>' +
@@ -828,7 +911,7 @@
         '<div class="sb-b"><button class="btn btn-primary btn-sm" type="button" data-act="s1-view" data-testid="s1-view">저장된 결과 보기</button>' +
         '<button class="btn btn-ghost btn-sm" type="button" data-act="s1-redo">다시 진단</button></div></div>' : '') +
       '<div class="cta-row">' +
-        '<button class="btn btn-primary" type="button" data-act="s1-start" data-testid="s1-start">12문항 진단 시작하기 <span aria-hidden="true">→</span></button>' +
+        '<button class="btn btn-primary" type="button" data-act="s1-start" data-testid="s1-start">20문항 진단 시작하기 <span aria-hidden="true">→</span></button>' +
         '<span class="hint" style="margin:0">정답은 없어요. 편하게 고르시면 됩니다.</span>' +
       '</div>' +
       '<details class="panel code-panel" style="margin-top:18px">' +
@@ -847,7 +930,7 @@
   }
 
   /* ════════════════════════════════════════════
-     11. VIEW: STEP 02
+     11. 화면: 2단계
      ════════════════════════════════════════════ */
   function shareLinkNow() {
     if (!state.ceo) return '';
@@ -862,7 +945,7 @@
 
     const link = shareLinkNow();
     const qrows = CAND_QS.map(q =>
-      '<div class="qrow"><div class="qid">' + q.id + '</div><div>' +
+      '<div class="qrow"><div class="qid">' + qLabel(q.id) + '</div><div>' +
         '<div class="qtxt">' + esc(q.q) + '<span class="qaxis">' + AXES[q.axis].low + ' ↔ ' + AXES[q.axis].high + '</span></div>' +
         '<div class="qintent">질문 의도 · ' + esc(q.intent) + '</div>' +
       '</div></div>'
@@ -870,14 +953,14 @@
 
     return '<section>' +
       '<div class="sec-head">' +
-        '<div class="eyebrow">STEP 02 · 면접 질문 20개</div>' +
+        '<div class="eyebrow">2단계 · 면접 질문 20개</div>' +
         '<h2 class="sec-title">20개의 질문으로,<br>함께 일할 결을 비춰봅니다.</h2>' +
         '<p class="sec-lead">5개 축 × 4문항씩, 어느 축도 더 크거나 작지 않게 설계했어요. 대표님이 직접 탭하며 면접자의 말을 들을 수도 있고, 면접자가 스스로 답한 답변 코드를 불러와도 됩니다.</p>' +
       '</div>' +
 
       '<div class="mode-grid">' +
         '<section class="mode-card dark">' +
-          '<span class="mode-num">MODE A</span>' +
+          '<span class="mode-num">방식 하나</span>' +
           '<h3>대표님 직접 체크<br>— 면접 실시간 도우미</h3>' +
           '<p>면접자의 대답을 들으며 가장 가까운 선택지를 탭하세요. 탭 한 번으로 다음 문항으로 넘어가고, 20문항이 끝나면 케미 리포트가 바로 열립니다.</p>' +
           '<ul class="mode-list"><li>문항마다 ‘질문 의도’ 힌트 제공</li><li>이름 + 한 줄 메모로 간편 저장</li><li>완료 즉시 비교 보드에 자동 저장</li></ul>' +
@@ -885,20 +968,20 @@
         '</section>' +
 
         '<section class="mode-card">' +
-          '<span class="mode-num">MODE B</span>' +
+          '<span class="mode-num">방식 둘</span>' +
           '<h3>면접자 셀프 응답<br>— 링크로 받는 답변 코드</h3>' +
-          '<p>면접자가 링크로 들어가 20문항에 편하게 답하고, 마지막에 나오는 답변 코드를 대표님께 보내는 방식이에요. 대표님은 STEP 03에서 코드를 붙여넣으면 됩니다.</p>' +
+          '<p>면접자가 링크로 들어가 20문항에 편하게 답하고, 마지막에 나오는 답변 코드를 대표님께 보내는 방식이에요. 대표님은 3단계에서 코드를 붙여넣으면 됩니다.</p>' +
           (state.ceo ?
             '<div class="copy-row"><input class="input" id="shareLink2" readonly value="' + esc(link) + '" aria-label="면접자 전달용 링크">' +
             '<button class="btn btn-outline" type="button" data-act="copy-share2">링크 복사</button></div>' +
             '<p class="hint">이 링크를 면접자에게 보내면 바로 20문항 응답이 시작돼요.</p>' :
-            '<p class="hint" style="border-left:2px solid var(--red);padding-left:10px">STEP 01에서 대표님 성향 진단을 마치면 면접자 전달용 링크가 만들어집니다.</p>') +
+            '<p class="hint" style="border-left:2px solid var(--red);padding-left:10px">1단계에서 대표님 성향 진단을 마치면 면접자 전달용 링크가 만들어집니다.</p>') +
           '<div class="mode-cta"><button class="btn btn-outline btn-block" type="button" data-act="s2-self" data-testid="self-mode-start">셀프 응답 모드 화면 미리보기 / 시작</button></div>' +
         '</section>' +
       '</div>' +
 
       '<details class="panel qpreview">' +
-        '<summary>면접 질문 20개 한눈에 보기 <span style="font-weight:500;color:var(--dim);font-size:11.5px">· Q01 – Q20 · 5축 × 4문항</span></summary>' +
+        '<summary>면접 질문 20개 한눈에 보기 <span style="font-weight:500;color:var(--dim);font-size:11.5px">· 질문 01 – 20 · 5축 × 4문항</span></summary>' +
         '<div class="details-body"><div class="qlist">' + qrows + '</div></div>' +
       '</details>' +
     '</section>';
@@ -908,16 +991,16 @@
     const s2 = state.s2;
     if (s2.phase === 'info') {
       return '<section>' +
-        '<button class="stepback" type="button" data-act="s2-hub">← STEP 02 방식 선택으로</button>' +
+        '<button class="stepback" type="button" data-act="s2-hub">← 2단계 방식 선택으로</button>' +
         '<div class="panel info-card">' +
-          '<div class="eyebrow">STEP 02 · 대표님 직접 체크</div>' +
+          '<div class="eyebrow">2단계 · 대표님 직접 체크</div>' +
           '<h2 class="sec-title" style="font-size:clamp(22px,3vw,30px)">누구와의 케미를 볼까요?</h2>' +
           '<p class="sec-lead" style="margin-bottom:18px">면접자 이름과 떠오르는 한 줄 메모를 적어 주세요. 이어서 20문항이 하나씩 열립니다.</p>' +
           '<div class="field"><label for="candName">면접자 이름 <span style="color:var(--red)">*</span></label>' +
             '<input class="input" id="candName" data-testid="cand-name" maxlength="30" placeholder="예: 김하늘" autocomplete="off" value="' + esc(s2.name) + '"></div>' +
           '<div class="field"><label for="candMemo">한 줄 메모 <span style="color:var(--dim);font-weight:500">(선택)</span></label>' +
             '<input class="input" id="candMemo" data-testid="cand-memo" maxlength="120" placeholder="예: 12/24 1차 면접 · 이전 행사 운영 경험" autocomplete="off" value="' + esc(s2.memo) + '"></div>' +
-          '<button class="btn btn-primary btn-block" type="button" data-act="s2-begin" data-testid="direct-begin">질문 시작 (Q01) →</button>' +
+          '<button class="btn btn-primary btn-block" type="button" data-act="s2-begin" data-testid="direct-begin">질문 01부터 시작하기 →</button>' +
           '<p class="hint">면접자의 말을 다 들은 뒤, 가장 가까운 선택지를 탭하시면 돼요. 언제든 이전 문항으로 돌아갈 수 있습니다.</p>' +
         '</div>' +
       '</section>';
@@ -925,7 +1008,7 @@
     if (s2.phase === 'quiz') {
       const idx = s2.idx, q = CAND_QS[idx];
       return '<section class="quiz">' +
-        '<div class="qbar"><span class="eyebrow">면접 실시간 도우미 · ' + esc(s2.name) + '</span><span class="qcount">' + q.id + ' <i>/ 20</i></span></div>' +
+        '<div class="qbar"><span class="eyebrow">면접 실시간 도우미 · ' + esc(s2.name) + '</span><span class="qcount"><em>질문</em> ' + qNum(q.id) + ' <i>/ 20</i></span></div>' +
         '<div class="progress"><span style="width:' + Math.round(idx / CAND_QS.length * 100) + '%"></span></div>' +
         qcardHTML(q, idx, CAND_QS.length, 's2', 'cand', s2.answers[idx]) +
         '<div class="quiz-foot">' +
@@ -955,15 +1038,15 @@
     if (s.phase === 'intro') {
       const banner = isLink ? (
         '<div class="cand-banner">' +
-          '<div class="eyebrow light">FOR 전정화 대표 · 협업 케미 진단</div>' +
+          '<div class="eyebrow light">전정화 대표님 전용 · 협업 케미 진단</div>' +
           '<h1>전정화 대표님과 함께 일할 분의<br>일하는 스타일을 알아봅니다.</h1>' +
           '<p>20개의 짧은 상황 질문이에요. 정답은 없으니 평소 본인이 편하게 하시는 쪽을 골라 주세요. 약 4~5분이면 끝나고, 마지막에 대표님께 보낼 ‘답변 코드’가 만들어집니다.</p>' +
           '<div class="cb-chips"><span>20문항</span><span>약 4~5분</span><span>정답 없음</span><span>닉네임·이름만 사용</span></div>' +
         '</div>'
-      ) : '<button class="stepback" type="button" data-act="s2-hub">← STEP 02로 돌아가기</button>';
+      ) : '<button class="stepback" type="button" data-act="s2-hub">← 2단계로 돌아가기</button>';
       return '<section>' + banner +
         '<div class="panel info-card">' +
-          '<div class="eyebrow">' + (isLink ? 'SELF CHECK · 면접자 셀프 응답' : 'STEP 02 · 면접자 셀프 응답 미리보기') + '</div>' +
+          '<div class="eyebrow">' + (isLink ? '셀프 체크 · 면접자 셀프 응답' : '2단계 · 면접자 셀프 응답 미리보기') + '</div>' +
           '<h2 class="sec-title" style="font-size:clamp(21px,3vw,28px)">' + (isLink ? '먼저, 이름만 알려 주세요.' : '면접자 이름을 적고 시작해 보세요.') + '</h2>' +
           '<p class="sec-lead" style="margin-bottom:18px">이름은 대표님이 누구의 답변인지 확인하는 데에만 쓰여요.</p>' +
           '<div class="field"><label for="selfName">이름</label>' +
@@ -976,7 +1059,7 @@
     if (s.phase === 'quiz') {
       const idx = s.idx, q = CAND_QS[idx];
       return '<section class="quiz">' +
-        '<div class="qbar"><span class="eyebrow">' + (isLink ? '협업 케미 진단 · ' : '면접자 셀프 응답 · ') + esc(s.name) + '</span><span class="qcount">' + q.id + ' <i>/ 20</i></span></div>' +
+        '<div class="qbar"><span class="eyebrow">' + (isLink ? '협업 케미 진단 · ' : '면접자 셀프 응답 · ') + esc(s.name) + '</span><span class="qcount"><em>질문</em> ' + qNum(q.id) + ' <i>/ 20</i></span></div>' +
         '<div class="progress"><span style="width:' + Math.round(idx / CAND_QS.length * 100) + '%"></span></div>' +
         qcardHTML(q, idx, CAND_QS.length, 'self', 'self', s.answers[idx]) +
         '<div class="quiz-foot">' +
@@ -1008,7 +1091,7 @@
   }
 
   /* ════════════════════════════════════════════
-     12. VIEW: STEP 03 (report + import + board)
+     12. 화면: 3단계 (리포트 + 코드 불러오기 + 비교 보드)
      ════════════════════════════════════════════ */
   function currentReport() {
     if (!state.ceo || !state.selectedId) return null;
@@ -1037,14 +1120,14 @@
       '<li class="ins"><span class="n">0' + (n + 1) + '</span><div>' +
         '<h4>' + esc(s.text) + '</h4>' +
         '<p>' + AXES[s.i].low + ' ↔ ' + AXES[s.i].high + ' · 대표 ' + s.ceo + ' / 면접자 ' + s.cand + '</p>' +
-        '<span class="qref">' + s.qnums.map(esc).join(' · ') + '</span>' +
+        '<span class="qref">' + s.qnums.map(n => esc(qLabel(n))).join(' · ') + '</span>' +
       '</div></li>'
     ).join('');
     const frics = rep.frictions.map((f, n) =>
       '<li class="fric"><span class="n">0' + (n + 1) + '</span><div>' +
         '<h4>' + AXES[f.i].low + ' ↔ ' + AXES[f.i].high + ' · 차이 ' + f.diff + '</h4>' +
         '<p>' + esc(f.text) + '</p>' +
-        '<span class="qref">대표 ' + f.ceo + ' → 면접자 ' + f.cand + ' · ' + f.qnums.map(esc).join(' · ') + '</span>' +
+        '<span class="qref">대표 ' + f.ceo + ' → 면접자 ' + f.cand + ' · ' + f.qnums.map(n => esc(qLabel(n))).join(' · ') + '</span>' +
       '</div></li>'
     ).join('');
     const tips = rep.tips.map(t => '<li>' + esc(t) + '</li>').join('');
@@ -1055,7 +1138,7 @@
     return '<article class="report" id="reportArea" data-id="' + esc(item.id) + '" data-testid="report">' +
       '<div class="rep-hero">' +
         '<div class="rep-hero-l">' +
-          '<div class="eyebrow light">CHEMISTRY REPORT · ' + fmtDate(item.d) + '</div>' +
+          '<div class="eyebrow light">협업 케미 리포트 · ' + fmtDate(item.d) + '</div>' +
           '<h2 class="rep-title"><span class="cand">' + name + '</span> 님 <span class="x">×</span> 전정화 대표</h2>' +
           (memo ? '<p class="rep-memo">“' + memo + '”</p>' : '') +
           '<div class="rep-badge ' + b.cls + '" data-testid="badge"><span class="dot"></span>' + b.label + '</div>' +
@@ -1075,8 +1158,8 @@
       '</div>' +
 
       '<div class="insight-grid">' +
-        '<section class="panel strengths"><div class="eyebrow">잘 맞는 포인트 TOP 3</div><ul class="ins-list">' + strengths + '</ul></section>' +
-        '<section class="panel frictions"><div class="eyebrow">미리 알면 좋을 마찰 포인트 TOP 2</div><ul class="ins-list">' + frics + '</ul></section>' +
+        '<section class="panel strengths"><div class="eyebrow">잘 맞는 포인트 3가지</div><ul class="ins-list">' + strengths + '</ul></section>' +
+        '<section class="panel frictions"><div class="eyebrow">미리 알면 좋을 마찰 포인트 2가지</div><ul class="ins-list">' + frics + '</ul></section>' +
       '</div>' +
 
       '<div class="rep-grid2">' +
@@ -1085,7 +1168,7 @@
       '</div>' +
 
       '<div class="report-actions">' +
-        '<button class="btn btn-primary" type="button" data-act="save-png" data-testid="save-png">리포트 이미지 저장 (PNG) ↓</button>' +
+        '<button class="btn btn-primary" type="button" data-act="save-png" data-testid="save-png">리포트 이미지 저장 ↓</button>' +
         '<button class="btn btn-outline" type="button" data-act="copy-summary" data-testid="copy-summary">텍스트 요약 복사</button>' +
       '</div>' +
     '</article>';
@@ -1124,7 +1207,7 @@
 
   function renderStep3() {
     const head = '<div class="sec-head">' +
-      '<div class="eyebrow">STEP 03 · 케미 리포트</div>' +
+      '<div class="eyebrow">3단계 · 케미 리포트</div>' +
       '<h2 class="sec-title">대표님만 보는, 비공개 케미 리포트.</h2>' +
       '<p class="sec-lead">면접자에게는 공유되지 않아요. 저장한 면접자는 비교 보드에서 나란히 볼 수 있습니다. 결과는 합격·불합격 판정이 아니라, 서로의 일하는 방식을 미리 이해하는 협업 스타일 가이드입니다.</p>' +
     '</div>';
@@ -1132,8 +1215,8 @@
     if (!state.ceo) {
       return head + '<section class="panel empty"><div class="seal" aria-hidden="true">01</div>' +
         '<h3>먼저 대표님 성향 진단이 필요해요</h3>' +
-        '<p>STEP 01에서 12문항으로 대표님의 5축 성향을 읽으면, 면접자와의 케미 리포트를 열 수 있어요.</p>' +
-        '<div class="done-actions"><button class="btn btn-primary" type="button" data-act="go-step1">STEP 01 성향 진단으로 가기 →</button></div>' +
+        '<p>1단계에서 20문항으로 대표님의 5축 성향을 읽으면, 면접자와의 케미 리포트를 열 수 있어요.</p>' +
+        '<div class="done-actions"><button class="btn btn-primary" type="button" data-act="go-step1">1단계 성향 진단으로 가기 →</button></div>' +
       '</section>';
     }
 
@@ -1141,8 +1224,8 @@
     const repHtml = rep ? reportHTML(rep) :
       '<section class="panel empty"><div class="seal" aria-hidden="true">✦</div>' +
         '<h3>아직 열린 리포트가 없어요</h3>' +
-        '<p>STEP 02에서 면접을 진행하거나, 면접자에게 받은 답변 코드를 아래에 붙여넣어 주세요. 리포트를 열면 비교 보드에 자동으로 저장됩니다.</p>' +
-        '<div class="done-actions"><button class="btn btn-outline" type="button" data-act="go-step2">STEP 02 면접으로 가기</button>' +
+        '<p>2단계에서 면접을 진행하거나, 면접자에게 받은 답변 코드를 아래에 붙여넣어 주세요. 리포트를 열면 비교 보드에 자동으로 저장됩니다.</p>' +
+        '<div class="done-actions"><button class="btn btn-outline" type="button" data-act="go-step2">2단계 면접으로 가기</button>' +
         '<button class="btn btn-ghost btn-sm" type="button" data-act="open-import">답변 코드 붙여넣기 ↓</button></div>' +
       '</section>';
 
@@ -1158,7 +1241,7 @@
   }
 
   /* ════════════════════════════════════════════
-     13. LINK VIEW
+     13. 링크 화면 (면접자 응답)
      ════════════════════════════════════════════ */
   function renderLinkView() {
     if (state.linkError) {
@@ -1172,7 +1255,7 @@
   }
 
   /* ════════════════════════════════════════════
-     14. RENDER
+     14. 렌더링
      ════════════════════════════════════════════ */
   function updateTabs() {
     $$('.tab').forEach(b => {
@@ -1219,11 +1302,11 @@
     state.tab = tab;
     render();
     scrollToStage();
-    live(tab === 'step1' ? 'STEP 01 대표님 성향 진단' : tab === 'step2' ? 'STEP 02 면접자 20문항 체크' : 'STEP 03 케미 리포트');
+    live(tab === 'step1' ? '1단계 대표님 성향 진단' : tab === 'step2' ? '2단계 면접자 20문항 체크' : '3단계 케미 리포트');
   }
 
   /* ════════════════════════════════════════════
-     15. STEP 01 LOGIC
+     15. 1단계 로직
      ════════════════════════════════════════════ */
   function startCeoQuiz() {
     state.s1 = { phase: 'quiz', idx: 0, answers: new Array(CEO_QS.length).fill(null) };
@@ -1262,7 +1345,7 @@
   }
 
   /* ════════════════════════════════════════════
-     16. STEP 02 · DIRECT & SELF LOGIC
+     16. 2단계 · 직접 체크와 셀프 응답 로직
      ════════════════════════════════════════════ */
   function startDirectInfo() {
     state.s2 = freshS2();
@@ -1360,14 +1443,14 @@
   }
 
   /* ════════════════════════════════════════════
-     17. IMPORT / BOARD LOGIC
+     17. 코드 불러오기 · 비교 보드 로직
      ════════════════════════════════════════════ */
   function importCandidateCode(raw, opts) {
     opts = opts || {};
     const c = parseResultCode(raw);
     if (!c) { toast('코드를 읽을 수 없어요. 복사한 답변 코드를 그대로 붙여넣어 주세요.'); return false; }
     if (!state.ceo) {
-      toast('먼저 STEP 01에서 대표님 성향 진단을 완료해 주세요.');
+      toast('먼저 1단계에서 대표님 성향 진단을 완료해 주세요.');
       state.tab = 'step1'; state.s1.phase = 'intro';
       render(); scrollToStage();
       return false;
@@ -1413,7 +1496,7 @@
   }
 
   /* ════════════════════════════════════════════
-     18. SUMMARY TEXT & PNG EXPORT
+     18. 텍스트 요약 · PNG 내보내기
      ════════════════════════════════════════════ */
   function summaryText(rep) {
     const it = rep.item;
@@ -1428,10 +1511,10 @@
     L.push('■ 5축 비교 (대표 / 면접자 / 차이)');
     AXES.forEach((a, i) => L.push('- ' + a.low + ' ↔ ' + a.high + ': ' + state.ceo.a[i] + ' / ' + rep.candA[i] + ' / ' + rep.diffs[i]));
     L.push('');
-    L.push('■ 잘 맞는 포인트 TOP 3');
-    rep.strengths.forEach((s, i) => L.push((i + 1) + '. ' + s.text + ' (' + AXES[s.i].low + ' ↔ ' + AXES[s.i].high + ' · ' + s.qnums.join(', ') + ')'));
+    L.push('■ 잘 맞는 포인트 3가지');
+    rep.strengths.forEach((s, i) => L.push((i + 1) + '. ' + s.text + ' (' + AXES[s.i].low + ' ↔ ' + AXES[s.i].high + ' · ' + s.qnums.map(qLabel).join(', ') + ')'));
     L.push('');
-    L.push('■ 미리 알면 좋을 마찰 포인트 TOP 2');
+    L.push('■ 미리 알면 좋을 마찰 포인트 2가지');
     rep.frictions.forEach((f, i) => L.push((i + 1) + '. ' + AXES[f.i].low + ' ↔ ' + AXES[f.i].high + ' — ' + f.text));
     L.push('');
     L.push('■ 이분과 잘 통하는 소통 팁');
@@ -1440,7 +1523,7 @@
     L.push('■ 추가 확인 추천 질문 3개');
     rep.follow.forEach((f, i) => L.push((i + 1) + '. [' + f.axis + '] ' + f.q));
     L.push('');
-    L.push('FOR 전정화 대표 · 영주를 대표하는 제작자 · 경제배움연구소 · EXECUTIVE EDITION');
+    L.push('전정화 대표님 전용 · 영주를 대표하는 제작자 · 경제배움연구소 · 2026 특별판');
     L.push('※ 자동 합격·불합격 판정이 아닌, 협업 스타일을 이해하기 위한 가이드입니다.');
     return L.join('\n');
   }
@@ -1534,14 +1617,16 @@
     c.textBaseline = 'alphabetic';
     c.textAlign = 'left'; c.fillStyle = C.ivory; c.font = font(700, 22, F_SANS);
     c.fillText('경제배움연구소 · 협업 케미 리포트', 96, 114);
-    // GO. stamp (top-right)
-    c.font = font(400, 34, F_DISP);
-    const goFull = c.measureText('GO.').width, goOnly = c.measureText('GO').width;
-    const gx = W - 96 - goFull;
-    c.fillStyle = C.ivory; c.fillText('GO', gx, 90);
-    c.fillStyle = C.coralHi; c.fillText('.', gx + goOnly, 90);
-    c.textAlign = 'right'; c.fillStyle = C.coralHi; c.font = font(700, 15, F_MONO);
-    c.fillText('N:OW · EXECUTIVE EDITION 2026', W - 96, 118);
+    // 시작. stamp (top-right) — 100% 한글
+    c.font = font(900, 34, F_SERIF);
+    const stampTxt = '시작';
+    const stW = c.measureText(stampTxt).width, dotR = 4.6;
+    const gx = W - 96 - stW - 10 - dotR * 2;
+    c.textAlign = 'left'; c.fillStyle = C.ivory; c.fillText(stampTxt, gx, 96);
+    c.fillStyle = C.mustardHi;
+    c.beginPath(); c.arc(gx + stW + 10 + dotR, 92, dotR, 0, Math.PI * 2); c.fill();
+    c.textAlign = 'right'; c.fillStyle = C.coralHi; c.font = font(700, 15, F_SANS);
+    c.fillText('지금, 2026 특별판', W - 96, 124);
     noGlow();
     c.textAlign = 'left'; c.strokeStyle = C.line; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(96, 138); c.lineTo(W - 96, 138); c.stroke();
@@ -1631,19 +1716,19 @@
     // strengths
     c.fillStyle = C.mustard; rrect(96, 964, 7, 16, 3); c.fill();
     c.fillStyle = C.ivory; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
-    c.fillText('잘 맞는 포인트 TOP 3', 114, 979);
+    c.fillText('잘 맞는 포인트 3가지', 114, 979);
     rep.strengths.forEach((s, i) => {
       const y = 1014 + i * 32;
       c.fillStyle = C.mustard; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
       c.fillStyle = C.ivory; c.font = font(500, 19, F_SANS);
-      const line = s.short + '  ·  ' + AXES[s.i].low + '↔' + AXES[s.i].high + '  ' + s.qnums[0] + '–' + s.qnums[s.qnums.length - 1];
+      const line = s.short + '  ·  ' + AXES[s.i].low + '↔' + AXES[s.i].high + '  ' + qLabel(s.qnums[0]) + '–' + qNum(s.qnums[s.qnums.length - 1]);
       c.fillText(fit(line, 812), 140, y);
     });
 
     // frictions
     c.fillStyle = C.coral; rrect(96, 1110, 7, 16, 3); c.fill();
     c.fillStyle = C.ivory; c.font = font(800, 21, F_SANS); c.textAlign = 'left';
-    c.fillText('미리 알면 좋을 마찰 포인트 TOP 2', 114, 1125);
+    c.fillText('미리 알면 좋을 마찰 포인트 2가지', 114, 1125);
     rep.frictions.forEach((f, i) => {
       const y = 1160 + i * 32;
       c.fillStyle = C.coral; c.font = font(400, 21, F_DISP); c.fillText('0' + (i + 1), 96, y);
@@ -1656,9 +1741,9 @@
     c.strokeStyle = C.line; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(96, 1214); c.lineTo(W - 96, 1214); c.stroke();
     c.fillStyle = C.ivory; c.font = font(700, 18, F_SANS); c.textAlign = 'left';
-    c.fillText(fit('FOR 전정화 대표 · 영주를 대표하는 제작자 · 경제배움연구소', 700), 96, 1248);
-    c.fillStyle = C.coralHi; c.font = font(700, 15, F_MONO); c.textAlign = 'right';
-    c.fillText('EXECUTIVE EDITION · 2026', W - 96, 1248);
+    c.fillText(fit('전정화 대표님 전용 · 영주를 대표하는 제작자 · 경제배움연구소', 700), 96, 1248);
+    c.fillStyle = C.coralHi; c.font = font(700, 15, F_SANS); c.textAlign = 'right';
+    c.fillText('2026 특별판', W - 96, 1248);
     c.textAlign = 'center'; c.fillStyle = C.dim; c.font = font(400, 14, F_SANS);
     c.fillText('이 리포트는 서로의 일하는 방식을 미리 이해하기 위한 참고 자료입니다.', W / 2, 1278);
     c.textAlign = 'left';
@@ -1676,11 +1761,11 @@
         res();
       }, 'image/png');
     });
-    toast('리포트 이미지(PNG)를 저장했어요.');
+    toast('리포트 이미지를 저장했어요.');
   }
 
   /* ════════════════════════════════════════════
-     19. EVENTS
+     19. 이벤트
      ════════════════════════════════════════════ */
   function onClick(e) {
     const btn = e.target.closest('[data-act]');
@@ -1771,7 +1856,7 @@
   }
 
   /* ════════════════════════════════════════════
-     20. INIT
+     20. 초기화
      ════════════════════════════════════════════ */
   function init() {
     // load saved (CEO device)
