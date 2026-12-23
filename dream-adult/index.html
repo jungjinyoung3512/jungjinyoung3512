@@ -463,6 +463,12 @@ const LECTURE_CLOSED = false;
     view("letter");
   }
 
+  /* ── 마지막 편지 보관(새로고침 대비) ────────── */
+  function saveLast() {
+    if (DEMO) return;
+    try { localStorage.setItem("dreamAdultLast", JSON.stringify({ share: S.share, letter: S.letter })); } catch (e) {}
+  }
+
   /* ── 제출 ─────────────────────────────────── */
   function submit() {
     if (!S.age) { toast("나이대를 먼저 골라 주세요", true); return; }
@@ -471,6 +477,7 @@ const LECTURE_CLOSED = false;
     S.share = $("shareToggle").checked;
     var L = E.generate({ age: S.age, cat: S.cat, worry: S.worry });
     renderLetter(L);
+    saveLast();
 
     if (DEMO) return;
     if (!S.fbOk || !S.root) return;
@@ -529,6 +536,25 @@ const LECTURE_CLOSED = false;
   $("shareToggle").addEventListener("change", function () { try { localStorage.setItem("dreamAdultShare", this.checked ? "1" : "0"); } catch (e) {} });
 
   initFB();
+
+  /* 새로고침해도 마지막 편지를 그대로 보여 줍니다 */
+  if (!DEMO) {
+    try {
+      var rawLast = localStorage.getItem("dreamAdultLast");
+      if (rawLast) {
+        var savedLast = JSON.parse(rawLast);
+        var LL = savedLast && savedLast.letter;
+        if (LL && LL.pastParas && LL.futureParas) {
+          S.share = savedLast.share !== false;
+          $("shareToggle").checked = S.share;
+          S.age = LL.age; S.cat = LL.cat; S.worry = LL.worry || "";
+          $("worryInput").value = S.worry; $("worryCnt").textContent = S.worry.length + "/60";
+          paintPicks();
+          renderLetter(LL);
+        }
+      }
+    } catch (e) {}
+  }
 
   /* ?demo=1 — 현장 리허설·스크린샷용 샘플 (저장 안 함) */
   if (DEMO) {

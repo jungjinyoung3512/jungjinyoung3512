@@ -100,7 +100,7 @@ window.addEventListener("unhandledrejection", function (e) {
   .mchip{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:99px;border:1px solid rgba(243,199,123,.3);background:rgba(243,199,123,.08);font-weight:800;color:#f3dfbf}
   .mnum{font-family:var(--mono);letter-spacing:.08em;color:#a8927a;font-weight:700}
 
-  .cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.7vw,32px);perspective:1200px}
+  .cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:clamp(14px,1.7vw,32px);perspective:1200px}
   .paper{position:relative;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:9px 9px 7px 7px;
     padding:clamp(14px,1.35vw,26px) clamp(16px,1.55vw,30px) clamp(10px,1vw,18px);color:var(--paper-ink);
     background:
@@ -171,7 +171,7 @@ window.addEventListener("unhandledrejection", function (e) {
   .ovUrl{margin-top:6px;font-size:12.5px;color:#a8927a;font-family:var(--mono);word-break:break-all}
   .closeb{position:absolute;right:12px;top:12px;padding:6px 12px;border-radius:99px;border:1px solid rgba(243,199,123,.3);background:rgba(243,199,123,.08);color:#f2ddba;font-size:12px;font-weight:800;cursor:pointer}
 
-  #toast{position:fixed;left:50%;top:86px;transform:translate(-50%,-12px);z-index:70;max-width:80vw;padding:11px 18px;border-radius:14px;
+  #toast{position:fixed;left:50%;bottom:148px;transform:translate(-50%,12px);z-index:70;max-width:80vw;padding:11px 18px;border-radius:14px;
     background:rgba(28,18,12,.97);border:1px solid rgba(243,199,123,.5);color:#ffe9c7;font-size:14px;font-weight:800;text-align:center;
     box-shadow:0 16px 40px -14px #000;opacity:0;pointer-events:none;transition:all .22s ease}
   #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -427,6 +427,7 @@ window.addEventListener("unhandledrejection", function (e) {
     audioInit(); if (!AUD.ctx) return;
     try { if (AUD.ctx.state === "suspended") AUD.ctx.resume(); } catch (e) {}
     if (!AUD.started) { AUD.started = true; AUD.bar = 0; AUD.nextBar = AUD.ctx.currentTime + 0.25; }
+    if (AUD.nextBar < AUD.ctx.currentTime) AUD.nextBar = AUD.ctx.currentTime + 0.25;
     AUD.on = true;
     AUD.master.gain.cancelScheduledValues(AUD.ctx.currentTime);
     AUD.master.gain.setTargetAtTime(0.9, AUD.ctx.currentTime, 0.15);
