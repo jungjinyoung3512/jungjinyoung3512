@@ -1038,7 +1038,7 @@
     var quoteTop = Math.random() < 0.5;
     var out;
     if (quoteTop) out = [addr + "\n" + wq, pick3[0] + " " + pick3[1], pick3[2]];
-    else out = [addr, pick3[0] + " " + pick3[1], pick3[2] + " " + wq];
+    else out = [addr + "\n" + pick3[0] + " " + pick3[1], pick3[2] + " " + wq];
     if (kw) out.splice(out.length - 1, 0, kw);
     return out.map(trimP);
   }
@@ -1095,7 +1095,7 @@
     var turn = n[2] + (kw ? " " + kw : "");
     var out;
     if (quoteTop) out = [addr + "\n" + wq, head, turn, n[3]];
-    else out = [addr, head, turn, wq + " " + n[3]];
+    else out = [addr + "\n" + head, turn, wq + " " + n[3]];
     if (Math.random() < 0.35) out.push(n[4]);
     return out.map(trimP);
   }
