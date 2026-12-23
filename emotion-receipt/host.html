@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+/* 진단용: 페이지 안에서 난 스크립트 오류를 모아 둡니다 (화면에는 영향 없음) */
+window.__ERRS = [];
+window.addEventListener("error", function (e) {
+  try { window.__ERRS.push((e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno); } catch (x) {}
+});
+window.addEventListener("unhandledrejection", function (e) {
+  try { window.__ERRS.push("rejection: " + String(e.reason)); } catch (x) {}
+});
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B0805">
+<title>🧾 감정 영수증 · 진행자 | 소진예방 컨설턴트 정진영</title>
+<meta name="description" content="요즘 나를 갉아먹은 감정을 영수증으로 발행하는 강연장 참여 앱 『감정 영수증』 — 무대 스크린용 진행자 화면. 총 감정 적자액 · 과소비 감정 TOP 5 · 자유 입력 감정 · 🔥 전액 환불·영수증 소각. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  :root{
+    --bg:#0B0805; --panel:#15100A; --panel2:#1F170D;
+    --line:rgba(255,236,205,.09); --line2:rgba(255,236,205,.17);
+    --gold:#FFC24B; --gold-lt:#FFE1A6; --cream:#F8F1E1;
+    --red:#FF5A4E; --green:#7DE3A6; --orange:#FF9A3D; --pink:#FF6B8A; --violet:#B79CFF; --cyan:#5FE3FF;
+    --text:#F8F3E8; --muted:#B4A78F; --muted2:#857963;
+    --sans:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --serif:"Noto Serif KR",Georgia,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);letter-spacing:-.01em;overflow:hidden;
+    -webkit-font-smoothing:antialiased;word-break:keep-all;user-select:none}
+  #aura{position:fixed;inset:-20%;z-index:0;pointer-events:none;opacity:.55;transition:opacity .3s;
+    background:
+      radial-gradient(36% 40% at 20% 30%,rgba(255,170,60,.26),transparent 70%),
+      radial-gradient(40% 44% at 78% 66%,rgba(255,90,78,.18),transparent 72%),
+      radial-gradient(52% 50% at 50% 100%,rgba(255,194,75,.18),transparent 70%)}
+  #grid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;
+    background-image:linear-gradient(rgba(255,236,205,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,236,205,.05) 1px,transparent 1px);
+    background-size:64px 64px;mask-image:radial-gradient(70% 70% at 50% 40%,#000 30%,transparent 100%)}
+
+  .app{position:relative;z-index:1;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+    gap:11px;padding:13px 18px calc(11px + env(safe-area-inset-bottom))}
+
+  /* ══ 헤더 ══ */
+  header{display:flex;align-items:center;gap:11px;min-height:58px}
+  .brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .brand b{font-size:10px;font-weight:800;letter-spacing:.2em;color:#C9BCA4;white-space:nowrap}
+  .brand h1{font-family:var(--serif);font-weight:900;font-size:clamp(19px,2.1vw,29px);margin:0;letter-spacing:-.045em;color:#fff;white-space:nowrap}
+  .brand h1 em{font-style:normal;color:var(--gold);font-size:.66em;letter-spacing:.06em;margin-left:6px}
+  .hspace{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:12px;border:1px solid var(--line2);
+    background:rgba(255,241,215,.05);font-size:12px;font-weight:900;white-space:nowrap}
+  .badge .k{font-size:9.5px;font-weight:900;letter-spacing:.11em;color:var(--muted2)}
+  .badge b{color:#fff;font-weight:900}
+  .badge.room{background:linear-gradient(180deg,rgba(255,231,168,.22),rgba(255,194,75,.10));border-color:rgba(255,194,75,.42);color:var(--gold-lt)}
+  .badge.room b{color:var(--gold-lt);letter-spacing:.06em}
+  .badge.rc{background:rgba(255,194,75,.10);border-color:rgba(255,194,75,.34);color:#FFE1A6}
+  .badge.rc b{color:#FFF3DC;font-family:var(--mono);font-size:15px}
+  .badge.rc.pulse{animation:rcPulse .6s ease-out}
+  @keyframes rcPulse{0%{transform:scale(1.12);box-shadow:0 0 0 0 rgba(255,194,75,.6)}100%{transform:scale(1);box-shadow:0 0 0 16px rgba(255,194,75,0)}}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;font-size:11.5px;font-weight:900;
+    border:1px solid var(--line2);background:rgba(255,241,215,.05);color:#EDE3CF;white-space:nowrap}
+  .pill .b{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .pill.live{border-color:rgba(255,194,75,.5);background:rgba(255,194,75,.12);color:#FFE7C2}
+  .pill.live .b{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:bl .55s infinite}
+  .pill.reveal{border-color:rgba(255,154,61,.55);background:rgba(255,154,61,.14);color:#FFE2C4}
+  .pill.reveal .b{background:var(--orange);box-shadow:0 0 12px var(--orange)}
+  .pill.end{border-color:rgba(125,227,166,.45);background:rgba(125,227,166,.10);color:#C6F7DB}
+  .pill.end .b{background:var(--green);box-shadow:0 0 10px var(--green)}
+  @keyframes bl{0%,100%{opacity:.3}50%{opacity:1}}
+
+  /* ══ 메인 ══ */
+  main{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(340px,.86fr);gap:11px;min-height:0}
+  .panel{border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden;min-height:0;
+    background:linear-gradient(180deg,rgba(38,26,14,.88),rgba(14,10,6,.93));
+    box-shadow:inset 0 1px 0 rgba(255,241,215,.07),0 34px 80px -46px #000}
+  .panel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:22px;
+    background:radial-gradient(120% 90% at 50% -30%,rgba(255,194,75,.09),transparent 60%)}
+
+  /* ── 왼쪽: 무대 ── */
+  .stage{display:flex;flex-direction:column;padding:clamp(16px,2.1vw,30px) clamp(18px,2.3vw,34px) clamp(14px,1.7vw,24px)}
+  .rlab{display:flex;align-items:center;gap:8px;font-size:clamp(10px,.95vw,13px);font-weight:900;letter-spacing:.2em;color:#CDBFa6;flex:none}
+  .rlab i{width:22px;height:2px;background:var(--gold);box-shadow:0 0 10px var(--gold);border-radius:2px;font-style:normal}
+  .rlab .lock{letter-spacing:.02em;color:var(--gold-lt);margin-left:auto;font-size:.86em;font-weight:900}
+  .bigrow{display:flex;align-items:baseline;gap:6px;line-height:.88;flex:none;margin-top:2px;padding-bottom:10px}
+  .bigrow .won{font-family:var(--mono);font-weight:900;font-size:clamp(30px,4.2vw,62px);color:#D9B36A;letter-spacing:-.04em}
+  .bigrow .num{font-family:var(--mono);font-weight:900;font-size:clamp(58px,9.4vw,158px);letter-spacing:-.055em;
+    font-variant-numeric:tabular-nums;color:#FFF1D2;text-shadow:0 0 54px rgba(255,194,75,.32);transition:color .2s;white-space:nowrap}
+  .bigrow .num.masked{color:#7A6C55;text-shadow:none;letter-spacing:-.02em;font-size:clamp(44px,7vw,118px)}
+  .bigrow .num.zero{color:var(--green);text-shadow:0 0 48px rgba(125,227,166,.35)}
+  .bigrow .num.burn{color:#FFB26B;text-shadow:0 0 60px rgba(255,120,60,.55)}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:clamp(4px,1vh,12px);flex:none}
+  .stat{border:1px solid var(--line);border-radius:13px;background:rgba(255,241,215,.035);padding:9px 13px;min-width:0}
+  .stat .k{font-size:9px;font-weight:900;letter-spacing:.1em;color:var(--muted2);white-space:nowrap}
+  .stat .v{font-family:var(--mono);font-size:clamp(15px,1.55vw,22px);font-weight:900;line-height:1.28;
+    font-variant-numeric:tabular-nums;color:#F8F3E8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v small{font-family:var(--sans);font-size:.64em;color:var(--muted);font-weight:800;margin-left:2px}
+  .stat.hi .v{color:#FFE1A6}
+  .stat .v.sans{font-family:var(--sans);letter-spacing:-.02em;font-size:clamp(13px,1.3vw,19px);padding-top:2px}
+  .stat .v.masked{color:#7A6C55}
+
+  /* 대기 연출 */
+  .waitbox{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,1.4vh,16px);padding-top:6px}
+  .waitline{display:flex;align-items:center;gap:9px;font-size:clamp(15px,1.55vw,23px);font-weight:900;letter-spacing:-.02em;color:#FFEBC6}
+  .spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,194,75,.2);border-top-color:var(--gold);animation:spin 1s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .dots{display:inline-flex;align-items:baseline;font-style:normal;margin-left:1px}
+  .dots b{animation:dotb 1.25s infinite;opacity:.2}
+  .dots b:nth-child(2){animation-delay:.18s}.dots b:nth-child(3){animation-delay:.36s}
+  @keyframes dotb{0%,100%{opacity:.2}35%{opacity:1}}
+  .printer{position:relative;width:min(540px,88%);height:clamp(88px,15vh,150px);border-radius:14px;overflow:hidden;
+    border:1px solid var(--line2);background:linear-gradient(180deg,#2A1D0F,#120C06);box-shadow:inset 0 14px 26px -14px #000}
+  .printer::before{content:"";position:absolute;left:6%;right:6%;top:12px;height:9px;border-radius:4px;background:#050302;
+    box-shadow:0 2px 0 rgba(255,241,215,.12);z-index:2}
+  .strip{position:absolute;left:50%;top:0;width:48%;height:230px;transform:translateX(-50%);
+    background-color:var(--cream);
+    background-image:repeating-linear-gradient(180deg,rgba(34,26,16,.62) 0 4px,transparent 4px 15px);
+    background-size:74% 15px;background-position:center 8px;background-repeat:repeat-y;
+    animation:printOut 3.4s linear infinite;box-shadow:0 10px 24px -8px rgba(0,0,0,.65)}
+  @keyframes printOut{0%{top:-190px}100%{top:26px}}
+  .waitsub{font-size:clamp(11px,1vw,15px);font-weight:800;color:var(--muted)}
+  .waitsub b{font-family:var(--mono);font-size:1.25em;color:#FFE1A6}
+
+  /* 결과 공개 */
+  .donebox{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-top:clamp(8px,1.5vh,18px);overflow:hidden}
+  .mcline{flex:none;font-family:var(--serif);font-size:clamp(17px,1.62vw,26px);font-weight:900;letter-spacing:-.03em;
+    color:#FFF3DA;line-height:1.36;border-left:4px solid var(--gold);padding:1px 0 1px 14px;text-shadow:0 0 30px rgba(255,194,75,.18)}
+  .mcline .mcl{display:block;font-family:var(--sans);font-size:10px;font-weight:900;letter-spacing:.16em;color:var(--muted2);margin-bottom:4px}
+  .mcline .hl{color:var(--gold-lt)}
+  .kwhead{flex:none;display:flex;align-items:baseline;gap:8px;font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+  .kwhead small{font-family:var(--mono);font-size:11px;color:var(--muted2);font-weight:900}
+  .kwgrid{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;overflow:hidden}
+  .kwcard{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid rgba(255,194,75,.34);
+    background:rgba(255,194,75,.09);font-size:clamp(12px,1.05vw,15.5px);font-weight:900;color:#FFEBC4;max-width:100%}
+  .kwcard b{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22vw}
+  .kwcard small{font-family:var(--mono);font-size:.76em;font-weight:800;color:#C9A45F;white-space:nowrap}
+  .kwempty{font-size:12px;color:var(--muted2);font-weight:800}
+
+  /* 전액 환불 */
+  .refundbox{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:4px 0}
+  .burnline{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:clamp(17px,1.7vw,27px);font-weight:900;letter-spacing:-.03em;color:#FFC48A}
+  .rfstomp{display:inline-block;border:4px double var(--red);color:var(--red);border-radius:12px;padding:5px 20px 4px;
+    font-size:clamp(14px,1.3vw,21px);font-weight:900;letter-spacing:.14em;transform:rotate(-3deg);background:rgba(255,90,78,.06);
+    animation:stompIn .5s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes stompIn{0%{transform:rotate(-3deg) scale(2);opacity:0}70%{transform:rotate(-3deg) scale(.94);opacity:1}100%{transform:rotate(-3deg) scale(1)}}
+  .rfbig{font-family:var(--serif);font-weight:900;font-size:clamp(23px,2.6vw,42px);letter-spacing:-.04em;color:#FFF3E4;line-height:1.3}
+  .rfsub{font-size:clamp(14px,1.25vw,20px);font-weight:900;color:#FFD9A6}
+  .rfnote{font-size:clamp(10px,.95vw,14px);font-weight:800;color:var(--muted)}
+  .maskbadge{position:absolute;top:16px;right:18px;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;
+    border:1px solid rgba(255,236,205,.2);background:rgba(10,7,4,.62);font-size:10.5px;font-weight:900;color:#E2D5BB;backdrop-filter:blur(6px)}
+  #fire{position:absolute;inset:0;z-index:6;pointer-events:none;width:100%;height:100%;opacity:0;transition:opacity .2s}
+  #fire.on{opacity:1}
+  .stage.burning{animation:burnShake .5s ease-in-out 2}
+  @keyframes burnShake{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,2px)}75%{transform:translate(1px,1px)}}
+
+  /* ── 오른쪽: TOP 5 ── */
+  .board{display:flex;flex-direction:column;padding:clamp(13px,1.5vw,20px);gap:10px}
+  .bhead{display:flex;align-items:center;gap:9px;flex:none}
+  .bhead h2{margin:0;font-family:var(--serif);font-size:clamp(15px,1.5vw,21px);font-weight:900;letter-spacing:-.03em}
+  .bhead .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:900;color:var(--muted2);
+    border:1px solid var(--line2);border-radius:99px;padding:4px 10px;white-space:nowrap}
+  .toplist{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,.9vh,11px);overflow:hidden}
+  .trow{display:flex;align-items:center;gap:10px;padding:clamp(6px,.9vh,11px) 12px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(255,241,215,.035);min-width:0;transition:background .3s,border-color .3s,opacity .4s,filter .5s}
+  .trow.p1{border-color:rgba(255,194,75,.62);background:linear-gradient(90deg,rgba(255,194,75,.22),rgba(255,194,75,.05));
+    box-shadow:0 0 34px -6px rgba(255,194,75,.35),inset 0 1px 0 rgba(255,241,215,.12);padding-top:clamp(9px,1.3vh,16px);padding-bottom:clamp(9px,1.3vh,16px)}
+  .trow.hid{border-style:dashed;opacity:.72}
+  .trow.hid .tname,.trow.hid .tsum,.trow.hid .tmeta{color:#7A6C55;letter-spacing:.12em}
+  .trow.lit{animation:rowIn .5s ease-out both}
+  @keyframes rowIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+  .trank{flex:none;width:clamp(30px,2.6vw,40px);height:clamp(30px,2.6vw,40px);border-radius:50%;display:grid;place-items:center;
+    font-family:var(--mono);font-size:clamp(13px,1.2vw,18px);font-weight:900;color:#D9CCB4;border:1px solid var(--line2);background:rgba(0,0,0,.25)}
+  .trow.p1 .trank{background:linear-gradient(180deg,#FFE7A8,#FFC24B);color:#241603;border-color:transparent;box-shadow:0 0 20px rgba(255,194,75,.5)}
+  .trow.p2 .trank{background:rgba(203,213,225,.22);color:#E9EEF5;border-color:rgba(203,213,225,.45)}
+  .trow.p3 .trank{background:rgba(217,119,6,.26);color:#FFD8AE;border-color:rgba(217,119,6,.5)}
+  .tmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .tline{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .tname{flex:1;min-width:0;font-size:clamp(12px,1.15vw,17px);font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#F6EEDC}
+  .trow.p1 .tname{font-size:clamp(16px,1.6vw,25px);color:#FFF6E2}
+  .tsum{flex:none;font-family:var(--mono);font-size:clamp(13px,1.25vw,19px);font-weight:900;color:#FFE1A6;font-variant-numeric:tabular-nums}
+  .trow.p1 .tsum{font-size:clamp(19px,1.9vw,30px);color:#FFD36E}
+  .tbar{height:8px;border-radius:99px;background:rgba(5,3,1,.85);border:1px solid rgba(255,241,215,.06);overflow:hidden}
+  .trow.p1 .tbar{height:15px}
+  .tbar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--c,#FFC24B),rgba(255,255,255,.55));
+    transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .tmeta{display:flex;justify-content:space-between;gap:8px;font-size:clamp(9.5px,.86vw,12.5px);font-weight:800;color:var(--muted);white-space:nowrap}
+  .tmeta .tpct{color:#E2C58F}
+  .boardfoot{flex:none;font-size:clamp(9.5px,.86vw,12.5px);font-weight:800;color:var(--muted2);text-align:center;line-height:1.45;
+    border-top:1px dashed var(--line);padding-top:8px}
+  .toplist.burned .trow{opacity:.32;filter:grayscale(.85)}
+  .toplist.burned .tbar i{width:0% !important}
+
+  /* ══ 컨트롤 바 ══ */
+  .bar{flex:none;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 11px;border-radius:18px;
+    border:1px solid var(--line);background:linear-gradient(180deg,rgba(32,23,13,.94),rgba(12,8,4,.95));
+    box-shadow:0 24px 60px -40px #000,inset 0 1px 0 rgba(255,241,215,.06)}
+  .btn{appearance:none;border:1px solid var(--line2);background:rgba(255,241,215,.07);color:#EDE3CF;font-family:inherit;
+    font-size:12.5px;font-weight:900;padding:10px 13px;border-radius:12px;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;transition:.12s}
+  .btn:hover{background:rgba(255,241,215,.12)}
+  .btn:active{transform:scale(.975)}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  .btn.gold{border-color:rgba(255,194,75,.5);background:rgba(255,194,75,.16);color:#FFE7B8}
+  .btn.fire{border-color:rgba(255,90,78,.55);background:linear-gradient(180deg,rgba(255,120,60,.32),rgba(255,60,48,.16));color:#FFE2D6}
+  .btn.red{border-color:rgba(255,90,78,.35);background:rgba(255,90,78,.10);color:#FFCEC7}
+  .barsp{flex:1}
+  .keys{font-size:9.5px;font-weight:800;color:var(--muted2);white-space:nowrap}
+  .keys kbd{font-family:var(--mono);font-size:9.5px;padding:1px 4px;border-radius:4px;border:1px solid var(--line2);
+    background:rgba(255,241,215,.07);color:#D6C9B1;margin:0 1px}
+  .demoTag{position:fixed;right:14px;bottom:8px;z-index:70;font-size:10px;font-weight:900;letter-spacing:.04em;
+    color:#0B0602;background:#7CF5C0;padding:5px 10px;border-radius:99px;display:none;box-shadow:0 8px 24px -10px #000}
+  .demoTag.on{display:block}
+
+  /* ══ 오버레이 ══ */
+  .ov{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;
+    background:rgba(5,3,1,.88);backdrop-filter:blur(7px)}
+  .ov.on{display:flex}
+  .ov .closeb{position:absolute;top:18px;right:20px;appearance:none;border:1px solid var(--line2);background:rgba(255,241,215,.08);
+    color:#EDE3CF;font-family:inherit;font-size:13px;font-weight:900;padding:9px 14px;border-radius:11px;cursor:pointer}
+  #qrOv .box{text-align:center}
+  #qrBig{width:min(48vh,420px);height:auto;border-radius:20px;background:#fff;padding:14px;display:block;margin:0 auto}
+  #qrOv h3{margin:16px 0 4px;font-size:clamp(18px,2vw,26px);font-weight:900}
+  #qrOv .code{font-family:var(--mono);font-size:13px;font-weight:900;color:#FFE1A6;letter-spacing:.1em}
+  #qrOv .url{font-size:11.5px;color:var(--muted);margin-top:4px;word-break:break-all}
+
+  #toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,14px);z-index:95;padding:11px 18px;border-radius:99px;
+    background:#FFD24A;color:#241603;font-size:12.5px;font-weight:900;opacity:0;pointer-events:none;transition:.22s;
+    box-shadow:0 16px 40px -18px #000;max-width:80vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #toast.warn{background:#FF8AA0;color:#2A0410}
+
+  @media (max-width:1180px){
+    header{gap:8px;min-height:52px}
+    .badge{padding:6px 10px;font-size:11px}
+    .btn{padding:9px 10px;font-size:11.5px}
+    .keys{display:none}
+    .stat{padding:7px 9px}
+  }
+  @media (max-height:720px){
+    .app{gap:8px;padding-top:9px}
+    .brand h1{font-size:clamp(17px,1.8vw,22px)}
+    .stat{padding:6px 9px}
+  }
+</style>
+</head>
+<body>
+
+<div id="aura"></div>
+<div id="grid"></div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <b>소진예방 컨설턴트 · 강연 크리에이터 정진영</b>
+      <h1>🧾 감정 영수증 <em>EMOTION RECEIPT</em></h1>
+    </div>
+    <div class="hspace"></div>
+    <span class="pill" id="phasePill"><span class="b"></span>영수증 발행 대기</span>
+    <span class="badge room"><span class="k">방</span><b id="roomTag">JY45</b></span>
+    <span class="badge rc" id="rcBadge"><span class="k">🧾 영수증</span><b id="rcCount">0</b><span class="k">장</span></span>
+  </header>
+
+  <main>
+    <!-- ══ 왼쪽: 무대 ══ -->
+    <section class="panel stage" id="stagePanel">
+      <div class="rlab"><i></i><span id="stageKicker">우리 조직 총 감정 적자액</span><span class="lock" id="maskBadge">🔒 결과는 [🏆 결과보기]로 공개</span></div>
+      <div class="bigrow">
+        <span class="won">₩</span>
+        <span class="num masked" id="bigAmt">?,???,???</span>
+      </div>
+      <div class="stats">
+        <div class="stat hi"><div class="k">1인당 평균 감정 적자</div><div class="v" id="avgV">₩ <span id="avgAmt">?,???,???</span></div></div>
+        <div class="stat"><div class="k">발행된 영수증</div><div class="v"><span id="statCount">0</span><small>장</small></div></div>
+        <div class="stat"><div class="k">가장 비싼 감정</div><div class="v sans masked" id="statTopName">공개 전</div></div>
+      </div>
+
+      <!-- 대기 연출 -->
+      <div class="waitbox" id="waitBox">
+        <div class="waitline"><span class="spinner"></span>영수증이 발행되고 있습니다<i class="dots"><b>.</b><b>.</b><b>.</b></i></div>
+        <div class="printer"><div class="strip"></div></div>
+        <div class="waitsub">지금까지 <b id="waitCount">0</b>장 · 청중이 QR로 들어와 영수증을 발행하면 여기에 바로 쌓입니다</div>
+      </div>
+
+      <!-- 결과 공개 -->
+      <div class="donebox" id="doneBox" hidden>
+        <div class="mcline" id="mcLine"></div>
+        <div class="kwhead"><span>💬 오늘의 자유 입력 감정</span><small id="kwCount"></small></div>
+        <div class="kwgrid" id="kwGrid"></div>
+      </div>
+
+      <!-- 소각 중 -->
+      <div class="refundbox" id="burnBox" hidden>
+        <div class="burnline"><span class="spinner"></span>영수증을 태우는 중<i class="dots"><b>.</b><b>.</b><b>.</b></i></div>
+        <div class="rfnote">🔥 전액 환불 · 영수증 소각</div>
+      </div>
+
+      <!-- 전액 환불 완료 -->
+      <div class="refundbox" id="refundBox" hidden>
+        <div class="rfstomp">전액 환불 완료 · ₩0</div>
+        <div class="rfbig">오늘의 감정 적자, 전액 환불 완료!</div>
+        <div class="rfsub">수고 많으셨습니다.</div>
+        <div class="rfnote">모든 영수증을 태워 없앴습니다 — 오늘 밤, 딱 하나만 취소해 보세요.</div>
+      </div>
+
+      <canvas id="fire"></canvas>
+    </section>
+
+    <!-- ══ 오른쪽: 과소비 감정 TOP 5 ══ -->
+    <section class="panel board">
+      <div class="bhead">
+        <h2>💸 과소비 감정 TOP 5</h2>
+        <span class="cnt" id="topCnt">공개 전</span>
+      </div>
+      <div class="toplist" id="topList"></div>
+      <div class="boardfoot" id="boardFoot">결과는 진행자가 [🏆 결과보기]를 누르면 공개됩니다</div>
+    </section>
+  </main>
+
+  <!-- ══ 컨트롤 바 ══ -->
+  <div class="bar">
+    <button class="btn" id="qrBtn" type="button">📱 방코드/QR 입장</button>
+    <button class="btn" id="soundBtn" type="button">🔊 소리 ON</button>
+    <button class="btn gold" id="resBtn" type="button">🏆 결과보기</button>
+    <button class="btn fire" id="refundBtn" type="button">🔥 전액 환불 · 영수증 소각</button>
+    <button class="btn red" id="clearBtn" type="button">🧹 방 비우기</button>
+    <button class="btn" id="newBtn" type="button">🔄 새 판</button>
+    <div class="barsp"></div>
+    <span class="keys"><kbd>R</kbd> 결과 <kbd>F</kbd> 환불 <kbd>C</kbd> 비우기 <kbd>N</kbd> 새 판 <kbd>S</kbd> 소리 <kbd>Q</kbd> QR</span>
+  </div>
+</div>
+
+<div class="demoTag" id="demoTag">DEMO · 가상 영수증 35장으로 리허설 중</div>
+
+<!-- QR -->
+<div class="ov" id="qrOv">
+  <button class="closeb" id="qrClose" type="button">✕ 닫기</button>
+  <div class="box">
+    <img id="qrBig" src="qr-join.png" alt="청중 입장 QR">
+    <h3>📱 감정 영수증 발행하러 가기</h3>
+    <div class="code">방 <span id="qrRoom">JY45</span> · 30초 입력 · 익명 가능</div>
+    <div class="url" id="qrUrl"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="../voice-horse/vendor/firebase-app-compat.js"></script>
+<script src="../voice-horse/vendor/firebase-database-compat.js"></script>
+<script src="audio.js"></script>
+<script src="../hub-lock.js"></script>
+<script>
+"use strict";
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var QS = new URLSearchParams(location.search);
+  var DEMO_RAW = QS.get("demo");
+  var DEMO = DEMO_RAW !== null && DEMO_RAW !== "" && DEMO_RAW !== "0";
+  var DEMO_ARG = parseInt(DEMO_RAW, 10) || 0;
+  var DEMO_N = DEMO ? (DEMO_ARG > 1 ? Math.min(120, DEMO_ARG) : 35) : 0;
+  var ROOM = (QS.get("room") || "JY45").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "JY45";
+  var BASE = "https://jylab.pages.dev/emotion-receipt/";
+  var JOIN_URL = BASE + "?room=" + ROOM;
+  var FB_CONFIG = {
+    apiKey: "AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA",
+    authDomain: "jy-run-100m.firebaseapp.com",
+    databaseURL: "https://jy-run-100m-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "jy-run-100m",
+    storageBucket: "jy-run-100m.firebasestorage.app",
+    messagingSenderId: "977342156141",
+    appId: "1:977342156141:web:f9842fcc67a819ce621e64"
+  };
+
+  var ITEMS = [
+    { id: 1,  emo: "🙊", name: "참아 넘긴 말 1건",        price: 35000 },
+    { id: 2,  emo: "🙂", name: "억지 웃음·표정 관리",      price: 25000 },
+    { id: 3,  emo: "🤥", name: "\u201C네, 괜찮아요\u201D 거짓말", price: 30000 },
+    { id: 4,  emo: "👀", name: "답장 늦을까 봐 눈치 보기",  price: 20000 },
+    { id: 5,  emo: "🎒", name: "상대 기분 대신 떠안기",    price: 55000 },
+    { id: 6,  emo: "😔", name: "남의 일에 대신 죄책감",    price: 45000 },
+    { id: 7,  emo: "💼", name: "퇴근 후 머릿속 야근",      price: 80000 },
+    { id: 8,  emo: "📲", name: "주말에도 울리는 알림",     price: 60000 },
+    { id: 9,  emo: "🪑", name: "내 감정 후순위 처리",      price: 50000 },
+    { id: 10, emo: "🚪", name: "혼자 있고 싶은데 못 있음",  price: 35000 },
+    { id: 11, emo: "🗯️", name: "나한테 제일 엄격했던 말",   price: 65000 },
+    { id: 12, emo: "🍚", name: "밥 먹고도 쉰 느낌 0",      price: 40000 }
+  ];
+  var ITEM_BY_ID = {};
+  ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
+  var ROW_COLORS = ["#FFC24B", "#D7DEE8", "#E08A3C", "#B79CFF", "#5FE3FF"];
+
+  function won(n) { return "₩" + Number(n || 0).toLocaleString("ko-KR"); }
+  function fmtNum(n) { return Number(n || 0).toLocaleString("ko-KR"); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function shortWon(n) {
+    n = Number(n) || 0;
+    if (n >= 100000000) {
+      var eok = Math.floor(n / 100000000), man = Math.round((n - eok * 100000000) / 10000);
+      return eok + "억" + (man ? " " + fmtNum(man) + "만" : "") + " 원";
+    }
+    if (n >= 10000) return fmtNum(Math.round(n / 10000)) + "만 원";
+    return fmtNum(n) + "원";
+  }
+
+  /* 비속어·빈칸 방지 — 자유 입력 감정 키워드 카드 */
+  var BAD = ["시발", "씨발", "ㅅㅂ", "ㅆㅂ", "개새끼", "개새", "병신", "지랄", "좆", "존나", "ㅈㄴ", "썅", "염병", "닥쳐", "꺼져", "fuck", "shit", "bitch", "asshole"];
+  function cleanKw(t) {
+    t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 18);
+    if (!t) return "";
+    var low = t.toLowerCase().replace(/\s+/g, "");
+    for (var i = 0; i < BAD.length; i++) { if (low.indexOf(BAD[i].toLowerCase()) >= 0) return ""; }
+    t = t.replace(/[<>]/g, "").replace(/(.)\1{4,}/g, "$1$1$1").trim();
+    if (t.length < 1) return "";
+    return t;
+  }
+
+  /* ══════════ 상태 ══════════ */
+  var S = {
+    receipts: {},
+    st: { phase: "collect", round: 0, reveal: false, revealAt: 0, refundAt: 0, wipeAt: 0, resetAt: 0 },
+    prevReveal: false, prevRefundAt: 0, prevRound: 0, prevWipe: 0, booted: false,
+    revealed: false, refunded: false,
+    anim: null,          /* {kind, from, to, t0, dur} */
+    shown: 0,
+    soundOn: true,
+    agg: { total: 0, count: 0, avg: 0, top5: [], kws: [] },
+    mcText: "",
+    lastRowKey: "", lastKwKey: "",
+    lastBoardPaint: 0, lastTickRoll: 0,
+    burning: false
+  };
+
+  function toast(msg, warn) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.toggle("warn", !!warn);
+    t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove("on"); }, 2600);
+  }
+  function nowSrv() { return Date.now() + FB.off; }
+  function haptic() { try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} }
+
+  /* ══════════ Firebase ══════════ */
+  var FB = { ok: false, db: null, root: null, off: 0 };
+  function normState(st) {
+    st = st || {};
+    return {
+      phase: st.phase || "collect",
+      round: Number(st.round) || 0,
+      reveal: !!st.reveal,
+      revealAt: Number(st.revealAt) || 0,
+      refundAt: Number(st.refundAt) || 0,
+      wipeAt: Number(st.wipeAt) || 0,
+      resetAt: Number(st.resetAt) || 0
+    };
+  }
+  function initFB() {
+    if (DEMO) { $("demoTag").classList.add("on"); S.st.round = 1; demoInit(); return; }
+    if (typeof firebase === "undefined" || !firebase.initializeApp) {
+      toast("Firebase를 불러오지 못했습니다 · ?demo=1로 리허설하세요", true);
+      return;
+    }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+      FB.db = firebase.database();
+      FB.root = FB.db.ref("rooms/emotion-receipt/" + ROOM);
+      FB.db.ref(".info/serverTimeOffset").on("value", function (s) { FB.off = Number(s.val()) || 0; });
+      FB.root.child("state").on("value", function (s) { onState(s.val() || {}); });
+      FB.root.child("receipts").on("value", function (s) {
+        var before = Object.keys(S.receipts).length;
+        S.receipts = s.val() || {};
+        var after = Object.keys(S.receipts).length;
+        if (after > before) onNewReceipt(after);
+      });
+      FB.ok = true;
+      /* 허브 잠금 기본값 등록 — 허브에 ‘확인 중’이 뜨지 않게 */
+      FB.db.ref("rooms/hub_locks/emotion-receipt").once("value").then(function (s) {
+        if (s.val() === null) FB.db.ref("rooms/hub_locks/emotion-receipt").set(false);
+      }).catch(function () {});
+    } catch (e) {
+      toast("Firebase 연결 실패 · ?demo=1로만 동작합니다", true);
+    }
+  }
+
+  function onNewReceipt(count) {
+    if (S.soundOn) {
+      unlockSound();
+      if (window.EmoAudio) EmoAudio.sfx.ding();
+    }
+    var b = $("rcBadge");
+    b.classList.remove("pulse");
+    void b.offsetWidth;
+    b.classList.add("pulse");
+  }
+
+  function writeState(obj) {
+    Object.keys(obj).forEach(function (k) { S.st[k] = obj[k]; });
+    if (DEMO || !FB.ok) return;
+    FB.root.child("state").update(obj);
+  }
+
+  function onState(st) {
+    var n = normState(st);
+    S.st = n;
+    if (!S.booted) {
+      S.booted = true;
+      S.prevReveal = n.reveal; S.prevRefundAt = n.refundAt; S.prevRound = n.round; S.prevWipe = n.wipeAt;
+      if (n.reveal) { S.revealed = true; }
+      if (n.refundAt > 0) { S.refunded = true; }
+      return;
+    }
+    if (n.wipeAt > S.prevWipe) { S.prevWipe = n.wipeAt; }
+    if (n.round !== S.prevRound) {
+      S.prevRound = n.round;
+      S.revealed = false; S.refunded = false; S.anim = null; S.shown = 0; S.mcText = "";
+      S.prevReveal = false; S.prevRefundAt = 0;
+      closeQr();
+    }
+    if (n.reveal && !S.prevReveal) { S.prevReveal = true; startReveal(true); }
+    if (!n.reveal) S.prevReveal = false;
+    if (n.refundAt > 0 && !S.prevRefundAt) { S.prevRefundAt = n.refundAt; startRefund(true); }
+    if (!(n.refundAt > 0)) S.prevRefundAt = 0;
+  }
+
+  /* ══════════ 집계 ══════════ */
+  function computeAgg() {
+    var keys = Object.keys(S.receipts);
+    var total = 0, count = keys.length;
+    var per = ITEMS.map(function (it) { return { id: it.id, emo: it.emo, name: it.name, price: it.price, cnt: 0, sum: 0 }; });
+    var byId = {};
+    per.forEach(function (p) { byId[p.id] = p; });
+    var kwMap = {}, kwList = [];
+    keys.forEach(function (k) {
+      var r = S.receipts[k] || {};
+      total += Number(r.total) || 0;
+      var q = r.q || {};
+      Object.keys(q).forEach(function (id) {
+        var p = byId[id];
+        var n = Number(q[id]) || 0;
+        if (p && n > 0) { p.cnt += 1; p.sum += n * p.price; }
+      });
+      var tx = cleanKw(r.ct);
+      if (tx) {
+        var e = kwMap[tx];
+        if (!e) { e = { text: tx, count: 0, sum: 0, ts: 0 }; kwMap[tx] = e; kwList.push(e); }
+        e.count += 1;
+        e.sum += Number(r.ca) || 0;
+        if ((Number(r.ts) || 0) > e.ts) e.ts = Number(r.ts) || 0;
+      }
+    });
+    per.sort(function (a, b) { return (b.sum - a.sum) || (b.cnt - a.cnt) || (a.id - b.id); });
+    var top5 = per.filter(function (p) { return p.sum > 0; }).slice(0, 5);
+    kwList.sort(function (a, b) { return (b.count - a.count) || (b.ts - a.ts); });
+    return { total: total, count: count, avg: count ? Math.round(total / count) : 0, top5: top5, kws: kwList.slice(0, 12), allKws: kwList.length };
+  }
+
+  function buildMc(agg) {
+    if (!agg.count) return "";
+    var s = "지금 이 방에 감정 적자만 <span class=\"hl\">" + shortWon(agg.total) + "</span> 쌓였습니다!";
+    if (agg.top5.length) s += " 1위는 \u300C" + esc(agg.top5[0].name) + "\u300D " + shortWon(agg.top5[0].sum) + "!";
+    return s;
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  /* ══════════ TOP 5 행 ══════════ */
+  var topRows = [];
+  function buildTopRows() {
+    var box = $("topList");
+    for (var i = 0; i < 5; i++) {
+      var el = document.createElement("div");
+      el.className = "trow hid";
+      el.style.setProperty("--c", ROW_COLORS[i]);
+      el.innerHTML =
+        '<div class="trank">' + (i + 1) + '</div>' +
+        '<div class="tmain">' +
+          '<div class="tline"><span class="tname">? ? ?</span><span class="tsum">₩ ?,???,???</span></div>' +
+          '<div class="tbar"><i></i></div>' +
+          '<div class="tmeta"><span class="tcnt">??장에서 결제</span><span class="tpct">??.?%</span></div>' +
+        '</div>';
+      box.appendChild(el);
+      topRows.push({
+        el: el,
+        rank: el.querySelector(".trank"),
+        name: el.querySelector(".tname"),
+        sum: el.querySelector(".tsum"),
+        bar: el.querySelector(".tbar i"),
+        cnt: el.querySelector(".tcnt"),
+        pct: el.querySelector(".tpct")
+      });
+    }
+  }
+
+  var MEDALS = ["🥇", "🥈", "🥉", "4", "5"];
+
+  function paintTopRows(agg) {
+    if (!S.revealed) {
+      var k = "hid:" + agg.count;
+      if (S.lastRowKey === k) return;
+      S.lastRowKey = k;
+      topRows.forEach(function (r, i) {
+        r.el.className = "trow hid";
+        r.el.style.display = "";
+        r.rank.textContent = String(i + 1);
+        r.name.textContent = "? ? ?";
+        r.sum.textContent = "₩ ?,???,???";
+        r.bar.style.width = "0%";
+        r.cnt.textContent = "??장에서 결제";
+        r.pct.textContent = "??.?%";
+      });
+      $("topCnt").textContent = "공개 전";
+      $("topList").classList.remove("burned");
+      return;
+    }
+    var key = "lit:" + agg.total + "|" + agg.top5.map(function (p) { return p.id + ":" + p.cnt + ":" + p.sum; }).join(",") + "|" + (S.refunded ? "r" : "");
+    if (key === S.lastRowKey) return;
+    S.lastRowKey = key;
+    var top = agg.top5[0];
+    var maxSum = top ? top.sum : 1;
+    topRows.forEach(function (r, i) {
+      var p = agg.top5[i];
+      if (!p) { r.el.style.display = "none"; return; }
+      r.el.style.display = "";
+      r.el.className = "trow p" + (i + 1) + " lit";
+      r.rank.textContent = i === 0 ? "" : String(i + 1);
+      if (i === 0) { r.rank.textContent = "1"; r.el.classList.add("p1"); }
+      r.name.textContent = MEDALS[i] + " " + p.name;
+      r.sum.textContent = won(p.sum);
+      var pct = agg.total > 0 ? (p.sum / agg.total * 100) : 0;
+      r.cnt.textContent = p.cnt + "장의 영수증에서 결제";
+      r.pct.textContent = "총 적자액의 " + r1(pct) + "%";
+      var w = S.refunded ? 0 : clamp(p.sum / maxSum, 0, 1) * 100;
+      r.bar.style.width = w.toFixed(1) + "%";
+      r.el.style.animationDelay = (i * 0.09) + "s";
+    });
+    $("topCnt").textContent = S.refunded ? "소각 완료" : ("TOP " + agg.top5.length);
+    $("topList").classList.toggle("burned", !!S.refunded);
+  }
+
+  function paintKws(agg) {
+    if (!S.revealed) { $("kwGrid").innerHTML = ""; $("kwCount").textContent = ""; S.lastKwKey = ""; return; }
+    var key = agg.kws.map(function (k) { return k.text + ":" + k.count + ":" + k.sum; }).join("|");
+    if (key === S.lastKwKey) return;
+    S.lastKwKey = key;
+    var box = $("kwGrid");
+    box.innerHTML = "";
+    if (!agg.kws.length) {
+      var e = document.createElement("span");
+      e.className = "kwempty";
+      e.textContent = "자유 입력 감정은 아직 없습니다 — 직접 입력으로 내 얘기를 하나 더 담아보세요";
+      box.appendChild(e);
+      $("kwCount").textContent = "";
+      return;
+    }
+    agg.kws.forEach(function (k) {
+      var c = document.createElement("span");
+      c.className = "kwcard";
+      var b = document.createElement("b");
+      b.textContent = k.text;
+      var sm = document.createElement("small");
+      sm.textContent = won(k.sum) + (k.count > 1 ? " · ×" + k.count : "");
+      c.appendChild(b); c.appendChild(sm);
+      box.appendChild(c);
+    });
+    $("kwCount").textContent = agg.kws.length + "개 키워드" + (agg.allKws > agg.kws.length ? " (총 " + agg.allKws + ")" : "");
+  }
+
+  /* ══════════ 화면 그리기 (프레임) ══════════ */
+  function frame(now) {
+    requestAnimationFrame(frame);
+
+    /* 애니메이션 진행 */
+    if (S.anim) {
+      var p = clamp((now - S.anim.t0) / S.anim.dur, 0, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      S.shown = S.anim.from + (S.anim.to - S.anim.from) * e;
+      if (S.anim.kind === "reveal" && now - S.lastTickRoll > 70 && p < 1) {
+        S.lastTickRoll = now;
+        if (S.soundOn && window.EmoAudio) EmoAudio.sfx.roll();
+      }
+      if (p >= 1) {
+        var kind = S.anim.kind;
+        S.shown = S.anim.to;
+        S.anim = null;
+        if (kind === "reveal" && S.soundOn && window.EmoAudio) EmoAudio.sfx.stamp();
+      }
+    }
+
+    var agg = computeAgg();
+    S.agg = agg;
+    if (S.revealed && !S.refunded && !S.anim) S.shown = agg.total;
+
+    /* 헤더 · 카운터 */
+    $("rcCount").textContent = agg.count;
+    $("statCount").textContent = agg.count;
+    $("waitCount").textContent = agg.count;
+
+    /* 큰 금액 */
+    var big = $("bigAmt");
+    var numShown = S.revealed || S.refunded ? Math.round(S.shown) : 0;
+    if (!S.revealed && !S.refunded) {
+      if (big.textContent !== "?,???,???") big.textContent = "?,???,???";
+      big.className = "num masked";
+    } else {
+      big.textContent = fmtNum(numShown);
+      big.className = "num" + (S.refunded && !S.anim ? " zero" : (S.anim && S.anim.kind === "refund" ? " burn" : ""));
+    }
+
+    /* 통계 */
+    if (S.revealed) {
+      $("avgAmt").textContent = fmtNum(agg.avg);
+      $("statTopName").classList.remove("masked");
+      $("statTopName").textContent = agg.top5.length ? (agg.top5[0].emo + " " + agg.top5[0].name) : "—";
+    } else {
+      $("avgAmt").textContent = "?,???,???";
+      $("statTopName").textContent = "공개 전";
+      $("statTopName").classList.add("masked");
+    }
+
+    /* 상태 pill */
+    var pill = $("phasePill");
+    if (S.refunded) {
+      if (!pill.classList.contains("end")) {
+        pill.className = "pill end";
+        pill.innerHTML = '<span class="b"></span>전액 환불 완료 · ₩0';
+      }
+    } else if (S.revealed) {
+      if (!pill.classList.contains("reveal")) {
+        pill.className = "pill reveal";
+        pill.innerHTML = '<span class="b"></span>결과 공개 중';
+      }
+    } else if (agg.count > 0) {
+      if (!pill.classList.contains("live")) {
+        pill.className = "pill live";
+        pill.innerHTML = '<span class="b"></span>영수증이 발행되고 있습니다';
+      }
+    } else {
+      pill.className = "pill";
+      pill.innerHTML = '<span class="b"></span>영수증 발행 대기';
+    }
+
+    /* 무대 영역 전환 */
+    $("waitBox").hidden = S.revealed || S.refunded;
+    $("doneBox").hidden = !(S.revealed && !S.refunded);
+    $("burnBox").hidden = !(S.refunded && !!S.anim);
+    $("refundBox").hidden = !(S.refunded && !S.anim);
+    $("maskBadge").style.display = (S.revealed || S.refunded) ? "none" : "";
+    if (S.revealed && !S.refunded) {
+      $("stageKicker").textContent = "우리 조직 총 감정 적자액";
+      var mc = $("mcLine");
+      var mcHtml = '<span class="mcl">🎤 무대 멘트 가이드</span>\u201C' + (S.mcText || buildMc(agg)) + '\u201D';
+      if (mc.getAttribute("data-html") !== mcHtml) { mc.innerHTML = mcHtml; mc.setAttribute("data-html", mcHtml); }
+      paintKws(agg);
+    } else if (S.refunded) {
+      $("stageKicker").textContent = "전액 환불 완료 · 감정 적자 잔액";
+    } else {
+      $("stageKicker").textContent = "우리 조직 총 감정 적자액";
+    }
+    if (S.revealed && !S.mcText) S.mcText = buildMc(agg);
+
+    /* TOP 5 (자주 갱신하지 않음) */
+    if (now - S.lastBoardPaint > 180) {
+      S.lastBoardPaint = now;
+      paintTopRows(agg);
+      $("boardFoot").textContent = S.refunded
+        ? "모든 영수증이 전액 환불·소각되었습니다 — 오늘 밤 딱 하나만 취소해 보세요"
+        : (S.revealed
+          ? "1위가 가장 크게 과소비한 감정입니다 — 오늘 밤 당장 취소할 1순위!"
+          : "결과는 진행자가 [🏆 결과보기]를 누르면 공개됩니다");
+    }
+
+    /* 버튼 상태 */
+    if (S.refunded) {
+      if ($("refundBtn").textContent !== "✅ 전액 환불 완료") $("refundBtn").textContent = "✅ 전액 환불 완료";
+      $("refundBtn").disabled = true;
+      $("resBtn").disabled = true;
+    } else {
+      if ($("refundBtn").textContent !== "🔥 전액 환불 · 영수증 소각") $("refundBtn").textContent = "🔥 전액 환불 · 영수증 소각";
+      $("refundBtn").disabled = false;
+      $("resBtn").disabled = agg.count === 0 && !S.revealed;
+    }
+
+    drawFire(now);
+  }
+
+  /* ══════════ 결과 공개 ══════════ */
+  function startReveal(fromSync) {
+    var agg = computeAgg();
+    if (!agg.count) { S.revealed = false; return; }
+    S.revealed = true;
+    S.mcText = buildMc(agg);
+    S.lastRowKey = ""; S.lastKwKey = "";
+    if (fromSync) {
+      S.shown = agg.total; S.anim = null;
+      return;
+    }
+    S.shown = 0;
+    S.anim = { kind: "reveal", from: 0, to: agg.total, t0: performance.now(), dur: 1750 };
+    unlockSound();
+    if (window.EmoAudio) {
+      EmoAudio.setMode("off");
+      EmoAudio.sfx.drumroll(0.95);
+      setTimeout(function () { if (window.EmoAudio) EmoAudio.sfx.fanfare(); }, 1000);
+    }
+    $("aura").style.opacity = ".82";
+  }
+
+  function doReveal() {
+    if (S.refunded) { toast("이미 전액 환불된 판입니다 · [🔄 새 판]으로 새로 시작하세요", true); return; }
+    var agg = computeAgg();
+    if (!agg.count) { toast("아직 발행된 영수증이 없습니다 · [📱 방코드/QR 입장]으로 기다려 주세요", true); return; }
+    if (S.revealed) {
+      /* 이미 공개된 상태 — 숫자 롤업을 한 번 더 보여 준다 */
+      S.shown = 0; S.lastRowKey = "";
+      S.anim = { kind: "reveal", from: 0, to: agg.total, t0: performance.now(), dur: 1500 };
+      if (window.EmoAudio) { unlockSound(); EmoAudio.sfx.fanfare(); }
+      toast("🏆 결과를 다시 공개합니다");
+      return;
+    }
+    S.prevReveal = true;
+    writeState({ phase: "reveal", reveal: true, revealAt: nowSrv() });
+    startReveal(false);
+    toast("🏆 결과 공개! 총 감정 적자액이 무대에 떴습니다");
+  }
+
+  /* ══════════ 전액 환불 · 영수증 소각 ══════════ */
+  function startRefund(fromSync) {
+    S.refunded = true;
+    S.lastRowKey = ""; S.lastKwKey = "";
+    if (fromSync) { S.shown = 0; S.anim = null; return; }
+    unlockSound();
+    if (window.EmoAudio) { EmoAudio.setMode("off"); EmoAudio.sfx.refund(); }
+    fireBurst();
+    var sp = $("stagePanel");
+    sp.classList.remove("burning");
+    void sp.offsetWidth;
+    sp.classList.add("burning");
+    setTimeout(function () { sp.classList.remove("burning"); }, 1200);
+    $("aura").style.opacity = ".4";
+    if (S.revealed) {
+      var agg = computeAgg();
+      var from = S.shown > 0 ? S.shown : agg.total;
+      S.anim = { kind: "refund", from: from, to: 0, t0: performance.now(), dur: 2400 };
+    } else {
+      S.shown = 0; S.anim = null;
+    }
+  }
+
+  function doRefund() {
+    if (S.refunded || S.st.refundAt > 0) { toast("이미 전액 환불 완료입니다"); return; }
+    var agg = computeAgg();
+    if (!agg.count) { toast("영수증이 없습니다", true); return; }
+    var msg = S.revealed
+      ? "모든 영수증을 🔥 전액 환불 · 소각합니다.\n초대형 감정 적자액이 ₩0으로 리셋됩니다. 계속할까요?"
+      : "아직 결과를 공개하지 않았습니다.\n결과 공개 없이 바로 🔥 전액 환불 · 소각할까요?";
+    if (!confirm(msg)) return;
+    if (!S.revealed) S.revealed = false;
+    writeState({ phase: "refund", refundAt: nowSrv() });
+    S.prevRefundAt = S.st.refundAt;
+    startRefund(false);
+    if (S.revealed) setTimeout(function () { toast("🔥 전액 환불 완료! 오늘의 감정 적자 ₩0"); }, 2500);
+    else toast("🔥 전액 환불 · 영수증 소각! 오늘의 감정 적자 ₩0");
+  }
+
+  /* ══════════ 새 판 · 방 비우기 ══════════ */
+  function clearReceiptsLocal() {
+    S.receipts = {};
+    S.lastRowKey = ""; S.lastKwKey = "";
+  }
+  function doNewRound() {
+    if (!confirm("🔄 새 판을 시작합니다.\n지금까지의 영수증을 모두 지우고, 적자액·공개·환불 상태를 처음으로 되돌립니다.\n계속할까요?")) return;
+    var nextRound = (Number(S.st.round) || 0) + 1;
+    clearReceiptsLocal();
+    S.revealed = false; S.refunded = false; S.anim = null; S.shown = 0; S.mcText = "";
+    S.prevRound = nextRound; S.prevReveal = false; S.prevRefundAt = 0;
+    writeState({ phase: "collect", reveal: false, revealAt: 0, refundAt: 0, round: nextRound, resetAt: nowSrv() });
+    if (DEMO) { /* 로컬 */ }
+    else if (FB.ok) { FB.root.child("receipts").remove().catch(function () {}); }
+    closeQr();
+    if (window.EmoAudio) EmoAudio.setMode("lobby");
+    $("aura").style.opacity = ".55";
+    toast("🔄 새 판 시작 · 영수증이 비워졌습니다");
+  }
+  function doClear() {
+    if (!confirm("🧹 방을 비웁니다.\n발행된 영수증을 모두 지우고, 청중 화면은 처음 입장 화면으로 돌아갑니다.\n계속할까요?")) return;
+    S.revealed = false; S.refunded = false; S.anim = null; S.shown = 0; S.mcText = "";
+    S.prevReveal = false; S.prevRefundAt = 0;
+    $("aura").style.opacity = ".55";
+    if (DEMO) {
+      clearReceiptsLocal();
+      toast("가상 영수증을 모두 비웠습니다");
+      return;
+    }
+    if (!FB.ok) { toast("연결이 없습니다", true); return; }
+    writeState({ phase: "collect", reveal: false, revealAt: 0, refundAt: 0, wipeAt: Date.now() });
+    /* 1) 폰들에 ‘비웠다’ 신호 → 2) 0.7초 뒤 삭제 → 3) 1.8초 뒤 한 번 더 */
+    setTimeout(function () { if (FB.ok) FB.root.child("receipts").remove().catch(function () {}); }, 700);
+    setTimeout(function () {
+      if (!FB.ok) return;
+      FB.root.child("receipts").remove().then(function () { clearReceiptsLocal(); }).catch(function () {});
+      toast("참가자를 모두 비웠습니다 · QR로 다시 입장해 주세요");
+    }, 1800);
+    closeQr();
+    if (window.EmoAudio) EmoAudio.setMode("lobby");
+    toast("🧹 방 비우기 완료");
+  }
+
+  /* ══════════ 불꽃 · 재 캔버스 ══════════ */
+  var fireCv = $("fire"), fctx = null, parts = [], fireUntil = 0, fireRaf = null, fireDpr = 1;
+  function fireBurst() {
+    var w = fireCv.clientWidth || 800, h = fireCv.clientHeight || 500;
+    fireDpr = Math.min(2, window.devicePixelRatio || 1);
+    fireCv.width = Math.round(w * fireDpr);
+    fireCv.height = Math.round(h * fireDpr);
+    fctx = fireCv.getContext("2d");
+    fctx.setTransform(fireDpr, 0, 0, fireDpr, 0, 0);
+    fireCv.classList.add("on");
+    fireUntil = performance.now() + 4300;
+    parts = [];
+    var i, n;
+    /* 불꽃 */
+    for (i = 0; i < 150; i++) {
+      parts.push({
+        t: "flame",
+        x: w * (0.5 + (Math.random() - 0.5) * 0.86),
+        y: h * (0.86 + Math.random() * 0.16),
+        vx: (Math.random() - 0.5) * 46,
+        vy: -(70 + Math.random() * 190),
+        r: 14 + Math.random() * 34,
+        life: 0, max: 0.55 + Math.random() * 0.65,
+        hue: 12 + Math.random() * 34
+      });
+    }
+    /* 불티 */
+    for (i = 0; i < 130; i++) {
+      parts.push({
+        t: "ember",
+        x: w * (0.5 + (Math.random() - 0.5) * 0.9),
+        y: h * (0.7 + Math.random() * 0.3),
+        vx: (Math.random() - 0.5) * 130,
+        vy: -(40 + Math.random() * 170),
+        s: 1 + Math.random() * 2.6,
+        life: 0, max: 0.9 + Math.random() * 1.3
+      });
+    }
+    /* 재 */
+    for (i = 0; i < 70; i++) {
+      parts.push({
+        t: "ash",
+        x: w * (0.5 + (Math.random() - 0.5) * 0.8),
+        y: h * (0.2 + Math.random() * 0.5),
+        vx: (Math.random() - 0.5) * 60,
+        vy: -(20 + Math.random() * 70),
+        s: 2 + Math.random() * 5,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 5,
+        life: 0, max: 1.1 + Math.random() * 1.2
+      });
+    }
+    /* 영수증 조각 */
+    n = Math.min(36, Math.max(12, Object.keys(S.receipts).length));
+    for (i = 0; i < n; i++) {
+      parts.push({
+        t: "slip",
+        x: w * (0.5 + (Math.random() - 0.5) * 0.5),
+        y: h * (0.78 + Math.random() * 0.14),
+        vx: (Math.random() - 0.5) * 190,
+        vy: -(120 + Math.random() * 230),
+        sw: 14 + Math.random() * 16, sh: 18 + Math.random() * 24,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 7,
+        life: 0, max: 1.0 + Math.random() * 1.3
+      });
+    }
+    var t0 = performance.now();
+    cancelAnimationFrame(fireRaf);
+    var last = t0;
+    (function run(now) {
+      last = now;
+      var dt = Math.min(0.05, (now - (run._p || now)) / 1000);
+      run._p = now;
+      var w2 = fireCv.clientWidth || w, h2 = fireCv.clientHeight || h;
+      if (fireCv.width !== Math.round(w2 * fireDpr) || fireCv.height !== Math.round(h2 * fireDpr)) {
+        fireCv.width = Math.round(w2 * fireDpr); fireCv.height = Math.round(h2 * fireDpr);
+        fctx.setTransform(fireDpr, 0, 0, fireDpr, 0, 0);
+      }
+      fctx.clearRect(0, 0, w2, h2);
+      var remain = fireUntil - now;
+      var glow = clamp(remain / 2600, 0, 1);
+      if (glow > 0) {
+        var g = fctx.createRadialGradient(w2 / 2, h2 * 1.02, 10, w2 / 2, h2 * 1.02, Math.max(w2, h2) * 0.72);
+        g.addColorStop(0, "rgba(255,150,50," + (0.5 * glow).toFixed(3) + ")");
+        g.addColorStop(0.45, "rgba(255,80,40," + (0.22 * glow).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(255,60,20,0)");
+        fctx.fillStyle = g;
+        fctx.fillRect(0, 0, w2, h2);
+      }
+      fctx.globalCompositeOperation = "lighter";
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i];
+        p.life += dt;
+        if (p.life >= p.max) { parts.splice(i, 1); continue; }
+        var k = p.life / p.max;
+        if (p.t === "flame") {
+          p.vy -= 210 * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt;
+          var fl = 1 - k;
+          var rr = p.r * (0.55 + 0.45 * Math.sin(p.life * 22 + p.x));
+          var fg = fctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, rr));
+          fg.addColorStop(0, "hsla(" + p.hue + ",100%,72%," + (0.55 * fl).toFixed(3) + ")");
+          fg.addColorStop(0.5, "hsla(" + (p.hue - 6) + ",100%,55%," + (0.32 * fl).toFixed(3) + ")");
+          fg.addColorStop(1, "hsla(10,100%,45%,0)");
+          fctx.fillStyle = fg;
+          fctx.beginPath(); fctx.arc(p.x, p.y, Math.max(1, rr), 0, 6.2832); fctx.fill();
+        } else if (p.t === "ember") {
+          p.vy += 24 * dt; p.vx += (Math.random() - 0.5) * 120 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          fctx.fillStyle = "rgba(255," + Math.round(180 + 60 * (1 - k)) + ",90," + (1 - k).toFixed(3) + ")";
+          fctx.beginPath(); fctx.arc(p.x, p.y, p.s * (1 - 0.4 * k), 0, 6.2832); fctx.fill();
+        } else if (p.t === "ash") {
+          p.vx += (Math.random() - 0.5) * 40 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+          fctx.save(); fctx.globalCompositeOperation = "source-over";
+          fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+          fctx.fillStyle = "rgba(196,184,164," + (0.75 * (1 - k)).toFixed(3) + ")";
+          fctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7);
+          fctx.restore();
+        } else {
+          p.vy -= 130 * dt; p.vx += (Math.random() - 0.5) * 200 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+          fctx.save();
+          fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+          fctx.fillStyle = "rgba(248,241,225," + Math.min(1, (1 - k) * 1.6).toFixed(3) + ")";
+          fctx.fillRect(-p.sw / 2, -p.sh / 2, p.sw, p.sh);
+          fctx.fillStyle = "rgba(60,44,24," + Math.min(1, (1 - k) * 1.6).toFixed(3) + ")";
+          fctx.fillRect(-p.sw / 2 + 2, -p.sh / 2 + 4, p.sw - 4, 2);
+          fctx.fillRect(-p.sw / 2 + 2, -p.sh / 2 + 9, p.sw - 7, 2);
+          fctx.restore();
+        }
+      }
+      fctx.globalCompositeOperation = "source-over";
+      if (now < fireUntil || parts.length) {
+        fireRaf = requestAnimationFrame(run);
+      } else {
+        fctx.clearRect(0, 0, w2, h2);
+        fireCv.classList.remove("on");
+      }
+    })(t0);
+  }
+  function drawFire() { /* 프레임 루프에서는 캔버스 자체 애니메이션(run)이 처리 */ }
+
+  /* ══════════ 데모 (?demo=1 → 가짜 영수증 35장) ══════════ */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function demoInit() {
+    var rnd = mulberry32(20261223);
+    var KWS = ["팀장님 카톡", "거실 정리", "엄마 전화", "카드값 문자", "월요일 아침", "숙취", "약속 잡기", "가계부", "택배 확인", "시험 공부", "점심 메뉴 고민", "옆자리 수다"];
+    var WEIGHTS = [1, 1, 2, 1, 3, 2, 7, 5, 3, 2, 4, 2];   /* 항목별 등장 가중치 (7=머릿속 야근 최다) */
+    var pool = [];
+    ITEMS.forEach(function (it, idx) { for (var w = 0; w < WEIGHTS[idx]; w++) pool.push(it.id); });
+    S.receipts = {};
+    for (var i = 1; i <= DEMO_N; i++) {
+      var q = {}, picked = 0, total = 0, tries = 0;
+      var k = 2 + Math.floor(rnd() * 4);            /* 2~5개 항목 */
+      while (picked < k && tries < 40) {
+        tries++;
+        var id = pool[Math.floor(rnd() * pool.length)];
+        if (q[id]) continue;
+        var qty = 1 + (rnd() < 0.34 ? 1 : 0) + (rnd() < 0.1 ? 1 : 0);
+        q[id] = qty; picked++; total += qty * ITEM_BY_ID[id].price;
+      }
+      var rec = { uid: "demo" + i, nick: "참가자 " + i, total: total, q: q, ts: Date.now() - (DEMO_N - i) * 8000 };
+      if (rnd() < 0.44) {
+        var amts = [10000, 20000, 30000, 50000, 70000];
+        rec.ct = KWS[Math.floor(rnd() * KWS.length)];
+        rec.ca = amts[Math.floor(rnd() * amts.length)];
+        rec.total += rec.ca;
+      }
+      S.receipts[rec.uid] = rec;
+    }
+    S.st.round = 1;
+    $("demoTag").textContent = "DEMO · 가상 영수증 " + DEMO_N + "장으로 리허설 중";
+  }
+
+  /* ══════════ 사운드 ══════════ */
+  function unlockSound() {
+    if (!window.EmoAudio) return;
+    EmoAudio.unlock();
+    EmoAudio.setMuted(!S.soundOn);
+  }
+  function paintSound() { $("soundBtn").textContent = S.soundOn ? "🔊 소리 ON" : "🔇 음소거"; }
+
+  /* ══════════ QR ══════════ */
+  function closeQr() { $("qrOv").classList.remove("on"); }
+
+  /* ══════════ 바인딩 ══════════ */
+  buildTopRows();
+  $("qrUrl").textContent = JOIN_URL;
+  $("qrRoom").textContent = ROOM;
+  $("roomTag").textContent = ROOM;
+
+  $("resBtn").addEventListener("click", doReveal);
+  $("refundBtn").addEventListener("click", doRefund);
+  $("clearBtn").addEventListener("click", doClear);
+  $("newBtn").addEventListener("click", doNewRound);
+  $("qrBtn").addEventListener("click", function () { $("qrOv").classList.add("on"); });
+  $("qrClose").addEventListener("click", closeQr);
+  $("qrOv").addEventListener("click", function (e) { if (e.target === $("qrOv")) closeQr(); });
+  $("soundBtn").addEventListener("click", function () {
+    S.soundOn = !S.soundOn;
+    unlockSound();
+    if (window.EmoAudio) EmoAudio.setMode(S.soundOn ? (S.revealed && !S.refunded ? "off" : "lobby") : "off");
+    paintSound();
+    toast(S.soundOn ? "소리 ON · 무대 스피커로 나갑니다" : "음소거 · 화면만 진행합니다");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = e.key.toLowerCase();
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    if (k === "r") doReveal();
+    else if (k === "f") doRefund();
+    else if (k === "c") doClear();
+    else if (k === "n") doNewRound();
+    else if (k === "s") $("soundBtn").click();
+    else if (k === "q") $("qrBtn").click();
+    else if (k === "escape") closeQr();
+  });
+  document.addEventListener("click", function () {
+    unlockSound();
+    if (window.EmoAudio && !S.revealed && !S.refunded) EmoAudio.setMode("lobby");
+  }, { once: true });
+
+  /* ══════════ 시작 ══════════ */
+  paintSound();
+  initFB();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
