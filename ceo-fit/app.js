@@ -614,6 +614,7 @@
     var board = loadBoard();
     return '' +
       '<section class="hero">' +
+        '<figure class="hero-banner"><img src="./hero-sketch.jpg" width="1280" height="720" alt="회의 책상 위에서 손과 노트북, 서류, 커피 잔이 함께 놓인 모습을 연필과 하늘빛 워시로 그린 스케치" fetchpriority="high"></figure>' +
         '<div class="hero-grid">' +
           '<div class="hero-copy">' +
             '<div class="kicker hero-kicker">대표님 전용 <span class="k-sep">·</span> <span class="k-sub">6축 협업 케미 진단</span></div>' +
@@ -634,7 +635,7 @@
           '</div>' +
           '<aside class="film-card" aria-label="진단 안내">' +
             '<div class="film-inner">' +
-              '<div class="film-top"><span><b>결에 맞는 사람</b> · 대표님 판</span><span>소진예방 강사 정진영</span></div>' +
+              '<div class="film-top"><span><b>결에 맞는 사람</b> · 대표님 판</span><span>스마일브라더 정진영</span></div>' +
               '<p class="film-quote">“이 사람과 일하면,<br><em>어디서 부딪힐까?</em>”</p>' +
               '<ol class="film-list">' +
                 '<li><b>01</b><span>대표님의 일하는 결을 6축으로 읽기 — 30문항 + 제일 못 참는 유형 1문항</span></li>' +
@@ -657,7 +658,7 @@
 
   function renderLanding() {
     state.screen = 'landing';
-    document.title = '대표님 전용 협업 케미 진단 · 결에 맞는 사람';
+    document.title = '결에 맞는 사람 — 대표님용 협업 케미 진단';
     resetHeaderForLanding();
     view.innerHTML = landingHTML();
     window.scrollTo(0, 0);
@@ -1087,21 +1088,21 @@
     for (var ring = 1; ring <= 4; ring++) {
       var p = [];
       for (var i = 0; i < N; i++) { var q = pt(i, ring * 25); p.push(q[0].toFixed(1) + ',' + q[1].toFixed(1)); }
-      s += '<polygon points="' + p.join(' ') + '" fill="' + (ring === 4 ? 'rgba(255,251,245,.65)' : 'none') + '" stroke="' + (ring === 4 ? '#CDBBAE' : '#E6D9C8') + '" stroke-width="' + (ring === 4 ? 1.4 : 1) + '"/>';
+      s += '<polygon points="' + p.join(' ') + '" fill="' + (ring === 4 ? 'rgba(246,250,253,.92)' : 'none') + '" stroke="' + (ring === 4 ? '#34495E' : '#CBD8E2') + '" stroke-width="' + (ring === 4 ? 1.5 : 1) + '"/>';
     }
-    for (var i2 = 0; i2 < N; i2++) { var q2 = pt(i2, 100); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + q2[0].toFixed(1) + '" y2="' + q2[1].toFixed(1) + '" stroke="#E0D2BF" stroke-width="1"/>'; }
+    for (var i2 = 0; i2 < N; i2++) { var q2 = pt(i2, 100); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + q2[0].toFixed(1) + '" y2="' + q2[1].toFixed(1) + '" stroke="#D5E3EE" stroke-width="1"/>'; }
     function poly(arr, stroke, fill) {
       var pp = arr.map(function (v, i3) { var q3 = pt(i3, v); return q3[0].toFixed(1) + ',' + q3[1].toFixed(1); }).join(' ');
       return '<polygon points="' + pp + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.4" stroke-linejoin="round"/>';
     }
-    s += poly(ceo, '#C9604B', 'rgba(201,96,75,.20)');
-    s += poly(cand, '#4F6351', 'rgba(79,99,81,.20)');
-    for (var i4 = 0; i4 < N; i4++) { var q4 = pt(i4, ceo[i4]); s += '<circle cx="' + q4[0].toFixed(1) + '" cy="' + q4[1].toFixed(1) + '" r="4.2" fill="#C9604B" stroke="#FFFBF5" stroke-width="1.6"/>'; }
-    for (var i5 = 0; i5 < N; i5++) { var q5 = pt(i5, cand[i5]); s += '<circle cx="' + q5[0].toFixed(1) + '" cy="' + q5[1].toFixed(1) + '" r="4.2" fill="#4F6351" stroke="#FFFBF5" stroke-width="1.6"/>'; }
+    s += poly(ceo, '#4BA3D9', 'rgba(75,163,217,.22)');
+    s += poly(cand, '#2C4A5E', 'rgba(44,74,94,.16)');
+    for (var i4 = 0; i4 < N; i4++) { var q4 = pt(i4, ceo[i4]); s += '<circle cx="' + q4[0].toFixed(1) + '" cy="' + q4[1].toFixed(1) + '" r="4.2" fill="#4BA3D9" stroke="#FFFFFF" stroke-width="1.6"/>'; }
+    for (var i5 = 0; i5 < N; i5++) { var q5 = pt(i5, cand[i5]); s += '<circle cx="' + q5[0].toFixed(1) + '" cy="' + q5[1].toFixed(1) + '" r="4.2" fill="#2C4A5E" stroke="#FFFFFF" stroke-width="1.6"/>'; }
     for (var i6 = 0; i6 < N; i6++) {
       var q6 = pt(i6, 122);
       var anchor = Math.abs(q6[0] - cx) < 14 ? 'middle' : (q6[0] > cx ? 'start' : 'end');
-      s += '<text x="' + q6[0].toFixed(1) + '" y="' + (q6[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="12.5" font-weight="700" fill="#241C17">' + esc(AXES[i6].short) + '</text>';
+      s += '<text x="' + q6[0].toFixed(1) + '" y="' + (q6[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '" font-size="12.5" font-weight="700" fill="#1F2933">' + esc(AXES[i6].short) + '</text>';
     }
     s += '</svg>';
     return s;
@@ -1303,7 +1304,7 @@
   /* ════════════════════════════════════════════════════════════════
      13. PNG 리포트 (1080×1920 / 1080×1600) — canvas 직접 그리기
      ════════════════════════════════════════════════════════════════ */
-  var P = { paper: '#F7F1E8', paper2: '#F1E8DA', ink: '#241C17', soft: '#5A4A3E', dim: '#8B7A6B', line: '#DECFBC', coral: '#C9604B', coralDeep: '#A84836', olive: '#4F6351', mustard: '#D99B34', mustardSoft: '#F3E3C2', mustardInk: '#8A5E14', card: '#FFFBF5' };
+  var P = { paper: '#FFFFFF', paper2: '#F6FAFD', ink: '#1F2933', soft: '#4A5968', dim: '#6E7D8C', line: '#CBD8E2', pen: '#34495E', sky: '#4BA3D9', skyDeep: '#2678A8', skyMid: '#BAE0F5', skySoft: '#E1F1FC', slate: '#2C4A5E', rose: '#C85C50', roseSoft: '#FBEEEC' };
   function fSerif(px, w) { return (w || 900) + ' ' + px + 'px "Noto Serif KR","Apple SD Gothic Neo",serif'; }
   function fSans(px, w) { return (w || 500) + ' ' + px + 'px "Noto Sans KR","Apple SD Gothic Neo",sans-serif'; }
   function wrapLines(g, text, maxW) {
@@ -1347,20 +1348,20 @@
       g.beginPath();
       for (var i = 0; i < N; i++) { var p = pt(i, ring * 25); if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }
       g.closePath();
-      g.fillStyle = ring === 4 ? '#FFFBF5' : 'transparent';
+      g.fillStyle = ring === 4 ? P.paper2 : 'transparent';
       if (ring === 4) g.fill();
-      g.strokeStyle = ring === 4 ? '#CDBBAE' : '#E6D9C8'; g.lineWidth = ring === 4 ? 2 : 1.4; g.stroke();
+      g.strokeStyle = ring === 4 ? P.pen : P.line; g.lineWidth = ring === 4 ? 2 : 1.4; g.stroke();
     }
-    for (var i2 = 0; i2 < N; i2++) { var q = pt(i2, 100); g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.strokeStyle = '#E0D2BF'; g.lineWidth = 1.4; g.stroke(); }
+    for (var i2 = 0; i2 < N; i2++) { var q = pt(i2, 100); g.beginPath(); g.moveTo(cx, cy); g.lineTo(q[0], q[1]); g.strokeStyle = '#D5E3EE'; g.lineWidth = 1.4; g.stroke(); }
     function poly(arr, stroke, fill) {
       g.beginPath();
       for (var k = 0; k < N; k++) { var q2 = pt(k, arr[k]); if (k === 0) g.moveTo(q2[0], q2[1]); else g.lineTo(q2[0], q2[1]); }
       g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3.4; g.lineJoin = 'round'; g.stroke();
     }
-    poly(ceo, P.coral, 'rgba(201,96,75,.20)');
-    poly(cand, P.olive, 'rgba(79,99,81,.20)');
-    for (var a = 0; a < N; a++) { var q3 = pt(a, ceo[a]); g.beginPath(); g.arc(q3[0], q3[1], 6, 0, Math.PI * 2); g.fillStyle = P.coral; g.fill(); g.strokeStyle = '#FFFBF5'; g.lineWidth = 2.2; g.stroke(); }
-    for (var b = 0; b < N; b++) { var q4 = pt(b, cand[b]); g.beginPath(); g.arc(q4[0], q4[1], 6, 0, Math.PI * 2); g.fillStyle = P.olive; g.fill(); g.strokeStyle = '#FFFBF5'; g.lineWidth = 2.2; g.stroke(); }
+    poly(ceo, P.sky, 'rgba(75,163,217,.22)');
+    poly(cand, P.slate, 'rgba(44,74,94,.16)');
+    for (var a = 0; a < N; a++) { var q3 = pt(a, ceo[a]); g.beginPath(); g.arc(q3[0], q3[1], 6, 0, Math.PI * 2); g.fillStyle = P.sky; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.2; g.stroke(); }
+    for (var b = 0; b < N; b++) { var q4 = pt(b, cand[b]); g.beginPath(); g.arc(q4[0], q4[1], 6, 0, Math.PI * 2); g.fillStyle = P.slate; g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.2; g.stroke(); }
     g.font = fSans(21, 700); g.fillStyle = P.ink; g.textBaseline = 'middle';
     for (var c = 0; c < N; c++) {
       var q5 = pt(c, 123);
@@ -1381,15 +1382,19 @@
     g.fillStyle = P.paper; g.fillRect(0, 0, W, H);
     g.textBaseline = 'alphabetic';
 
-    // ── 상단 밴드 ──
-    g.fillStyle = P.ink; g.fillRect(0, 0, W, 138);
-    g.fillStyle = P.mustard; g.fillRect(0, 138, W, 6);
-    g.fillStyle = '#E9DCC9'; g.font = fSans(22, 700); g.fillText('소진예방 강사 정진영 · 결에 맞는 사람', M, 50);
-    g.fillStyle = P.paper; g.font = fSerif(44, 900); g.fillText('협업 케미 심층 리포트', M, 110);
+    // ── 상단 마스트헤드 ──
+    g.fillStyle = P.soft; g.font = fSans(22, 700); g.fillText('스마일브라더 정진영 · 결에 맞는 사람', M, 50);
+    g.font = fSerif(44, 900);
+    var hTitle = '협업 케미 심층 리포트';
+    var htW = g.measureText(hTitle).width;
+    g.fillStyle = P.skyMid; g.fillRect(M - 6, 78, htW + 16, 26);
+    g.fillStyle = P.ink; g.fillText(hTitle, M, 110);
     g.textAlign = 'right';
-    g.fillStyle = '#CDBFAF'; g.font = fSans(21, 500); g.fillText((C.co || '우리 회사') + ' · ' + rep.dateStr, W - M, 54);
-    g.fillStyle = '#F0B458'; g.font = fSans(21, 700); g.fillText('대표님 전용 · 합불 무관 참고', W - M, 100);
+    g.fillStyle = P.dim; g.font = fSans(21, 500); g.fillText((C.co || '우리 회사') + ' · ' + rep.dateStr, W - M, 54);
+    g.fillStyle = P.skyDeep; g.font = fSans(21, 700); g.fillText('대표님 전용 · 합불 무관 참고', W - M, 100);
     g.textAlign = 'left';
+    g.fillStyle = P.ink; g.fillRect(0, 130, W, 2);
+    g.fillStyle = P.sky; g.fillRect(0, 132, W, 6);
 
     // ── 이름 줄 ──
     var y = compact ? 176 : 184;
@@ -1401,18 +1406,20 @@
 
     // ── 점수 블록 ──
     var sh = compact ? 156 : 176;
-    g.fillStyle = '#FFFBF5'; rr(g, M, y, CW, sh, 22); g.fill();
-    g.strokeStyle = P.line; g.lineWidth = 2; g.stroke();
-    g.fillStyle = P.coral; rr(g, M, y, 8, sh, 4); g.fill();
+    g.fillStyle = P.paper2; rr(g, M, y, CW, sh, 22); g.fill();
+    g.strokeStyle = P.pen; g.lineWidth = 2; g.stroke();
+    g.fillStyle = P.skyDeep; rr(g, M, y, 8, sh, 4); g.fill();
     var scoreStr = String(an.fit);
-    g.fillStyle = P.coralDeep; g.font = fSerif(compact ? 92 : 106, 900);
-    var numBase = y + sh - (compact ? 30 : 38);
-    g.fillText(scoreStr, M + 36, numBase);
+    g.fillStyle = P.ink; g.font = fSerif(compact ? 92 : 106, 900);
     var sw = g.measureText(scoreStr).width;
+    var numBase = y + sh - (compact ? 30 : 38);
+    g.fillStyle = P.skyMid; rr(g, M + 28, numBase - (compact ? 34 : 40), sw + 24, compact ? 40 : 46, 6); g.fill();
+    g.fillStyle = P.ink; g.fillText(scoreStr, M + 36, numBase);
     g.font = fSans(compact ? 21 : 23, 800); g.fillStyle = P.dim; g.fillText('점', M + 36 + sw + 34, numBase - 4);
     var sx = compact ? 330 : 366;
-    g.fillStyle = P.mustardSoft; rr(g, sx, y + (compact ? 12 : 16), compact ? 384 : 404, compact ? 36 : 40, 18); g.fill();
-    g.fillStyle = P.mustardInk; g.font = fSans(compact ? 18 : 20, 800); g.fillText('협업 케미 참고 지수 — 합불 무관', sx + 17, y + (compact ? 37 : 43));
+    g.fillStyle = P.skySoft; rr(g, sx, y + (compact ? 12 : 16), compact ? 384 : 404, compact ? 36 : 40, 18); g.fill();
+    g.strokeStyle = P.skyMid; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = P.skyDeep; g.font = fSans(compact ? 18 : 20, 800); g.fillText('협업 케미 참고 지수 — 합불 무관', sx + 17, y + (compact ? 37 : 43));
     g.fillStyle = P.ink; g.font = fSerif(compact ? 22 : 25, 700);
     drawWrapped(g, an.fitText, sx, y + (compact ? 74 : 86), compact ? 660 : 620, compact ? 28 : 31, 2);
     g.fillStyle = P.soft; g.font = fSans(compact ? 17 : 18, 500);
@@ -1420,7 +1427,7 @@
     y += sh + (compact ? 18 : 22);
 
     // ── 레이더 + 6축 ──
-    g.fillStyle = P.coralDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('6축 한눈에 보기', M, y + 14);
+    g.fillStyle = P.skyDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('6축 한눈에 보기', M, y + 14);
     g.fillStyle = P.ink; g.font = fSerif(compact ? 26 : 28, 900); g.fillText('대표님과 지원자는 어디가 닮고, 어디가 다른가', M, y + (compact ? 51 : 58));
     y += compact ? 66 : 80;
     var R = compact ? 118 : 136;
@@ -1429,9 +1436,9 @@
     drawRadarCanvas(g, cxR, cyR, R, an.ceo, an.cand);
     // 범례 (레이더 아래 라벨 밑에)
     var legY = cyR + R * 1.2 + (compact ? 34 : 40);
-    g.fillStyle = P.coral; g.beginPath(); g.arc(cxR - 70, legY - 6, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = P.sky; g.beginPath(); g.arc(cxR - 70, legY - 6, 7, 0, Math.PI * 2); g.fill();
     g.fillStyle = P.soft; g.font = fSans(compact ? 17 : 18, 700); g.fillText('대표님', cxR - 57, legY);
-    g.fillStyle = P.olive; g.beginPath(); g.arc(cxR + 24, legY - 6, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = P.slate; g.beginPath(); g.arc(cxR + 24, legY - 6, 7, 0, Math.PI * 2); g.fill();
     g.fillStyle = P.soft; g.font = fSans(compact ? 17 : 18, 700); g.fillText('지원자', cxR + 37, legY);
 
     // 축 목록
@@ -1442,29 +1449,29 @@
     for (var i = 0; i < 6; i++) {
       var a = AXES[i], c = an.ceo[i], v = an.cand[i];
       g.fillStyle = P.ink; g.font = fSans(compact ? 16 : 18, 800); g.fillText(a.name, ax, ry + (compact ? 13 : 16));
-      g.textAlign = 'right'; g.fillStyle = P.coralDeep; g.font = fSans(compact ? 15 : 17, 700);
+      g.textAlign = 'right'; g.fillStyle = P.skyDeep; g.font = fSans(compact ? 15 : 17, 700);
       g.fillText('대표 ' + c, ax + aw - (compact ? 82 : 92), ry + (compact ? 13 : 16));
-      g.fillStyle = P.olive; g.fillText('지원자 ' + v, ax + aw, ry + (compact ? 13 : 16));
+      g.fillStyle = P.slate; g.fillText('지원자 ' + v, ax + aw, ry + (compact ? 13 : 16));
       g.textAlign = 'left';
       var ty = ry + (compact ? 19 : 24);
-      g.fillStyle = P.paper2; rr(g, ax, ty, aw, compact ? 7 : 9, 4); g.fill(); g.strokeStyle = P.line; g.lineWidth = 1.4; g.stroke();
-      g.fillStyle = P.coral; g.beginPath(); g.arc(ax + aw * c / 100, ty + (compact ? 3.5 : 4.5), compact ? 6 : 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#FFFBF5'; g.lineWidth = 2; g.stroke();
-      g.fillStyle = P.olive; g.beginPath(); g.arc(ax + aw * v / 100, ty + (compact ? 3.5 : 4.5), compact ? 6 : 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#FFFBF5'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = P.skySoft; rr(g, ax, ty, aw, compact ? 7 : 9, 4); g.fill(); g.strokeStyle = P.line; g.lineWidth = 1.4; g.stroke();
+      g.fillStyle = P.sky; g.beginPath(); g.arc(ax + aw * c / 100, ty + (compact ? 3.5 : 4.5), compact ? 6 : 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = P.slate; g.beginPath(); g.arc(ax + aw * v / 100, ty + (compact ? 3.5 : 4.5), compact ? 6 : 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2; g.stroke();
       ry += rowH;
     }
     y = legY + (compact ? 14 : 18);
 
     // ── 부딪히기 쉬운 순간 3 ──
-    g.fillStyle = P.coralDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('부딪히기 쉬운 순간 3', M, y + 14);
+    g.fillStyle = P.skyDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('부딪히기 쉬운 순간 3', M, y + 14);
     g.fillStyle = P.ink; g.font = fSerif(compact ? 26 : 28, 900); g.fillText('이 세 지점에서 먼저 부딪힐 수 있어요', M, y + (compact ? 51 : 58));
     y += compact ? 64 : 76;
     var ah = compact ? 72 : 88, agap = compact ? 6 : 8;
     for (var j = 0; j < an.alerts.length; j++) {
       var al = an.alerts[j];
-      g.fillStyle = j === 2 ? '#F6EAE2' : P.paper2; rr(g, M, y, CW, ah, 14); g.fill();
-      g.strokeStyle = j === 2 ? 'rgba(201,96,75,.5)' : P.line; g.lineWidth = 1.6; g.stroke();
-      g.fillStyle = j === 2 ? P.ink : P.coral; g.beginPath(); g.arc(M + 30, y + (compact ? 25 : 28), compact ? 14 : 15, 0, Math.PI * 2); g.fill();
-      g.fillStyle = P.paper; g.font = fSans(compact ? 17 : 18, 900); g.textAlign = 'center';
+      g.fillStyle = j === 2 ? P.roseSoft : P.paper2; rr(g, M, y, CW, ah, 14); g.fill();
+      g.strokeStyle = j === 2 ? 'rgba(200,92,80,.55)' : P.pen; g.lineWidth = 1.6; g.stroke();
+      g.fillStyle = j === 2 ? P.rose : P.sky; g.beginPath(); g.arc(M + 30, y + (compact ? 25 : 28), compact ? 14 : 15, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#FFFFFF'; g.font = fSans(compact ? 17 : 18, 900); g.textAlign = 'center';
       g.fillText(String(j + 1), M + 30, y + (compact ? 31 : 34)); g.textAlign = 'left';
       g.fillStyle = P.ink; g.font = fSans(compact ? 20 : 21, 800); g.fillText(al.title, M + 56, y + (compact ? 25 : 27));
       g.fillStyle = P.soft; g.font = fSans(compact ? 16 : 17, 500);
@@ -1481,7 +1488,7 @@
     y += compact ? 6 : 10;
 
     // ── 면접 질문 5개 ──
-    g.fillStyle = P.coralDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('면접에서 꼭 던져야 할 심층 질문 5개', M, y + 14);
+    g.fillStyle = P.skyDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('면접에서 꼭 던져야 할 심층 질문 5개', M, y + 14);
     g.fillStyle = P.ink; g.font = fSerif(compact ? 26 : 28, 900); g.fillText('이 지원자에게만 맞춘 질문과 꼬리 질문', M, y + (compact ? 51 : 58));
     y += compact ? 60 : 70;
     for (var k = 0; k < an.questions.length; k++) {
@@ -1501,7 +1508,7 @@
         var lines = wrapLines(g, q.q, CW - 40).slice(0, 2);
         for (var li = 0; li < lines.length; li++) g.fillText(lines[li], M + 40, sy + 21 + li * 28);
         var qBottom = sy + 21 + (lines.length - 1) * 28;
-        g.fillStyle = P.coralDeep; g.font = fSans(16, 600);
+        g.fillStyle = P.skyDeep; g.font = fSans(16, 600);
         var pl = wrapLines(g, '↳ ' + q.probes[0], CW - 40);
         var p1 = pl[0] || '';
         if (pl.length > 1) { while (g.measureText(p1 + '…').width > CW - 40 && p1.length > 1) p1 = p1.slice(0, -1); p1 += '…'; }
@@ -1512,7 +1519,7 @@
 
     // ── 푸터 ──
     g.strokeStyle = P.line; g.lineWidth = 2; g.beginPath(); g.moveTo(M, H - 88); g.lineTo(W - M, H - 88); g.stroke();
-    g.fillStyle = P.ink; g.font = fSans(19, 800); g.fillText('결에 맞는 사람 · 소진예방 강사 정진영', M, H - 52);
+    g.fillStyle = P.ink; g.font = fSans(19, 800); g.fillText('결에 맞는 사람 · 스마일브라더 정진영', M, H - 52);
     g.fillStyle = P.dim; g.font = fSans(16, 500);
     g.fillText('※ 협업 케미 참고 지수는 합불 판정이 아닌 참고용이며, 실제 채용 결정의 근거가 아닙니다. 결과는 링크와 브라우저에만 저장됩니다.', M, H - 24);
 
