@@ -258,6 +258,68 @@
   wire("abTabOn", function () { patch(mapOf(tabSlugs(), false)); });
   wire("abTabOff", function () { patch(mapOf(tabSlugs(), true)); });
 
+  /* ── 전체 방 비우기 (관리자 모드 전용) ────────────────────────
+     · 강연 게임 앱들이 쓰는 rooms/<앱이름>/ 아래 "방 기록"만 지운다.
+     · rooms/hub_locks(잠금 상태·설정)와 rooms/saju_*(사주·설문)는 절대 건드리지 않는다.
+     · 100m 달리기(run-100m)는 rooms/<방코드> 구조라 허브 기본 방 JY100만 지운다. */
+  var CLEAR_NS = [
+    "ai-cider-reply", "ai-boss-defense", "ai-talk-face", "burnout-check", "horse-betting",
+    "fake-money", "phishing-counter", "hit-run-chase", "lie-detector", "nvc-quiz",
+    "nunchiZero", "goldenBell", "iq-team-quiz", "catch10", "monkeyTiming",
+    "erasePrint", "shakeIt", "gugudan", "tableXman", "teacherWatch",
+    "vote-answer", "blackHeart", "forbiddenWord", "face-draw", "thankWall",
+    "harmlessQuestions", "heroBalloon", "boxStack", "penguin-sled", "voice-horse",
+    "roulette-3d", "shout-battle", "burnout-story", "reality-fps", "emotion-receipt",
+    "relayRooms", "real-or-ai"
+  ];
+  var CLEAR_ROOM_CODES = ["JY100"];
+  var clearBtn = document.getElementById("abClearAll");
+  var clearing = false;
+
+  function clearTargets() {
+    return CLEAR_NS.map(function (n) { return "rooms/" + n; })
+      .concat(CLEAR_ROOM_CODES.map(function (c) { return "rooms/" + c; }));
+  }
+
+  function clearAllRooms() {
+    if (!admin) { openPin(); return; }
+    if (clearing) return;
+    var targets = clearTargets();
+    var total = targets.length;
+    var msg1 = "정말 다 전체 비우기 하시나요?\n\n"
+      + "강연 앱 방 " + total + "곳(게임 앱 " + CLEAR_NS.length + "개 + 100m 달리기 기본 방 " + CLEAR_ROOM_CODES.length + "개)의 "
+      + "방·참가자·투표·진행 기록이 모두 삭제됩니다.\n"
+      + "지금 켜져 있는 강연 화면의 실시간 데이터도 즉시 사라집니다.\n\n"
+      + "(앱 잠금 상태·설정과 사주·설문 데이터는 그대로 유지됩니다.)";
+    if (!window.confirm(msg1)) return;
+    if (!window.confirm("한 번 더 확인합니다.\n\n되돌릴 수 없습니다. 정말 다 전체 비우기 하시겠습니까?")) return;
+
+    clearing = true;
+    if (clearBtn) { clearBtn.disabled = true; clearBtn.textContent = "🧹 비우는 중…"; }
+    var ok = 0, fail = [], i = 0;
+
+    function finish() {
+      clearing = false;
+      if (clearBtn) { clearBtn.disabled = false; clearBtn.textContent = "🧹 전체 방 비우기"; }
+      if (fail.length) {
+        toast("전체 방 비우기 " + ok + "곳 완료 · " + fail.length + "곳 실패 (" + fail.slice(0, 3).join(", ") + ")");
+      } else {
+        toast("🧹 전체 방 비우기 완료 · " + ok + "곳의 강연 방 기록을 비웠어요 (잠금 상태 유지)");
+      }
+    }
+
+    function next() {
+      if (i >= targets.length) { finish(); return; }
+      var path = targets[i++];
+      fetch(DB + "/" + path + ".json", { method: "DELETE", cache: "no-store" })
+        .then(function (r) { if (r.ok) ok++; else fail.push(path.replace("rooms/", "") + " " + r.status); })
+        .catch(function () { fail.push(path.replace("rooms/", "")); })
+        .then(function () { setTimeout(next, 60); });
+    }
+    next();
+  }
+  if (clearBtn) clearBtn.addEventListener("click", clearAllRooms);
+
   document.addEventListener("change", function (e) {
     var c = e.target;
     if (c && c.classList && c.classList.contains("rk")) {
