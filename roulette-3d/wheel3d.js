@@ -35,6 +35,18 @@
   var NAVY_A = "#16275C", NAVY_B = "#0B1533";
   var SILVER_A = "#F6F9FE", SILVER_B = "#B9C6DA";
   var BLUE_MID = "#31518F";
+  /* 아케이드 레인보우 웨지 팔레트 */
+  var WEDGE = ["#EE383E", "#FC8824", "#FCD634", "#2ECC71", "#24BCF0", "#4270F2", "#C244E0"];
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
+    else { var k = 1 + amt; r *= k; g *= k; b *= k; }
+    return "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")";
+  }
+  function isLightWedge(hex) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 120;
+  }
 
   function isNarrow() { return (camera ? camera.aspect : 1.6) < 1.25; }
 
@@ -44,10 +56,10 @@
     c.width = 1024; c.height = 512;
     var g = c.getContext("2d");
     var grd = g.createLinearGradient(0, 0, 0, 512);
-    grd.addColorStop(0, "#02040A");
-    grd.addColorStop(0.42, "#050A18");
-    grd.addColorStop(0.56, "#081026");
-    grd.addColorStop(1, "#010205");
+    grd.addColorStop(0, "#040405");
+    grd.addColorStop(0.42, "#050507");
+    grd.addColorStop(0.56, "#0D0B0C");
+    grd.addColorStop(1, "#020203");
     g.fillStyle = grd; g.fillRect(0, 0, 1024, 512);
 
     function glow(x, y, r, col, a) {
@@ -60,18 +72,18 @@
     }
     /* 무대 조명 4기 — 금속에 맺히는 하이라이트만 남깁니다 */
     glow(220, 110, 120, "#FFE7B0", 0.85);
-    glow(760, 125, 130, "#FFD98A", 0.8);
-    glow(60, 190, 150, "#3E8BFF", 0.7);
-    glow(960, 200, 160, "#7C4BFF", 0.65);
+    glow(760, 125, 130, "#FFD660", 0.85);
+    glow(60, 190, 150, "#24BCF0", 0.55);
+    glow(960, 200, 160, "#C244E0", 0.55);
     /* 바닥 반사 */
     var fl = g.createLinearGradient(0, 320, 0, 512);
-    fl.addColorStop(0, "rgba(40,80,190,0.18)");
+    fl.addColorStop(0, "rgba(255,200,90,0.16)");
     fl.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = fl; g.fillRect(0, 320, 1024, 192);
     /* 조명 스트라이프 */
     for (var i = 0; i < 16; i++) {
       var x = (i / 16) * 1024 + 12;
-      g.fillStyle = i % 2 ? "rgba(90,140,255,0.10)" : "rgba(255,215,150,0.07)";
+      g.fillStyle = i % 2 ? "rgba(255,214,96,0.12)" : "rgba(255,255,255,0.05)";
       g.fillRect(x, 0, 6, 280);
     }
 
@@ -99,24 +111,16 @@
       var a0 = -Math.PI / 2 + i * seg;
       var a1 = a0 + seg;
       var mid = (i + 0.5) * seg;
-      var kind = (i % 2 === 0) ? "silver" : "navy";
-      if (n % 2 === 1 && i === n - 1) kind = "mid";
-
-      /* 세그먼트 채우기 — 방사형 금속 그라데이션 */
+      /* 세그먼트 채우기 — 아케이드 레인보우 (안쪽 밝게 → 바깥쪽 진하게) */
       var lg = g.createLinearGradient(
         C + Math.cos(a0) * RAD * 0.12, C + Math.sin(a0) * RAD * 0.12,
         C + Math.cos(mid) * RAD, C + Math.sin(mid) * RAD
       );
-      if (kind === "silver") {
-        lg.addColorStop(0, SILVER_B); lg.addColorStop(0.35, SILVER_A);
-        lg.addColorStop(0.72, "#DCE5F2"); lg.addColorStop(1, "#A9B8CE");
-      } else if (kind === "navy") {
-        lg.addColorStop(0, NAVY_B); lg.addColorStop(0.4, NAVY_A);
-        lg.addColorStop(0.85, "#1B2F6B"); lg.addColorStop(1, "#22407E");
-      } else {
-        lg.addColorStop(0, "#12224C"); lg.addColorStop(0.5, BLUE_MID);
-        lg.addColorStop(1, "#4A6FAC");
-      }
+      var wedge = WEDGE[i % WEDGE.length];
+      lg.addColorStop(0, shade(wedge, 0.18));
+      lg.addColorStop(0.18, wedge);
+      lg.addColorStop(0.82, wedge);
+      lg.addColorStop(1, shade(wedge, -0.14));
       g.beginPath();
       g.moveTo(C, C);
       g.arc(C, C, RAD, a0, a1);
@@ -124,9 +128,9 @@
       g.fillStyle = lg;
       g.fill();
 
-      /* 칸 경계 */
-      g.strokeStyle = kind === "silver" ? "rgba(20,34,64,.30)" : "rgba(200,220,255,.34)";
-      g.lineWidth = Math.max(1.2, S / 1400);
+      /* 칸 경계 — 피치블랙 굵은 선 */
+      g.strokeStyle = "rgba(5,5,7,.74)";
+      g.lineWidth = Math.max(2.0, S / 760);
       g.beginPath();
       g.moveTo(C, C);
       g.lineTo(C + Math.cos(a0) * RAD, C + Math.sin(a0) * RAD);
@@ -135,10 +139,10 @@
 
     /* 중앙 광택 — 유리 같은 하이라이트 */
     var gloss = g.createRadialGradient(C - RAD * 0.25, C - RAD * 0.35, RAD * 0.05, C, C, RAD * 1.05);
-    gloss.addColorStop(0, "rgba(255,255,255,.20)");
-    gloss.addColorStop(0.32, "rgba(255,255,255,.05)");
+    gloss.addColorStop(0, "rgba(255,255,255,.09)");
+    gloss.addColorStop(0.32, "rgba(255,255,255,.02)");
     gloss.addColorStop(0.72, "rgba(255,255,255,0)");
-    gloss.addColorStop(1, "rgba(0,0,0,.22)");
+    gloss.addColorStop(1, "rgba(0,0,0,.30)");
     g.fillStyle = gloss;
     g.beginPath(); g.arc(C, C, RAD, 0, Math.PI * 2); g.fill();
     g.restore();
@@ -154,8 +158,8 @@
       var ang = -Math.PI / 2 + (j + 0.5) * seg;
       var txt = String(labels[j] == null ? "" : labels[j]);
       if (!txt) continue;
-      var kind2 = (j % 2 === 0) ? "silver" : "navy";
-      if (n % 2 === 1 && j === n - 1) kind2 = "mid";
+      var wedge2 = WEDGE[j % WEDGE.length];
+      var darkInk = isLightWedge(wedge2);
 
       g.save();
       g.translate(C, C);
@@ -170,12 +174,12 @@
       } while (true);
 
       var tx = RAD * 0.955;
-      if (kind2 === "silver") {
-        g.fillStyle = "#0A162F";
+      if (darkInk) {
+        g.fillStyle = "#141014";
         g.fillText(txt, tx, 0);
       } else {
-        g.fillStyle = "#F7FAFF";
-        g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = size * 0.24;
+        g.fillStyle = "#FFFFFF";
+        g.shadowColor = "rgba(5,5,7,.7)"; g.shadowBlur = size * 0.24;
         g.fillText(txt, tx, 0);
         g.shadowBlur = 0;
       }
@@ -186,7 +190,7 @@
     g.beginPath();
     g.arc(C, C, RAD - S * 0.004, 0, Math.PI * 2);
     g.lineWidth = S * 0.012;
-    g.strokeStyle = "rgba(226,236,250,.55)";
+    g.strokeStyle = "rgba(255,224,140,.9)";
     g.stroke();
 
     if (tex) tex.needsUpdate = true;
@@ -196,16 +200,16 @@
   function buildStage() {
     var env = makeEnvTexture();
     scene.environment = env;
-    scene.fog = new THREE.FogExp2(0x050A18, 0.028);
+    scene.fog = new THREE.FogExp2(0x050507, 0.026);
 
     /* 배경 벽 */
-    var wallMat = new THREE.MeshBasicMaterial({ color: 0x04070F });
+    var wallMat = new THREE.MeshBasicMaterial({ color: 0x050507 });
     var wall = new THREE.Mesh(new THREE.PlaneGeometry(70, 34), wallMat);
     wall.position.set(0, 4, -12);
     scene.add(wall);
 
     /* 무대 네온 패널 — 참고 이미지의 좌우 조명 기둥 */
-    var cols = [0x2F6BFF, 0x7C4BFF, 0x2F6BFF, 0x8B5CF6, 0x1D9BFF, 0x6D3BFF];
+    var cols = [0xEE383E, 0xFC8824, 0xFCD634, 0x2ECC71, 0x24BCF0, 0x4270F2, 0xC244E0];
     for (var i = 0; i < 14; i++) {
       var side = i % 2 === 0 ? -1 : 1;
       var x = side * (5.2 + (i * 0.83) % 7.4);
@@ -224,61 +228,61 @@
     /* 바닥 — 광택 무대 */
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(80, 50),
-      new THREE.MeshStandardMaterial({ color: 0x060C1C, roughness: 0.34, metalness: 0.5, envMapIntensity: 0.40 })
+      new THREE.MeshStandardMaterial({ color: 0x0A0908, roughness: 0.34, metalness: 0.5, envMapIntensity: 0.45 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -3.82;
     scene.add(floor);
 
     /* 무대 원형 발광 링 (바닥) */
-    var ringMat = new THREE.MeshBasicMaterial({ color: 0x3B7BFF, transparent: true, opacity: 0.22 });
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0xFFD660, transparent: true, opacity: 0.30 });
     var fRing = new THREE.Mesh(new THREE.RingGeometry(4.1, 4.22, 96), ringMat);
     fRing.rotation.x = -Math.PI / 2;
     fRing.position.y = -3.80;
     scene.add(fRing);
-    var fRing2 = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.26, 96), new THREE.MeshBasicMaterial({ color: 0x8B5CF6, transparent: true, opacity: 0.14 }));
+    var fRing2 = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.26, 96), new THREE.MeshBasicMaterial({ color: 0xC244E0, transparent: true, opacity: 0.20 }));
     fRing2.rotation.x = -Math.PI / 2;
     fRing2.position.y = -3.80;
     scene.add(fRing2);
 
     /* 조명 기둥 빔 (위에서 내려오는 스포트라이트) */
-    var beamMat = new THREE.MeshBasicMaterial({ color: 0x7FA8FF, transparent: true, opacity: 0.03, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    var beamMat = new THREE.MeshBasicMaterial({ color: 0xFFD660, transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     [-3.4, 3.4].forEach(function (x) {
       var beam = new THREE.Mesh(new THREE.ConeGeometry(2.0, 12, 28, 1, true), beamMat);
       beam.position.set(x, 2.2, -5.5);
       beam.rotation.z = x > 0 ? 0.22 : -0.22;
       scene.add(beam);
     });
-    var beamC = new THREE.Mesh(new THREE.ConeGeometry(2.6, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE3B0, transparent: true, opacity: 0.028, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    var beamC = new THREE.Mesh(new THREE.ConeGeometry(2.6, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE9B8, transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     beamC.position.set(0, 3.4, -6.5);
     scene.add(beamC);
 
     /* 조명 */
-    scene.add(new THREE.AmbientLight(0x233656, 0.28));
-    var hemi = new THREE.HemisphereLight(0x6E8FC8, 0x05070F, 0.18);
+    scene.add(new THREE.AmbientLight(0x3A2E1A, 0.34));
+    var hemi = new THREE.HemisphereLight(0xFFE7BE, 0x050507, 0.22);
     scene.add(hemi);
 
-    var key = new THREE.DirectionalLight(0xFFFFFF, 0.70);
+    var key = new THREE.DirectionalLight(0xFFFFFF, 0.82);
     key.position.set(4.5, 9, 9);
     scene.add(key);
 
-    var fill = new THREE.DirectionalLight(0x8FB6FF, 0.30);
+    var fill = new THREE.DirectionalLight(0xFFD7A0, 0.36);
     fill.position.set(-7, 3, 6);
     scene.add(fill);
 
-    spotlight = new THREE.PointLight(0xFFD79A, 10, 0, 2);
+    spotlight = new THREE.PointLight(0xFFCC7A, 10, 0, 2);
     spotlight.position.set(0, 5.2, 5.5);
     scene.add(spotlight);
 
-    var blue = new THREE.PointLight(0x4E7BFF, 5, 0, 2);
-    blue.position.set(-6.5, 1.5, 3.5);
-    scene.add(blue);
-    var purple = new THREE.PointLight(0x8B5CF6, 5, 0, 2);
-    purple.position.set(6.5, 1.5, 3.5);
-    scene.add(purple);
+    var cyanL = new THREE.PointLight(0x24BCF0, 5, 0, 2);
+    cyanL.position.set(-6.5, 1.5, 3.5);
+    scene.add(cyanL);
+    var magentaL = new THREE.PointLight(0xC244E0, 5, 0, 2);
+    magentaL.position.set(6.5, 1.5, 3.5);
+    scene.add(magentaL);
 
     /* 뒤쪽 림라이트 */
-    var back = new THREE.PointLight(0x6EA8FF, 3, 0, 2);
+    var back = new THREE.PointLight(0xFFD660, 3, 0, 2);
     back.position.set(0, 2.2, -6);
     scene.add(back);
   }
@@ -300,35 +304,36 @@
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
     var discMat = new THREE.MeshBasicMaterial({ map: tex });
+    discMat.toneMapped = false;   /* 아케이드 원색 그대로 */
     disc = new THREE.Mesh(new THREE.CircleGeometry(R * 0.985, 128), discMat);
     disc.position.z = 0.075;
     wheelSpin.add(disc);
 
     /* 원판 두께 (옆면) */
-    var sideMat = new THREE.MeshStandardMaterial({ color: 0x111C3A, metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
+    var sideMat = new THREE.MeshStandardMaterial({ color: 0x15100B, metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
     var body = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.985, R * 0.985, 0.16, 128, 1, true), sideMat);
     body.rotation.x = Math.PI / 2;
     body.position.z = 0;
     wheelSpin.add(body);
 
     /* 실버 링 (안쪽 베젤) */
-    var silverMat = new THREE.MeshStandardMaterial({ color: 0xE3EAF5, metalness: 1.0, roughness: 0.16, envMapIntensity: 1.35 });
+    var silverMat = new THREE.MeshStandardMaterial({ color: 0xF6E9CF, metalness: 1.0, roughness: 0.16, envMapIntensity: 1.35 });
     var innerRing = new THREE.Mesh(new THREE.TorusGeometry(R * 0.99, 0.055, 18, 140), silverMat);
     innerRing.position.z = 0.08;
     wheelSpin.add(innerRing);
 
     /* 골드 외곽 베젤 */
-    var goldMat = new THREE.MeshStandardMaterial({ color: 0xE0AE55, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.4 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xF6BC38, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.4 });
     var goldRing = new THREE.Mesh(new THREE.TorusGeometry(R * 1.055, 0.10, 20, 160), goldMat);
     goldRing.position.z = 0.03;
     wheelSpin.add(goldRing);
 
-    var goldRing2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.055, 0.055, 16, 160), new THREE.MeshStandardMaterial({ color: 0xFFE2A8, metalness: 1.0, roughness: 0.12, envMapIntensity: 1.6 }));
+    var goldRing2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.055, 0.055, 16, 160), new THREE.MeshStandardMaterial({ color: 0xFFE6A8, metalness: 1.0, roughness: 0.12, envMapIntensity: 1.6 }));
     goldRing2.position.z = 0.085;
     wheelSpin.add(goldRing2);
 
     /* 실버 외곽 (두꺼운 크롬 테) */
-    var chromeMat = new THREE.MeshStandardMaterial({ color: 0xF1F6FC, metalness: 1.0, roughness: 0.1, envMapIntensity: 1.6 });
+    var chromeMat = new THREE.MeshStandardMaterial({ color: 0xFFF3DC, metalness: 1.0, roughness: 0.1, envMapIntensity: 1.6 });
     var chrome = new THREE.Mesh(new THREE.TorusGeometry(R * 1.115, 0.075, 18, 160), chromeMat);
     chrome.position.z = 0.02;
     wheelSpin.add(chrome);
@@ -346,25 +351,25 @@
       var rr = R * 1.088;
       m4.makeTranslation(Math.cos(a) * rr, Math.sin(a) * rr, 0.11);
       bulbs.setMatrixAt(i, m4);
-      bulbs.setColorAt(i, col.setHex(0xFFF0C4));
+      bulbs.setColorAt(i, col.setHex(0xFFE9B0));
       bulbBase.push(0);
     }
     bulbs.instanceMatrix.needsUpdate = true;
     wheelSpin.add(bulbs);
 
     /* 전구 뒤 골드 트레이 */
-    var tray = new THREE.Mesh(new THREE.TorusGeometry(R * 1.088, 0.045, 12, 160), new THREE.MeshStandardMaterial({ color: 0x6B4B1E, metalness: 0.9, roughness: 0.45 }));
+    var tray = new THREE.Mesh(new THREE.TorusGeometry(R * 1.088, 0.045, 12, 160), new THREE.MeshStandardMaterial({ color: 0x5C3F12, metalness: 0.9, roughness: 0.45 }));
     tray.position.z = 0.02;
     wheelSpin.add(tray);
 
     /* 허브 (중앙) */
-    var hubMat = new THREE.MeshStandardMaterial({ color: 0xE8EEF8, metalness: 1.0, roughness: 0.14, envMapIntensity: 1.5 });
+    var hubMat = new THREE.MeshStandardMaterial({ color: 0xFFEED2, metalness: 1.0, roughness: 0.14, envMapIntensity: 1.5 });
     var hubBase = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.60, 0.18, 48), hubMat);
     hubBase.rotation.x = Math.PI / 2;
     hubBase.position.z = 0.12;
     wheelSpin.add(hubBase);
 
-    var hubRing = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.055, 14, 64), new THREE.MeshStandardMaterial({ color: 0xD9A84E, metalness: 1.0, roughness: 0.2, envMapIntensity: 1.4 }));
+    var hubRing = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.055, 14, 64), new THREE.MeshStandardMaterial({ color: 0xF6BC38, metalness: 1.0, roughness: 0.2, envMapIntensity: 1.4 }));
     hubRing.position.z = 0.20;
     wheelSpin.add(hubRing);
 
@@ -379,23 +384,23 @@
     }
     star.closePath();
     var starGeo = new THREE.ExtrudeGeometry(star, { depth: 0.07, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 });
-    var starMesh = new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xFFD87A, metalness: 1.0, roughness: 0.18, envMapIntensity: 1.6 }));
+    var starMesh = new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({ color: 0xFFD660, metalness: 1.0, roughness: 0.18, envMapIntensity: 1.6 }));
     starMesh.position.z = 0.21;
     wheelSpin.add(starMesh);
 
-    var hubCap = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 20), new THREE.MeshStandardMaterial({ color: 0xFFF3D0, metalness: 1.0, roughness: 0.1 }));
+    var hubCap = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 20), new THREE.MeshStandardMaterial({ color: 0xFFF4D6, metalness: 1.0, roughness: 0.1 }));
     hubCap.position.z = 0.30;
     wheelSpin.add(hubCap);
 
     /* ── 스탠드 (받침대) ── */
-    var standMat = new THREE.MeshStandardMaterial({ color: 0xCDD7E6, metalness: 1.0, roughness: 0.2, envMapIntensity: 1.25 });
-    var standDark = new THREE.MeshStandardMaterial({ color: 0x8C9AB2, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.1 });
+    var standMat = new THREE.MeshStandardMaterial({ color: 0xC9B48E, metalness: 1.0, roughness: 0.2, envMapIntensity: 1.25 });
+    var standDark = new THREE.MeshStandardMaterial({ color: 0x7A684C, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.1 });
 
     var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 1.15, 40), standMat);
     neck.position.set(0, -R - 0.62, -0.02);
     assembly.add(neck);
 
-    var collar = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.075, 14, 40), new THREE.MeshStandardMaterial({ color: 0xD9A84E, metalness: 1.0, roughness: 0.22 }));
+    var collar = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.075, 14, 40), new THREE.MeshStandardMaterial({ color: 0xF6BC38, metalness: 1.0, roughness: 0.22 }));
     collar.rotation.x = Math.PI / 2;
     collar.position.set(0, -R - 0.12, -0.02);
     assembly.add(collar);
@@ -412,7 +417,7 @@
     footTop.position.set(0, -R - 1.14, -0.02);
     assembly.add(footTop);
 
-    var footRing = new THREE.Mesh(new THREE.TorusGeometry(1.20, 0.045, 12, 72), new THREE.MeshStandardMaterial({ color: 0xD9A84E, metalness: 1.0, roughness: 0.25 }));
+    var footRing = new THREE.Mesh(new THREE.TorusGeometry(1.20, 0.045, 12, 72), new THREE.MeshStandardMaterial({ color: 0xF6BC38, metalness: 1.0, roughness: 0.25 }));
     footRing.rotation.x = Math.PI / 2;
     footRing.position.set(0, -R - 1.34, -0.02);
     assembly.add(footRing);
@@ -422,23 +427,23 @@
     pointerPivot.position.set(0, R + 0.62, 0.16);
     assembly.add(pointerPivot);
 
-    var chrome2 = new THREE.MeshStandardMaterial({ color: 0xF7FAFF, metalness: 1.0, roughness: 0.14, envMapIntensity: 1.1 });
+    var chrome2 = new THREE.MeshStandardMaterial({ color: 0xFFF4DE, metalness: 1.0, roughness: 0.14, envMapIntensity: 1.1 });
     var pointerBody = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.82, 32), chrome2);
     pointerBody.rotation.z = Math.PI;         /* 뾰족한 끝이 아래로 */
     pointerBody.position.y = -0.06;
     pointerPivot.add(pointerBody);
 
     pointerArrow = new THREE.Group();
-    var shaft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.1), new THREE.MeshStandardMaterial({ color: 0xE0AE55, metalness: 1.0, roughness: 0.2 }));
+    var shaft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.1), new THREE.MeshStandardMaterial({ color: 0xF6BC38, metalness: 1.0, roughness: 0.2 }));
     shaft.position.y = 0.40;
     pointerArrow.add(shaft);
-    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), new THREE.MeshStandardMaterial({ color: 0xFFD98A, metalness: 1.0, roughness: 0.14 }));
+    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 20), new THREE.MeshStandardMaterial({ color: 0xFFD660, metalness: 1.0, roughness: 0.14 }));
     knob.position.y = 0.60;
     pointerArrow.add(knob);
     pointerPivot.add(pointerArrow);
 
     pointerGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: makeGlowTexture(), color: 0xFFE1A0, transparent: true, opacity: 0.55,
+      map: makeGlowTexture(), color: 0xFFD660, transparent: true, opacity: 0.60,
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
     pointerGlow.scale.set(2.2, 2.2, 1);
@@ -447,7 +452,7 @@
 
     /* 바깥 후광 */
     rimGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: makeGlowTexture(), color: 0xFFC978, transparent: true, opacity: 0.14,
+      map: makeGlowTexture(), color: 0xFFC24A, transparent: true, opacity: 0.20,
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
     rimGlow.scale.set(9.6, 9.6, 1);
@@ -460,9 +465,9 @@
     c.width = c.height = 128;
     var g = c.getContext("2d");
     var rg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    rg.addColorStop(0, "rgba(255,255,255,1)");
-    rg.addColorStop(0.35, "rgba(255,235,190,.45)");
-    rg.addColorStop(1, "rgba(255,200,120,0)");
+    rg.addColorStop(0, "rgba(255,250,235,1)");
+    rg.addColorStop(0.35, "rgba(255,230,170,.55)");
+    rg.addColorStop(1, "rgba(255,190,90,0)");
     g.fillStyle = rg;
     g.fillRect(0, 0, 128, 128);
     var t = new THREE.CanvasTexture(c);
@@ -515,8 +520,8 @@
         var w = Math.sin(bulbPhase - i * 0.62);
         var v = spinning ? (w > 0.15 ? 1 : 0.16) : (0.45 + 0.55 * Math.max(0, w));
         if (winPulse > 0) v = (Math.sin(bulbPhase * 3 - i * 0.9) > 0) ? 1 : 0.1;
-        var k = 0.30 + 0.70 * v;
-        colTmp.setRGB(1.0 * k, 0.97 * k, 0.86 * k);
+        var k = 0.36 + 0.64 * v;
+        colTmp.setRGB(1.0 * k, 0.94 * k, 0.80 * k);
         bulbs.setColorAt(i, colTmp);
       }
       if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
@@ -570,7 +575,7 @@
         renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: false, powerPreference: "high-performance" });
       } catch (e) { return false; }
       renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
-      renderer.setClearColor(0x04070F, 1);
+      renderer.setClearColor(0x050507, 1);
       if ("outputColorSpace" in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
       if ("toneMapping" in renderer) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; }
 

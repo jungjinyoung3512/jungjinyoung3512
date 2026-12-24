@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#050A16">
+<meta name="theme-color" content="#050507">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>🎡 대형 룰렛 입장 | 강연 크리에이터 · 정진영</title>
+<title>🎡 대형 룰렛 입장 | 소진예방 강사 정진영</title>
 <meta name="description" content="이름만 입력하면 무대의 거대한 3D 룰렛에 내 이름이 올라갑니다. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연..">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,22 +15,26 @@
 <style>
   *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
-    --bg:#050A16; --gold:#E9C071; --gold2:#FFE3A8; --txt:#EEF4FF; --muted:#8FA6C8;
-    --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.22);
+    --bg:#050507; --gold:#FFD660; --gold2:#F2A830; --gold3:#FFEDB8;
+    --r1:#EE383E; --r2:#FC8824; --r3:#FCD634; --r4:#2ECC71; --r5:#24BCF0; --r6:#4270F2; --r7:#C244E0;
+    --ink:#17171C; --ink2:#3C3C46; --muted:#7C7C8A; --dim:#A7A7B4;
+    --line:rgba(255,255,255,.12); --line2:rgba(255,214,96,.4);
     --sans:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-    --serif:"Noto Serif KR",Georgia,serif;
+    --serif:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
-  html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--txt);
+  html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:#F3F3F7;
     font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
   body{position:relative;min-height:100vh;min-height:100dvh;overflow-x:hidden;
-    background:
-      radial-gradient(120% 60% at 50% -10%,rgba(62,123,255,.30) 0%,rgba(12,22,48,0) 58%),
-      radial-gradient(80% 50% at 12% 8%,rgba(139,92,246,.24) 0%,rgba(12,22,48,0) 60%),
-      radial-gradient(90% 60% at 92% 12%,rgba(233,192,113,.16) 0%,rgba(12,22,48,0) 62%),
-      linear-gradient(180deg,#070E20 0%,#050A16 52%,#03060E 100%)}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(70% 40% at 50% 42%,rgba(110,168,255,.10),transparent 70%);}
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(180deg,rgba(5,5,7,.86) 0%,rgba(5,5,7,.9) 46%,rgba(5,5,7,.97) 100%),
+      radial-gradient(70% 42% at 50% 26%, rgba(255,214,96,.16), transparent 72%),
+      url("arcade-bg.jpg");
+    background-position:center, center, 50% 24%;
+    background-size:cover, cover, cover;
+    background-repeat:no-repeat;
+  }
   .app{position:relative;max-width:470px;margin:0 auto;min-height:100vh;min-height:100dvh;
     display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
   @media (min-height:820px){
@@ -39,120 +43,126 @@
   }
 
   /* 상단 */
-  .top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-  .brand{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.02em;color:#A9BFDD;min-width:0}
-  .brand .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(233,192,113,.9);flex:none}
-  .brand b{color:#F3E7CE;font-weight:900}
-  .net{margin-left:auto;font-size:9.5px;font-weight:800;color:#7E93B4;display:inline-flex;align-items:center;gap:5px}
-  .net .nd{width:6px;height:6px;border-radius:50%;background:#F59E0B}
-  .net.on .nd{background:#4ADE80;box-shadow:0 0 8px rgba(74,222,128,.8)}
-  .room{font-size:9.5px;font-weight:800;color:#9FB4D2;padding:5px 9px;border-radius:8px;
-    background:rgba(255,255,255,.05);border:1px solid var(--line);font-family:var(--mono);letter-spacing:.1em;flex:none}
-  .room b{color:var(--gold2)}
+  .top{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:900;letter-spacing:.01em;color:#E9E0C8;min-width:0;
+    background:rgba(16,16,20,.88);border:1px solid rgba(255,214,96,.55);border-radius:999px;padding:6px 12px 6px 10px}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(255,214,96,.95);flex:none}
+  .brand b{color:#FFEDB8;font-weight:900}
+  .net{margin-left:auto;font-size:9.5px;font-weight:900;color:#B7B7C4;display:inline-flex;align-items:center;gap:5px}
+  .net .nd{width:6px;height:6px;border-radius:50%;background:var(--gold2)}
+  .net.on .nd{background:#2ECC71;box-shadow:0 0 8px rgba(46,204,113,.85)}
+  .room{font-size:9.5px;font-weight:900;color:#EDE8DA;padding:5px 9px;border-radius:8px;
+    background:rgba(16,16,20,.88);border:1px solid rgba(255,214,96,.45);font-family:var(--mono);letter-spacing:.1em;flex:none}
+  .room b{color:var(--gold)}
 
   /* 히어로 */
   .hero{text-align:center;padding:6px 4px 0}
-  .badge{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:900;letter-spacing:.22em;color:#E9C071;
-    padding:6px 12px;border-radius:999px;background:rgba(233,192,113,.10);border:1px solid rgba(233,192,113,.32)}
-  .hero h1{margin:14px 0 0;font-size:31px;line-height:1.18;font-weight:900;letter-spacing:-.05em;
-    background:linear-gradient(178deg,#FFFFFF 0%,#F4E7CB 46%,#D9B573 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:900;letter-spacing:.2em;color:#1B1405;
+    padding:6px 13px;border-radius:999px;background:linear-gradient(180deg,#FFE38C,#FFC94A);border:1px solid #FFF0C4;
+    box-shadow:0 0 22px -6px rgba(255,214,96,.8)}
+  .hero h1{margin:14px 0 0;font-size:33px;line-height:1.16;font-weight:900;letter-spacing:-.05em;
+    background:linear-gradient(178deg,#FFFFFF 0%,#FFE9A8 42%,#FFD660 76%,#F2A830 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,214,96,.28))}
   .hero h1 .em{font-size:27px;-webkit-text-fill-color:initial;color:initial}
-  .hero p{margin:10px 0 0;font-size:13px;line-height:1.65;color:#A7BBD8;letter-spacing:-.02em;word-break:keep-all}
-  .hero p b{color:#F2DFB8;font-weight:800}
+  .hero p{margin:10px 0 0;font-size:13px;line-height:1.65;color:#C9C4B4;letter-spacing:-.02em;word-break:keep-all}
+  .hero p b{color:#FFE9A8;font-weight:900}
 
-  /* 휠 미리보기 (장식) */
-  .wheelDeco{margin:18px auto 4px;width:170px;height:170px;position:relative;
-    border-radius:50%;
-    background:
-      conic-gradient(from 0deg,#F6F9FE 0deg 22.5deg,#16275C 22.5deg 45deg,#F6F9FE 45deg 67.5deg,#16275C 67.5deg 90deg,
-        #F6F9FE 90deg 112.5deg,#16275C 112.5deg 135deg,#F6F9FE 135deg 157.5deg,#16275C 157.5deg 180deg,
-        #F6F9FE 180deg 202.5deg,#16275C 202.5deg 225deg,#F6F9FE 225deg 247.5deg,#16275C 247.5deg 270deg,
-        #F6F9FE 270deg 292.5deg,#16275C 292.5deg 315deg,#F6F9FE 315deg 337.5deg,#16275C 337.5deg 360deg);
-    box-shadow:0 0 0 5px #0E1830,0 0 0 7px rgba(233,192,113,.55),0 0 0 10px #05080F,0 18px 46px -18px rgba(0,0,0,.9);
+  /* 무대 룰렛 미리보기 (장식) — 14칸 아케이드 레인보우 + 마퀴 전구 */
+  .wheelDeco{margin:16px auto 4px;width:178px;height:178px;position:relative;border-radius:50%;
+    background:conic-gradient(from 0deg,
+      #EE383E 0deg 25.714deg,#FC8824 25.714deg 51.429deg,#FCD634 51.429deg 77.143deg,#2ECC71 77.143deg 102.857deg,
+      #24BCF0 102.857deg 128.571deg,#4270F2 128.571deg 154.286deg,#C244E0 154.286deg 180deg,
+      #EE383E 180deg 205.714deg,#FC8824 205.714deg 231.429deg,#FCD634 231.429deg 257.143deg,#2ECC71 257.143deg 282.857deg,
+      #24BCF0 282.857deg 308.571deg,#4270F2 308.571deg 334.286deg,#C244E0 334.286deg 360deg);
+    box-shadow:0 0 0 5px #0A0A0E,0 0 0 7px var(--gold),0 0 0 10px #050507,0 0 70px -6px rgba(255,214,96,.55),0 22px 46px -16px #000;
     animation:spinDeco 22s linear infinite}
+  .wheelDeco::before{content:"";position:absolute;inset:0;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(5,5,7,.55) 0deg 1.2deg,rgba(5,5,7,0) 1.2deg 25.714deg)}
   .wheelDeco::after{content:"";position:absolute;inset:0;border-radius:50%;
-    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%);}
-  .wheelDeco .hub{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
-    background:radial-gradient(circle at 38% 32%,#FFF6DE,#E9C071 56%,#A87A2E 100%);
-    box-shadow:0 0 0 2px rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.6);z-index:2}
-  .wheelDeco .bulbs{position:absolute;inset:-9px;border-radius:50%;
-    background:repeating-conic-gradient(from 0deg,rgba(255,236,190,.95) 0deg 3deg,rgba(255,236,190,0) 3deg 15deg);
-    -webkit-mask:radial-gradient(circle,transparent 0 46%,#000 47% 52%,transparent 53%);
-    mask:radial-gradient(circle,transparent 0 46%,#000 47% 52%,transparent 53%);
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.5),rgba(255,255,255,0) 42%);}
+  .wheelDeco .hub{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#FFF6DE,#FFD660 52%,#B8791A 100%);
+    box-shadow:0 0 0 2px #FFF0C4,0 0 18px rgba(255,214,96,.8),0 4px 12px rgba(0,0,0,.7);z-index:2}
+  .wheelDeco .bulbs{position:absolute;inset:-13px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,#FFF4D0 0deg 4.2deg,rgba(255,244,208,0) 4.2deg 15deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 46.5%,#000 47.5% 53%,transparent 54%);
+    mask:radial-gradient(circle,transparent 0 46.5%,#000 47.5% 53%,transparent 54%);
+    filter:drop-shadow(0 0 6px rgba(255,214,96,.95));
     animation:pulse 1.8s ease-in-out infinite}
   @keyframes spinDeco{to{transform:rotate(360deg)}}
-  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes pulse{0%,100%{opacity:.62}50%{opacity:1}}
 
-  /* 카드 */
-  .card{margin-top:18px;padding:20px 18px;border-radius:22px;
-    background:linear-gradient(168deg,rgba(20,31,62,.92),rgba(10,17,38,.94));
-    border:1px solid rgba(255,255,255,.10);
-    box-shadow:0 26px 60px -30px #000,0 1px 0 rgba(255,255,255,.06) inset}
-  .flabel{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;color:#9FB4D2;margin-bottom:8px}
-  .flabel small{font-weight:700;color:#6F86A8;font-size:10px;letter-spacing:-.01em;margin-left:5px}
-  .input{width:100%;height:56px;padding:0 16px;border-radius:15px;border:1px solid var(--line2);
-    background:rgba(255,255,255,.055);color:#fff;font-size:17px;font-weight:800;letter-spacing:-.02em;
-    transition:border-color .15s,background .15s}
-  .input::placeholder{color:#5E7496;font-weight:700}
-  .input:focus{outline:none;border-color:rgba(233,192,113,.68);background:rgba(233,192,113,.08);box-shadow:0 0 0 4px rgba(233,192,113,.10)}
-  .cta{width:100%;height:60px;margin-top:12px;border-radius:16px;border:0;
-    font-family:inherit;font-size:17px;font-weight:900;letter-spacing:-.02em;color:#2A1A05;
-    background:linear-gradient(165deg,#FFF1CB 0%,#F2D093 40%,#D3A250 74%,#B98533 100%);
-    box-shadow:0 18px 40px -18px rgba(233,192,113,.95),0 1px 0 rgba(255,255,255,.65) inset;
-    transition:transform .12s ease,filter .15s}
-  .cta:active{transform:scale(.985);filter:brightness(1.05)}
-  .cta[disabled]{filter:grayscale(.4) brightness(.75)}
-  .fine{margin:11px 0 0;font-size:11px;line-height:1.6;color:#7E93B4;text-align:center;letter-spacing:-.01em}
+  /* 카드 — 크리스프 화이트 */
+  .card{margin-top:16px;padding:20px 18px;border-radius:22px;
+    background:#FFFFFF;color:var(--ink);
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 1px rgba(255,255,255,.08),0 26px 60px -26px #000,0 0 44px -22px rgba(255,214,96,.7)}
+  .flabel{display:block;font-size:11.5px;font-weight:900;letter-spacing:.05em;color:var(--ink);margin-bottom:8px}
+  .flabel small{font-weight:800;color:var(--muted);font-size:10.5px;letter-spacing:-.01em;margin-left:5px}
+  .input{width:100%;height:56px;padding:0 16px;border-radius:14px;border:2px solid #D8D8DE;
+    background:#F6F6F8;color:var(--ink);font-size:17px;font-weight:800;letter-spacing:-.02em;
+    transition:border-color .15s,background .15s,box-shadow .15s}
+  .input::placeholder{color:#9A9AA6;font-weight:700}
+  .input:focus{outline:none;border-color:var(--gold2);background:#FFFFFF;box-shadow:0 0 0 4px rgba(255,214,96,.45)}
+  .cta{width:100%;height:60px;margin-top:12px;border-radius:15px;border:2px solid #1A1408;
+    font-family:inherit;font-size:17.5px;font-weight:900;letter-spacing:-.02em;color:#1A1405;
+    background:linear-gradient(165deg,#FFEEA8 0%,#FFD660 44%,#F2A830 100%);
+    box-shadow:4px 4px 0 #1A1408,0 18px 36px -18px rgba(255,214,96,.9);
+    transition:transform .1s ease,box-shadow .1s ease,filter .15s}
+  .cta:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #1A1408}
+  .cta[disabled]{filter:grayscale(.5) brightness(.85);box-shadow:none}
+  .fine{margin:11px 0 0;font-size:11px;line-height:1.6;color:var(--muted);text-align:center;letter-spacing:-.01em;font-weight:700}
 
   /* 입장 완료 */
   .v{display:none}
   .v.on{display:block;animation:fade .35s ease}
   @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .done{margin-top:20px;text-align:center;padding:26px 18px 22px;border-radius:24px;
-    background:linear-gradient(168deg,rgba(24,38,74,.94),rgba(10,17,38,.96));
-    border:1px solid rgba(233,192,113,.30);
-    box-shadow:0 30px 70px -34px #000,0 0 60px -30px rgba(233,192,113,.6)}
+  .done{margin-top:18px;text-align:center;padding:26px 18px 22px;border-radius:24px;
+    background:#FFFFFF;color:var(--ink);
+    border:2px solid var(--gold);
+    box-shadow:0 26px 60px -26px #000,0 0 48px -22px rgba(255,214,96,.7)}
   .check{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;
-    font-size:34px;background:radial-gradient(circle at 36% 30%,rgba(74,222,128,.34),rgba(74,222,128,.10));
-    border:1px solid rgba(74,222,128,.5);box-shadow:0 0 40px -12px rgba(74,222,128,.8);
+    font-size:34px;color:#0B2E18;
+    background:radial-gradient(circle at 36% 30%,#B9F5D2,#2ECC71 70%);
+    border:2px solid #1A1408;box-shadow:3px 3px 0 #1A1408,0 0 30px -10px rgba(46,204,113,.8);
     animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
   @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-  .done h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.04em;color:#F4FAFF}
-  .myname{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:10px 18px;border-radius:999px;
-    font-size:16px;font-weight:900;color:#2A1A05;background:linear-gradient(160deg,#FFF1CB,#E6C286);
-    box-shadow:0 12px 30px -14px rgba(233,192,113,.9)}
-  .stagecall{margin:20px 0 0;font-family:var(--serif);font-size:22px;font-weight:900;letter-spacing:-.04em;line-height:1.35;
-    background:linear-gradient(178deg,#FFFFFF,#F3E3C2 52%,#D7B377);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .done h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--ink)}
+  .myname{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:10px 20px;border-radius:999px;
+    font-size:17px;font-weight:900;color:#1A1405;background:linear-gradient(160deg,#FFEEA8,#FFD660);
+    border:2px solid #1A1408;box-shadow:3px 3px 0 #1A1408}
+  .stagecall{margin:20px 0 0;font-family:var(--serif);font-size:23px;font-weight:900;letter-spacing:-.04em;line-height:1.35;color:var(--ink)}
   .stagecall .em{-webkit-text-fill-color:initial;color:initial;font-size:20px}
-  .livebar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12px;font-weight:800;color:#B7CBE6}
-  .livebar b{color:var(--gold2);font-family:var(--mono);font-size:14px}
-  .livebar .pd{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 9px #4ADE80;animation:pulse 1.6s infinite}
+  .livebar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:12.5px;font-weight:900;color:var(--ink2)}
+  .livebar b{color:#B8791A;font-family:var(--mono);font-size:15px}
+  .livebar .pd{width:8px;height:8px;border-radius:50%;background:#2ECC71;animation:pulse 1.6s infinite}
   .waitdots{display:flex;justify-content:center;gap:6px;margin-top:14px}
-  .waitdots i{width:7px;height:7px;border-radius:50%;background:#E9C071;opacity:.35;animation:bounce 1.2s infinite}
+  .waitdots i{width:8px;height:8px;border-radius:50%;background:var(--gold2);opacity:.5;animation:bounce 1.2s infinite}
   .waitdots i:nth-child(2){animation-delay:.15s}.waitdots i:nth-child(3){animation-delay:.3s}
   @keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-6px);opacity:1}}
 
   .acts{display:flex;gap:8px;margin-top:16px}
-  .acts button{flex:1;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.05);
-    color:#C7D6EA;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+  .acts button{flex:1;height:46px;border-radius:13px;border:2px solid #D8D8DE;background:#F6F6F8;
+    color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.01em}
 
   /* CTA 5 */
   .ctaHub{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:auto;padding-top:18px}
   .ctaHub a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 3px;border-radius:13px;
-    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10);text-decoration:none;
-    font-size:9.5px;font-weight:800;color:#B8CBE6;letter-spacing:-.03em;line-height:1.25;text-align:center;
+    background:rgba(16,16,20,.86);border:1px solid rgba(255,214,96,.28);text-decoration:none;
+    font-size:9.5px;font-weight:900;color:#E6DFCB;letter-spacing:-.03em;line-height:1.25;text-align:center;
     transition:transform .12s ease,background .15s}
-  .ctaHub a:active{transform:scale(.96);background:rgba(255,255,255,.09)}
+  .ctaHub a:active{transform:scale(.96);background:rgba(255,214,96,.14)}
   .ctaHub .ci{font-size:17px;line-height:1}
-  .ctaHub a.hot{color:#FFE3A8;border-color:rgba(233,192,113,.34);background:rgba(233,192,113,.10)}
-  .ctaHub a.book{color:#BFDBFE;border-color:rgba(99,179,237,.3);background:rgba(99,179,237,.08)}
-  .ctaHub a.saju{color:#E4D2FF;border-color:rgba(167,139,250,.3);background:rgba(139,92,246,.10)}
+  .ctaHub a.hot{color:#1A1405;border-color:#FFD660;background:linear-gradient(180deg,#FFE38C,#FFC94A);font-weight:900}
+  .ctaHub a.book{color:#BFDBFE;border-color:rgba(66,112,242,.5);background:rgba(66,112,242,.18)}
+  .ctaHub a.saju{color:#E4D2FF;border-color:rgba(194,68,224,.5);background:rgba(194,68,224,.16)}
 
   .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
-    z-index:50;padding:11px 16px;border-radius:12px;background:rgba(12,20,42,.96);border:1px solid var(--line2);
-    font-size:12px;font-weight:800;color:#E7F0FF;opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center}
+    z-index:50;padding:11px 16px;border-radius:12px;background:#FFFFFF;border:2px solid var(--gold);color:var(--ink);
+    font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center;
+    box-shadow:3px 3px 0 #1A1408}
   .toast.on{opacity:1;transform:translate(-50%,0)}
-  .foot{margin-top:12px;text-align:center;font-size:9.5px;color:#5E7496;letter-spacing:.02em}
+  .foot{margin-top:12px;text-align:center;font-size:9.5px;color:#8F8A7B;letter-spacing:.02em;font-weight:800}
 </style>
 <!-- ══════════════════════════════════════════════════════════════
      강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
@@ -168,7 +178,7 @@ const LECTURE_CLOSED = false;
 <body>
 <div class="app">
   <div class="top">
-    <div class="brand"><span class="dot"></span>강연 크리에이터 · <b>정진영</b></div>
+    <div class="brand"><span class="dot"></span>소진예방 강사 정진영 · <b>GRAND ROULETTE</b></div>
     <span class="net" id="netTag"><span class="nd"></span><span id="netTxt">연결 중…</span></span>
     <span class="room">방 코드 <b id="roomCode">JY52</b></span>
   </div>
@@ -215,7 +225,7 @@ const LECTURE_CLOSED = false;
     <a class="book" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span class="ci">📘</span>책 보러가기</a>
     <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer"><span class="ci">🔮</span>천기누설 사주팔자</a>
   </div>
-  <div class="foot">🎡 대형 3D 룰렛 · 강연 크리에이터 정진영</div>
+  <div class="foot">🎡 대형 3D 룰렛 · 소진예방 강사 정진영</div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
