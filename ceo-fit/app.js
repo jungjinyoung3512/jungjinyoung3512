@@ -677,7 +677,7 @@
         '<div class="hero-grid">' +
           '<div class="hero-copy">' +
             '<div class="kicker hero-kicker">대표님 전용 <span class="k-sep">·</span> <span class="k-sub">6축 협업 케미 진단</span></div>' +
-            '<h1>뽑아놨다가 3개월 만에 틀어지면,<br><em>또 뽑아야 합니다.</em></h1>' +
+            '<h1>잘못 뽑아서 3개월 만에<br><em>나가는 비용 절감</em></h1>' +
             '<p class="lead">이력서로는 안 보이는 <b>‘나랑 일할 때 부딪히는 지점’</b>과 면접에서 꼭 던져야 할 <b>심층 질문 5개</b>. 30문항으로 대표님의 일하는 결을 먼저 읽고, 지원자에게는 딱 20문항짜리 링크 하나만 보내세요.</p>' +
             '<div class="chips">' +
               '<span class="chip"><b>1단계</b> 대표님 진단 30문항</span>' +
