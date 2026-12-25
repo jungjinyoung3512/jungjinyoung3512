@@ -328,6 +328,65 @@
   function saveBoard(list) { saveJSON(LS_BOARD, list); }
 
   /* ════════════════════════════════════════════════════════════════
+     4-B. 유료 심층 리포트 — 결제(포트원 V2 + 이지페이(KICC)) · 잠금 해제
+     - 상품: 심층 리포트 1건 19,000원 (PAY.PRICE)
+     - 결제 검증: saju-payment 워커 /verify-payment 에 product:'ceo-fit' 으로 요청
+       → 서버가 포트원에서 결제를 다시 조회해 금액(19,000원)·상태(PAID)를 확인한 뒤에만 ok
+     - 잠금 해제 기록: 이 브라우저 localStorage(ceofit.v1.paid)에 리포트 링크(enc)별로 저장
+     ════════════════════════════════════════════════════════════════ */
+  var LS_PAID = 'ceofit.v1.paid';
+  var PAY = {
+    STORE_ID: 'store-1884eb8a-c506-4d95-af9c-c3e742cbd981',
+    CHANNEL_KEY: 'channel-key-24d6cfdf-43c8-4691-a8c9-8e8078984475',
+    VERIFY_URL: 'https://saju-payment.saju-jungjinyoung.workers.dev/verify-payment',
+    PRODUCT: 'ceo-fit',
+    PRICE: 19000,
+    PRICE_PACK10: 49000,
+    NAME: '결에 맞는 사람 · 협업 케미 심층 리포트',
+    BIZ: {
+      name: '스마일브라더', ceo: '정진영', num: '661-48-00393',
+      mopt: '제2026-서울중랑-0639호',
+      addr: '서울특별시 중랑구 동일로129길 35, 2층 태능에셈빌 215-212호',
+      tel: '010-8544-7009', mail: 'star1010245@gmail.com',
+      bank: '신한은행 110-378-485990 · 예금주 정진영'
+    }
+  };
+  function fmtWon(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function reportKey(enc) {
+    enc = String(enc || '');
+    var h = 5381;
+    for (var i = 0; i < enc.length; i++) h = (((h << 5) + h) ^ enc.charCodeAt(i)) >>> 0;
+    return 'r' + h.toString(36) + '-' + enc.length;
+  }
+  function paidMap() {
+    var m = loadJSON(LS_PAID, {});
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function paidRecord(enc) { return paidMap()[reportKey(enc)] || null; }
+  function savePaid(enc, rec) {
+    var m = paidMap();
+    m[reportKey(enc)] = rec;
+    return saveJSON(LS_PAID, m);
+  }
+  var portOnePromise = null;
+  function loadPortOne() {
+    if (window.PortOne && window.PortOne.requestPayment) return Promise.resolve(window.PortOne);
+    if (portOnePromise) return portOnePromise;
+    portOnePromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.portone.io/v2/browser-sdk.js';
+      s.async = true;
+      s.onload = function () {
+        if (window.PortOne && window.PortOne.requestPayment) resolve(window.PortOne);
+        else { portOnePromise = null; reject(new Error('sdk')); }
+      };
+      s.onerror = function () { portOnePromise = null; reject(new Error('sdk-load')); };
+      document.head.appendChild(s);
+    });
+    return portOnePromise;
+  }
+
+  /* ════════════════════════════════════════════════════════════════
      5. 삼주(년·월·일 6글자) 참고 계산 — 출생시간 없음 · 절기표(KST) 기반
      ════════════════════════════════════════════════════════════════ */
   var GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
@@ -1165,8 +1224,140 @@
       '</section>';
   }
 
-  function reportHTML(rep) {
+  function axisDetailHTML(an) {
+    var rows = AXES.map(function (ax, i) {
+      var c = an.ceo[i], v = an.cand[i], diff = Math.abs(v - c), dir = v - c >= 0 ? 'high' : 'low';
+      var tag = diff >= 25 ? '차이 큼' : (diff >= 12 ? '조금 다름' : '잘 맞음');
+      var cls = diff >= 25 ? 'big' : (diff >= 12 ? 'mid' : 'good');
+      var body = diff < 12 ? ax.match : (dir === 'high' ? ax.gapHigh : ax.gapLow);
+      var tip = dir === 'high' ? ax.commHigh : ax.commLow;
+      return '' +
+        '<div class="axd" data-axis="' + i + '">' +
+          '<div class="axd-head">' +
+            '<span class="axd-name">' + esc(ax.name) + '</span>' +
+            '<span class="axd-score">대표 <b>' + c + '</b> ↔ 지원자 <i>' + v + '</i> · 차이 <b>' + diff + '</b>점</span>' +
+            '<span class="axd-tag ' + cls + '">' + tag + '</span>' +
+          '</div>' +
+          '<p class="axd-text">' + esc(body) + '</p>' +
+          '<p class="axd-tip"><b>처방</b> ' + esc(tip) + '</p>' +
+        '</div>';
+    }).join('');
+    var k = an.killer, riskPct = Math.round(an.risk * 100);
+    return '' +
+      '<section class="panel" id="axisDetailPanel">' +
+        '<p class="sec-kicker">심층 ① · 6축 상세 해석 &amp; 제일 못 참는 유형</p>' +
+        '<h2 class="sec-title">어느 축이 어떻게 어긋나는지, 한 축씩 풀어봤습니다</h2>' +
+        '<p class="sec-lead">차이가 큰 축은 “서로 어느 쪽으로 다른지”와 “무엇을 정해 두면 되는지”까지. 잘 맞는 축은 왜 편한지 적었습니다.</p>' +
+        '<div class="axd-list">' + rows + '</div>' +
+        '<div class="killer-box">' +
+          '<span class="kb-tag">제일 못 참는 유형 충돌 포인트 · ' + esc(k.label) + ' · 겹침 위험 <b>' + riskPct + '%</b></span>' +
+          '<p class="kb-text">' + esc(k.alert(an.cand)) + '</p>' +
+          '<p class="kb-check">면접에서 확인 → ' + esc(k.check) + '</p>' +
+          '<p class="kb-tip">처방 → ' + esc(k.tip) + '</p>' +
+        '</div>' +
+      '</section>';
+  }
+
+  function bizFootHTML() {
+    var B = PAY.BIZ;
+    return '' +
+      '<div class="biz-foot" id="bizFoot">' +
+        '<p><b>' + esc(B.name) + '</b> · 대표자명: ' + esc(B.ceo) + ' · 사업자등록번호: ' + esc(B.num) + ' · 통신판매업신고번호: ' + esc(B.mopt) + '</p>' +
+        '<p>사업장 소재지: ' + esc(B.addr) + ' · 고객센터: ' + esc(B.tel) + ' · 이메일: ' + esc(B.mail) + '</p>' +
+        '<p><b>환불·이용 안내</b> — 이 리포트는 결제 즉시 열람되는 디지털 콘텐츠입니다. 잠금을 열기 전에는 결제일로부터 7일 이내 전액 환불받을 수 있고, 잠금을 연 뒤에는 콘텐츠 제공이 개시되어 환불이 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 환불 문의: ' + esc(B.mail) + ' / ' + esc(B.tel) + '</p>' +
+        '<p class="biz-copy">진단 답변은 서버로 보내지 않습니다. 결제 확인 때만 결제번호와 상품 정보를 결제 확인 서버로 보냅니다.</p>' +
+        '<p class="biz-copy">© ' + esc(B.name) + '. 이 리포트의 내용을 무단으로 복제·재판매할 수 없습니다.</p>' +
+      '</div>';
+  }
+
+  function lockCard(no, title) {
+    return '' +
+      '<div class="lock-card">' +
+        '<div class="lc-top"><span class="lc-no">' + no + '</span><span class="lc-lock">🔒 잠금</span></div>' +
+        '<div class="lc-title">' + title + '</div>' +
+        '<div class="lc-blur" aria-hidden="true"><i></i><i></i><i class="s"></i></div>' +
+      '</div>';
+  }
+
+  function paywallHTML(rep) {
+    return '' +
+      '<section class="panel paywall" id="paywall" aria-label="심층 리포트 잠금 해제">' +
+        '<div class="pw-top">' +
+          '<div>' +
+            '<p class="sec-kicker">심층 리포트 잠금 해제</p>' +
+            '<h2 class="sec-title">점수 아래의 ‘진짜 답’은 심층 리포트에 있어요</h2>' +
+            '<p class="sec-lead">무료 미리보기로 핵심만 먼저 보셨습니다. 결제가 승인되면 아래 5가지가 <b>즉시</b> 열립니다.</p>' +
+          '</div>' +
+          '<div class="pw-lock" aria-hidden="true"><span>🔒</span><small>잠금 상태</small></div>' +
+        '</div>' +
+        '<ol class="pw-inc">' +
+          '<li><span class="pi-no">①</span><div><b>6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트</b><small>어느 축이 어떻게 어긋나는지, 대표님이 제일 못 참는 유형과 어디서 겹치는지 풀어드려요.</small></div></li>' +
+          '<li><span class="pi-no">②</span><div><b>3개월 차 갈등 지뢰 &amp; 실제 처방 가이드</b><small>3개월 안에 터질 수 있는 지점 3곳과, 그 자리에서 바로 쓸 처방 문장을 드려요.</small></div></li>' +
+          '<li><span class="pi-no">③</span><div><b>맞춤 면접 검증 질문 5선</b><small>이 지원자에게만 맞춘 질문 5개 + 꼬리 질문 10개, 각 질문의 근거까지.</small></div></li>' +
+          '<li><span class="pi-no">④</span><div><b>삼주 기질 협업 포인트 (대표님 화면 전용)</b><small>생년월일 6글자로 보는 두 사람의 기운 보완 포인트 — 대표님만 봅니다.</small></div></li>' +
+          '<li><span class="pi-no">⑤</span><div><b>심층 리포트 PNG 2종 저장 + 인쇄</b><small>1080×1920 · 1080×1600 이미지 저장과 종이 인쇄까지.</small></div></li>' +
+        '</ol>' +
+        '<div class="pw-box">' +
+          '<div class="pw-price"><span class="pw-won">' + fmtWon(PAY.PRICE) + '<small>원</small></span><span class="pw-once">1건 · 결제 후 이 리포트 영구 열람</span></div>' +
+          '<button class="btn btn-primary pw-cta" type="button" data-act="open-pay" id="payOpenBtn">카드로 결제하고 심층 리포트 열기 · ' + fmtWon(PAY.PRICE) + '원</button>' +
+          '<p class="pw-sub">이지페이(KICC) · 신용·체크카드 · 결제 승인 즉시 잠금 해제</p>' +
+          '<p class="pw-pack">10명 패키지(' + fmtWon(PAY.PRICE_PACK10) + '원)는 도입 문의를 주시면 안내드려요 · ' + esc(PAY.BIZ.mail) + ' / ' + esc(PAY.BIZ.tel) + '</p>' +
+        '</div>' +
+        '<p class="pw-note">결제는 결제대행사 이지페이(KICC)·포트원이 처리하며, 카드 정보는 이 사이트에 저장되지 않습니다. 결제 전 이용약관·환불 규정을 확인해 주세요.</p>' +
+      '</section>' +
+      '<section class="locked-preview" id="lockedPreview" aria-label="잠긴 심층 리포트 미리보기">' +
+        '<div class="lp-head"><span class="lp-badge">🔒 잠긴 심층 리포트 5종</span><span class="lp-hint">결제 후 이 자리에 그대로 열립니다</span></div>' +
+        '<div class="lp-grid">' +
+          lockCard('①', '6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트') +
+          lockCard('②', '3개월 차 갈등 지뢰 &amp; 실제 처방 가이드') +
+          lockCard('③', '맞춤 면접 검증 질문 5선') +
+          lockCard('④', '삼주 기질 협업 포인트 (대표님 화면 전용)') +
+          lockCard('⑤', '심층 리포트 PNG 2종 저장 + 인쇄') +
+        '</div>' +
+      '</section>';
+  }
+
+  function payModalHTML(rep) {
+    var nm = rep.V.nm || '지원자';
+    var B = PAY.BIZ;
+    return '' +
+      '<div class="pay-modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">' +
+        '<div class="pm-back" data-act="pay-close"></div>' +
+        '<div class="pm-card">' +
+          '<button class="pm-x" type="button" data-act="pay-close" aria-label="닫기">✕</button>' +
+          '<p class="pm-kicker">결제 확인 · 이지페이(KICC)</p>' +
+          '<h2 class="pm-title" id="payTitle">심층 리포트 잠금 해제</h2>' +
+          '<div class="pm-order">' +
+            '<div class="pm-line"><span>' + esc(PAY.NAME) + '</span><b>' + fmtWon(PAY.PRICE) + '원</b></div>' +
+            '<div class="pm-sub">' + esc(nm) + ' 지원자 · 1건 · 결제 승인 즉시 이 리포트가 열립니다</div>' +
+          '</div>' +
+          '<ul class="pm-inc">' +
+            '<li>6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트</li>' +
+            '<li>3개월 차 갈등 지뢰 &amp; 실제 처방 가이드</li>' +
+            '<li>맞춤 면접 검증 질문 5선</li>' +
+            '<li>삼주 기질 협업 포인트 (대표님 전용)</li>' +
+            '<li>심층 리포트 PNG 2종 저장 + 인쇄</li>' +
+          '</ul>' +
+          '<label class="pm-agree" for="payAgree"><input type="checkbox" id="payAgree">' +
+            '<span><b>[필수]</b> 결제 및 환불 규정에 동의합니다.<br><small>결제 즉시 열람되는 디지털 콘텐츠로, 잠금을 열기 전에는 결제일로부터 7일 이내 전액 환불, 열람 후에는 환불이 제한됩니다.</small></span></label>' +
+          '<details class="pm-terms"><summary>환불·이용 안내 자세히 보기</summary>' +
+            '<p>본 상품은 결제 즉시 열람되는 디지털 콘텐츠입니다. 잠금을 열기 전에는 결제일로부터 7일 이내 청약철회(전액 환불)가 가능하며, 잠금을 연 뒤에는 콘텐츠 제공이 개시되어 환불이 제한됩니다(전자상거래법 제17조 제2항). 콘텐츠에 하자가 있거나 제공되지 않은 경우에는 전액 환불합니다. 환불 문의: ' + esc(B.mail) + ' / ' + esc(B.tel) + '</p>' +
+            '<p>결제는 결제대행사 이지페이(KICC)와 결제 연동 서비스 포트원(PortOne)이 처리합니다. 카드 정보는 이 사이트로 오지 않으며, 이 사이트는 결제번호·금액·승인 결과만 받습니다.</p>' +
+          '</details>' +
+          '<button class="btn btn-primary pm-pay" type="button" data-act="pay-go" id="payGoBtn">카드로 결제하기 · ' + fmtWon(PAY.PRICE) + '원</button>' +
+          '<p class="pm-err" id="payErr" role="alert"></p>' +
+          '<p class="pm-sub2">이지페이(KICC) 신용·체크카드 결제창이 열립니다. 카드 정보는 결제대행사가 처리하며 이 사이트에 저장되지 않습니다.</p>' +
+          '<details class="pm-bank"><summary>계좌이체(무통장)로 하고 싶다면</summary>' +
+            '<p>아래 계좌로 입금하신 뒤 고객센터로 지원자 이름과 결과 링크를 보내주시면, 확인 후 이 리포트의 잠금을 열어드립니다.<br><b>' + esc(B.bank) + '</b> · 문의 ' + esc(B.mail) + ' / ' + esc(B.tel) + '</p>' +
+          '</details>' +
+          '<p class="pm-biz">' + esc(B.name) + ' · 대표 ' + esc(B.ceo) + ' · 사업자등록번호 ' + esc(B.num) + ' · 고객센터 ' + esc(B.tel) + '</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function reportHTML(rep, paid) {
     var C = rep.C, V = rep.V, an = rep.an;
+    var unlocked = !!paid;
     var dateStr = fmtDate(V.t);
     var scoreChips = '<span class="chip"><b>6축 차이 평균</b> ' + Math.round(an.meanAbs) + '점</span>' +
       '<span class="chip"><b>못 참는 유형 위험도</b> ' + Math.round(an.risk * 100) + '%</span>' +
@@ -1221,6 +1412,47 @@
       ? '<div class="subj-answer" id="subjAnswer">' + esc(V.s) + '</div>'
       : '<p class="sec-lead" style="margin:0">지원자가 주관식 답변을 비워 두었어요.</p>';
 
+    var paidSections = unlocked
+      ? ('' +
+        '<div class="paid-badge" id="paidBadge"><span class="pb-ok">✅ 심층 리포트 잠금 해제됨</span>' +
+          '<span class="pb-meta">결제번호 ' + esc(paid.paymentId || '') + ' · ' + fmtWon(paid.amount || PAY.PRICE) + '원 · ' + fmtDate(paid.at) + '</span></div>' +
+
+        axisDetailHTML(an) +
+
+        '<section class="panel" id="alertPanel">' +
+          '<p class="sec-kicker">심층 ② · 3개월 차 갈등 지뢰 &amp; 실제 처방 가이드</p>' +
+          '<h2 class="sec-title">3개월 안에 먼저 부딪힐 지점 3곳과, 그때 바로 쓸 처방</h2>' +
+          '<p class="sec-lead">6축 차이가 가장 큰 두 곳과, 대표님이 고른 ‘제일 못 참는 유형’이 겹치는 지점입니다. 면접에서 이 세 가지를 먼저 확인해 보세요.</p>' +
+          '<div class="alert-list">' + alertsHTML + '</div>' +
+        '</section>' +
+
+        '<section class="panel" id="iqPanel">' +
+          '<p class="sec-kicker">심층 ③ · 맞춤 면접 검증 질문 5선</p>' +
+          '<h2 class="sec-title">이 지원자에게만 맞춘 질문과 꼬리 질문</h2>' +
+          '<p class="sec-lead">가장 큰 차이와 ‘제일 못 참는 유형’을 기준으로 골랐습니다. 질문 뒤의 <b>↳ 꼬리 질문</b>까지 이어서 물어보면 답이 훨씬 선명해져요.</p>' +
+          '<div class="iq-list">' + iqHTML + '</div>' +
+        '</section>' +
+
+        '<section class="panel" id="tipPanel">' +
+          '<p class="sec-kicker">심층 ② · 3개월을 맞추는 온보딩 처방</p>' +
+          '<h2 class="sec-title">뽑고 끝이 아니라, 3개월을 이렇게 맞춰 보세요</h2>' +
+          '<div class="tips">' + tipsHTML + '</div>' +
+        '</section>' +
+
+        '<p class="sec-kicker paid-kicker">심층 ④ · 삼주 기질 협업 포인트</p>' +
+        sajuSectionHTML(C, V) +
+
+        '<div class="rep-actions">' +
+          '<button class="btn btn-primary" type="button" data-act="png-1920">1080×1920 리포트 PNG 저장</button>' +
+          '<button class="btn btn-ink" type="button" data-act="png-1600">1080×1600 요약 PNG 저장</button>' +
+          '<button class="btn btn-outline" type="button" data-act="print-report">🖨 인쇄 / PDF로 저장</button>' +
+          '<button class="btn btn-soft" type="button" data-act="copy-cand-link2">면접자용 링크 복사</button>' +
+          '<span class="spacer"></span>' +
+          '<button class="btn btn-outline" type="button" data-act="go-landing">처음 화면으로</button>' +
+        '</div>' +
+        bizFootHTML())
+      : (paywallHTML(rep) + bizFootHTML());
+
     return '' +
       '<section class="report" id="reportRoot">' +
         '<div class="rep-head">' +
@@ -1240,7 +1472,7 @@
         '</div>' +
 
         '<section class="panel" id="radarPanel">' +
-          '<p class="sec-kicker">6축 한눈에 보기</p>' +
+          '<p class="sec-kicker">6축 한눈에 보기 · 무료 미리보기</p>' +
           '<h2 class="sec-title">대표님과 지원자는 어디가 닮고, 어디가 다른가</h2>' +
           '<div class="radar-grid">' +
             '<div>' + radarSVG(an.ceo, an.cand) +
@@ -1250,41 +1482,13 @@
           '</div>' +
         '</section>' +
 
-        '<section class="panel" id="alertPanel">' +
-          '<p class="sec-kicker">부딪히기 쉬운 순간 3</p>' +
-          '<h2 class="sec-title">이 세 지점에서 먼저 부딪힐 수 있어요</h2>' +
-          '<p class="sec-lead">6축 차이가 가장 큰 두 곳과, 대표님이 고른 ‘제일 못 참는 유형’이 겹치는 지점입니다. 면접에서 이 세 가지를 먼저 확인해 보세요.</p>' +
-          '<div class="alert-list">' + alertsHTML + '</div>' +
-        '</section>' +
-
-        '<section class="panel" id="iqPanel">' +
-          '<p class="sec-kicker">면접에서 꼭 던져야 할 심층 질문 5개</p>' +
-          '<h2 class="sec-title">이 지원자에게만 맞춘 질문과 꼬리 질문</h2>' +
-          '<p class="sec-lead">가장 큰 차이와 ‘제일 못 참는 유형’을 기준으로 골랐습니다. 질문 뒤의 <b>↳ 꼬리 질문</b>까지 이어서 물어보면 답이 훨씬 선명해져요.</p>' +
-          '<div class="iq-list">' + iqHTML + '</div>' +
-        '</section>' +
-
-        '<section class="panel" id="tipPanel">' +
-          '<p class="sec-kicker">3개월 온보딩 &amp; 피드백 팁</p>' +
-          '<h2 class="sec-title">뽑고 끝이 아니라, 3개월을 이렇게 맞춰 보세요</h2>' +
-          '<div class="tips">' + tipsHTML + '</div>' +
-        '</section>' +
-
         '<section class="panel" id="subjPanel">' +
           '<p class="sec-kicker">지원자의 주관식 답변 (원문 그대로)</p>' +
           '<p class="subj-q">“' + esc(CAND_SUBJ) + '”</p>' +
           subjHTML +
         '</section>' +
 
-        sajuSectionHTML(C, V) +
-
-        '<div class="rep-actions">' +
-          '<button class="btn btn-primary" type="button" data-act="png-1920">1080×1920 리포트 PNG 저장</button>' +
-          '<button class="btn btn-ink" type="button" data-act="png-1600">1080×1600 요약 PNG 저장</button>' +
-          '<button class="btn btn-soft" type="button" data-act="copy-cand-link2">면접자용 링크 복사</button>' +
-          '<span class="spacer"></span>' +
-          '<button class="btn btn-outline" type="button" data-act="go-landing">처음 화면으로</button>' +
-        '</div>' +
+        paidSections +
       '</section>' +
       '<section id="boardSection" class="board" aria-label="지원자 비교 보드">' + boardHTML() + '</section>';
   }
@@ -1293,11 +1497,12 @@
     state.screen = 'report';
     var C = R.c, V = R.v;
     var an = analyze(C, V);
-    state.report = { C: C, V: V, an: an, enc: enc, dateStr: fmtDate(V.t) };
+    var paid = paidRecord(enc);
+    state.report = { C: C, V: V, an: an, enc: enc, R: R, paid: paid, dateStr: fmtDate(V.t) };
     document.title = (V.nm || '지원자') + ' 지원자님 협업 케미 리포트 · ' + (C.co || '결에 맞는 사람');
     resetHeaderForReport(C);
     addToBoard(enc, C, V, an);
-    view.innerHTML = reportHTML(state.report);
+    view.innerHTML = reportHTML(state.report, paid);
     window.scrollTo(0, 0);
   }
 
@@ -1554,6 +1759,90 @@
     else finish();
   }
 
+  /* ── 결제 모달 · 포트원 V2 + 이지페이(KICC) ─────────────────
+   * 결제창 호출 → 포트원 승인 → /verify-payment 서버 검증 → 잠금 해제 순서로만 연다.
+   * 결제창을 닫거나 승인되지 않으면 잠금은 절대 열리지 않는다.
+   */
+  function openPay() {
+    var rep = state.report; if (!rep) return;
+    var root = document.getElementById('payModalRoot'); if (!root) return;
+    root.innerHTML = payModalHTML(rep);
+    root.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { var cb = $('#payAgree'); if (cb) cb.focus(); }, 40);
+  }
+  function closePay() {
+    var root = document.getElementById('payModalRoot'); if (!root) return;
+    root.hidden = true; root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+  }
+  function payByCard() {
+    var rep = state.report; if (!rep) return;
+    var err = $('#payErr'), agree = $('#payAgree'), btn = $('#payGoBtn');
+    if (err) err.textContent = '';
+    if (!agree || !agree.checked) {
+      if (err) err.innerHTML = '이용약관 및 환불 규정에 <b>동의</b>해야 결제할 수 있습니다.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    loadPortOne().then(function (PortOne) {
+      var paymentId = 'ceofit-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      var orderName = PAY.NAME + ' · ' + (rep.V.nm || '지원자') + ' 지원자 (1건)';
+      return PortOne.requestPayment({
+        storeId: PAY.STORE_ID,
+        channelKey: PAY.CHANNEL_KEY,
+        paymentId: paymentId,
+        orderName: orderName,
+        totalAmount: PAY.PRICE,
+        currency: 'KRW',
+        payMethod: 'CARD'
+      }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || res.code) {
+          if (err) err.innerHTML = '결제가 완료되지 않았습니다. ' + esc(res && res.message ? res.message : '결제창을 닫으셨다면 다시 시도해 주세요.');
+          return;
+        }
+        verifyCardPayment(paymentId);
+      }, function (e) {
+        if (btn) btn.disabled = false;
+        if (err) err.textContent = '결제창을 여는 중 문제가 생겼습니다. ' + (e && e.message ? e.message : '잠시 후 다시 시도해 주세요.');
+      });
+    }, function () {
+      if (btn) btn.disabled = false;
+      if (err) err.textContent = '결제 모듈을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.';
+    });
+  }
+  function verifyCardPayment(paymentId) {
+    var rep = state.report; if (!rep) return;
+    var err = $('#payErr');
+    if (err) err.innerHTML = '<span class="spinner"></span>결제를 확인하는 중…';
+    fetch(PAY.VERIFY_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ paymentId: paymentId, product: PAY.PRODUCT })
+    }).then(function (r) { return r.json(); }).then(function (vb) {
+      if (!vb || !vb.ok) {
+        if (err) err.innerHTML = '결제는 됐는데 확인에 실패했습니다. 고객문의 ' + esc(PAY.BIZ.mail) + ' 로 알려 주세요.' + (vb && vb.code ? ' (' + esc(vb.code) + ')' : '');
+        return;
+      }
+      if (Number(vb.paidAmount) !== PAY.PRICE) {
+        if (err) err.innerHTML = '결제 금액이 상품 금액과 달라 잠금을 열지 않았습니다. 고객문의 ' + esc(PAY.BIZ.mail) + ' 로 알려 주세요.';
+        return;
+      }
+      var enc = rep.enc;
+      savePaid(enc, {
+        paymentId: vb.paymentId || paymentId, amount: vb.paidAmount,
+        at: vb.verifiedAt || new Date().toISOString(), product: PAY.PRODUCT, receiptUrl: vb.receiptUrl || null
+      });
+      closePay();
+      renderReport(rep.R, enc);
+      toast('심층 리포트 잠금이 열렸습니다.');
+      setTimeout(function () { var el = $('#paidBadge'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+    }).catch(function () {
+      if (err) err.innerHTML = '결제는 됐는데 확인에 실패했습니다. 고객문의 ' + esc(PAY.BIZ.mail) + ' 로 알려 주세요.';
+    });
+  }
+
   /* ════════════════════════════════════════════════════════════════
      14. 이벤트
      ════════════════════════════════════════════════════════════════ */
@@ -1750,8 +2039,17 @@
     }
 
     /* ── 리포트 ── */
-    if (act === 'png-1920') { exportReportPNG(1920); return; }
-    if (act === 'png-1600') { exportReportPNG(1600); return; }
+    if (act === 'open-pay') { openPay(); return; }
+    if (act === 'pay-close') { closePay(); return; }
+    if (act === 'pay-go') { payByCard(); return; }
+    if (act === 'print-report') {
+      if (!state.report || !paidRecord(state.report.enc)) { toast('심층 리포트 잠금을 먼저 열어 주세요.'); return; }
+      window.print(); return;
+    }
+    if (act === 'png-1920' || act === 'png-1600') {
+      if (!state.report || !paidRecord(state.report.enc)) { toast('심층 리포트 잠금을 먼저 열어 주세요.'); return; }
+      exportReportPNG(act === 'png-1920' ? 1920 : 1600); return;
+    }
   }
 
   function openResult(enc) {
@@ -1802,8 +2100,14 @@
 
   window.addEventListener('popstate', route);
   view.addEventListener('click', onClick);
+  var payRootEl = document.getElementById('payModalRoot');
+  if (payRootEl) payRootEl.addEventListener('click', onClick);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { var t = $('#toast'); if (t) t.classList.remove('on'); }
+    if (e.key === 'Escape') {
+      var t = $('#toast'); if (t) t.classList.remove('on');
+      var root = document.getElementById('payModalRoot');
+      if (root && !root.hidden) closePay();
+    }
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route);
@@ -1813,6 +2117,7 @@
   window.CEO_FIT = {
     sajuOf: sajuOf, resolveBirth: resolveBirth, lunarToSolar: lunarToSolar, analyze: analyze,
     encodePayload: encodePayload, decodePayload: decodePayload, AXES: AXES, KILLERS: KILLERS,
+    PAY: PAY, reportKey: reportKey, paidRecord: paidRecord, isUnlocked: function (enc) { return !!paidRecord(enc); },
     state: state
   };
 })();

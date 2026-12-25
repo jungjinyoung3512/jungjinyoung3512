@@ -495,3 +495,133 @@ i{font-style:normal}
   .rep-actions .btn{flex:1 1 100%}
   .foot-main{font-size:13px}
 }
+
+/* ════════════════════════════════════════════════════════════════
+   유료 심층 리포트 — 무료 미리보기 / 잠금 카드 / 결제 모달 (2026-12-25)
+   ════════════════════════════════════════════════════════════════ */
+body.modal-open{overflow:hidden}
+.spinner{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid var(--line);border-top-color:var(--sky-deep);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.paid-kicker{margin-top:22px !important;margin-bottom:8px !important}
+.paid-badge{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 0;background:var(--sky-soft);border:1.5px solid var(--sky-mid);border-radius:14px;padding:11px 16px;box-shadow:var(--hard)}
+.paid-badge .pb-ok{font-size:13.5px;font-weight:900;color:var(--ink)}
+.paid-badge .pb-meta{font-size:11.5px;color:var(--ink-soft);font-weight:600;word-break:break-all}
+
+/* ① 6축 상세 해석 */
+.axd-list{display:grid;gap:11px}
+.axd{background:#FFFFFF;border:1.5px solid var(--pen);border-radius:14px;padding:15px 16px}
+.axd-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:7px}
+.axd-name{font-family:var(--serif);font-weight:900;font-size:16px;letter-spacing:-.02em;color:var(--ink)}
+.axd-score{font-size:12px;color:var(--ink-soft);font-weight:600}
+.axd-score b{color:var(--sky-deep);font-weight:900}
+.axd-score i{font-style:normal;color:var(--slate);font-weight:900}
+.axd-tag{font-size:10.5px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:2px 9px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft)}
+.axd-tag.big{color:#FFFFFF;background:var(--rose);border-color:var(--rose)}
+.axd-tag.mid{color:var(--sky-deep);background:var(--sky-soft);border-color:var(--sky-mid)}
+.axd-tag.good{color:var(--slate);background:#EEF5F9;border-color:var(--line)}
+.axd-text{font-size:13.5px;color:var(--ink-soft);line-height:1.72;margin:0}
+.axd-tip{font-size:12.5px;color:var(--ink);line-height:1.65;margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
+.axd-tip b{display:inline-block;font-size:11px;font-weight:800;color:var(--sky-deep);background:var(--sky-soft);border:1px solid var(--sky-mid);border-radius:999px;padding:1px 9px;margin-right:5px}
+.killer-box{margin-top:13px;background:linear-gradient(0deg, rgba(200,92,80,.06), rgba(200,92,80,.06)), #FFFFFF;border:1.5px solid rgba(200,92,80,.55);border-radius:14px;padding:16px 17px}
+.kb-tag{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--rose);background:var(--rose-soft);border:1px solid rgba(200,92,80,.35);border-radius:999px;padding:3px 11px;margin-bottom:8px}
+.kb-tag b{color:var(--rose);font-weight:900}
+.kb-text{font-size:13.5px;color:var(--ink-soft);line-height:1.72;margin:0 0 6px}
+.kb-check,.kb-tip{font-size:12.5px;line-height:1.65;margin:4px 0 0;color:var(--ink)}
+.kb-check{color:var(--rose);font-weight:700}
+.kb-tip{color:var(--ink-soft)}
+
+/* 잠금 해제(페이월) 카드 */
+.paywall{margin-top:18px;background:repeating-linear-gradient(135deg, rgba(186,224,245,.12) 0 12px, transparent 12px 24px), var(--paper-2);border:1.5px solid var(--pen);border-style:dashed;}
+.pw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.pw-lock{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:84px;height:84px;border-radius:18px;border:1.5px solid var(--pen);background:#FFFFFF;box-shadow:var(--hard);color:var(--ink-dim)}
+.pw-lock span{font-size:28px;line-height:1}
+.pw-lock small{font-size:10.5px;font-weight:800;letter-spacing:.03em}
+.pw-inc{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.pw-inc li{display:grid;grid-template-columns:34px 1fr;gap:11px;align-items:flex-start;background:#FFFFFF;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px}
+.pw-inc .pi-no{font-family:var(--serif);font-weight:900;font-size:17px;color:var(--sky-deep);line-height:1.4}
+.pw-inc b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.45}
+.pw-inc small{display:block;font-size:11.5px;color:var(--ink-dim);line-height:1.55;margin-top:2px}
+.pw-box{margin-top:15px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:#FFFFFF;border:1.5px solid var(--pen);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--hard-lg)}
+.pw-price{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 10px}
+.pw-won{font-family:var(--serif);font-weight:900;font-size:40px;letter-spacing:-.04em;line-height:1.1;color:var(--ink)}
+.pw-won small{font-family:var(--sans);font-size:17px;font-weight:800;margin-left:2px}
+.pw-once{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.pw-cta{width:100%;max-width:460px;font-size:16px;padding:15px 20px}
+.pw-sub{font-size:12px;color:var(--sky-deep);font-weight:700;margin:0}
+.pw-pack{font-size:11.5px;color:var(--ink-dim);margin:0;line-height:1.6}
+.pw-note{font-size:11px;color:var(--ink-dim);line-height:1.6;margin:12px 0 0}
+
+/* 잠긴 미리보기 5장 */
+.locked-preview{margin-top:16px}
+.lp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:10px}
+.lp-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px}
+.lp-hint{font-size:11.5px;color:var(--ink-dim)}
+.lp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lock-card{position:relative;background:var(--paper-2);border:1.5px dashed #9DB6C9;border-radius:14px;padding:13px 14px 14px;overflow:hidden}
+.lc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.lc-no{font-family:var(--serif);font-weight:900;font-size:15px;color:var(--sky-deep)}
+.lc-lock{font-size:10.5px;font-weight:800;color:var(--ink-dim);background:#FFFFFF;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.lc-title{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.45;margin-bottom:9px}
+.lc-blur{display:grid;gap:6px;filter:blur(2.4px);opacity:.75}
+.lc-blur i{display:block;height:9px;border-radius:999px;background:linear-gradient(90deg, var(--sky-mid), var(--sky-soft) 55%, var(--line))}
+.lc-blur i:nth-child(2){width:88%}
+.lc-blur i.s{width:56%}
+
+/* 사업자 정보 푸터 (리포트 화면 전용) */
+.biz-foot{margin-top:20px;background:#FFFFFF;border:1.5px solid var(--line);border-radius:14px;padding:15px 17px}
+.biz-foot p{font-size:11.5px;color:var(--ink-dim);line-height:1.65;margin:0 0 4px}
+.biz-foot p b{color:var(--ink-soft);font-weight:800}
+.biz-foot .biz-copy{margin:8px 0 0;font-size:11px;color:var(--ink-dim)}
+
+/* 결제 확인 모달 */
+#payModalRoot[hidden]{display:none !important}
+.pay-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+.pm-back{position:absolute;inset:0;background:rgba(31,41,51,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.pm-card{position:relative;width:min(94vw,520px);max-height:92vh;overflow-y:auto;background:#FFFFFF;border:1.5px solid var(--pen);border-radius:18px;box-shadow:4px 4px 0 rgba(44,62,80,.18), 0 30px 60px -30px rgba(31,41,51,.55);padding:24px 24px 20px}
+.pm-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#FFFFFF;color:var(--ink-soft);font-size:14px;font-weight:800;cursor:pointer}
+.pm-x:hover{border-color:var(--pen);background:var(--sky-soft)}
+.pm-kicker{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--sky-deep);margin:0 0 4px}
+.pm-title{font-family:var(--serif);font-weight:900;font-size:23px;letter-spacing:-.03em;line-height:1.3;margin:0 0 13px;color:var(--ink);padding-right:32px}
+.pm-order{background:var(--paper-2);border:1.5px solid var(--pen);border-radius:13px;padding:13px 14px}
+.pm-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pm-line span{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.45}
+.pm-line b{flex:none;font-family:var(--serif);font-size:20px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+.pm-sub{font-size:11.5px;color:var(--ink-dim);margin-top:4px;line-height:1.55}
+.pm-inc{list-style:none;margin:11px 0 0;padding:0;display:grid;gap:4px}
+.pm-inc li{position:relative;padding-left:15px;font-size:12px;color:var(--ink-soft);line-height:1.55}
+.pm-inc li::before{content:"✓";position:absolute;left:0;color:var(--sky-deep);font-weight:900}
+.pm-agree{display:flex;align-items:flex-start;gap:8px;margin-top:13px;font-size:12.5px;color:var(--ink);line-height:1.55;cursor:pointer}
+.pm-agree input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:var(--sky-deep)}
+.pm-agree small{font-size:11px;color:var(--ink-dim);line-height:1.5}
+.pm-terms,.pm-bank{margin-top:8px;font-size:11.5px;color:var(--ink-dim);line-height:1.6}
+.pm-terms summary,.pm-bank summary{cursor:pointer;font-weight:700;color:var(--ink-soft)}
+.pm-terms p,.pm-bank p{margin:6px 0 0;font-size:11.5px;line-height:1.65;color:var(--ink-soft)}
+.pm-pay{width:100%;margin-top:13px;font-size:15.5px;padding:14px 16px}
+.pm-err{min-height:18px;font-size:12px;color:var(--rose);font-weight:700;margin:7px 0 0;line-height:1.5}
+.pm-sub2{font-size:11px;color:var(--ink-dim);margin:2px 0 0;line-height:1.55}
+.pm-biz{font-size:10.5px;color:var(--ink-dim);margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);line-height:1.55}
+
+/* 인쇄 / PDF 저장 */
+@media print{
+  .topbar,.site-head,.site-foot,.toast,#payModalRoot,.board,.rep-actions,.paywall,.locked-preview,.paid-badge{display:none !important}
+  body{background:#FFFFFF !important}
+  .wrap{max-width:none;padding:0}
+  .panel,.score-hero,.axd,.alert,.iq,.tip,.saju-card{box-shadow:none !important}
+  .panel{break-inside:avoid}
+  .iq,.alert,.tip,.axd{break-inside:avoid}
+}
+
+@media (max-width:640px){
+  .lp-grid{grid-template-columns:1fr}
+  .pw-top{gap:10px}
+  .pw-lock{width:64px;height:64px;border-radius:14px}
+  .pw-lock span{font-size:22px}
+  .pw-won{font-size:34px}
+  .pw-cta{font-size:15px;padding:14px 12px}
+  .axd{padding:13px 13px}
+  .pm-card{padding:20px 16px 16px;width:min(96vw,520px)}
+  .pm-line{flex-wrap:wrap;gap:2px}
+  .pay-modal{padding:10px}
+  .paid-badge{padding:10px 12px}
+}
