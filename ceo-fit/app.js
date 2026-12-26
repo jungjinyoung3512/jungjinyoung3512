@@ -19,7 +19,9 @@
       onboardHigh: '보고 주기를 숫자로 정해요 — “매일 오후 5시 한 줄, 금요일 요약”처럼.',
       onboardLow: '보고 횟수를 정해요 — “급한 일은 바로, 나머지는 하루 두 번”처럼.',
       qHigh: { q: '진행 중인 일을 상사가 “지금 어디까지 했어요?”라고 물으면 평소 어떻게 답하나요?', probes: ['완성 전에 공유하면 부담스러운 이유가 따로 있나요?', '어느 시점부터 중간 보고를 하는 게 편하다고 느끼나요?'] },
-      qLow: { q: '업무를 하다가 사소한 것도 확인받고 싶어지는 순간이 있나요?', probes: ['어디까지는 내가 결정해도 된다고 느끼나요?', '보고 없이 진행했다가 어긋났던 경험이 있나요?'] }
+      qLow: { q: '업무를 하다가 사소한 것도 확인받고 싶어지는 순간이 있나요?', probes: ['어디까지는 내가 결정해도 된다고 느끼나요?', '보고 없이 진행했다가 어긋났던 경험이 있나요?'] },
+      scenarioHigh: '입사 후 첫 주, 맡은 일이 예상보다 늦어졌을 때 상사에게 언제·어떻게 알렸는지 실제 경험 하나로 말씀해 주세요.',
+      scenarioLow: '중간 보고 없이 끝까지 정리해서 보고하려다 일이 어긋났던 경험, 또는 반대로 자주 공유해서 좋았던 경험을 하나 들어 주세요.'
     },
     {
       key: 'deleg', name: '자율·지시 스타일', short: '자율·지시',
@@ -33,7 +35,9 @@
       onboardHigh: '업무별 체크리스트 1장을 함께 만들어요 — 단계와 완료 기준까지 적어서요.',
       onboardLow: '결정해도 되는 범위와 보고해야 하는 선을 한 장으로 정리해요.',
       qHigh: { q: '업무를 맡았을 때 지시가 어느 정도까지 구체적이어야 안심되나요?', probes: ['지시가 없으면 스스로 기준을 세울 수 없나요?', '매뉴얼이 없을 때 가장 먼저 하는 일은 무엇인가요?'] },
-      qLow: { q: '상사가 “결과만 알려줘”라고 하고 손을 떼면, 어디까지 혼자 결정할 수 있다고 느끼나요?', probes: ['혼자 결정했다가 방향이 틀렸던 경험이 있나요?', '판단이 어려울 때 주변에 언제 도움을 요청하나요?'] }
+      qLow: { q: '상사가 “결과만 알려줘”라고 하고 손을 떼면, 어디까지 혼자 결정할 수 있다고 느끼나요?', probes: ['혼자 결정했다가 방향이 틀렸던 경험이 있나요?', '판단이 어려울 때 주변에 언제 도움을 요청하나요?'] },
+      scenarioHigh: '매뉴얼이나 지시가 거의 없는 일을 맡아 본 경험이 있나요? 그때 첫 하루 동안 무엇을 했나요?',
+      scenarioLow: '“알아서 해”라고만 하고 방법은 알려주지 않은 일을 맡아 본 경험이 있나요? 어디까지 혼자 정하고, 어디서 확인했나요?'
     },
     {
       key: 'feed', name: '갈등·피드백 방식', short: '피드백',
@@ -47,7 +51,9 @@
       onboardHigh: '아쉬운 점은 사람들 앞이 아니라 1:1로, 말 꺼내기 전에 상대 기분을 한 번 확인해요.',
       onboardLow: '피드백은 “좋은 점 하나 → 아쉬운 점 하나 → 바라는 점 하나” 순서로 정해요.',
       qHigh: { q: '지적을 들어야 할 때, 어떤 방식으로 들어야 가장 잘 받아들일 수 있나요?', probes: ['사람들 앞에서 지적받으면 실제로 어떻게 반응하나요?', '불편한 이야기를 미루다가 더 커진 적이 있나요?'] },
-      qLow: { q: '솔직한 말을 그 자리에서 해야 하는 상황, 말을 꺼내기 전에 보통 무엇을 생각하나요?', probes: ['상대가 상처받았을 때 본인은 어떻게 알게 되나요?', '“할 말은 한다”가 통하는 팀과 그렇지 않은 팀의 차이는 뭐라고 보시나요?'] }
+      qLow: { q: '솔직한 말을 그 자리에서 해야 하는 상황, 말을 꺼내기 전에 보통 무엇을 생각하나요?', probes: ['상대가 상처받았을 때 본인은 어떻게 알게 되나요?', '“할 말은 한다”가 통하는 팀과 그렇지 않은 팀의 차이는 뭐라고 보시나요?'] },
+      scenarioHigh: '상사가 회의 중에 내 의견을 그 자리에서 반대한 적이 있나요? 그 뒤 어떻게 행동했고, 기분은 어땠나요?',
+      scenarioLow: '내 실수를 한참 뒤에 1:1로 조용히 알려준 상사가 있었다면, 그때 어떻게 받아들였나요? 그 자리에서 바로 들었다면 어땠을까요?'
     },
     {
       key: 'change', name: '돌발·변화 대응', short: '변화 대응',
@@ -61,7 +67,9 @@
       onboardHigh: '변수가 생기면 바뀐 이유와 새 기준을 한 줄로 적어 서로 확인해요.',
       onboardLow: '즉석 변경은 “오늘 하루만” 같은 기한을 붙여서, 나중에 기준으로 굳지 않게 해요.',
       qHigh: { q: '진행하던 일이 갑자기 바뀌면, 어느 정도부터 스트레스를 받나요?', probes: ['계획이 깨졌을 때 첫 30분에 무엇을 하나요?', '즉석에서 바꿔야 하는 상황을 버텨 본 경험이 있나요?'] },
-      qLow: { q: '일정에 없는 일이 들어왔을 때, 원래 하던 일은 어떻게 되나요?', probes: ['급하게 처리하다 빠뜨린 일이 있었나요?', '원칙 없이 움직인다고 느껴질 때 어떻게 확인하나요?'] }
+      qLow: { q: '일정에 없는 일이 들어왔을 때, 원래 하던 일은 어떻게 되나요?', probes: ['급하게 처리하다 빠뜨린 일이 있었나요?', '원칙 없이 움직인다고 느껴질 때 어떻게 확인하나요?'] },
+      scenarioHigh: '이미 잡아 둔 계획이 하루 전에 뒤집힌 경험을 하나 들어 주세요. 그때 무엇부터 다시 정리했나요?',
+      scenarioLow: '하던 일을 멈추고 즉석에서 방향을 바꿔 본 경험을 말씀해 주세요. 준비 없이 움직여서 어디서 막혔나요?'
     },
     {
       key: 'perf', name: '성과·시간 기준', short: '성과·시간',
@@ -75,7 +83,9 @@
       onboardHigh: '중요한 마감이 있는 주를 미리 공유하고, 그 주에만 몰입할 수 있게 일정을 비워 줘요.',
       onboardLow: '야근이 이어지면 일정이 문제인지 방식이 문제인지 2주에 한 번 함께 점검해요.',
       qHigh: { q: '마감이 임박했는데 체력이 바닥이면, 어떻게 하시나요?', probes: ['남들보다 일찍 퇴근할 때 눈치가 보이지는 않나요?', '몰입해서 끝내야 하는 순간에 대한 기준은 무엇인가요?'] },
-      qLow: { q: '정시 퇴근을 못 하는 날이 잦아지면, 무엇부터 돌아보시나요?', probes: ['야근이 길어질 때 스스로 아쉬운 점은 무엇인가요?', '몸이 지쳐 실수가 생겼던 경험이 있나요?'] }
+      qLow: { q: '정시 퇴근을 못 하는 날이 잦아지면, 무엇부터 돌아보시나요?', probes: ['야근이 길어질 때 스스로 아쉬운 점은 무엇인가요?', '몸이 지쳐 실수가 생겼던 경험이 있나요?'] },
+      scenarioHigh: '마감이 몰린 한 주를 실제로 어떻게 보냈는지, 최근 사례로 말씀해 주세요. 정시 퇴근은 지켰나요?',
+      scenarioLow: '큰 마감을 위해 평소보다 오래 몰입했던 최근 경험을 말씀해 주세요. 끝낸 뒤 몸과 다음 주는 어땠나요?'
     },
     {
       key: 'rel', name: '관계·팀 온도', short: '관계·온도',
@@ -89,7 +99,9 @@
       onboardHigh: '업무 대화와 사적인 대화의 선을 첫 1:1에서 정하고, 참석은 자유로 둬요.',
       onboardLow: '인사·칭찬 같은 작은 표현은 남기고, 개인사는 먼저 묻지 않기로 해요.',
       qHigh: { q: '팀이 친목 중심으로 흘러가도 일의 집중도가 유지된다고 보시나요?', probes: ['사적인 부탁을 거절해야 할 때 어떻게 하나요?', '일과 개인 사이의 경계는 어디라고 생각하나요?'] },
-      qLow: { q: '함께 일하는 사람과 어디까지 친해져야 편한가요?', probes: ['팀 회식·모임이 잦으면 어느 정도가 적당하다고 보시나요?', '직원의 고민을 들었을 때 어떤 선을 지키고 싶나요?'] }
+      qLow: { q: '함께 일하는 사람과 어디까지 친해져야 편한가요?', probes: ['팀 회식·모임이 잦으면 어느 정도가 적당하다고 보시나요?', '직원의 고민을 들었을 때 어떤 선을 지키고 싶나요?'] },
+      scenarioHigh: '팀 회식이나 개인 모임이 잦은 팀에서 어떻게 지냈는지, 최근 경험으로 말씀해 주세요.',
+      scenarioLow: '친하게 지내던 동료에게 업무상 선을 그어야 했던 상황이 있었나요? 그때 어떻게 말했나요?'
     }
   ];
 
@@ -329,7 +341,7 @@
 
   /* ════════════════════════════════════════════════════════════════
      4-B. 유료 심층 리포트 — 결제(포트원 V2 + 이지페이(KICC)) · 잠금 해제
-     - 상품: 심층 리포트 1건 19,000원 (PAY.PRICE)
+     - 상품: 심층 리포트 1건 19,000원 (PAY.PRICE) · 5명 패키지 69,000원(건당 13,800원 · 27% 할인)은 도입 문의 안내만
      - 결제 검증: saju-payment 워커 /verify-payment 에 product:'ceo-fit' 으로 요청
        → 서버가 포트원에서 결제를 다시 조회해 금액(19,000원)·상태(PAID)를 확인한 뒤에만 ok
      - 잠금 해제 기록: 이 브라우저 localStorage(ceofit.v1.paid)에 리포트 링크(enc)별로 저장
@@ -341,7 +353,9 @@
     VERIFY_URL: 'https://saju-payment.saju-jungjinyoung.workers.dev/verify-payment',
     PRODUCT: 'ceo-fit',
     PRICE: 19000,
-    PRICE_PACK10: 49000,
+    PRICE_PACK5: 69000,
+    PRICE_PACK5_PER: 13800,
+    PRICE_PACK5_OFF: 27,
     NAME: '결에 맞는 사람 · 협업 케미 심층 리포트',
     BIZ: {
       name: '스마일브라더', ceo: '정진영', num: '661-48-00393',
@@ -540,7 +554,7 @@
     if (score >= 85) return '매우 편한 조합 — 큰 충돌 없이 바로 손발을 맞출 수 있어요.';
     if (score >= 70) return '잘 맞는 편 — 두어 가지만 미리 맞추면 오래 편해요.';
     if (score >= 55) return '기준만 맞추면 좋은 조합 — 면접에서 아래 지점을 꼭 확인하세요.';
-    return '확인할 지점이 많은 조합 — 면접 질문 5개로 기준을 먼저 맞춰보세요.';
+    return '확인할 지점이 많은 조합 — 맞춤 면접 질문 16개로 기준을 먼저 맞춰보세요.';
   }
   function poleWord(ax, v) { return v < 45 ? ax.low : (v > 55 ? ax.high : '중간'); }
   function archetypeName(scores) {
@@ -589,27 +603,50 @@
       check: killer.check
     });
 
-    // 깊은 면접 질문 5개: 축 차이 + 제일 못 참는 유형
-    var pool = gaps.map(function (g) {
+    // 깊은 면접 질문 16개 = 핵심 질문 6개 + 꼬리 질문 10개
+    //   핵심 5개: 축 차이 상위 질문 + 제일 못 참는 유형 질문(항상 포함), 각각 꼬리 질문 2개(합 10개)
+    //   핵심 1개: 가장 큰 차이 축을 실제 경험으로 확인하는 실전 질문(꼬리 없음)
+    //   무료 맛보기 2개: 가장 차이 큰 축 2곳의 핵심 질문 → 나머지 14개(핵심 4 + 꼬리 10)는 잠금 해제 후 공개
+    var gapPool = gaps.map(function (g) {
       var ax = AXES[g.i];
       var src = g.dir === 'high' ? ax.qHigh : ax.qLow;
       return {
+        kind: 'axis',
         tag: ax.name, q: src.q, probes: src.probes,
         why: ax.name + ' 차이 ' + g.abs + '점 — ' + (g.dir === 'high' ? '지원자가 더 ‘' + ax.high + '’ 쪽' : '지원자가 더 ‘' + ax.low + '’ 쪽'),
-        score: g.abs, axisKey: ax.key
+        score: g.abs, axisKey: ax.key, axisIndex: g.i, dir: g.dir, free: false
       };
     });
+    var gapSorted = gapPool.slice().sort(function (a, b) { return b.score - a.score; });
     var killerQ = {
+      kind: 'killer',
       tag: '제일 못 참는 유형', q: killer.probe, probes: killer.probes,
       why: '대표님 1순위 못 참는 유형 · ' + killer.label + ' (겹침 위험 ' + Math.round(risk * 100) + '%)',
-      score: 70 + risk * 25, axisKey: 'killer'
+      score: 70 + risk * 25, axisKey: 'killer', free: false
     };
-    pool.push(killerQ);
+    var pool = gapPool.concat([killerQ]);
     pool.sort(function (a, b) { return b.score - a.score; });
-    var questions = pool.slice(0, 5);
-    if (!questions.some(function (q) { return q.axisKey === 'killer'; })) {
-      questions[4] = killerQ;
+    var core = pool.slice(0, 5);
+    if (!core.some(function (q) { return q.axisKey === 'killer'; })) {
+      core[4] = killerQ;
     }
+    // 무료 맛보기 2개 = 가장 차이 큰 축 2곳의 핵심 질문
+    var freeQuestions = gapSorted.slice(0, 2);
+    freeQuestions.forEach(function (q) { q.free = true; });
+
+    // 실전 질문 1개: 가장 큰 차이 축 + 제일 못 참는 유형을 실제 경험으로 검증
+    var gBig = sorted[0], axBig = AXES[gBig.i];
+    var scenarioQ = {
+      kind: 'scenario',
+      tag: '실전 질문 · ' + axBig.name,
+      q: gBig.dir === 'high' ? axBig.scenarioHigh : axBig.scenarioLow,
+      probes: [],
+      why: '가장 큰 차이인 ' + axBig.name + '(' + gBig.abs + '점)을 실제 경험으로 확인 · 대표님 1순위 못 참는 유형 ‘' + killer.label + '’과 겹치는지 함께 봅니다',
+      score: gBig.abs, axisKey: axBig.key, free: false
+    };
+    var restCore = core.filter(function (q) { return freeQuestions.indexOf(q) < 0; })
+      .sort(function (a, b) { return b.score - a.score; });
+    var questions = freeQuestions.concat(restCore, [scenarioQ]);
 
     // 3개월 온보딩·피드백 팁
     var g1 = sorted[0], g2 = sorted[1], ax1 = AXES[g1.i], ax2 = AXES[g2.i];
@@ -622,6 +659,7 @@
     return {
       ceo: ceo, cand: cand, gaps: gaps, sorted: sorted, killer: killer, killerIndex: C.k, risk: risk,
       meanAbs: meanAbs, fit: fit, fitText: fitLabel(fit), alerts: alerts, questions: questions, tips: tips,
+      freeQuestions: freeQuestions, qCounts: { core: 6, probes: 10, total: 16 },
       ceoArch: archetypeName(ceo), candArch: archetypeName(cand)
     };
   }
@@ -638,14 +676,14 @@
     candC: null,
     candEncP: null,
     candStage: 'intro', // intro | q | subj | done
-    candDraft: null,     // { nm, ph, bd, bc, answers[20], subj, page }
+    candDraft: null,     // { nm, ph, bd, bc, agree, answers[20], subj, page }
     candResultEnc: null,
     report: null         // { C, V, an, enc }
   };
 
   function resetHeaderForLanding() {
     headNote.hidden = false;
-    headNote.textContent = '이력서로는 안 보이는 ‘부딪힘’과 면접 질문 5개';
+    headNote.textContent = '이력서로는 안 보이는 ‘부딪힘’과 맞춤 면접 질문 16개';
     headHome.hidden = true;
   }
   function resetHeaderForCeo() {
@@ -673,22 +711,42 @@
     var board = loadBoard();
     return '' +
       '<section class="hero">' +
-        '<figure class="hero-banner"><img src="./hero-sketch.jpg" width="1280" height="720" alt="회의 책상 위에서 손과 노트북, 서류, 커피 잔이 함께 놓인 모습을 연필과 하늘빛 워시로 그린 스케치" fetchpriority="high"></figure>' +
         '<div class="hero-grid">' +
           '<div class="hero-copy">' +
             '<div class="kicker hero-kicker">대표님 전용 <span class="k-sep">·</span> <span class="k-sub">6축 협업 케미 진단</span></div>' +
             '<h1>잘못 뽑아서 3개월 만에<br><em>나가는 비용 절감</em></h1>' +
-            '<p class="lead">이력서로는 안 보이는 <b>‘나랑 일할 때 부딪히는 지점’</b>과 면접에서 꼭 던져야 할 <b>심층 질문 5개</b>. 30문항으로 대표님의 일하는 결을 먼저 읽고, 지원자에게는 딱 20문항짜리 링크 하나만 보내세요.</p>' +
-            '<div class="chips">' +
-              '<span class="chip"><b>1단계</b> 대표님 진단 30문항</span>' +
-              '<span class="chip"><b>2단계</b> 면접자용 링크</span>' +
-              '<span class="chip"><b>3단계</b> 6축 레이더 리포트</span>' +
-              '<span class="chip"><b>서버·로그인 없음</b></span>' +
+            '<div class="hero-loss" id="heroLoss" aria-label="잘못 뽑았을 때의 손실과 사전 점검 비용 비교">' +
+              '<div class="hl-side hl-bad">' +
+                '<span class="hl-cap">잘못 뽑으면</span>' +
+                '<span class="hl-num">최소 800~1,000만<span class="hl-unit"> 원</span></span>' +
+                '<span class="hl-desc">손실 · 월 급여 250만 × 3개월 + 채용·온보딩 교육비</span>' +
+              '</div>' +
+              '<span class="hl-vs" aria-hidden="true">VS</span>' +
+              '<div class="hl-side hl-good">' +
+                '<span class="hl-cap">사전 점검</span>' +
+                '<span class="hl-num">19,000<span class="hl-unit">원</span></span>' +
+                '<span class="hl-desc">지원자 1명 심층 리포트</span>' +
+              '</div>' +
+              '<p class="hl-basis">※ 통상 3개월 급여·채용·온보딩 비용 기준 · 실제 금액은 직무·급여에 따라 다릅니다</p>' +
+            '</div>' +
+            '<p class="lead">이력서로는 안 보이는 <b>‘나랑 일할 때 부딪히는 지점’</b>과 면접에서 꼭 던져야 할 <b>맞춤 면접 질문 16개</b>. 30문항으로 대표님의 일하는 결을 먼저 읽고, 지원자에게는 딱 20문항짜리 링크 하나만 보내세요.</p>' +
+            '<div class="hero-flow" id="heroFlow" aria-label="작동 순서">' +
+              '<span class="hf-step"><i class="hf-no">1</i>대표 30문항 세팅</span>' +
+              '<span class="hf-arrow" aria-hidden="true">→</span>' +
+              '<span class="hf-step"><i class="hf-no">2</i>지원자 링크 전송</span>' +
+              '<span class="hf-arrow" aria-hidden="true">→</span>' +
+              '<span class="hf-step hf-end"><i class="hf-no">3</i>결 점수·맞춤 질문 16개</span>' +
             '</div>' +
             '<div class="hero-cta">' +
               '<button class="btn btn-primary" type="button" data-act="start">대표님 진단 시작하기 <span aria-hidden="true">→</span></button>' +
               (saved ? '<button class="btn btn-outline" type="button" data-act="open-saved-ceo">지난 진단 결과 보기</button>'
                      : '<button class="btn btn-outline" type="button" data-act="show-board">지원자 비교 보드 보기</button>') +
+            '</div>' +
+            '<div class="hero-price" id="heroPrice" aria-label="이용 요금">' +
+              '<span class="hp-item hp-free"><b>무료</b> 대표 성향·지원자 결 점수</span>' +
+              '<span class="hp-div" aria-hidden="true"></span>' +
+              '<span class="hp-item hp-paid"><b>심층 리포트</b>(지원자 1명) <strong>19,000원</strong></span>' +
+              '<span class="hp-pack">5명 패키지 69,000원 <small>(건당 13,800원 · 27% 할인 · 도입 문의)</small></span>' +
             '</div>' +
             '<div class="notice"><span>약 3분이면 끝나요. 입력한 내용은 이 브라우저에만 저장되고 서버·로그인·외부 전송이 없습니다.</span></div>' +
           '</div>' +
@@ -699,15 +757,16 @@
               '<ol class="film-list">' +
                 '<li><b>01</b><span>대표님의 일하는 결을 6축으로 읽기 — 30문항 + 제일 못 참는 유형 1문항</span></li>' +
                 '<li><b>02</b><span>면접자 전용 링크로 지원자의 일하는 스타일 사전 체크 — 20문항</span></li>' +
-                '<li><b>03</b><span>6축 레이더 · 부딪히기 쉬운 순간 3 · 면접 질문 5개 + 꼬리 질문 · 3개월 온보딩 팁</span></li>' +
+                '<li><b>03</b><span>6축 레이더 · 부딪히기 쉬운 순간 3 · 맞춤 면접 질문 16개 · 3개월 온보딩 팁</span></li>' +
               '</ol>' +
               '<div class="film-foot"><span>이력서에 없는 것을 봅니다</span><span class="film-stamp">2026 · 대표님 판</span></div>' +
             '</div>' +
           '</aside>' +
         '</div>' +
+        '<figure class="hero-banner"><img src="./hero-sketch.jpg" width="1280" height="720" alt="회의 책상 위에서 손과 노트북, 서류, 커피 잔이 함께 놓인 모습을 연필과 하늘빛 워시로 그린 스케치" fetchpriority="high"></figure>' +
         '<div class="feat-grid">' +
           '<article class="feat"><span class="feat-num">하나</span><h3>부딪히기 쉬운 순간 3</h3><p>6축 차이 중 가장 큰 두 곳과, 대표님이 제일 못 참는 유형이 겹치는 지점을 콕 집어 보여 드려요.</p></article>' +
-          '<article class="feat"><span class="feat-num">둘</span><h3>면접 질문 5개 + 꼬리 질문</h3><p>가장 큰 차이에 맞춰 뽑은 질문 5개와, 답변을 파고드는 꼬리 질문까지 — 면접 자리에서 그대로 읽어도 됩니다.</p></article>' +
+          '<article class="feat"><span class="feat-num">둘</span><h3>맞춤 면접 질문 16개</h3><p>가장 큰 차이에 맞춰 뽑은 핵심 질문 6개와 꼬리 질문 10개, 총 16개 — 면접 자리에서 그대로 읽어도 됩니다. 그중 2개는 무료 미리보기에서 먼저 보여 드려요.</p></article>' +
           '<article class="feat"><span class="feat-num">셋</span><h3>3개월 온보딩·피드백 팁</h3><p>뽑고 끝이 아니라, 첫 달·둘째 달·셋째 달에 무엇을 맞춰야 3개월 뒤에 틀어지지 않는지 알려 드려요.</p></article>' +
         '</div>' +
         (board.length ? '<div class="land-foot"><span class="saved-strip"><b>비교 보드</b> · 이 브라우저에 저장된 지원자 ' + board.length + '명</span><button class="btn btn-soft btn-sm" type="button" data-act="show-board">비교 보드 보기</button></div>' : '') +
@@ -988,7 +1047,7 @@
           '<hr class="divider">' +
           '<ul class="steps-hint">' +
             '<li><b>01</b><span>지원자가 20문항을 마치면 <b>결과 링크(또는 결과 코드)</b>를 받아요.</span></li>' +
-            '<li><b>02</b><span>그 링크를 대표님이 열면 <b>6축 레이더 · 부딪히기 쉬운 순간 3 · 면접 질문 5개 · 3개월 팁</b>이 바로 나와요.</span></li>' +
+            '<li><b>02</b><span>그 링크를 대표님이 열면 <b>6축 레이더 · 부딪히기 쉬운 순간 3 · 맞춤 면접 질문 16개 · 3개월 팁</b>이 바로 나와요.</span></li>' +
             '<li><b>03</b><span>연 지원자 결과는 이 브라우저의 <b>비교 보드</b>에 자동으로 쌓여요.</span></li>' +
           '</ul>' +
           '<div class="wiz-nav">' +
@@ -1036,9 +1095,11 @@
                 '<span class="hint">본인 확인과 동명이인 구분을 위해 여쭤봐요.</span><span class="err" id="errCBd"></span></div>' +
             '</div>' +
             '<div class="notice" style="margin-top:14px"><span>입력한 내용은 이 링크 안에만 담겨 대표님께 전달돼요. 별도 서버에 저장되지 않습니다. 20문항 · 주관식 1문항이에요.</span></div>' +
+            '<label class="cand-consent" for="cAgree"><input type="checkbox" id="cAgree"' + (d.agree ? ' checked' : '') + '>' +
+              '<span><b>[필수]</b> 협업 방식 설문 참여 및 응답·생년월일 수집·활용에 동의합니다.<br><small>응답은 채용 결과 자동 판정에 쓰이지 않으며, 면접·협업 참고용으로만 사용됩니다.</small></span></label>' +
             '<div class="wiz-nav">' +
               '<span class="wiz-msg" id="candErr"></span><span class="spacer"></span>' +
-              '<button class="btn btn-olive" type="button" data-act="cand-start">20문항 시작하기 →</button>' +
+              '<button class="btn btn-olive" type="button" data-act="cand-start" id="candStartBtn"' + (d.agree ? '' : ' disabled') + '>20문항 시작하기 →</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1124,6 +1185,9 @@
     var e1 = $('#errCNm'), e2 = $('#errCBd'), e3 = $('#candErr');
     if (e1) e1.textContent = ''; if (e2) e2.textContent = ''; if (e3) e3.textContent = '';
     var ok = true;
+    var consent = $('#cAgree');
+    d.agree = !!(consent && consent.checked);
+    if (!d.agree) { if (e3) e3.textContent = '[필수] 동의 항목에 체크해야 20문항을 시작할 수 있어요.'; ok = false; }
     if (!d.nm) { e1.textContent = '이름을 입력해 주세요.'; ok = false; }
     if (C.rb && !d.bd) { e2.textContent = '생년월일을 골라 주세요.'; ok = false; }
     if (d.bd) {
@@ -1279,6 +1343,31 @@
       '</div>';
   }
 
+  function freeQPreviewHTML(an) {
+    var fq = an.freeQuestions || [];
+    var cards = fq.map(function (q, i) {
+      return '' +
+        '<div class="fq-card" data-fq="' + i + '" data-axis="' + esc(q.axisKey) + '">' +
+          '<div class="fq-top"><span class="fq-no">무료 ' + (i + 1) + '</span><span class="fq-tag">' + esc(q.tag) + '</span><span class="fq-badge">무료 공개</span></div>' +
+          '<p class="fq-q">' + esc(q.q) + '</p>' +
+          '<p class="fq-why"><b>왜 이 질문?</b> ' + esc(q.why) + '</p>' +
+          '<p class="fq-lock">↳ 이 질문의 꼬리 질문 2개는 심층 리포트에서 열려요</p>' +
+        '</div>';
+    }).join('');
+    return '' +
+      '<section class="panel free-q" id="freeQPanel" aria-label="무료 맛보기 면접 질문 2개">' +
+        '<div class="fq-head">' +
+          '<div>' +
+            '<p class="sec-kicker">무료 맛보기 · 맞춤 면접 질문 2개</p>' +
+            '<h2 class="sec-title">가장 차이 큰 축 2곳의 질문은 무료로 먼저 드려요</h2>' +
+            '<p class="sec-lead">질문과 질문 근거까지 그대로 읽어 보세요. 나머지 <b>14개 질문</b>(핵심 질문 4개 + 꼬리 질문 10개)은 심층 리포트 잠금을 열면 함께 이어집니다. 총 <b>16개</b> 중 2개가 열려 있어요.</p>' +
+          '</div>' +
+          '<div class="fq-count" aria-hidden="true"><b>2</b><span>/ 16 공개</span></div>' +
+        '</div>' +
+        '<div class="fq-list" id="freeQList">' + cards + '</div>' +
+      '</section>';
+  }
+
   function paywallHTML(rep) {
     return '' +
       '<section class="panel paywall" id="paywall" aria-label="심층 리포트 잠금 해제">' +
@@ -1286,14 +1375,14 @@
           '<div>' +
             '<p class="sec-kicker">심층 리포트 잠금 해제</p>' +
             '<h2 class="sec-title">점수 아래의 ‘진짜 답’은 심층 리포트에 있어요</h2>' +
-            '<p class="sec-lead">무료 미리보기로 핵심만 먼저 보셨습니다. 결제가 승인되면 아래 5가지가 <b>즉시</b> 열립니다.</p>' +
+            '<p class="sec-lead">무료 미리보기로 핵심만 먼저 보셨습니다. 결제가 승인되면 아래 5가지가 <b>즉시</b> 열립니다. 무료로 공개한 맞춤 면접 질문 2개 뒤의 나머지 <b>14개 질문</b>도 여기서 이어집니다.</p>' +
           '</div>' +
           '<div class="pw-lock" aria-hidden="true"><span>🔒</span><small>잠금 상태</small></div>' +
         '</div>' +
         '<ol class="pw-inc">' +
           '<li><span class="pi-no">①</span><div><b>6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트</b><small>어느 축이 어떻게 어긋나는지, 대표님이 제일 못 참는 유형과 어디서 겹치는지 풀어드려요.</small></div></li>' +
           '<li><span class="pi-no">②</span><div><b>3개월 차 갈등 지뢰 &amp; 실제 처방 가이드</b><small>3개월 안에 터질 수 있는 지점 3곳과, 그 자리에서 바로 쓸 처방 문장을 드려요.</small></div></li>' +
-          '<li><span class="pi-no">③</span><div><b>맞춤 면접 검증 질문 5선</b><small>이 지원자에게만 맞춘 질문 5개 + 꼬리 질문 10개, 각 질문의 근거까지.</small></div></li>' +
+          '<li><span class="pi-no">③</span><div><b>맞춤 면접 질문 16개 — 나머지 14개 잠금 해제</b><small>무료 2개 맛보기 뒤의 핵심 질문 4개 + 꼬리 질문 10개(총 16개)와 각 질문의 근거까지.</small></div></li>' +
           '<li><span class="pi-no">④</span><div><b>삼주 기질 협업 포인트 (대표님 화면 전용)</b><small>생년월일 6글자로 보는 두 사람의 기운 보완 포인트 — 대표님만 봅니다.</small></div></li>' +
           '<li><span class="pi-no">⑤</span><div><b>심층 리포트 PNG 2종 저장 + 인쇄</b><small>1080×1920 · 1080×1600 이미지 저장과 종이 인쇄까지.</small></div></li>' +
         '</ol>' +
@@ -1301,7 +1390,7 @@
           '<div class="pw-price"><span class="pw-won">' + fmtWon(PAY.PRICE) + '<small>원</small></span><span class="pw-once">1건 · 결제 후 이 리포트 영구 열람</span></div>' +
           '<button class="btn btn-primary pw-cta" type="button" data-act="open-pay" id="payOpenBtn">카드로 결제하고 심층 리포트 열기 · ' + fmtWon(PAY.PRICE) + '원</button>' +
           '<p class="pw-sub">이지페이(KICC) · 신용·체크카드 · 결제 승인 즉시 잠금 해제</p>' +
-          '<p class="pw-pack">10명 패키지(' + fmtWon(PAY.PRICE_PACK10) + '원)는 도입 문의를 주시면 안내드려요 · ' + esc(PAY.BIZ.mail) + ' / ' + esc(PAY.BIZ.tel) + '</p>' +
+          '<p class="pw-pack">지원자 1명 심층 리포트 ' + fmtWon(PAY.PRICE) + '원 · 5명 패키지 ' + fmtWon(PAY.PRICE_PACK5) + '원 (건당 ' + fmtWon(PAY.PRICE_PACK5_PER) + '원 · ' + PAY.PRICE_PACK5_OFF + '% 할인 · 도입 문의) · ' + esc(PAY.BIZ.mail) + ' / ' + esc(PAY.BIZ.tel) + '</p>' +
         '</div>' +
         '<p class="pw-note">결제는 결제대행사 이지페이(KICC)·포트원이 처리하며, 카드 정보는 이 사이트에 저장되지 않습니다. 결제 전 이용약관·환불 규정을 확인해 주세요.</p>' +
       '</section>' +
@@ -1310,7 +1399,7 @@
         '<div class="lp-grid">' +
           lockCard('①', '6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트') +
           lockCard('②', '3개월 차 갈등 지뢰 &amp; 실제 처방 가이드') +
-          lockCard('③', '맞춤 면접 검증 질문 5선') +
+          lockCard('③', '맞춤 면접 질문 16개 (무료 2개 맛보기 + 14개 잠금)') +
           lockCard('④', '삼주 기질 협업 포인트 (대표님 화면 전용)') +
           lockCard('⑤', '심층 리포트 PNG 2종 저장 + 인쇄') +
         '</div>' +
@@ -1334,7 +1423,7 @@
           '<ul class="pm-inc">' +
             '<li>6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트</li>' +
             '<li>3개월 차 갈등 지뢰 &amp; 실제 처방 가이드</li>' +
-            '<li>맞춤 면접 검증 질문 5선</li>' +
+            '<li>맞춤 면접 질문 16개 (무료 2개 맛보기 + 14개 잠금)</li>' +
             '<li>삼주 기질 협업 포인트 (대표님 전용)</li>' +
             '<li>심층 리포트 PNG 2종 저장 + 인쇄</li>' +
           '</ul>' +
@@ -1391,14 +1480,22 @@
         '</div>';
     }).join('');
 
+    var iqNo = 0;
     var iqHTML = an.questions.map(function (q, i) {
+      var myNo = ++iqNo;
+      var probesHTML = (q.probes && q.probes.length)
+        ? '<ul class="iq-probes">' + q.probes.map(function (p) {
+            var pn = ++iqNo;
+            return '<li data-qnum="' + pn + '"><span class="iq-pn" aria-hidden="true">' + pn + '</span><span>' + esc(p) + '</span></li>';
+          }).join('') + '</ul>'
+        : '';
       return '' +
-        '<div class="iq" data-iq="' + i + '">' +
-          '<div class="iq-num">' + (i + 1) + '</div>' +
+        '<div class="iq' + (q.free ? ' is-free' : '') + (q.kind === 'scenario' ? ' is-scenario' : '') + '" data-iq="' + i + '" data-qnum="' + myNo + '" data-kind="' + esc(q.kind) + '">' +
+          '<div class="iq-num">' + myNo + '</div>' +
           '<div class="iq-body">' +
-            '<span class="iq-tag">' + esc(q.tag) + '</span>' +
+            '<span class="iq-tag">' + esc(q.tag) + (q.free ? ' <em class="iq-free">무료 공개</em>' : '') + '</span>' +
             '<p class="iq-q">' + esc(q.q) + '</p>' +
-            '<ul class="iq-probes">' + q.probes.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
+            probesHTML +
             '<p class="iq-why"><b>왜 이 질문?</b> ' + esc(q.why) + '</p>' +
           '</div>' +
         '</div>';
@@ -1427,10 +1524,10 @@
         '</section>' +
 
         '<section class="panel" id="iqPanel">' +
-          '<p class="sec-kicker">심층 ③ · 맞춤 면접 검증 질문 5선</p>' +
-          '<h2 class="sec-title">이 지원자에게만 맞춘 질문과 꼬리 질문</h2>' +
-          '<p class="sec-lead">가장 큰 차이와 ‘제일 못 참는 유형’을 기준으로 골랐습니다. 질문 뒤의 <b>↳ 꼬리 질문</b>까지 이어서 물어보면 답이 훨씬 선명해져요.</p>' +
-          '<div class="iq-list">' + iqHTML + '</div>' +
+          '<p class="sec-kicker">심층 ③ · 맞춤 면접 질문 16개 (핵심 6개 + 꼬리 10개)</p>' +
+          '<h2 class="sec-title">이 지원자에게만 맞춘 질문 16개</h2>' +
+          '<p class="sec-lead">가장 큰 차이와 ‘제일 못 참는 유형’, 그리고 가장 큰 차이 축의 실전 질문 1개까지 — 핵심 질문 6개 + 꼬리 질문 10개, 총 16개입니다. <b>무료 공개 표시가 붙은 2개</b>는 무료 미리보기에서 먼저 공개한 질문이고, 나머지 14개가 이번에 열린 질문이에요. 질문 아래 번호가 붙은 꼬리 질문까지 이어서 물어보면 답이 훨씬 선명해집니다.</p>' +
+          '<div class="iq-list" id="iqList16">' + iqHTML + '</div>' +
         '</section>' +
 
         '<section class="panel" id="tipPanel">' +
@@ -1451,14 +1548,14 @@
           '<button class="btn btn-outline" type="button" data-act="go-landing">처음 화면으로</button>' +
         '</div>' +
         bizFootHTML())
-      : (paywallHTML(rep) + bizFootHTML());
+      : (freeQPreviewHTML(an) + paywallHTML(rep) + bizFootHTML());
 
     return '' +
       '<section class="report" id="reportRoot">' +
         '<div class="rep-head">' +
           '<div class="rep-kicker">대표님 전용 심층 리포트 <i>·</i> ' + esc(C.co || '우리 회사') + ' <i>·</i> ' + dateStr + ' <i>·</i> 지원자에게 보이지 않아요</div>' +
           '<h1 class="rep-title"><em>' + esc(V.nm || '지원자') + '</em> 지원자님과의<br>협업 케미 리포트</h1>' +
-          '<p class="rep-sub">이력서로는 안 보이는 ‘나랑 일할 때 부딪히는 지점’과, 면접에서 꼭 던져야 할 심층 질문 5개를 정리했어요.</p>' +
+          '<p class="rep-sub">이력서로는 안 보이는 ‘나랑 일할 때 부딪히는 지점’과, 면접에서 꼭 던져야 할 맞춤 면접 질문 16개를 정리했어요.</p>' +
         '</div>' +
 
         '<div class="score-hero" id="scoreHero">' +
@@ -1692,8 +1789,8 @@
     }
     y += compact ? 6 : 10;
 
-    // ── 면접 질문 5개 ──
-    g.fillStyle = P.skyDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('면접에서 꼭 던져야 할 심층 질문 5개', M, y + 14);
+    // ── 맞춤 면접 질문 16개 (핵심 6 + 꼬리 10) ──
+    g.fillStyle = P.skyDeep; g.font = fSans(compact ? 18 : 19, 800); g.fillText('맞춤 면접 질문 16개 (핵심 6개 + 꼬리 10개)', M, y + 14);
     g.fillStyle = P.ink; g.font = fSerif(compact ? 26 : 28, 900); g.fillText('이 지원자에게만 맞춘 질문과 꼬리 질문', M, y + (compact ? 51 : 58));
     y += compact ? 60 : 70;
     for (var k = 0; k < an.questions.length; k++) {
@@ -1713,12 +1810,16 @@
         var lines = wrapLines(g, q.q, CW - 40).slice(0, 2);
         for (var li = 0; li < lines.length; li++) g.fillText(lines[li], M + 40, sy + 21 + li * 28);
         var qBottom = sy + 21 + (lines.length - 1) * 28;
-        g.fillStyle = P.skyDeep; g.font = fSans(16, 600);
-        var pl = wrapLines(g, '↳ ' + q.probes[0], CW - 40);
-        var p1 = pl[0] || '';
-        if (pl.length > 1) { while (g.measureText(p1 + '…').width > CW - 40 && p1.length > 1) p1 = p1.slice(0, -1); p1 += '…'; }
-        g.fillText(p1, M + 40, qBottom + 24);
-        y = qBottom + 24 + 10 + 8;
+        if (q.probes && q.probes.length) {
+          g.fillStyle = P.skyDeep; g.font = fSans(16, 600);
+          var pl = wrapLines(g, '↳ ' + q.probes[0], CW - 40);
+          var p1 = pl[0] || '';
+          if (pl.length > 1) { while (g.measureText(p1 + '…').width > CW - 40 && p1.length > 1) p1 = p1.slice(0, -1); p1 += '…'; }
+          g.fillText(p1, M + 40, qBottom + 24);
+          y = qBottom + 24 + 10 + 8;
+        } else {
+          y = qBottom + 10 + 8;
+        }
       }
     }
 
@@ -2082,7 +2183,7 @@
         if (!C || !Array.isArray(C.a) || C.a.length !== 30) throw new Error('bad');
         state.candC = C; state.candEncP = p;
         state.candStage = 'intro';
-        state.candDraft = { nm: '', ph: '', bd: '', bc: 's', answers: new Array(20).fill(null), subj: '', page: 0 };
+        state.candDraft = { nm: '', ph: '', bd: '', bc: 's', agree: false, answers: new Array(20).fill(null), subj: '', page: 0 };
         renderCandidate();
       } catch (e) { renderError('면접자용 링크가 올바르지 않아요. 대표님께 링크를 다시 요청해 주세요.'); }
       return;
@@ -2098,8 +2199,17 @@
     renderLanding();
   }
 
+  function onChange(e) {
+    if (e.target && e.target.id === 'cAgree') {
+      var checked = !!e.target.checked;
+      if (state.candDraft) state.candDraft.agree = checked;
+      var b = $('#candStartBtn'); if (b) b.disabled = !checked;
+      var m = $('#candErr'); if (m && checked) m.textContent = '';
+    }
+  }
   window.addEventListener('popstate', route);
   view.addEventListener('click', onClick);
+  view.addEventListener('change', onChange);
   var payRootEl = document.getElementById('payModalRoot');
   if (payRootEl) payRootEl.addEventListener('click', onClick);
   document.addEventListener('keydown', function (e) {
