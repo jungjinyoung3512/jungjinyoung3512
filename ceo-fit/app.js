@@ -752,7 +752,7 @@
           '</div>' +
           '<aside class="film-card" aria-label="진단 안내">' +
             '<div class="film-inner">' +
-              '<div class="film-top"><span><b>결에 맞는 사람</b> · 대표님 판</span><span>스마일브라더 정진영</span></div>' +
+              '<div class="film-top"><span><b>결에 맞는 사람</b> · 대표님 판</span><span>정진영 · 팀핏 진단 랩</span></div>' +
               '<p class="film-quote">“이 사람과 일하면,<br><em>어디서 부딪힐까?</em>”</p>' +
               '<ol class="film-list">' +
                 '<li><b>01</b><span>대표님의 일하는 결을 6축으로 읽기 — 30문항 + 제일 못 참는 유형 1문항</span></li>' +
@@ -860,7 +860,7 @@
         '<div class="prog"><div class="prog-bar" style="width:8%"></div></div>' +
         '<div class="panel">' +
           '<div class="form-grid">' +
-            '<div class="field"><label for="fCo">회사·팀명 <span class="req">*</span></label><input type="text" id="fCo" maxlength="30" placeholder="예: 스마일브라더, 미스토리" value="' + esc(inf.co) + '"><span class="err" id="errCo"></span></div>' +
+            '<div class="field"><label for="fCo">회사·팀명 <span class="req">*</span></label><input type="text" id="fCo" maxlength="30" placeholder="예: 가나다컴퍼니, 미스토리" value="' + esc(inf.co) + '"><span class="err" id="errCo"></span></div>' +
             '<div class="field"><label for="fNm">대표님 호칭·이름 <span class="req">*</span></label><input type="text" id="fNm" maxlength="20" placeholder="예: 김대표님 / 박지훈" value="' + esc(inf.nm) + '"><span class="err" id="errNm"></span></div>' +
             '<div class="field"><label for="fInd">업종 <span class="lbl-opt">(선택)</span></label><input type="text" id="fInd" maxlength="30" placeholder="예: 교육, 제조, 카페, 대리점" value="' + esc(inf.ind) + '"></div>' +
             '<div class="field"><label for="fSz">팀 규모</label><select id="fSz">' +
@@ -1685,7 +1685,7 @@
     g.textBaseline = 'alphabetic';
 
     // ── 상단 마스트헤드 ──
-    g.fillStyle = P.soft; g.font = fSans(22, 700); g.fillText('스마일브라더 정진영 · 결에 맞는 사람', M, 50);
+    g.fillStyle = P.soft; g.font = fSans(22, 700); g.fillText('정진영 · 팀핏 진단 랩 · 결에 맞는 사람', M, 50);
     g.font = fSerif(44, 900);
     var hTitle = '협업 케미 심층 리포트';
     var htW = g.measureText(hTitle).width;
@@ -1825,7 +1825,7 @@
 
     // ── 푸터 ──
     g.strokeStyle = P.line; g.lineWidth = 2; g.beginPath(); g.moveTo(M, H - 88); g.lineTo(W - M, H - 88); g.stroke();
-    g.fillStyle = P.ink; g.font = fSans(19, 800); g.fillText('결에 맞는 사람 · 스마일브라더 정진영', M, H - 52);
+    g.fillStyle = P.ink; g.font = fSans(19, 800); g.fillText('결에 맞는 사람 · 정진영 · 팀핏 진단 랩', M, H - 52);
     g.fillStyle = P.dim; g.font = fSans(16, 500);
     g.fillText('※ 협업 케미 참고 지수는 합불 판정이 아닌 참고용이며, 실제 채용 결정의 근거가 아닙니다. 결과는 링크와 브라우저에만 저장됩니다.', M, H - 24);
 
