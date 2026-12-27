@@ -58,7 +58,7 @@
     { id: 'window', name: '창밖 먼 곳 보기', type: 'real', delta: 6,
       why: '20분마다 6m(20피트) 밖을 20초 — 눈 근육과 주의 회로를 동시에 풀어 주는 20-20-20 원리예요.' },
     { id: 'walk', name: '짧은 산책', type: 'real', delta: 9,
-      why: '자리에서 일어나 걷는 것만으로 주의 회복(Attention Restoration)이 시작돼요. 3분이면 충분한 체감 변화가 있어요.' }
+      why: '자리에서 일어나 걷는 것만으로 주의 회복이 시작돼요. 3분이면 충분한 체감 변화가 있어요.' }
   ];
   const BEHAVIOR_BY_ID = {};
   const BEHAVIOR_ORDER = {};
@@ -677,10 +677,10 @@
     return BEHAVIORS.map(b => b.id).filter(id => state.selected.has(id));
   }
   function interpretDelta(delta) {
-    if (delta >= 8) return '90초 만에 체감 배터리가 ' + delta + '점 올라갔어요. 오늘 고른 리셋이 당신에게 맞는 ‘진짜 쉼’이라는 신호예요.';
+    if (delta >= 8) return '리셋을 마치자 체감 배터리가 ' + delta + '점 올라갔어요. 오늘 고른 리셋이 당신에게 맞는 ‘진짜 쉼’이라는 신호예요.';
     if (delta > 0) return '체감 배터리가 ' + delta + '점 올랐어요. 짧지만 분명한 회복 신호예요. 이 리셋을 오늘 한두 번 더 반복해 보세요.';
-    if (delta === 0) return '체감 변화는 0점이었어요. 괜찮아요 — 60~90초는 시작점이고 개인차가 있어요. 아래 루틴을 하루에 몇 번 더 쌓아 보세요.';
-    return '체감이 ' + Math.abs(delta) + '점 내려갔어요. 리셋이 지금의 피로에는 짧았거나 더 긴 휴식이 필요한 신호일 수 있어요. 오늘은 10분 이상 화면 없는 휴식을 한 번 확보해 보세요.';
+    if (delta === 0) return '체감 변화는 0점이었어요. 괜찮아요 — 45~60초 리셋은 시작점이고 개인차가 있어요. 아래 루틴을 하루에 몇 번 더 쌓아 보세요.';
+    return '체감이 ' + Math.abs(delta) + '점 내려갔어요. 이 리셋이 지금의 피로에는 짧았거나 더 긴 휴식이 필요한 신호일 수 있어요. 오늘은 10분 이상 화면 없는 휴식을 한 번 확보해 보세요.';
   }
   function topFakeSelected() {
     const fakes = orderSelected().filter(id => BEHAVIOR_BY_ID[id].type === 'fake');
@@ -896,7 +896,7 @@
     const now = new Date();
     const dateStr = now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0');
     ctx.textAlign = 'left'; ctx.fillStyle = '#2D5F63'; ctx.font = '800 23px ' + CFONT_SANS;
-    ctx.fillText('MY RESET REPORT · ' + dateStr, 78, 204);
+    ctx.fillText('나의 리셋 리포트 · ' + dateStr, 78, 204);
     ctx.fillStyle = '#1F1D1A'; ctx.font = '900 70px ' + CFONT_SERIF;
     ctx.fillText('오늘의 회복 처방 카드', 76, 286);
     ctx.fillStyle = '#645E54'; ctx.font = '600 27px ' + CFONT_SANS;
