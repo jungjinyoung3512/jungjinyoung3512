@@ -1028,12 +1028,17 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
   /* 9:16 (1080×1920) 인스타 스토리 세이프존
      · 상단 0~220 : 계정명·진행바 자리 → 여백 (코너 메타만 y>=170)
-     · 하단 1700~1920 : 답장 바·아이콘 자리 → 여백 (푸터 스탬프 y<=1660) */
+     · 하단 1712~1920 : 답장 바·아이콘 자리 → 여백 (푸터 스탬프 잉크 y<=1704) */
   var FILM = { x:180, w:720, top:246 };
-  var FRAME = { x:262, w:556, top:274, bottom:1382 };
+  var FRAME = { x:262, w:556, top:274, bottom:1432 };
   var FGAP = 22;
   var H1 = 344;
-  var TORN = [[180,1429],[190,1418],[205,1417],[242,1417],[254,1418],[281,1426],[303,1428],[328,1430],[353,1439],[378,1441],[398,1441],[417,1450],[437,1456],[464,1452],[478,1456],[501,1469],[513,1468],[538,1460],[550,1465],[575,1477],[587,1474],[612,1466],[649,1453],[686,1438],[723,1436],[748,1440],[772,1435],[797,1427],[826,1431],[847,1424],[871,1418],[896,1419],[900,1429]];
+  var HERO_H = 146;
+
+  /* 스토리 카드 히어로 미니 컷 — 페이지 hero.jpg 사전 로드 (동일 오리진, crossOrigin 불필요) */
+  var heroImg = new Image();
+  heroImg.src = './hero.jpg';
+  var TORN = [[180,1479],[190,1468],[205,1467],[242,1467],[254,1468],[281,1476],[303,1478],[328,1480],[353,1489],[378,1491],[398,1491],[417,1500],[437,1506],[464,1502],[478,1506],[501,1519],[513,1518],[538,1510],[550,1515],[575,1527],[587,1524],[612,1516],[649,1503],[686,1488],[723,1486],[748,1490],[772,1485],[797,1477],[826,1481],[847,1474],[871,1468],[896,1469],[900,1479]];
 
   function hexA(hex, a){
     var h = String(hex).replace('#', '');
@@ -1445,7 +1450,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     /* 스프로킷 구멍 (필름을 뚫고 종이가 비치는) */
     ctx.fillStyle = '#F7F5F0';
     for (var k = 0; k < 14; k++) {
-      var hy = 270 + 84 * k;
+      var hy = 270 + 86 * k;
       roundRect(ctx, 205, hy, 37, 50, 10); ctx.fill();
       roundRect(ctx, 838, hy, 37, 50, 10); ctx.fill();
     }
@@ -1453,9 +1458,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     /* 측면 세로 필름 각인 */
     railText(ctx, '16 JY 100', 888, 360, 1);
     railText(ctx, '17 BATTERY', 888, 660, 1);
-    railText(ctx, '17A NIGHT', 888, 1156, 1);
+    railText(ctx, '17A NIGHT', 888, 1196, 1);
     railText(ctx, 'LOW POWER', 192, 946, -1);
-    railText(ctx, 'KODAK 5077', 192, 1362, -1);
+    railText(ctx, 'KODAK 5077', 192, 1412, -1);
 
     /* ───── Frame 1 : REMAINING CHARGE ───── */
     var f1y = FRAME.top;
@@ -1494,24 +1499,50 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.font = '700 ' + bFont + 'px ' + FONT;
     drawTracked(ctx, badgeTxt, bx + 14 + 14 + 10, rowCy + 1, bTrack, 'left');
 
-    /* 초대형 % */
+    /* 초대형 %  +  히어로 미니 컷 (Frame 1 오른쪽) */
     var numStr = String(t.pct);
     var baseY = f1y + 28 + 42 + 26 + 144;     /* 숫자 베이스라인 (200px 숫자 캡하이트 144) */
+    var heroReady = !!(heroImg && heroImg.complete && heroImg.naturalWidth > 0 && heroImg.naturalHeight > 0);
+    var heroW = heroReady ? HERO_H * heroImg.naturalWidth / heroImg.naturalHeight : 0;
+    var heroX = heroReady ? FRAME.x + FRAME.w - 28 - heroW : 0;
+    var heroY = baseY - 144 + Math.round((144 - HERO_H) / 2);
+    var zoneL = FRAME.x + 28;
+    var zoneR = heroReady ? heroX - 16 : FRAME.x + FRAME.w - 28;
+    var zoneW = zoneR - zoneL;
+    var nSize = 200, nM;
+    while (true) {
+      nM = { sz:nSize, ps:Math.round(nSize * 0.48), gap:Math.round(nSize * 0.07) };
+      ctx.font = '800 ' + nSize + 'px ' + FONT;
+      nM.numW = ctx.measureText(numStr).width;
+      ctx.font = '800 ' + nM.ps + 'px ' + FONT;
+      nM.pctW = ctx.measureText('%').width;
+      nM.total = nM.numW + nM.gap + nM.pctW;
+      if (nM.total <= zoneW || nSize <= 130) break;
+      nSize -= 2;
+    }
+    var sxp = zoneL + (zoneW - nM.total) / 2;
     ctx.textBaseline = 'alphabetic';
-    ctx.font = '800 200px ' + FONT;
-    var numW = ctx.measureText(numStr).width;
-    ctx.font = '800 96px ' + FONT;
-    var pctW = ctx.measureText('%').width;
-    var gapP = 14;
-    var totalP = numW + gapP + pctW;
-    var sxp = cx - totalP / 2;
     ctx.textAlign = 'left';
-    ctx.font = '800 200px ' + FONT;
+    ctx.font = '800 ' + nM.sz + 'px ' + FONT;
     ctx.fillStyle = C_INK;
     ctx.fillText(numStr, sxp, baseY);
-    ctx.font = '800 96px ' + FONT;
+    ctx.font = '800 ' + nM.ps + 'px ' + FONT;
     ctx.fillStyle = t.color;
-    ctx.fillText('%', sxp + numW + gapP, baseY - 34);
+    ctx.fillText('%', sxp + nM.numW + nM.gap, baseY - Math.round(nM.ps * 34 / 96));
+
+    /* 히어로 미니 컷 — 종이 프레임에 darken 합성으로 잉크만 얹어 이음새 없이 녹아들게 */
+    if (heroReady) {
+      try {
+        ctx.save();
+        ctx.globalCompositeOperation = 'darken';
+        ctx.drawImage(heroImg, heroX, heroY, heroW, HERO_H);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.restore();
+      } catch (e) {
+        try { ctx.restore(); } catch (e2) {}
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
 
     /* 아날로그 배터리 게이지 */
     var gy = baseY + 22, gh = 54, gw = 464, gx = cx - 232;
@@ -1632,17 +1663,17 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.restore();
 
     /* 5) 공유·태그 훅 — "넌 오늘 몇 % 남았어?" 노란 마스킹 테이프 띠 */
-    drawHookTape(ctx, 1532);
+    drawHookTape(ctx, 1578);
 
-    /* 6) 필름 바깥 하단 초슬림 2줄 스탬프 (세이프존: y<=1660) */
+    /* 6) 필름 바깥 하단 초슬림 2줄 스탬프 (세이프존: 잉크 y<=1704) */
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.font = '700 27px ' + FONT;
     ctx.fillStyle = '#2C2A26';
-    ctx.fillText('소진예방 컨설턴트 정진영  ·  @_j_jin0', cx, 1618);
+    ctx.fillText('소진예방 컨설턴트 정진영  ·  @_j_jin0', cx, 1664);
     ctx.font = '500 22px ' + FONT;
     ctx.fillStyle = '#8A857C';
-    ctx.fillText('jylab.pages.dev/mental-test/', cx, 1650);
+    ctx.fillText('jylab.pages.dev/mental-test/', cx, 1696);
 
     return canvas.toDataURL('image/png');
   }
