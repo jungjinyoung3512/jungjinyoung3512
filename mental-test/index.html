@@ -148,7 +148,9 @@
     clip-path:polygon(0 14%,2.5% 0,97% 3%,100% 18%,98.5% 86%,95% 100%,3.5% 96%,0 84%);
     filter:drop-shadow(0 2px 4px rgba(40,32,10,.22));
   }
-  .hero-frame{padding:11px 12px 12px}
+  .hero-frame{padding:10px 11px 12px}
+  .hero-art{margin:0 0 4px}
+  .hero-art img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;mix-blend-mode:darken;border-radius:2px}
   .hero-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
     font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;color:#3A3833}
   .hero-top .hero-state{color:#8A857C}
@@ -455,6 +457,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
             <p class="sub">1분 만에 확인하는 오늘 밤 내 영혼 잔량</p>
           </div>
           <div class="frame frame--light hero-frame">
+            <div class="hero-art"><img src="hero.jpg" width="900" height="772" alt="퇴근 후 벽에 기대 앉아 배가 닳은 사람 곁에서, 작은 아이가 벽 콘센트에 충전기를 꽂아 주는 수채화 일러스트" decoding="async"></div>
             <div class="hero-top"><b>TODAY · 영혼 잔량</b><b class="hero-state">측정 전</b></div>
             <div class="hero-batt" aria-hidden="true"><i></i></div>
             <div class="hero-label">오늘 하루, 당신의 배터리는 몇 % 남았을까요?</div>
@@ -468,6 +471,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       <span>6문항</span><span>약 1분</span><span>결과 카드 저장</span>
     </div>
 
+    <button class="btn btn--primary" id="startBtn" type="button" style="margin-top:14px">테스트 시작하기<span aria-hidden="true">→</span></button>
+    <p class="note">진단이 아니라, 오늘의 나를 가볍게 들여다보는 체크입니다.<br>정답은 없으니 지금 끌리는 쪽으로 눌러주세요.</p>
+
     <div class="nights">
       <div class="nights-title">이런 밤에 잘 어울립니다</div>
       <div class="nights-list">
@@ -480,19 +486,16 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     <div class="ladder">
       <div class="ladder-title">6가지 영혼 잔량 중 오늘의 나는?</div>
       <div class="ladder-chips">
-        <span style="--c:#FF6F61">3%</span>
-        <span style="--c:#8B7CF6">12%</span>
-        <span style="--c:#7FA6FF">19%</span>
-        <span style="--c:#F5B955">47%</span>
-        <span style="--c:#6FCF97">64%</span>
-        <span style="--c:#FF8A3D">78%</span>
+        <span style="--c:#DC2626">3%</span>
+        <span style="--c:#EA580C">12%</span>
+        <span style="--c:#F97316">19%</span>
+        <span style="--c:#D97706">47%</span>
+        <span style="--c:#16A34A">64%</span>
+        <span style="--c:#059669">78%</span>
       </div>
     </div>
 
     <div class="spacer"></div>
-
-    <button class="btn btn--primary" id="startBtn" type="button" style="margin-top:18px">테스트 시작하기<span aria-hidden="true">→</span></button>
-    <p class="note">진단이 아니라, 오늘의 나를 가볍게 들여다보는 체크입니다.<br>정답은 없으니 지금 끌리는 쪽으로 눌러주세요.</p>
   </section>
 
   <!-- ================= QUIZ ================= -->
@@ -611,7 +614,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       key:'A', emoji:'🔋', pct:3, code:'SOCIAL-MASK',
       name:'겉바속촉 웃음가면형',
       punch:'남들 앞에선 프로 사회인, 집 오자마자 전원 OFF',
-      color:'#FF6F61', color2:'#FFA48C',
+      color:'#DC2626', color2:'#F87171',
       rx:[
         '오늘은 “괜찮아요”를 한 번만 덜 말해도 됩니다. 웃는 얼굴이 직업인 사람일수록 집에서는 무표정할 권리가 있어요.',
         '가면을 벗는다고 당신이 사라지지는 않습니다. 오늘 웃음이 진짜였던 순간 하나만 떠올려 보세요.',
@@ -623,7 +626,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       key:'B', emoji:'🪫', pct:12, code:'LOW-ENERGY',
       name:'밤 11시 사직서 장인형',
       punch:'이불 속에서만 이직 3번 한 영혼',
-      color:'#8B7CF6', color2:'#B0A5FF',
+      color:'#EA580C', color2:'#FB923C',
       rx:[
         '새벽에 쓰는 사직서는 결론이 아니라 피로가 쓴 글입니다. 오늘 밤의 결정은 내일 아침의 나에게 넘겨도 늦지 않아요.',
         '그래도 그 마음은 진짜 신호입니다. “버티게 해주는 것 하나”와 “더는 못 견디겠는 것 하나”를 메모해 두세요.',
@@ -635,7 +638,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       key:'C', emoji:'⚡', pct:47, code:'EMOTION-SPONGE',
       name:'눈치 9단 감정스펀지형',
       punch:'남 기분 다 챙기다 정작 내 마음은 뒷전',
-      color:'#F5B955', color2:'#FFD89A',
+      color:'#D97706', color2:'#FBBF24',
       rx:[
         '당신의 안테나는 남의 감정을 잘 읽는 대신, 남의 감정을 내 것으로 저장합니다. 오늘 밤만큼은 그 안테나를 잠깐 꺼두세요.',
         '“저 사람 기분이 안 좋다”는 사실과 “내가 뭔가 잘못했다”는 추측은 다릅니다. 둘을 구분하는 것만으로 절반은 회복됩니다.',
@@ -647,7 +650,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       key:'D', emoji:'🌙', pct:19, code:'DO-NOTHING',
       name:'아무것도 안 하기 마스터형',
       punch:'오늘만큼은 생산성 0점을 허락합니다',
-      color:'#7FA6FF', color2:'#A9C4FF',
+      color:'#F97316', color2:'#FDBA74',
       rx:[
         '아무것도 안 했는데 하루가 갔다는 죄책감은, 제대로 쉬는 법을 배우지 못한 사람의 습관입니다. 오늘의 0점은 벌점이 아니라 회복입니다.',
         '다만 “아무것도 안 하기”와 “아무것도 못 하기”는 다릅니다. 내일 아주 작은 하나(설거지 하나, 산책 10분)를 정해두면 마음이 가벼워집니다.',
@@ -659,7 +662,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       key:'E', emoji:'🔥', pct:78, code:'NIGHT-CHEETAH',
       name:'딴짓으로 버티는 야행성 치타형',
       punch:'피곤한데 억울해서 잠은 못 자겠는 타입',
-      color:'#FF8A3D', color2:'#FFB877',
+      color:'#059669', color2:'#34D399',
       rx:[
         '당신의 밤은 잠이 아니라 “빼앗긴 내 시간을 되찾는 시간”입니다. 그 마음은 정상이고, 사실 꽤 건강한 저항입니다.',
         '다만 보상이 새벽 2시까지 이어지면 내일의 나에게 빚을 지게 됩니다. 딴짓은 “딱 하나만” 정해두고 시작하세요.',
@@ -671,7 +674,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       key:'F', emoji:'🍀', pct:64, code:'SMALL-JOY',
       name:'소소한 행복 수집가형',
       punch:'작은 간식 하나에도 금방 회복되는 단단한 멘탈',
-      color:'#6FCF97', color2:'#A4E7C1',
+      color:'#16A34A', color2:'#4ADE80',
       rx:[
         '당신은 큰 사건보다 작은 온기로 회복하는 타입입니다. 그건 약함이 아니라 아주 효율 좋은 회복력입니다.',
         '다만 “이 정도면 괜찮다”는 익숙함이, 가끔 진짜 원하는 것을 미루게 만들기도 합니다. 오늘 하나는 욕심내도 좋습니다.',
@@ -1015,19 +1018,22 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     }, 2600);
   }
 
-  /* ================= 결과 카드 (Canvas) — 핀터레스트 필름 스트립 ================= */
-  var CARD_W = 1080, CARD_H = 1350;
+  /* ================= 결과 카드 (Canvas) — 핀터레스트 필름 스트립 · 9:16 인스타 스토리 ================= */
+  var CARD_W = 1080, CARD_H = 1920;
   var FONT = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   var MONO = '"SFMono-Regular",Menlo,Consolas,"DejaVu Sans Mono","Noto Sans Mono CJK KR",monospace';
 
   var C_PAPER = '#F6F4EF', C_FILM = '#181817', C_DARK = '#20201E', C_INK = '#141413';
   var C_FRAME = '#EBE9E4', C_MUTED = '#6F6B64', C_MUTED2 = '#8A857C';
 
-  var FILM = { x:190, w:700, top:96 };
-  var FRAME = { x:272, w:536, top:126, bottom:1105 };
-  var FGAP = 18;
-  var H1 = 272;
-  var TORN = [[190,1152],[200,1139],[214,1138],[250,1138],[262,1139],[288,1148],[310,1151],[334,1153],[358,1164],[382,1166],[402,1166],[420,1177],[440,1184],[466,1179],[480,1184],[502,1199],[514,1198],[538,1189],[550,1194],[574,1208],[586,1205],[610,1196],[646,1180],[682,1163],[718,1160],[742,1165],[766,1159],[790,1150],[818,1154],[838,1146],[862,1139],[886,1140],[890,1152]];
+  /* 9:16 (1080×1920) 인스타 스토리 세이프존
+     · 상단 0~220 : 계정명·진행바 자리 → 여백 (코너 메타만 y>=170)
+     · 하단 1700~1920 : 답장 바·아이콘 자리 → 여백 (푸터 스탬프 y<=1660) */
+  var FILM = { x:180, w:720, top:246 };
+  var FRAME = { x:262, w:556, top:274, bottom:1382 };
+  var FGAP = 22;
+  var H1 = 344;
+  var TORN = [[180,1429],[190,1418],[205,1417],[242,1417],[254,1418],[281,1426],[303,1428],[328,1430],[353,1439],[378,1441],[398,1441],[417,1450],[437,1456],[464,1452],[478,1456],[501,1469],[513,1468],[538,1460],[550,1465],[575,1477],[587,1474],[612,1466],[649,1453],[686,1438],[723,1436],[748,1440],[772,1435],[797,1427],[826,1431],[847,1424],[871,1418],[896,1419],[900,1429]];
 
   function hexA(hex, a){
     var h = String(hex).replace('#', '');
@@ -1252,7 +1258,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     return _mctx;
   }
 
-  /* 카드 전체 레이아웃 계산 */
+  /* 카드 전체 레이아웃 계산 (9:16 인스타 스토리 1080×1920) */
   function measureCard(t){
     var m = measureCtx();
     var st = statusOf(t.pct);
@@ -1261,22 +1267,22 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     var punchMaxW = FRAME.w - 46;
 
     /* 유형명: 1줄이 46px 이상으로 들어가면 1줄, 아니면 2줄 */
-    var nm1 = fitBlock(m, t.name, [58,54,50,46], 1, nameMaxW, '800', FONT, 1.16, true);
+    var nm1 = fitBlock(m, t.name, [62,60,58,56,54,52,50,48,46], 1, nameMaxW, '800', FONT, 1.16, true);
     if (nm1.fits && nm1.lines.length === 1) {
       M.name = nm1;
     } else {
-      M.name = fitBlock(m, t.name, [52,50,48,46,44,42,40], 2, nameMaxW, '800', FONT, 1.16, true);
+      M.name = fitBlock(m, t.name, [54,52,50,48,46,44,42,40], 2, nameMaxW, '800', FONT, 1.16, true);
     }
-    M.punch = fitBlock(m, t.punch, [32,30,28,26], 2, punchMaxW, '500', FONT, 1.34);
+    M.punch = fitBlock(m, t.punch, [36,34,32,30,28,26], 2, punchMaxW, '500', FONT, 1.34);
 
     var chipTxt = stripEmoji(st.line);
-    m.font = '800 29px ' + FONT;
+    m.font = '800 30px ' + FONT;
     M.chipTxt = chipTxt;
-    M.chipW = Math.min(FRAME.w - 60, trackedWidth(m, chipTxt, 0.6) + 52);
+    M.chipW = Math.min(FRAME.w - 60, trackedWidth(m, chipTxt, 0.6) + 54);
 
     var nameH = M.name.lines.length * M.name.lh;
     var punchH = M.punch.lines.length * M.punch.lh;
-    M.H2 = 24 + 46 + 14 + nameH + 10 + punchH + 12 + 1 + 8 + 20 + 18;
+    M.H2 = 26 + 52 + 14 + nameH + 10 + punchH + 12 + 2 + 10 + 20 + 24;
     M.f2y = FRAME.top + H1 + FGAP;
     M.f2h = M.H2;
     M.f3y = M.f2y + M.f2h + FGAP;
@@ -1285,9 +1291,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     /* Frame 3: 본문(첫 문장) + 처방 한 마디 */
     var bodyFull = firstSentence(t.rx[0]);
     var quoteTxt = '“' + t.quote + '”';
-    var bodyMaxW = FRAME.w - 62, quoteMaxW = FRAME.w - 62;
-    var avail = M.f3h - 52;
-    var BS = [40,38,36,34,32,30,28,26], QS = [32,30,28,26,24,22];
+    var bodyMaxW = FRAME.w - 64, quoteMaxW = FRAME.w - 64;
+    var avail = M.f3h - 56;
+    var BS = [46,44,42,40,38,36,34,32,30,28], QS = [36,34,32,30,28,26,24,22];
     var pick = null;
     for (var bi = 0; bi < BS.length && !pick; bi++) {
       var bs = BS[bi];
@@ -1297,7 +1303,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         var qs = QS[qi];
         var qm = measureBlock(m, quoteTxt, qs, '600', FONT, quoteMaxW, 1.38);
         if (!qm.fits || qm.lines.length > (qs <= 26 ? 4 : 3)) continue;
-        var total = bm.lines.length * bm.lh + 16 + 2 + 12 + 22 + 8 + qm.lines.length * qm.lh;
+        var total = bm.lines.length * bm.lh + 66 + qm.lines.length * qm.lh;
         if (total <= avail) {
           pick = { bs:bs, bLines:bm.lines, bLH:bm.lh, qs:qs, qLines:qm.lines, qLH:qm.lh, total:total };
           break;
@@ -1310,7 +1316,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       var qm2 = measureBlock(m, quoteTxt, qs2, '600', FONT, quoteMaxW, 1.38);
       var bL2 = bm2.lines.slice(0, 3), qL2 = qm2.lines.slice(0, 4);
       pick = { bs:bs2, bLines:bL2, bLH:bm2.lh, qs:qs2, qLines:qL2, qLH:qm2.lh,
-               total: bL2.length*bm2.lh + 16+2+12+22+8 + qL2.length*qm2.lh };
+               total: bL2.length*bm2.lh + 66 + qL2.length*qm2.lh };
     }
     pick.avail = avail;
     M.f3 = pick;
@@ -1322,6 +1328,77 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     ctx.fillStyle = C_FRAME; ctx.fillRect(x, y, w, h);
     fillGrain(ctx, 'paper');
+    ctx.restore();
+  }
+
+  /* 공유·태그 훅 : "넌 오늘 몇 % 남았어?" + "링크에서 1분 체크" — 노란 마스킹 테이프 띠 */
+  function drawHookTape(ctx, cy){
+    var mainTxt = '넌 오늘 몇 % 남았어?';
+    var pillTxt = '링크에서 1분 체크';
+    var mSize = 56, pSize = 28;
+    ctx.save();
+    ctx.font = '900 ' + mSize + 'px ' + FONT;
+    var mw = ctx.measureText(mainTxt).width;
+    ctx.font = '800 ' + pSize + 'px ' + FONT;
+    var pw = ctx.measureText(pillTxt).width;
+    var pillW = Math.round(pw + 44), pillH = 48, gap = 22;
+    var contentW = Math.round(mw) + gap + pillW;
+    var tapeW = contentW + 96, tapeH = 72;
+    var hw = tapeW / 2, hh = tapeH / 2;
+
+    ctx.translate(CARD_W / 2, cy);
+    ctx.rotate(-1.2 * Math.PI / 180);
+
+    /* 마스킹 테이프 띠 (양 끝은 살짝 거칠게 찢긴 모양) */
+    ctx.beginPath();
+    ctx.moveTo(-hw + 5, -hh);
+    ctx.lineTo(hw - 7, -hh + 1);
+    ctx.lineTo(hw, -hh + 7);
+    ctx.lineTo(hw - 4, -hh + 22);
+    ctx.lineTo(hw + 1, -hh + 40);
+    ctx.lineTo(hw - 3, hh - 8);
+    ctx.lineTo(hw - 8, hh);
+    ctx.lineTo(-hw + 6, hh - 1);
+    ctx.lineTo(-hw, hh - 8);
+    ctx.lineTo(-hw + 4, hh - 26);
+    ctx.lineTo(-hw - 1, hh - 44);
+    ctx.lineTo(-hw + 2, -hh + 6);
+    ctx.closePath();
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,8,.32)';
+    ctx.shadowBlur = 14; ctx.shadowOffsetY = 7;
+    ctx.fillStyle = 'rgba(233,192,68,.95)';
+    ctx.fill();
+    ctx.restore();
+
+    /* 테이프 가로 결 */
+    ctx.save();
+    ctx.clip();
+    ctx.lineWidth = 2;
+    for (var k = 0; k < 4; k++) {
+      var yy = -hh + (k + 0.7) * (tapeH / 4.4);
+      ctx.strokeStyle = (k % 2 === 0) ? 'rgba(255,246,214,.42)' : 'rgba(124,96,26,.16)';
+      ctx.beginPath(); ctx.moveTo(-hw + 6, yy); ctx.lineTo(hw - 6, yy + (k - 1.5) * 1.2); ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 메인 훅 문구 */
+    var x0 = -contentW / 2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + mSize + 'px ' + FONT;
+    ctx.fillStyle = '#191712';
+    ctx.fillText(mainTxt, x0, 2);
+
+    /* 링크 유도 블랙 필 */
+    var px = x0 + Math.round(mw) + gap;
+    roundRect(ctx, px, -pillH / 2, pillW, pillH, 12);
+    ctx.fillStyle = C_FILM; ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.font = '800 ' + pSize + 'px ' + FONT;
+    ctx.fillStyle = '#F1D66B';
+    ctx.fillText(pillTxt, px + pillW / 2, 2);
+
     ctx.restore();
   }
 
@@ -1339,24 +1416,24 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
     /* 1) 오프화이트 종이 배경 */
     ctx.fillStyle = C_PAPER; ctx.fillRect(0, 0, CARD_W, CARD_H);
-    var warm = ctx.createRadialGradient(cx, 300, 60, cx, 300, 780);
+    var warm = ctx.createRadialGradient(cx, 420, 80, cx, 420, 1100);
     warm.addColorStop(0, 'rgba(255,253,246,.8)');
     warm.addColorStop(1, 'rgba(255,253,246,0)');
     ctx.fillStyle = warm; ctx.fillRect(0, 0, CARD_W, CARD_H);
     fillGrain(ctx, 'paper');
 
-    /* 2) 상단 코너 메타 */
+    /* 2) 상단 코너 메타 (세이프존: y>=170) */
     ctx.textBaseline = 'alphabetic';
     ctx.font = '700 23px ' + MONO;
     ctx.fillStyle = C_MUTED;
-    drawTracked(ctx, 'MENTAL BATTERY REPORT', 54, 68, 2.6, 'left');
-    drawTracked(ctx, noStr, 1026, 68, 2.6, 'right');
+    drawTracked(ctx, 'MENTAL BATTERY REPORT', 54, 198, 2.6, 'left');
+    drawTracked(ctx, noStr, 1026, 198, 2.6, 'right');
 
     /* 3) 35mm 블랙 필름 스트립 (그림자 + 실루엣) */
     ctx.save();
     ctx.shadowColor = 'rgba(38,30,10,.42)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 16;
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 18;
     filmPath(ctx);
     ctx.fillStyle = C_FILM;
     ctx.fill();
@@ -1367,40 +1444,40 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
     /* 스프로킷 구멍 (필름을 뚫고 종이가 비치는) */
     ctx.fillStyle = '#F7F5F0';
-    for (var k = 0; k < 15; k++) {
-      var hy = 124 + 74 * k;
-      roundRect(ctx, 216, hy, 35, 47, 9); ctx.fill();
-      roundRect(ctx, 830, hy, 35, 47, 9); ctx.fill();
+    for (var k = 0; k < 14; k++) {
+      var hy = 270 + 84 * k;
+      roundRect(ctx, 205, hy, 37, 50, 10); ctx.fill();
+      roundRect(ctx, 838, hy, 37, 50, 10); ctx.fill();
     }
 
     /* 측면 세로 필름 각인 */
-    railText(ctx, '16 JY 100', 878, 186, 1);
-    railText(ctx, '17 BATTERY', 878, 470, 1);
-    railText(ctx, '17A NIGHT', 878, 940, 1);
-    railText(ctx, 'LOW POWER', 202, 652, -1);
-    railText(ctx, 'KODAK 5077', 202, 1090, -1);
+    railText(ctx, '16 JY 100', 888, 360, 1);
+    railText(ctx, '17 BATTERY', 888, 660, 1);
+    railText(ctx, '17A NIGHT', 888, 1156, 1);
+    railText(ctx, 'LOW POWER', 192, 946, -1);
+    railText(ctx, 'KODAK 5077', 192, 1362, -1);
 
     /* ───── Frame 1 : REMAINING CHARGE ───── */
     var f1y = FRAME.top;
     drawFramePaper(ctx, FRAME.x, f1y, FRAME.w, H1);
-    var rowCy = f1y + 16 + 19;          /* 상단 행 중심 */
+    var rowCy = f1y + 28 + 21;          /* 상단 행 중심 (행 높이 42) */
 
     ctx.textBaseline = 'middle';
 
     /* 상태 배지 (오른쪽) */
     var badgeTxt = st.label;
-    var bFont = 23, bTrack = 1.8;
+    var bFont = 24, bTrack = 1.9;
     ctx.font = '700 ' + bFont + 'px ' + FONT;
     var btw = trackedWidth(ctx, badgeTxt, bTrack);
     var badgeW = 14 + 14 + 10 + btw + 18;
-    var badgeH = 38;
+    var badgeH = 42;
     var bx = FRAME.x + FRAME.w - 24 - badgeW;
     var by = rowCy - badgeH / 2;
 
     /* 왼쪽 라벨: 배지와 겹치지 않을 때까지 자간·크기를 줄여 맞춤 */
-    var lx = FRAME.x + 30;
+    var lx = FRAME.x + 28;
     var availL = bx - 14 - lx;
-    var lFont = 25, lTrack = 1.4;
+    var lFont = 27, lTrack = 1.5;
     ctx.font = '700 ' + lFont + 'px ' + FONT;
     while (trackedWidth(ctx, 'REMAINING CHARGE', lTrack) > availL && lFont > 17) {
       lFont -= 1; lTrack = Math.max(0.3, lTrack - 0.15);
@@ -1409,9 +1486,9 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.fillStyle = '#2E2C28';
     drawTracked(ctx, 'REMAINING CHARGE', lx, rowCy + 1, lTrack, 'left');
 
-    roundRect(ctx, bx, by, badgeW, badgeH, 9);
+    roundRect(ctx, bx, by, badgeW, badgeH, 10);
     ctx.fillStyle = C_FILM; ctx.fill();
-    ctx.beginPath(); ctx.arc(bx + 14 + 7, rowCy, 7, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(bx + 14 + 7, rowCy, 7.5, 0, Math.PI * 2);
     ctx.fillStyle = t.color; ctx.fill();
     ctx.fillStyle = '#F6F3EC';
     ctx.font = '700 ' + bFont + 'px ' + FONT;
@@ -1419,34 +1496,34 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
     /* 초대형 % */
     var numStr = String(t.pct);
-    var baseY = f1y + 16 + 38 + 26 + 108;     /* 숫자 베이스라인 */
+    var baseY = f1y + 28 + 42 + 26 + 144;     /* 숫자 베이스라인 (200px 숫자 캡하이트 144) */
     ctx.textBaseline = 'alphabetic';
-    ctx.font = '800 150px ' + FONT;
+    ctx.font = '800 200px ' + FONT;
     var numW = ctx.measureText(numStr).width;
-    ctx.font = '800 72px ' + FONT;
+    ctx.font = '800 96px ' + FONT;
     var pctW = ctx.measureText('%').width;
-    var gapP = 12;
+    var gapP = 14;
     var totalP = numW + gapP + pctW;
     var sxp = cx - totalP / 2;
     ctx.textAlign = 'left';
-    ctx.font = '800 150px ' + FONT;
+    ctx.font = '800 200px ' + FONT;
     ctx.fillStyle = C_INK;
     ctx.fillText(numStr, sxp, baseY);
-    ctx.font = '800 72px ' + FONT;
+    ctx.font = '800 96px ' + FONT;
     ctx.fillStyle = t.color;
-    ctx.fillText('%', sxp + numW + gapP, baseY - 26);
+    ctx.fillText('%', sxp + numW + gapP, baseY - 34);
 
     /* 아날로그 배터리 게이지 */
-    var gy = baseY + 16, gh = 44, gw = 444, gx = cx - 222;
-    roundRect(ctx, gx, gy, gw, gh, 9);
+    var gy = baseY + 22, gh = 54, gw = 464, gx = cx - 232;
+    roundRect(ctx, gx, gy, gw, gh, 10);
     ctx.fillStyle = '#F4F2ED'; ctx.fill();
-    ctx.strokeStyle = C_INK; ctx.lineWidth = 3.5; ctx.stroke();
-    roundRect(ctx, gx + gw + 5, gy + gh / 2 - 10, 9, 20, 3);
+    ctx.strokeStyle = C_INK; ctx.lineWidth = 4; ctx.stroke();
+    roundRect(ctx, gx + gw + 5, gy + gh / 2 - 11, 10, 22, 3);
     ctx.fillStyle = C_INK; ctx.fill();
-    var gpad = 7;
+    var gpad = 8;
     var innerW = gw - gpad * 2;
-    var fw = Math.max(innerW * Math.min(Math.max(t.pct, 0), 100) / 100, 22);
-    roundRect(ctx, gx + gpad, gy + gpad, fw, gh - gpad * 2, 4);
+    var fw = Math.max(innerW * Math.min(Math.max(t.pct, 0), 100) / 100, 24);
+    roundRect(ctx, gx + gpad, gy + gpad, fw, gh - gpad * 2, 5);
     ctx.fillStyle = t.color; ctx.fill();
 
     /* ───── Frame 2 : 다크 모노크롬 ───── */
@@ -1458,17 +1535,17 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.restore();
 
     /* 노란 마스킹 테이프 밈 태그 */
-    var chipH = 46;
-    var chipY = f2y + 24;
+    var chipH = 52;
+    var chipY = f2y + 26;
     var chipW = M.chipW;
     var chipX = cx - chipW / 2;
     ctx.beginPath();
-    ctx.moveTo(chipX + 4, chipY); ctx.lineTo(chipX + chipW - 6, chipY + 1); ctx.lineTo(chipX + chipW, chipY + 5);
-    ctx.lineTo(chipX + chipW - 2, chipY + chipH - 4); ctx.lineTo(chipX + chipW - 7, chipY + chipH);
-    ctx.lineTo(chipX + 5, chipY + chipH - 1); ctx.lineTo(chipX, chipY + chipH - 6); ctx.lineTo(chipX + 2, chipY + 4);
+    ctx.moveTo(chipX + 4, chipY); ctx.lineTo(chipX + chipW - 6, chipY + 1); ctx.lineTo(chipX + chipW, chipY + 6);
+    ctx.lineTo(chipX + chipW - 2, chipY + chipH - 5); ctx.lineTo(chipX + chipW - 7, chipY + chipH);
+    ctx.lineTo(chipX + 5, chipY + chipH - 1); ctx.lineTo(chipX, chipY + chipH - 7); ctx.lineTo(chipX + 2, chipY + 5);
     ctx.closePath();
     ctx.fillStyle = '#E9C044'; ctx.fill();
-    ctx.font = '800 29px ' + FONT;
+    ctx.font = '800 30px ' + FONT;
     ctx.fillStyle = '#1E1C19';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -1485,7 +1562,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     for (var ni = 0; ni < M.name.lines.length; ni++) {
       ctx.fillText(M.name.lines[ni], cx, cur + M.name.lh * (ni + 0.5) + 1);
     }
-    cur += M.name.lines.length * M.name.lh + 8;
+    cur += M.name.lines.length * M.name.lh + 10;
 
     /* 팩폭 한 줄(자동 줄바꿈) */
     ctx.fillStyle = '#C8C4B9';
@@ -1499,8 +1576,8 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.strokeStyle = 'rgba(246,243,236,.24)';
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(FRAME.x + 46, cur); ctx.lineTo(FRAME.x + FRAME.w - 46, cur); ctx.stroke();
-    cur += 1 + 7;
-    ctx.font = '700 19px ' + MONO;
+    cur += 2 + 10;
+    ctx.font = '700 20px ' + MONO;
     ctx.fillStyle = '#9D988C';
     ctx.textBaseline = 'middle';
     drawTracked(ctx, 'TYPE : ' + t.code, FRAME.x + 46, cur + 10, 1.5, 'left');
@@ -1510,7 +1587,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     var f3y = M.f3y, f3h = M.f3h;
     drawFramePaper(ctx, FRAME.x, f3y, FRAME.w, f3h);
     var f3 = M.f3;
-    var y3 = f3y + Math.max(24, Math.round((f3h - f3.total) / 2));
+    var y3 = f3y + Math.max(28, Math.round((f3h - f3.total) / 2));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#1D1C19';
@@ -1518,19 +1595,19 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     for (var bti = 0; bti < f3.bLines.length; bti++) {
       ctx.fillText(f3.bLines[bti], cx, y3 + f3.bLH * (bti + 0.5) + 1);
     }
-    y3 += f3.bLines.length * f3.bLH + 16;
+    y3 += f3.bLines.length * f3.bLH + 18;
 
     /* 구분선 */
     ctx.strokeStyle = 'rgba(20,20,19,.30)';
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(cx - 130, y3 + 1); ctx.lineTo(cx + 130, y3 + 1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 140, y3 + 1); ctx.lineTo(cx + 140, y3 + 1); ctx.stroke();
     y3 += 2 + 12;
 
     /* 라벨 */
-    ctx.font = '600 22px ' + FONT;
+    ctx.font = '600 24px ' + FONT;
     ctx.fillStyle = '#7C776D';
-    ctx.fillText('오늘 밤 나에게 한 마디', cx, y3 + 11);
-    y3 += 22 + 8;
+    ctx.fillText('오늘 밤 나에게 한 마디', cx, y3 + 12);
+    y3 += 24 + 10;
 
     /* 인용 한 마디 */
     ctx.fillStyle = '#1D1C19';
@@ -1542,27 +1619,30 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     ctx.restore(); /* 필름 clip 끝 */
 
     /* 4) 반투명 황토 마스킹 테이프 2조각 */
-    drawTape(ctx, 868, 132, 175, 50, 21 * Math.PI / 180, 0.80, false);   /* 우상단 코너 고정 테이프 */
-    drawTape(ctx, 196, 492, 276, 62, -15 * Math.PI / 180, 0.78, true);   /* 좌측 경계 가로지르는 테이프 */
+    drawTape(ctx, 878, 282, 188, 52, 21 * Math.PI / 180, 0.80, false);   /* 우상단 코너 고정 테이프 */
+    drawTape(ctx, 186, 704, 332, 66, -15 * Math.PI / 180, 0.78, true);   /* 좌측 경계 가로지르는 테이프 */
 
     ctx.save();
-    ctx.translate(196, 492); ctx.rotate(-15 * Math.PI / 180);
-    ctx.font = '800 40px ' + FONT;
+    ctx.translate(186, 704); ctx.rotate(-15 * Math.PI / 180);
+    ctx.font = '800 42px ' + FONT;
     ctx.fillStyle = 'rgba(30,26,14,.84)';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('B-' + t.pct + '%', 14, 1);
     ctx.restore();
 
-    /* 5) 필름 바깥 하단 초슬림 2줄 스탬프 */
+    /* 5) 공유·태그 훅 — "넌 오늘 몇 % 남았어?" 노란 마스킹 테이프 띠 */
+    drawHookTape(ctx, 1532);
+
+    /* 6) 필름 바깥 하단 초슬림 2줄 스탬프 (세이프존: y<=1660) */
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.font = '700 27px ' + FONT;
     ctx.fillStyle = '#2C2A26';
-    ctx.fillText('소진예방 컨설턴트 정진영  ·  @_j_jin0', cx, 1288);
-    ctx.font = '500 23px ' + FONT;
+    ctx.fillText('소진예방 컨설턴트 정진영  ·  @_j_jin0', cx, 1618);
+    ctx.font = '500 22px ' + FONT;
     ctx.fillStyle = '#8A857C';
-    ctx.fillText('jylab.pages.dev/mental-test/', cx, 1324);
+    ctx.fillText('jylab.pages.dev/mental-test/', cx, 1650);
 
     return canvas.toDataURL('image/png');
   }
