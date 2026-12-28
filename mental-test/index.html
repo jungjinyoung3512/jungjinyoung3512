@@ -282,7 +282,15 @@
   .quote p{
     margin:8px 0 0;font-size:16px;line-height:1.62;font-weight:700;letter-spacing:-0.02em;color:#FFF6E6;
   }
-  .actions{margin-top:18px;display:flex;flex-direction:column;gap:9px}
+  .badge-chip{
+    display:inline-flex;align-items:center;justify-content:center;margin-top:11px;
+    padding:7px 14px;border-radius:999px;max-width:100%;
+    font-size:12.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25;color:#F6FAFF;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
+  }
+  .res-actions{margin-top:13px;display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+  .res-actions-row{display:flex;gap:8px}
+  .res-actions-row .btn{flex:1 1 0;min-height:46px;padding:0 10px;font-size:13.5px;border-radius:14px}
   .reveal{animation:up .42s cubic-bezier(.2,.7,.25,1) both}
   @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
@@ -418,9 +426,18 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       <div class="badge-pct"><b id="resPct">0</b><span class="unit">%</span></div>
       <div class="batt" aria-hidden="true"><i id="battFill"></i></div>
       <div class="badge-name" id="resName"></div>
+      <div class="badge-chip" id="resChip"></div>
     </div>
 
     <p class="punch" id="resPunch"></p>
+
+    <div class="res-actions">
+      <button class="btn btn--primary" id="saveBtn" type="button">📸 결과 카드 이미지 저장</button>
+      <div class="res-actions-row">
+        <button class="btn btn--ghost" id="copyBtn" type="button">🔗 링크 복사</button>
+        <button class="btn btn--ghost" id="retryBtn" type="button">🔄 다시 테스트하기</button>
+      </div>
+    </div>
 
     <div class="rx">
       <div class="rx-title">🩹 오늘 밤의 처방전</div>
@@ -432,11 +449,6 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       <p id="resQuote"></p>
     </div>
 
-    <div class="actions">
-      <button class="btn btn--primary" id="saveBtn" type="button">📸 결과 카드 이미지 저장</button>
-      <button class="btn btn--ghost" id="copyBtn" type="button">🔗 테스트 링크 복사</button>
-      <button class="btn btn--text" id="retryBtn" type="button">🔄 다시 테스트하기</button>
-    </div>
     <div class="ctaHub" style="--hubhot:var(--gold)" aria-label="정진영 채널 바로가기">
       <a href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">📸</span>인스타</a>
       <a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🧵</span>스레드</a>
@@ -473,7 +485,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 (function(){
   'use strict';
 
-  var SHARE_URL = 'https://jungjinyoung3512.github.io/jungjinyoung3512/mental-test/';
+  var SHARE_URL = 'https://jylab.pages.dev/mental-test/';
 
   /* ---------------- 결과 유형 ---------------- */
   var TYPES = {
@@ -619,6 +631,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   var qCount = $('qCount'), barFill = $('barFill'), backBtn = $('backBtn');
   var resEmoji = $('resEmoji'), resPct = $('resPct'), resName = $('resName');
   var resPunch = $('resPunch'), resRx = $('resRx'), resQuote = $('resQuote'), battFill = $('battFill');
+  var resChip = $('resChip');
   var toastEl = $('toast'), sheet = $('sheet'), sheetImg = $('sheetImg');
 
   /* ---------------- 화면 전환 ---------------- */
@@ -712,6 +725,10 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     resName.textContent = t.name;
     resPunch.textContent = t.punch;
     resQuote.textContent = t.quote;
+    var stInfo = statusOf(t.pct);
+    resChip.textContent = stInfo.line;
+    resChip.style.background = hexA(t.color, 0.18);
+    resChip.style.borderColor = hexA(t.color2, 0.55);
 
     resRx.textContent = '';
     t.rx.forEach(function(line){
@@ -723,11 +740,11 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     battFill.style.width = '0%';
     showScreen(sResult);
 
-    [sResult.querySelector('.badge'), sResult.querySelector('.rx'), sResult.querySelector('.quote')].forEach(function(el, n){
+    [sResult.querySelector('.badge'), sResult.querySelector('.res-actions'), sResult.querySelector('.rx'), sResult.querySelector('.quote')].forEach(function(el, n){
       if (!el) return;
       el.classList.remove('reveal');
       void el.offsetWidth;
-      el.style.animationDelay = (n * 0.08) + 's';
+      el.style.animationDelay = (n * 0.07) + 's';
       el.classList.add('reveal');
     });
 
@@ -785,136 +802,286 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     return lines;
   }
 
+  function statusOf(pct){
+    if (pct < 10) return { label:'CRITICAL', line:'⚠️ 말 걸면 방전됨' };
+    if (pct < 25) return { label:'LOW POWER', line:'🪫 절전 모드 강제 진입' };
+    if (pct < 55) return { label:'STABLE', line:'🔌 콘센트 찾는 중' };
+    if (pct < 70) return { label:'STABLE', line:'✨ 아직 버틸 만함' };
+    return { label:'CHARGED', line:'⚡ 밤이 되면 더 쌩쌩함' };
+  }
+
+  function fitFont(ctx, text, weight, size, family, maxW, minSize){
+    var s = size;
+    ctx.font = weight + ' ' + s + 'px ' + family;
+    while (s > (minSize || 16) && ctx.measureText(text).width > maxW){
+      s -= 2;
+      ctx.font = weight + ' ' + s + 'px ' + family;
+    }
+    return s;
+  }
+
   function drawCard(t){
     var canvas = document.createElement('canvas');
     canvas.width = CARD_W;
     canvas.height = CARD_H;
     var ctx = canvas.getContext('2d');
     var cx = CARD_W / 2;
+    var st = statusOf(t.pct);
+    var M = 64, CW = CARD_W - M * 2;
+    var now = new Date();
+    var dateStr = (now.getMonth() + 1) + '.' + now.getDate();
 
-    // 배경
-    var g = ctx.createLinearGradient(0, 0, 0, CARD_H);
-    g.addColorStop(0, '#0B1526');
-    g.addColorStop(0.5, '#0C1830');
-    g.addColorStop(1, '#070E1C');
+    /* 1) 배경: 딥 미드나잇 그라데이션 */
+    var g = ctx.createLinearGradient(0, 0, CARD_W * 0.4, CARD_H);
+    g.addColorStop(0, '#070D1C');
+    g.addColorStop(0.46, '#0B152E');
+    g.addColorStop(1, '#050912');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-    var rg = ctx.createRadialGradient(cx, 40, 20, cx, 40, 780);
-    rg.addColorStop(0, hexA(t.color, 0.30));
-    rg.addColorStop(0.55, hexA(t.color, 0.07));
-    rg.addColorStop(1, hexA(t.color, 0));
-    ctx.fillStyle = rg;
+    /* 2) 소프트 오로라 오브 */
+    function orb(x, y, r, color, a){
+      var og = ctx.createRadialGradient(x, y, 0, x, y, r);
+      og.addColorStop(0, hexA(color, a));
+      og.addColorStop(0.5, hexA(color, a * 0.38));
+      og.addColorStop(1, hexA(color, 0));
+      ctx.fillStyle = og;
+      ctx.fillRect(0, 0, CARD_W, CARD_H);
+    }
+    orb(140, 110, 620, t.color, 0.44);
+    orb(1000, 360, 600, t.color2, 0.28);
+    orb(540, 1240, 760, t.color, 0.24);
+    orb(30, 1120, 460, '#4F7BFF', 0.16);
+
+    /* 3) 미세 도트 그리드 + 비네트 */
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for (var gy = 30; gy < CARD_H; gy += 34){
+      for (var gx = 30; gx < CARD_W; gx += 34){
+        ctx.beginPath(); ctx.arc(gx, gy, 1.35, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    var vg = ctx.createLinearGradient(0, 0, 0, CARD_H);
+    vg.addColorStop(0, 'rgba(4,8,16,0.20)');
+    vg.addColorStop(0.28, 'rgba(4,8,16,0)');
+    vg.addColorStop(0.80, 'rgba(4,8,16,0)');
+    vg.addColorStop(1, 'rgba(4,8,16,0.5)');
+    ctx.fillStyle = vg;
     ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-    // 프레임
-    roundRect(ctx, 44, 44, CARD_W - 88, CARD_H - 88, 46);
-    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    /* 유리 질감 패널 */
+    function glass(x, y, w, h, r, topA){
+      roundRect(ctx, x, y, w, h, r);
+      var lg = ctx.createLinearGradient(0, y, 0, y + h);
+      lg.addColorStop(0, 'rgba(255,255,255,' + topA + ')');
+      lg.addColorStop(0.45, 'rgba(255,255,255,0.05)');
+      lg.addColorStop(1, 'rgba(255,255,255,0.022)');
+      ctx.fillStyle = lg;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.save();
+      roundRect(ctx, x, y, w, h, r);
+      ctx.clip();
+      var hg = ctx.createLinearGradient(x, y, x + w, y);
+      hg.addColorStop(0, 'rgba(255,255,255,0)');
+      hg.addColorStop(0.5, 'rgba(255,255,255,0.42)');
+      hg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(x + w * 0.1, y + 1, w * 0.8, 3);
+      ctx.restore();
+    }
+
+    /* 4) 상단 미니 글라스 칩: 🔋 MENTAL BATTERY / ● STATUS · 날짜 */
+    var chipY = 74, chipH = 58, chipCy = chipY + chipH / 2;
+    ctx.textBaseline = 'middle';
+
+    var statusTxt = st.label + '  ·  ' + dateStr;
+    ctx.font = '800 24px ' + FONT;
+    var statusW = ctx.measureText(statusTxt).width;
+    var rcw = 44 + statusW + 26;
+    var rx0 = M + CW - rcw;
+    glass(rx0, chipY, rcw, chipH, chipH / 2, 0.10);
+    ctx.save();
+    ctx.shadowColor = hexA(t.color, 0.95);
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(rx0 + 28, chipCy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = t.color2;
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(234,241,250,0.94)';
+    ctx.textAlign = 'left';
+    ctx.fillText(statusTxt, rx0 + 44, chipCy + 1);
+
+    var leftTxt = '🔋 MENTAL BATTERY';
+    fitFont(ctx, leftTxt, 800, 24, FONT, (rx0 - 16) - (M + 44), 17);
+    var lw = ctx.measureText(leftTxt).width;
+    var lcw = 44 + lw;
+    glass(M, chipY, lcw, chipH, chipH / 2, 0.10);
+    ctx.fillStyle = 'rgba(236,243,255,0.92)';
+    ctx.textAlign = 'left';
+    ctx.fillText(leftTxt, M + 22, chipCy + 1);
+
+    /* 5) 메인 글라스 배터리 위젯 */
+    var wy = 172, wh = 604, wx = 72, ww = CARD_W - 144;
+    var wglow = ctx.createRadialGradient(cx, wy + wh * 0.42, 80, cx, wy + wh * 0.42, 560);
+    wglow.addColorStop(0, hexA(t.color, 0.26));
+    wglow.addColorStop(1, hexA(t.color, 0));
+    ctx.fillStyle = wglow;
+    ctx.fillRect(wx - 60, wy - 40, ww + 120, wh + 80);
+    glass(wx, wy, ww, wh, 60, 0.14);
+
+    // 유형 이모지 버블
+    var esz = 156, ex = cx - esz / 2, ey = wy + 40;
+    roundRect(ctx, ex, ey, esz, esz, 50);
+    var eg = ctx.createLinearGradient(0, ey, 0, ey + esz);
+    eg.addColorStop(0, hexA(t.color, 0.34));
+    eg.addColorStop(1, hexA(t.color, 0.08));
+    ctx.fillStyle = eg;
+    ctx.fill();
+    ctx.strokeStyle = hexA(t.color2, 0.42);
     ctx.lineWidth = 2;
     ctx.stroke();
-
+    ctx.font = '88px ' + EMOJI_FONT;
     ctx.textAlign = 'center';
-
-    // 상단 라벨
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = '600 29px ' + FONT;
-    ctx.fillStyle = 'rgba(203,216,238,0.66)';
-    ctx.fillText('🌙  퇴근 후 내 멘탈 배터리 테스트', cx, 150);
-
-    // 이모지
-    ctx.font = '124px ' + EMOJI_FONT;
     ctx.textBaseline = 'middle';
-    ctx.fillText(t.emoji, cx, 262);
-    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(t.emoji, cx, ey + esz / 2 + 4);
 
-    // 퍼센트
-    ctx.font = '900 168px ' + FONT;
+    // 대형 % 숫자
+    var pctY = 488;
+    var numStr = String(t.pct);
+    ctx.font = '900 240px ' + FONT;
+    var nw = ctx.measureText(numStr).width;
+    ctx.font = '800 92px ' + FONT;
+    var pw = ctx.measureText('%').width;
+    var gap = 10, total = nw + gap + pw;
+    var sx = cx - total / 2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.save();
+    ctx.shadowColor = hexA(t.color, 0.55);
+    ctx.shadowBlur = 40;
+    ctx.font = '900 240px ' + FONT;
     ctx.fillStyle = '#FBF6EA';
-    ctx.fillText(String(t.pct), cx - 30, 470);
-    ctx.font = '800 74px ' + FONT;
-    ctx.fillStyle = hexA(t.color, 0.95);
-    ctx.fillText('%', cx + 104, 464);
+    ctx.fillText(numStr, sx, pctY);
+    ctx.restore();
+    ctx.font = '800 92px ' + FONT;
+    ctx.fillStyle = t.color2;
+    ctx.fillText('%', sx + nw + gap, pctY + 46);
 
     // 배터리 게이지
-    var bx = 190, by = 516, bw = 700, bh = 44;
-    roundRect(ctx, bx, by, bw, bh, 14);
+    var gx0 = wx + 96, gw = ww - 192, gy0 = 612, gh = 52;
+    roundRect(ctx, gx0 + gw + 10, gy0 + gh / 2 - 13, 10, 26, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.30)';
+    ctx.fill();
+    roundRect(ctx, gx0, gy0, gw, gh, 18);
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+    ctx.lineWidth = 3;
     ctx.stroke();
-    var fillW = Math.max((bw - 12) * (t.pct / 100), 16);
-    roundRect(ctx, bx + 6, by + 6, fillW, bh - 12, 9);
-    var fg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    var pad = 7;
+    var fw = Math.max((gw - pad * 2) * (t.pct / 100), 24);
+    ctx.save();
+    ctx.shadowColor = hexA(t.color, 0.85);
+    ctx.shadowBlur = 26;
+    roundRect(ctx, gx0 + pad, gy0 + pad, fw, gh - pad * 2, 12);
+    var fg = ctx.createLinearGradient(gx0, 0, gx0 + gw, 0);
     fg.addColorStop(0, t.color);
     fg.addColorStop(1, t.color2);
     ctx.fillStyle = fg;
     ctx.fill();
-    // 배터리 머리
-    roundRect(ctx, bx + bw + 6, by + bh / 2 - 11, 7, 22, 3);
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, gx0 + pad, gy0 + pad, fw, gh - pad * 2, 12);
+    ctx.clip();
     ctx.fillStyle = 'rgba(255,255,255,0.24)';
-    ctx.fill();
+    ctx.fillRect(gx0 + pad, gy0 + pad, fw, 7);
+    ctx.restore();
 
     // 유형명
-    ctx.font = '800 56px ' + FONT;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    fitFont(ctx, t.name, 800, 50, FONT, ww - 110, 34);
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText(t.name, cx, 640);
+    ctx.fillText(t.name, cx, 724);
 
-    // 구분선
-    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    /* 6) 캐릭터 한 줄 칩 */
+    var chipTxt = st.line;
+    ctx.font = '800 31px ' + FONT;
+    var chw = ctx.measureText(chipTxt).width + 64;
+    var chx = cx - chw / 2, chy = wy + wh + 24, chh = 64;
+    roundRect(ctx, chx, chy, chw, chh, chh / 2);
+    ctx.fillStyle = hexA(t.color, 0.16);
+    ctx.fill();
+    ctx.strokeStyle = hexA(t.color2, 0.48);
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(300, 690);
-    ctx.lineTo(780, 690);
     ctx.stroke();
+    ctx.fillStyle = '#F6FAFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(chipTxt, cx, chy + chh / 2 + 1);
 
-    // 팩폭
+    /* 7) 팩폭 */
+    ctx.textBaseline = 'alphabetic';
     ctx.font = '600 34px ' + FONT;
-    ctx.fillStyle = 'rgba(214,225,242,0.92)';
-    var punchLines = wrapLines(ctx, t.punch, 800);
-    var py = 752;
+    var punchLines = wrapLines(ctx, t.punch, 860).slice(0, 2);
+    var py = chy + chh + 56;
+    ctx.fillStyle = 'rgba(222,232,246,0.94)';
     punchLines.forEach(function(line){
       ctx.fillText(line, cx, py);
-      py += 48;
+      py += 46;
     });
+    var punchBottom = py - 46 + 10;
 
-    // 한 마디 박스
-    ctx.font = '700 38px ' + FONT;
-    var quoteLines = wrapLines(ctx, '“' + t.quote + '”', 780).slice(0, 3);
-    var qx = 96, qy = py + 34, qw = 888;
-    var qh = 118 + (quoteLines.length * 56);
-    var qBottomLimit = 1150;
-    if (qy + qh > qBottomLimit) { qh = qBottomLimit - qy; }
-    else { qy = Math.round(qy + (qBottomLimit - (qy + qh)) / 2); }
-    roundRect(ctx, qx, qy, qw, qh, 30);
-    ctx.fillStyle = 'rgba(245,185,85,0.10)';
+    /* 8) 오늘 밤 나에게 한 마디 */
+    var qy = punchBottom + 22;
+    var qx = 72, qw = CARD_W - 144;
+    var qMaxW = qw - 108;
+    var qLines = null, qSize = 35, qlh = 50, qh = 0;
+    for (var qs = 35; qs >= 27; qs--){
+      var lh = Math.round(qs * 1.42);
+      ctx.font = '700 ' + qs + 'px ' + FONT;
+      var ls = wrapLines(ctx, '“' + t.quote + '”', qMaxW);
+      if (ls.length > 3) ls = ls.slice(0, 3);
+      var h = 104 + (ls.length - 1) * lh + 34;
+      if (qy + h <= 1244 || qs === 27) { qLines = ls; qSize = qs; qlh = lh; qh = h; break; }
+    }
+    roundRect(ctx, qx, qy, qw, qh, 38);
+    var qg = ctx.createLinearGradient(0, qy, 0, qy + qh);
+    qg.addColorStop(0, 'rgba(245,185,85,0.16)');
+    qg.addColorStop(1, 'rgba(245,185,85,0.05)');
+    ctx.fillStyle = qg;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(245,185,85,0.28)';
+    ctx.strokeStyle = 'rgba(245,185,85,0.30)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.font = '700 24px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 23px ' + FONT;
     ctx.fillStyle = 'rgba(245,196,120,0.95)';
-    ctx.fillText('오늘 밤 나에게 어울리는 한 마디', cx, qy + 62);
+    ctx.fillText('오늘 밤 나에게 한 마디', cx, qy + 50);
 
-    ctx.font = '700 38px ' + FONT;
+    ctx.font = '700 ' + qSize + 'px ' + FONT;
     ctx.fillStyle = '#FFF4E2';
-    var qly = qy + 150;
-    quoteLines.forEach(function(line){
+    var qly = qy + 104;
+    qLines.forEach(function(line){
       ctx.fillText(line, cx, qly);
-      qly += 56;
+      qly += qlh;
     });
 
-    // 푸터
-    ctx.font = '700 28px ' + FONT;
-    ctx.fillStyle = 'rgba(226,235,248,0.92)';
-    ctx.fillText('소진예방 컨설턴트 정진영 · 소통·번아웃 예방 강연', cx, 1214);
-
-    ctx.font = '500 23px ' + FONT;
-    ctx.fillStyle = 'rgba(154,169,194,0.9)';
-    ctx.fillText('jungjinyoung3512.github.io/jungjinyoung3512/mental-test/', cx, 1258);
-    ctx.fillStyle = 'rgba(245,185,85,0.9)';
-    ctx.fillText('스레드  @_j_jin0', cx, 1296);
+    /* 9) 초슬림 2줄 푸터 */
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    roundRect(ctx, cx - 30, 1250, 60, 3, 1.5);
+    ctx.fill();
+    ctx.font = '700 27px ' + FONT;
+    ctx.fillStyle = 'rgba(226,235,248,0.94)';
+    ctx.fillText('소진예방 컨설턴트 정진영  ·  @_j_jin0', cx, 1288);
+    ctx.font = '500 24px ' + FONT;
+    ctx.fillStyle = 'rgba(154,169,194,0.92)';
+    ctx.fillText('jylab.pages.dev/mental-test/', cx, 1324);
 
     return canvas.toDataURL('image/png');
   }
