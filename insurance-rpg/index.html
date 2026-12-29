@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>보험 마스터 RPG: 신입 설계사 10년 성장 다이어리</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --ink: #1f3050;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --primary: #1f3050;
+    --denim: #4a6f9c;
+    --gold: #d89f3c;
+    --cream: #f4efe4;
+    --green: #16a34a;
+    --green-soft: #e8f8ee;
+    --coral: #d94e4e;
+    --coral-soft: #fdecec;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+  }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; border: none; background: none; color: inherit; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid var(--primary);
+  }
+  .topbar-inner {
+    max-width: 960px; margin: 0 auto;
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--primary); color: var(--cream);
+    display: grid; place-items: center; font-weight: 900; font-size: 14px;
+  }
+  .brand-title { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .hud-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .nav-bar {
+    max-width: 960px; margin: 0 auto;
+    padding: 0 14px 10px;
+    display: flex; gap: 6px; overflow-x: auto;
+  }
+  .nav-bar button {
+    padding: 7px 13px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; color: var(--muted);
+    border: 1.5px solid transparent; white-space: nowrap;
+    transition: 0.15s ease;
+  }
+  .nav-bar button:hover { background: var(--cream); color: var(--primary); }
+  .nav-bar button.active {
+    background: var(--primary); color: #fff;
+  }
+
+  main { max-width: 960px; margin: 0 auto; padding: 16px 14px 60px; }
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 4px 4px 0 rgba(31, 48, 80, 0.08);
+    margin-bottom: 14px;
+  }
+
+  .hero-profile {
+    display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center;
+  }
+  .avatar-box {
+    width: 76px; height: 76px; border-radius: 14px;
+    border: 2px solid var(--primary); background: #fff;
+    overflow: hidden; cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(31,48,80,0.12);
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .stat-box {
+    background: var(--cream); border: 1px solid rgba(31,48,80,0.14);
+    border-radius: 10px; padding: 7px 9px;
+  }
+  .stat-label { font-size: 11px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
+  .bar-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(31,48,80,0.12); overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--denim); transition: width 0.28s ease; }
+  .bar-fill.gold { background: var(--gold); }
+  .bar-fill.green { background: var(--green); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800;
+    background: var(--cream); color: var(--primary);
+    border: 1px solid rgba(31,48,80,0.2);
+    white-space: nowrap;
+  }
+  .pill.denim { background: #e8eff7; color: #24456e; border-color: #b7cce3; }
+  .pill.gold { background: #fbf2de; color: #8c6112; border-color: #ebd08d; }
+  .pill.green { background: var(--green-soft); color: #116932; border-color: #a6e2bd; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 9px 14px; border-radius: 10px;
+    font-size: 13px; font-weight: 800; transition: 0.15s ease;
+  }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--denim); }
+  .btn-gold { background: var(--gold); color: #1f1604; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--cream); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .choice-list { display: grid; gap: 8px; margin-top: 14px; }
+  .choice-btn {
+    width: 100%; text-align: left;
+    padding: 11px 13px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: #fff;
+    font-size: 13.5px; font-weight: 600;
+    display: flex; align-items: flex-start; gap: 8px;
+    transition: 0.14s ease;
+  }
+  .choice-btn:hover { border-color: var(--primary); background: var(--cream); }
+  .choice-btn.correct { border-color: var(--green); background: var(--green-soft); color: #0e5a29; }
+  .choice-btn.wrong { border-color: var(--coral); background: var(--coral-soft); color: #8c1c23; }
+
+  .feedback-box {
+    margin-top: 14px; padding: 13px 15px; border-radius: 12px;
+    background: var(--cream); border: 1.5px solid rgba(31,48,80,0.2);
+    font-size: 13.5px; line-height: 1.6;
+  }
+  .script-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: #fff; border: 1.5px dashed var(--denim);
+    font-size: 13px;
+  }
+
+  .diary-item {
+    border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 10px; background: #fff;
+  }
+  .diary-item .meta { font-size: 11.5px; font-weight: 800; color: var(--denim); margin-bottom: 4px; }
+  .sub-note { font-size: 12.5px; color: var(--muted); }
+
+  .chat-bubble {
+    display: inline-block; max-width: 92%;
+    padding: 9px 13px; border-radius: 14px;
+    font-size: 13.5px; margin-top: 6px;
+  }
+  .chat-bubble.cust {
+    background: #fff; border: 1.5px solid var(--primary);
+    border-top-left-radius: 4px;
+  }
+
+  .biz-card {
+    max-width: 420px; margin: 14px auto 0;
+    border: 2px solid var(--primary); border-radius: 14px;
+    padding: 16px; background: #fff; text-align: left;
+    box-shadow: 5px 5px 0 rgba(31,48,80,0.12);
+  }
+
+  .toast-wrap {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    z-index: 90; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .toast {
+    background: var(--primary); color: #fff;
+    padding: 9px 16px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  @media print {
+    .topbar, .hero-profile, .btn, .nav-bar, .toast-wrap { display: none !important; }
+    .card { border: none; box-shadow: none; }
+    .biz-card { box-shadow: none; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">FC</div>
+      <div>
+        <div class="brand-title">보험 마스터 RPG: 신입 설계사 10년 성장기</div>
+        <div class="brand-sub">입사 첫날부터 10년차 마스터까지 · 분기형 커리어 시뮬레이션</div>
+      </div>
+    </div>
+    <div class="hud-pills">
+      <span class="pill gold" id="hudRank">신입 FC</span>
+      <span class="pill denim" id="hudSpec">분야 미선택</span>
+      <button class="btn btn-outline btn-sm" id="bgmBtn" onclick="toggleBgm()">🔇 BGM OFF</button>
+    </div>
+  </div>
+  <nav class="nav-bar" id="navBar">
+    <button data-tab="story" class="active" onclick="switchTab('story')">📖 10년 성장 스토리</button>
+    <button data-tab="chat" style="display:none;" onclick="switchTab('chat')">💬 실전 카톡 상담</button>
+    <button data-tab="study" style="display:none;" onclick="switchTab('study')">✍️ 시험 공부 (합격 코스)</button>
+    <button data-tab="diary" style="display:none;" onclick="switchTab('diary')">📓 성장 다이어리</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 프로필 요약 카드 -->
+  <section class="card hero-profile">
+    <div class="avatar-box" id="avatarBox" title="클릭해서 얼굴 스타일 변경" onclick="cycleAvatarStyle()"></div>
+    <div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <strong style="font-size:18px;" id="profileName">신입 FC</strong>
+        <span class="pill green" id="profileStage">Day 1 / 15단계</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label"><span>신뢰도</span><span id="valTrust">50</span></div>
+          <div class="bar-track"><div class="bar-fill green" id="barTrust" style="width:50%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label"><span>전문성</span><span id="valSkill">20</span></div>
+          <div class="bar-track"><div class="bar-fill" id="barSkill" style="width:20%"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label"><span>멘탈</span><span id="valMental">80</span></div>
+          <div class="bar-track"><div class="bar-fill gold" id="barMental" style="width:80%"></div></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+        <button class="btn btn-outline btn-sm" onclick="editNickname()">✏️ 닉네임 변경</button>
+        <button class="btn btn-outline btn-sm" onclick="editSpecialty()">🏷️ 전문분야 입력</button>
+        <button class="btn btn-outline btn-sm" onclick="cycleAvatarStyle()">🙂 얼굴 스타일 변경</button>
+        <button class="btn btn-outline btn-sm" onclick="resetGame()">🔄 처음부터</button>
+      </div>
+      <div id="relationBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- 1. 본편 15단계 스토리 탭 -->
+  <section class="tab-panel active" id="tab-story">
+    <div class="card" id="dayCard"></div>
+  </section>
+
+  <!-- 2. 실전 카톡 상담 & 청구 서류 체크리스트 탭 -->
+  <section class="tab-panel" id="tab-chat">
+    <div class="card">
+      <h2 style="margin:0 0 6px; font-size:18px;">💬 실전 카톡 상담 시뮬레이션</h2>
+      <p class="sub-note" style="margin:0 0 12px;">현장에서 고객이 자주 묻는 까다로운 질문에 정확하게 답해보세요.</p>
+      <div id="chatContainer"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 6px; font-size:18px;">📋 실전 보상 청구 필수 서류 체크리스트</h2>
+      <p class="sub-note" style="margin:0 0 12px;">상담 및 청구 안내 시 바로 확인하세요.</p>
+      <div id="claimChecklist"></div>
+    </div>
+  </section>
+
+  <!-- 3. 시험 공부 (합격 코스) 탭 -->
+  <section class="tab-panel" id="tab-study">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:18px;">손해보험 · 제3보험 · 연금 합격 코스</h2>
+          <p class="sub-note" style="margin:2px 0 0;">요약 노트 → 과목별 연습문제 24제 → 오답 노트 순서로 학습하세요.</p>
+        </div>
+        <span class="pill gold" id="studyProgress">학습 0 / 24 · 합격 예측 0%</span>
+      </div>
+
+      <div id="studyModeWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <button class="btn btn-outline btn-sm" data-mode="note" onclick="setStudyMode('note')">📌 핵심 요약 노트</button>
+        <button class="btn btn-gold btn-sm" data-mode="quiz" onclick="setStudyMode('quiz')">✍️ 과목별 연습문제 24제</button>
+        <button class="btn btn-outline btn-sm" data-mode="wrong" onclick="setStudyMode('wrong')">🔥 오답 노트</button>
+      </div>
+
+      <div id="studyFilterWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" data-cat="전체" onclick="setStudyFilter('전체')">전체</button>
+        <button class="btn btn-outline btn-sm" data-cat="손보 공통·법규" onclick="setStudyFilter('손보 공통·법규')">손보 공통·법규</button>
+        <button class="btn btn-outline btn-sm" data-cat="제3보험" onclick="setStudyFilter('제3보험')">제3보험</button>
+        <button class="btn btn-outline btn-sm" data-cat="자동차·화재·배상" onclick="setStudyFilter('자동차·화재·배상')">자동차·화재·배상</button>
+        <button class="btn btn-outline btn-sm" data-cat="연금·노후·세제" onclick="setStudyFilter('연금·노후·세제')">연금·노후·세제</button>
+      </div>
+
+      <div id="studyContainer"></div>
+    </div>
+  </section>
+
+  <!-- 4. 성장 다이어리 탭 -->
+  <section class="tab-panel" id="tab-diary">
+    <div class="card">
+      <h2 style="margin:0 0 6px; font-size:18px;">📓 나의 성장 다이어리</h2>
+      <p class="sub-note" style="margin:0 0 12px;">지금까지 내린 선택과 성장 기록입니다.</p>
+      <div id="diaryContainer"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script>
+const STORAGE_KEY = "insurance_master_rpg_v2";
+const DEFAULT_STATE = {
+  relations: { customer: 50, manager: 50, peer: 50, mentor: 50 }
+};
+
+function freshState(keepCompleted = false) {
+  return {
+    nick: "신입 FC",
+    customSpecialty: "",
+    avatarStyle: 0,
+    dayIdx: 0,
+    dayResolved: false,
+    lastFeedback: null,
+    lastScript: null,
+    trust: 50,
+    skill: 20,
+    mental: 80,
+    relations: {
+      customer: 50,
+      manager: 50,
+      peer: 50,
+      mentor: 50
+    },
+    solvedStudy: [],
+    wrongStudy: [],
+    logs: [],
+    flags: {},
+    resignPending: null,
+    resigned: false,
+    ended: false,
+    hasCompletedOnce: keepCompleted
+  };
+}
+
+let state = loadState();
+let studyMode = "quiz";
+let studyFilter = "전체";
+let bgmOn = false;
+let bgmMutedByUser = false;
+let audioCtx = null;
+let bgmTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return freshState(false);
+    const parsed = JSON.parse(raw);
+    const base = freshState(Boolean(parsed.hasCompletedOnce));
+    return {
+      ...base,
+      ...parsed,
+      relations: { ...base.relations, ...(parsed.relations || {}) },
+      flags: parsed.flags ? { ...parsed.flags } : {},
+      solvedStudy: Array.isArray(parsed.solvedStudy) ? [...parsed.solvedStudy] : [],
+      wrongStudy: Array.isArray(parsed.wrongStudy) ? [...parsed.wrongStudy] : [],
+      logs: Array.isArray(parsed.logs) ? [...parsed.logs] : []
+    };
+  } catch (e) {
+    return freshState(false);
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+function toast(msg) {
+  const wrap = document.getElementById("toastWrap");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+// 간단한 Web Audio 로파이 BGM & SFX
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function playTone(freq, dur, vol = 0.04, type = "sine") {
+  try {
+    ensureAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function playSfx(kind) {
+  if (kind === "ok") { playTone(523.25, 0.14, 0.05); setTimeout(() => playTone(659.25, 0.2, 0.05), 80); }
+  else if (kind === "bad") { playTone(260, 0.22, 0.05, "triangle"); }
+}
+const CHORDS = [[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]];
+let chordIdx = 0;
+function startBgmLoop() {
+  if (bgmTimer) return;
+  const btn = document.getElementById("bgmBtn");
+  bgmOn = true;
+  if (btn) btn.textContent = "🔊 BGM ON";
+  const tick = () => {
+    if (!bgmOn) return;
+    CHORDS[chordIdx % CHORDS.length].forEach(f => playTone(f, 2.8, 0.011, "sine"));
+    chordIdx += 1;
+  };
+  tick();
+  bgmTimer = setInterval(tick, 3200);
+}
+function stopBgmLoop() {
+  const btn = document.getElementById("bgmBtn");
+  bgmOn = false;
+  if (btn) btn.textContent = "🔇 BGM OFF";
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+}
+function toggleBgm() {
+  if (bgmOn) {
+    bgmMutedByUser = true;
+    stopBgmLoop();
+  } else {
+    bgmMutedByUser = false;
+    ensureAudio();
+    startBgmLoop();
+  }
+}
+function initAutoBgm() {
+  // 페이지 로드 시 자동 재생 시도
+  try {
+    ensureAudio();
+    if (audioCtx && audioCtx.state === "running") {
+      startBgmLoop();
+      return;
+    }
+  } catch (e) {}
+  // 브라우저 정책으로 막힌 경우 첫 클릭/터치 순간 즉시 재생 시작
+  const unlock = () => {
+    if (bgmMutedByUser || bgmOn) return;
+    try {
+      ensureAudio();
+      startBgmLoop();
+    } catch (e) {}
+  };
+  document.addEventListener("pointerdown", unlock, { once: true });
+  document.addEventListener("click", unlock, { once: true });
+  document.addEventListener("keydown", unlock, { once: true });
+}
+
+// 흑백 미니멀 라인 아트 아바타 6종
+function renderAvatarSVG() {
+  const s = (state.avatarStyle || 0) % 6;
+  const hairPaths = [
+    `<path d="M12 24 C18 8, 58 8, 64 24 L64 14 L12 14 Z" fill="#1f3050"/>`,
+    `<path d="M12 22 Q24 6 38 18 Q52 6 64 22 L64 10 L12 10 Z" fill="#1f3050"/>`,
+    `<path d="M12 28 L12 12 L64 12 L64 28 L54 20 L22 20 Z" fill="#1f3050"/>`,
+    `<path d="M10 24 Q20 12 30 20 Q40 10 50 20 Q60 12 66 24 L66 8 L10 8 Z" fill="#1f3050"/>`,
+    `<path d="M16 14 L60 14 L60 22 L16 22 Z" fill="#1f3050"/>`,
+    `<path d="M12 20 L64 10 L64 26 Z" fill="#1f3050"/>`
+  ];
+  const eyes = s === 1
+    ? `<circle cx="28" cy="39" r="6" fill="none" stroke="#1f3050" stroke-width="2"/><circle cx="48" cy="39" r="6" fill="none" stroke="#1f3050" stroke-width="2"/><line x1="34" y1="39" x2="42" y2="39" stroke="#1f3050" stroke-width="2"/><circle cx="28" cy="39" r="2" fill="#1f3050"/><circle cx="48" cy="39" r="2" fill="#1f3050"/>`
+    : s === 5
+      ? `<path d="M24 35 L32 43 M32 35 L24 43 M44 35 L52 43 M52 35 L44 43" stroke="#1f3050" stroke-width="2.4" stroke-linecap="round"/>`
+      : `<circle cx="28" cy="39" r="2.6" fill="#1f3050"/><circle cx="48" cy="39" r="2.6" fill="#1f3050"/>`;
+  const mouth = s === 3
+    ? `<path d="M26 53 Q38 48 50 53" fill="none" stroke="#1f3050" stroke-width="3.6" stroke-linecap="round"/><path d="M33 59 Q38 62 43 59" fill="none" stroke="#1f3050" stroke-width="2"/>`
+    : `<path d="M31 54 Q38 60 45 54" fill="none" stroke="#1f3050" stroke-width="2.2" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 76 76" width="76" height="76" xmlns="http://www.w3.org/2000/svg">
+    <rect width="76" height="76" fill="#ffffff"/>
+    ${hairPaths[s]}
+    ${eyes}
+    <path d="M38 42 L36 48 L40 48" fill="none" stroke="#1f3050" stroke-width="1.8" stroke-linecap="round"/>
+    ${mouth}
+  </svg>`;
+}
+function cycleAvatarStyle() {
+  state.avatarStyle = ((state.avatarStyle || 0) + 1) % 6;
+  saveState(); renderHUD();
+}
+function editNickname() {
+  const next = prompt("사용할 닉네임을 입력하세요:", state.nick);
+  if (next && next.trim()) { state.nick = next.trim().slice(0, 14); saveState(); renderHUD(); }
+}
+function editSpecialty() {
+  const next = prompt("전문 분야를 입력하세요 (예: 법인영업, 상속세, 보장분석):", state.customSpecialty);
+  if (next !== null) { state.customSpecialty = next.trim().slice(0, 18); saveState(); renderHUD(); }
+}
+function getRankLabel() {
+  const avg = Math.round((state.trust + state.skill + state.mental) / 3);
+  if (state.dayIdx >= 13 || avg >= 82) return "👑 마스터 FC";
+  if (state.dayIdx >= 10) return "🌟 시니어 리더";
+  if (state.dayIdx >= 6) return "💼 프로 설계사";
+  if (state.dayIdx >= 3) return "🏃 성장 중인 FC";
+  return "🌱 신입 FC";
+}
+function getSpecialtyLabel() {
+  if (state.customSpecialty) return state.customSpecialty;
+  if (state.flags.specCorp) return "법인영업";
+  if (state.flags.specTax) return "상속·증여세";
+  if (state.flags.specClaim) return "보장분석·보상";
+  return "분야 미선택";
+}
+function getEndingInfo() {
+  const f = state.flags;
+  const r = state.relations || DEFAULT_STATE.relations;
+  const spec = getSpecialtyLabel();
+  const tags = [];
+
+  if (f.uwRisk) tags.push("고지 누락의 아픔을 겪고 다시 선");
+  else if (f.uwClean || f.uwExpert) tags.push("고지의무를 철저히 지킨");
+
+  if (f.claimAvoid) tags.push("소통을 피해 민원이 커졌던 경험을 딛은");
+  else if (f.conflictSolved) tags.push("민원을 정면 돌파해 신뢰로 바꾼");
+
+  if (f.scouted) tags.push("새로운 무대(이직)에서 도전한");
+  else if (f.loyal) tags.push("한 조직을 끝까지 지킨");
+
+  const relLine = r.customer >= 70
+    ? `김민수 고객을 비롯한 단골들이 평생 소개를 이어가는 따뜻한 관계의 중심에 섰습니다.`
+    : r.customer <= 35
+      ? `고객과의 거리감을 좁히지 못한 아쉬움을 안고, 다음 10년은 '경청'으로 채우기로 다짐했습니다.`
+      : `필요할 때 든든히 연락되는 균형 잡힌 파트너로 자리 잡았습니다.`;
+
+  let icon = "🌱";
+  let title = "다시 초심으로, 성장하는 FC";
+  if (f.leaderPath && r.manager >= 65 && r.peer >= 60) {
+    icon = "🌟"; title = "박지점장·동기가 모두 인정한 지점장";
+  } else if (!f.uwRisk && !f.claimAvoid && f.uwClean && f.conflictSolved && r.customer >= 70) {
+    icon = "👑"; title = "신뢰의 전설, 마스터 FC";
+  } else if (f.specialistPath && (f.specCorp || f.specTax || f.specClaim)) {
+    icon = "💎"; title = `${spec} 분야의 대체 불가 장인`;
+  } else if (f.lecturerPath && f.mentor) {
+    icon = "🎤"; title = "초심을 전하는 업계 멘토";
+  } else if (f.scouted && !f.uwRisk && f.uwClean) {
+    icon = "🚀"; title = "이직 후에도 원칙을 지킨 개척자";
+  } else if (f.uwRisk && f.originBack) {
+    icon = "🔥"; title = "위기를 딛고 재기한 불사조 FC";
+  } else if (f.uwRisk || f.claimAvoid) {
+    icon = "🪞"; title = "실수를 거울삼아 다시 출발하는 FC";
+  }
+
+  const comboDesc = `${tags.length ? tags.join(", ") + " " : ""}10년차 설계사입니다. ${relLine}`;
+  return { icon, title, desc: comboDesc };
+}
+
+const DAYS = [
+  {
+    day: "Day 1 · 입사 첫날 리크루팅 면접",
+    resolve: () => {
+      if (state.hasCompletedOnce) {
+        return {
+          title: "다시 돌아온 입사 첫날, 익숙하지만 새로운 면접",
+          desc: "10년의 기억을 안고 다시 면접장에 앉았습니다. 박지점장님이 “경력이 있든 없든, 초심을 지킬 자신 있나요?”라고 묻습니다.",
+          choices: [
+            { text: "“지난 경험을 내려놓고, 고객을 최우선으로 두는 초심으로 시작하겠습니다.”", trust: 10, skill: 6, mental: 6, flag: "honestConsult", rel: { customer: 8, manager: 8 }, fb: "한층 깊어진 눈빛에 박지점장님이 깊은 신뢰를 보냅니다.", script: "“처음의 설렘과 현장의 책임을 모두 안고 정직하게 뛰겠습니다.”" },
+            { text: "“이번엔 확실한 전문 분야를 빠르게 잡아 시장을 선도하겠습니다!”", trust: 6, skill: 10, mental: 4, flag: "basicStrong", rel: { manager: 6, mentor: 6 }, fb: "명확한 방향성이 느껴집니다. 기본기도 놓치지 마세요." },
+            { text: "“동기들과 함께 오래 버티는 따뜻한 문화를 만들고 싶습니다.”", trust: 8, skill: 4, mental: 6, flag: "teamPlayer", rel: { peer: 10 }, fb: "동료들이 당신을 든든하게 바라봅니다." }
+          ]
+        };
+      }
+      return {
+        title: "떨리는 입사 첫날, 지점장님과의 면접",
+        desc: "“왜 보험설계사가 되고 싶나요?” 박지점장님이 당신의 눈을 바라보며 묻습니다. 오늘의 대답이 앞으로의 첫인상을 정합니다.",
+        choices: [
+          { text: "“고객이 힘들 때 가장 먼저 떠올리는 정직한 파트너가 되고 싶습니다.”", trust: 10, skill: 2, mental: 4, flag: "honestConsult", rel: { customer: 6, manager: 8 }, fb: "진심이 느껴지는 대답입니다. 박지점장님이 고개를 끄덕이며 기대감을 보입니다.", script: "“팔기 위한 상담이 아니라, 고객님이 정말 필요할 때 힘이 되는 정직한 설계사가 되겠습니다.”" },
+          { text: "“체계적으로 공부해서 소득과 성장, 두 마리 토끼를 다 잡고 싶습니다!”", trust: 4, skill: 6, mental: 6, flag: "moneyFirst", rel: { manager: 4, peer: 4 }, fb: "당찬 목표가 인상적입니다. 다만 실적 압박 속에서 초심을 잃지 않도록 주의하세요." },
+          { text: "“솔직히 아직은 두렵지만, 선배님들께 배우며 끝까지 버텨보겠습니다.”", trust: 6, skill: 4, mental: 2, flag: "basicStrong", rel: { mentor: 10, peer: 6 }, fb: "솔직한 태도에 정선배 멘토와 동기들이 호감을 느꼈습니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "Day 2 · 입문 교육 자격시험 준비",
+    resolve: () => {
+      const mentor = (state.relations && state.relations.mentor) || 50;
+      if (mentor >= 55) {
+        return {
+          title: "정선배 멘토와 함께하는 스터디",
+          desc: "정선배 멘토가 핵심 요약 노트와 연습문제 포인트를 건네며 모의고사를 함께 풀어보자고 제안합니다.",
+          choices: [
+            { text: "멘토와 함께 3대 기본지키기와 금소법 6대 원칙을 완벽히 정리한다.", trust: 6, skill: 12, mental: 4, flag: "uwClean", rel: { mentor: 8 }, fb: "탄탄한 기본기 덕분에 시험 자신감이 크게 올랐습니다!", script: "“약관 교부, 청약서 부본 교부, 자필서명! 기본부터 확실히 지켜서 완전판매하겠습니다.”" },
+            { text: "연습문제 위주로 빠르게 암기하고 남는 시간엔 화법을 연습한다.", trust: 4, skill: 8, mental: 6, rel: { peer: 4 }, fb: "효율적인 준비였지만, 세세한 약관 조항은 현장에서 다시 확인해야 합니다." },
+            { text: "동기들과 스터디를 열어 서로 헷갈리는 문제를 설명해준다.", trust: 8, skill: 10, mental: 6, flag: "teamPlayer", rel: { peer: 10 }, fb: "남을 가르치며 내 실력도 한 단계 더 단단해졌습니다." }
+          ]
+        };
+      }
+      return {
+        title: "혼자 버텨야 하는 빡빡한 시험 일정",
+        desc: "등록교육과 모의고사 점수가 기대보다 낮습니다. 동기들은 벌써 합격권인데 마음이 조급해집니다.",
+        choices: [
+          { text: "밤을 새워서라도 기본서와 금소법 원문을 처음부터 끝까지 다시 읽는다.", trust: 6, skill: 12, mental: -4, flag: "uwClean", rel: { mentor: 6 }, fb: "체력은 소모됐지만, 원칙만큼은 확실히 몸에 새겼습니다." },
+          { text: "족집게 요약본만 외워 일단 턱걸이로 합격을 노린다.", trust: -2, skill: 4, mental: 2, flag: "uwRisk", rel: { manager: -4 }, fb: "시험은 넘겼지만, 실전에서 고지의무·약관 실수가 나올 위험이 남았습니다." },
+          { text: "이서연 동기에게 솔직히 도움을 청해 함께 밤샘 복습한다.", trust: 6, skill: 8, mental: 4, flag: "teamPlayer", rel: { peer: 10 }, fb: "혼자 고민하지 않길 잘했습니다. 함께 준비하니 훨씬 수월합니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "Day 3 · 첫 현장 지인 상담",
+    resolve: () => {
+      const cust = (state.relations && state.relations.customer) || 50;
+      if (cust >= 55) {
+        return {
+          title: "응원해 주는 지인(김민수 고객)의 증권 분석 요청",
+          desc: "김민수 고객님이 “첫 상담이라 긴장되지? 내 기존 보험부터 편하게 봐줘”라며 증권을 꺼내 놓습니다.",
+          choices: [
+            { text: "기존 증권의 중복 보장을 먼저 찾아주고, 꼭 필요한 것만 제안한다.", trust: 12, skill: 8, mental: 6, flag: "honestConsult", rel: { customer: 12 }, fb: "“오, 내 편이네!” 김민수 고객님이 활짝 웃으며 깊은 신뢰를 보냅니다.", script: "“지금 잘 유지하신 부분은 그대로 두시고, 꼭 비어 있는 보장만 부담 없이 채워드리겠습니다.”" },
+            { text: "해피콜(완전판매 모니터링)과 청약철회 권리까지 꼼꼼히 설명한다.", trust: 10, skill: 10, mental: 2, flag: "uwClean", rel: { customer: 8, manager: 4 }, fb: "완전판매의 모범! 나중에 민원이 생길 걱정이 없습니다." },
+            { text: "실적 욕심에 불필요한 특약까지 끼워 넣어 높은 보험료를 제안한다.", trust: -10, skill: -2, mental: -4, flag: "moneyFirst", rel: { customer: -14 }, fb: "김민수 고객님의 표정이 굳어졌습니다. 신뢰에 금이 갔습니다." }
+          ]
+        };
+      }
+      return {
+        title: "차갑게 식어가는 첫 지인 상담",
+        desc: "오랜만에 만난 김민수 고객님이 “보험 영업하는 거야?”라며 경계하는 눈빛을 보냅니다.",
+        choices: [
+          { text: "계약 욕심을 내려놓고, 기존 증권만 무료로 알기 쉽게 정리해드린다.", trust: 10, skill: 8, mental: 2, flag: "honestConsult", rel: { customer: 12 }, fb: "경계하던 마음이 서서히 풀렸습니다. 정직함이 가장 빠른 길입니다.", script: "“가입하라고 말씀드리지 않을게요. 지금 내고 계신 보험이 어디에 쓰이는지만 쉽게 정리해드릴게요.”" },
+          { text: "“이번 달 마감이라 하나만 도와줘”라며 지인 감정에 호소한다.", trust: -8, skill: -2, mental: -6, flag: "moneyFirst", rel: { customer: -12 }, fb: "마지못해 들어줘도 결국 조기 해지와 관계 단절로 돌아옵니다." },
+          { text: "분위기가 무거워 상담을 미루고 다음에 다시 연락하기로 한다.", trust: -2, skill: 0, mental: -2, rel: { customer: -4 }, fb: "기회를 놓쳤지만, 억지로 밀어붙이지 않은 건 다행입니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "6개월차 · 화난 고객 민원 위기",
+    resolve: () => {
+      const cust = (state.relations && state.relations.customer) || 50;
+      if (cust >= 55) {
+        return {
+          title: "보장 범위 오해로 속상해진 고객",
+          desc: "김민수 고객님이 “이거 당연히 되는 줄 알았는데 왜 안 돼요?”라며 실망한 목소리로 전화했습니다.",
+          choices: [
+            { text: "직접 찾아뵙고 약관 근거를 투명하게 설명하며 대안을 찾는다.", trust: 12, skill: 10, mental: -2, flag: "conflictSolved", rel: { customer: 10 }, fb: "발 빠르게 찾아와 설명해준 덕분에 오해가 눈 녹듯 풀렸습니다.", script: "“혼란을 드려 죄송합니다. 약관상 기준을 정확히 보여드리고, 지금 청구 가능한 부분부터 놓치지 않고 챙겨드리겠습니다.”" },
+            { text: "콜센터와 보상팀에 바로 연결해 정확한 재심사를 요청한다.", trust: 8, skill: 8, mental: 2, rel: { customer: 6, manager: 4 }, fb: "혼자 끙끙대지 않고 정확하게 절차를 밟아 해결했습니다." },
+            { text: "전화를 피하며 “약관에 다 써 있어요”라고 짧게 문자만 보낸다.", trust: -12, skill: -4, mental: -4, flag: "claimAvoid", rel: { customer: -14 }, fb: "소통을 피한 대가가 큽니다. 고객의 실망이 분노로 바뀌었습니다." }
+          ]
+        };
+      }
+      return {
+        title: "금감원 민원을 예고한 격앙된 고객",
+        desc: "보장 범위 오해가 커지며 고객이 “금감원에 민원 넣겠다”며 강하게 항의하고 있습니다.",
+        choices: [
+          { text: "감정적으로 맞서지 않고 경청·사과한 뒤, 기록을 모아 정면 돌파한다.", trust: 10, skill: 10, mental: -4, flag: "conflictSolved", rel: { customer: 8, manager: 6 }, fb: "위기의 순간에도 도망치지 않았습니다! 신뢰가 오히려 단단해졌습니다.", script: "“불편을 드려 진심으로 죄송합니다. 누락된 안내가 있었는지 기록을 모두 확인하고 끝까지 책임지고 해결하겠습니다.”" },
+          { text: "박지점장님께 즉시 보고하고 동행 방문해 공식 사과와 조정을 진행한다.", trust: 6, skill: 6, mental: 0, rel: { manager: 6, customer: 4 }, fb: "조직의 도움으로 최악의 민원 확산을 막았습니다." },
+          { text: "부담스러워서 연락을 미루고 회피한다.", trust: -14, skill: -4, mental: -6, flag: "claimAvoid", rel: { customer: -16, manager: -8 }, fb: "회피는 가장 큰 악수입니다. 2년차 해지 위기로 이어집니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "1년차 · 고지의무 갈림길",
+    resolve: () => {
+      const cust = (state.relations && state.relations.customer) || 50;
+      if (state.flags.uwClean || cust >= 55) {
+        return {
+          title: "고지할 병력이 있는 고객의 솔직한 고백",
+          desc: "청약 직전, 고객이 “사실 3개월 전에 병원 다녀왔는데… 말 안 하면 안 될까요?”라고 조심스레 묻습니다.",
+          choices: [
+            { text: "“반드시 알려야 합니다. 그래야 나중에 진짜 필요할 때 보장받습니다.”", trust: 12, skill: 10, mental: 2, flag: "uwClean", rel: { customer: 10, mentor: 6 }, fb: "원칙을 지켰습니다! 고객도 당신의 정직함에 감동했습니다.", script: "“지금 말하지 않으면 나중에 큰 보험금이 거절될 수 있습니다. 정직하게 알리고 가장 유리한 조건을 찾아드리겠습니다.”" },
+            { text: "유병자 간편심사 등 대안 상품을 함께 비교해 가입시킨다.", trust: 10, skill: 14, mental: 2, flag: "uwExpert", rel: { customer: 12 }, fb: "전문성과 신뢰를 모두 잡은 최고의 설계입니다!" },
+            { text: "이번 한 번만 눈감고 “모른 척하자”며 넘어간다.", trust: -14, skill: -6, mental: -4, flag: "uwRisk", rel: { customer: -12, manager: -8 }, fb: "당장은 계약이 되지만, 7년차 대형 해지 사건의 불씨가 되었습니다." }
+          ]
+        };
+      }
+      return {
+        title: "계약 직전 드러난 애매한 통원 이력",
+        desc: "실적이 급한 상황에서 고객의 최근 통원 이력을 발견했습니다. 고지하면 거절될 가능성이 높습니다.",
+        choices: [
+          { text: "계약이 무산되더라도 고지의무 원칙을 지키고 솔직히 알린다.", trust: 12, skill: 10, mental: -2, flag: "uwClean", rel: { customer: 8, mentor: 8 }, fb: "눈앞의 실적보다 고객의 미래를 지킨 용기 있는 선택입니다.", script: "“당장 가입이 늦어지더라도, 나중에 보상 못 받는 것보다 훨씬 안전합니다. 정직하게 고지하고 진행하시죠.”" },
+          { text: "할증·부담보 조건이라도 승인 가능성을 심사받아본다.", trust: 8, skill: 12, mental: 0, flag: "uwExpert", rel: { customer: 6 }, fb: "실무 감각이 돋보입니다. 안전한 계약으로 마무리했습니다." },
+          { text: "“작은 병원 기록은 괜찮을 거예요”라며 고지 누락을 묵인한다.", trust: -16, skill: -6, mental: -6, flag: "uwRisk", rel: { customer: -14 }, fb: "위험한 선택입니다. 7년차에 큰 대가가 찾아옵니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "1년차 후반 · 마감 압박과 상사 요구",
+    resolve: () => {
+      const mgr = (state.relations && state.relations.manager) || 50;
+      if (mgr >= 60) {
+        return {
+          title: "지점장의 추천과 응원",
+          desc: "평소 성실함을 인정한 박지점장님이 “이번 달은 이 유망 DB를 맡아볼래? 내가 뒤에서 응원할게”라며 좋은 기회를 주셨습니다.",
+          choices: [
+            { text: "감사히 받고, 원칙대로 꼼꼼한 보장분석 상담을 진행한다.", trust: 10, skill: 10, mental: 6, flag: "principleFC", rel: { manager: 10, customer: 8 }, fb: "신뢰가 기회로 돌아왔습니다! 기분 좋은 성과가 이어집니다.", script: "“믿고 맡겨주셔서 감사합니다. 한 분 한 분 정직하게 분석해 좋은 결과로 보답하겠습니다.”" },
+            { text: "이서연 동기와 DB를 나눠 협업 상담을 제안한다.", trust: 8, skill: 6, mental: 8, flag: "teamPlayer", rel: { peer: 12, manager: 6 }, fb: "함께 성장하는 모습이 지점 전체에 좋은 영향을 줬습니다." },
+            { text: "욕심을 부려 무리한 일정으로 한 번에 다 몰아 상담한다.", trust: -4, skill: 4, mental: -10, flag: "burnoutSeed", rel: { customer: -4 }, fb: "실적은 올랐지만, 무리한 페이스로 번아웃의 씨앗이 생겼습니다." }
+          ]
+        };
+      }
+      return {
+        title: "마감 압박과 상사의 무리한 요구",
+        desc: "월말 마감 날, 박지점장님이 “가족·지인 계약 하나라도 더 넣어와!”라며 무리한 실적을 압박합니다.",
+        choices: [
+          { text: "“무리한 계약은 결국 민원과 해지로 돌아옵니다”라며 정중히 거절한다.", trust: 10, skill: 6, mental: 2, flag: "principleFC", rel: { manager: -4, customer: 8 }, fb: "쉽지 않은 선택이었지만 설계사로서의 중심을 지켰습니다.", script: "“지점장님 마음은 알지만, 고객에게 꼭 필요한 정직한 계약으로 끝까지 채워오겠습니다.”" },
+          { text: "마감 압박에 밀려 지인에게 무리한 계약을 부탁해 숫자를 맞춘다.", trust: -10, skill: -4, mental: -10, flag: "burnoutSeed", rel: { customer: -12, manager: 6 }, fb: "숫자는 맞췄지만, 자괴감과 번아웃의 씨앗이 깊게 남았습니다." },
+          { text: "정선배 멘토에게 조언을 구해 다음 달 영업 계획을 다시 세운다.", trust: 6, skill: 8, mental: 6, rel: { mentor: 10 }, fb: "조급함을 내려놓고 롱런의 리듬을 찾았습니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "2년차 · 오랜 고객 해지 요청",
+    resolve: () => {
+      const cust = (state.relations && state.relations.customer) || 50;
+      if (cust >= 60 && !state.flags.claimAvoid) {
+        return {
+          title: "김민수 고객의 소개 제안",
+          desc: "꾸준히 안부를 챙겨온 김민수 고객님이 \"주변 동생도 봐줄 수 있냐\"며 기분 좋게 소개를 제안했습니다.",
+          choices: [
+            { text: "소개받은 분도 기존 증권부터 투명하게 분석해 필요한 보장만 제안한다.", trust: 12, skill: 8, mental: 6, flag: "retentionPro", rel: { customer: 12 }, fb: "좋은 유대가 소개로 이어지는 선순환이 시작됐습니다!", script: "“김민수 고객님께서 믿고 소개해주신 만큼, 과한 제안 없이 꼭 필요한 보장부터 쉽게 정리해드리겠습니다.”" },
+            { text: "김민수 고객님의 갱신·납입 부담까지 선제적으로 점검해드린다.", trust: 10, skill: 10, mental: 2, rel: { customer: 10 }, fb: "유지율과 신뢰가 동시에 탄탄해졌습니다." },
+            { text: "소개 선물만 크게 챙겨드리며 빠른 계약을 유도한다.", trust: -6, skill: -2, mental: 2, rel: { customer: -8 }, fb: "특별이익 제공 오해 소지와 부담감으로 오히려 신뢰가 깎입니다." }
+          ]
+        };
+      }
+      return {
+        title: "오랜 고객의 해지 요청",
+        desc: "김민수 고객님이 \"유지가 부담스럽고 소통도 아쉬웠다\"며 전 계약 해지를 요청했습니다.",
+        choices: [
+          { text: "아쉽지만 더 붙잡지 않고 해지 절차를 빠르게 처리해준다.", trust: -6, skill: 0, mental: -4, rel: { customer: -10 }, fb: "깔끔하지만 관계가 완전히 끊어집니다." },
+          { text: "진심으로 사과드리고, 손해가 적은 감액·납입유예 대안을 함께 비교한다.", trust: 10, skill: 8, mental: -2, flag: "retentionPro", rel: { customer: 12 }, fb: "진심이 통했습니다! 고객을 위한 대안 제시가 마음을 돌려세웠습니다.", script: "“소통이 부족해 아쉬움을 드렸습니다. 해지하시더라도 손해를 최소화하는 방법부터 투명하게 보여드리겠습니다.”" },
+          { text: "지점장님과 동행해 재점검 및 정식 사과 절차를 밟는다.", trust: 6, skill: 6, mental: 0, rel: { customer: 6, manager: 6 }, fb: "조직의 신뢰를 빌려 위기를 수습했습니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "2년차 후반 · 전문 분야 선택의 기로",
+    resolve: () => {
+      if (state.skill >= 45) {
+        return {
+          title: "준비된 전문가, 나만의 특화 트랙 선택",
+          desc: "탄탄히 쌓아온 전문성 덕분에 여러 팀에서 러브콜이 옵니다. 이제 나만의 대표 분야를 선택할 시간입니다.",
+          choices: [
+            { text: "🏢 법인영업 (CEO·경영인정기·가업승계)", trust: 4, skill: 12, mental: -2, flag: "specCorp", fb: "법인영업 트랙을 선택했습니다! 7년차와 엔딩에 반영됩니다.", script: "“대표님의 법인 자금 흐름과 퇴직금, 가업승계 리스크를 한눈에 정리해 맞춤 플랜을 제안드리겠습니다.”" },
+            { text: "🏛️ 상속·증여세 (자산가 자산이전 컨설팅)", trust: 8, skill: 12, mental: -1, flag: "specTax", fb: "상속·증여세 트랙을 선택했습니다! 7년차와 엔딩에 반영됩니다.", script: "“2026년 기준 세법에 맞춰 갑작스러운 상속세 재원 부족을 막는 현실적인 자산 이전 전략을 준비해드릴게요.”" },
+            { text: "🏥 보장분석·보상 (실손·제3보험·분쟁 해결)", trust: 10, skill: 10, mental: 2, flag: "specClaim", fb: "보장분석·보상 트랙을 선택했습니다! 7년차와 엔딩에 반영됩니다.", script: "“기존 증권의 중복 보장과 빈틈을 꼼꼼히 분석해, 실제 청구 시 거절 없이 받을 수 있도록 정비해드리겠습니다.”" }
+          ]
+        };
+      }
+      return {
+        title: "방향이 필요한 2년차, 첫 전문 분야 결정",
+        desc: "아직 모든 게 어렵게 느껴지지만, 하나의 분야를 정해 깊이 파고들어야 성장 속도가 붙습니다.",
+        choices: [
+          { text: "🏢 법인영업 (기초부터 차근차근 도전)", trust: 4, skill: 12, mental: -2, flag: "specCorp", fb: "도전적인 선택입니다! 법인영업 트랙을 시작합니다." },
+          { text: "🏛️ 상속·증여세 (세법 공부와 함께 도전)", trust: 8, skill: 12, mental: -1, flag: "specTax", fb: "상속·증여세 트랙을 선택했습니다! 2026년 기준 세법을 꾸준히 익혀보세요." },
+          { text: "🏥 보장분석·보상 (현장 실전형 기본기 다지기)", trust: 10, skill: 10, mental: 2, flag: "specClaim", fb: "보장분석·보상 트랙을 선택했습니다! 고객이 가장 먼저 찾는 실무가 됩니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "3년차 · 스카우트 이직 제안",
+    resolve: () => {
+      const mgr = (state.relations && state.relations.manager) || 50;
+      if (mgr >= 60) {
+        return {
+          title: "높은 수수료 조건의 외부 스카우트 제의",
+          desc: "다른 GA 본부에서 “정착지원금과 수수료를 확 올려줄 테니 넘어오라”며 스카우트를 제안했습니다.",
+          choices: [
+            { text: "지금 나를 키워준 박지점장님과 고객들을 생각해 현 조직에 남는다.", trust: 12, skill: 6, mental: 6, flag: "loyal", rel: { manager: 12, customer: 6 }, fb: "의리와 신뢰를 지켰습니다. 고객 관리의 연속성도 지켜냈습니다.", script: "“좋은 제안 감사하지만, 저를 믿고 맡겨주신 고객님들과 현 조직에서 더 깊이 성장하고 싶습니다.”" },
+            { text: "고객 관리 시스템과 상품 경쟁력을 꼼꼼히 비교한 뒤 이직한다.", trust: 4, skill: 10, mental: -2, flag: "scouted", rel: { manager: -8, customer: -2 }, fb: "새로운 무대에서 더 넓은 선택지를 얻었습니다." },
+            { text: "조건만 듣고 흔들려 이직과 잔류 사이에서 한참 고민한다.", trust: 0, skill: 2, mental: -6, flag: "consideredTransfer", fb: "마음이 복잡했지만, 내가 정말 원하는 커리어를 돌아보는 계기가 됐습니다." }
+          ]
+        };
+      }
+      return {
+        title: "지친 마음을 파고드는 파격적인 이직 제안",
+        desc: "현 조직과의 갈등 속에서 타 GA가 파격적인 정착지원금을 제시하며 손을 내밀었습니다.",
+        choices: [
+          { text: "더 나은 환경에서 고객에게 다양한 상품을 제안하기 위해 이직한다.", trust: 6, skill: 10, mental: 4, flag: "scouted", rel: { manager: -10, peer: -2 }, fb: "새로운 출발입니다! 기존 고객 관리에 공백이 없도록 꼼꼼히 챙기세요.", script: "“회사가 바뀌어도 담당 설계사로서의 책임은 그대로입니다. 변경 사항을 투명하게 안내드리겠습니다.”" },
+          { text: "조건을 비교하되, 마지막으로 박지점장님과 솔직한 대화를 나눠본다.", trust: 8, skill: 6, mental: 2, flag: "loyal", rel: { manager: 10 }, fb: "대화로 갈등을 풀고 현 조직에서 한 번 더 도약하기로 했습니다." },
+          { text: "수당만 보고 급히 옮겼다가 고아계약 관리 이슈에 휘말린다.", trust: -6, skill: 0, mental: -8, flag: "scouted", rel: { customer: -8 }, fb: "수당보다 중요한 건 고객과 나의 신뢰입니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "4년차 · 번아웃",
+    resolve: () => {
+      const peer = (state.relations && state.relations.peer) || 50;
+      if (state.flags.burnoutSeed || peer < 50) {
+        return {
+          title: "아침에 눈을 뜨기 힘든 깊은 번아웃",
+          desc: "4년째 달려온 몸과 마음이 한계에 부딪혔습니다. 전화벨 소리만 들어도 가슴이 답답해집니다.",
+          choices: [
+            { text: "잠시 속도를 늦추고 일주일간 온전한 휴식과 리프레시를 갖는다.", trust: 2, skill: 0, mental: 18, flag: "originBack", rel: { mentor: 6 }, fb: "잘 쉬는 것도 프로의 능력입니다! 초심이 다시 살아납니다.", script: "“잠시 숨을 고르고, 더 단단하고 따뜻한 모습으로 다시 연락드리겠습니다.”" },
+            { text: "정선배 멘토를 찾아가 속마음을 털어놓고 조언을 듣는다.", trust: 4, skill: 6, mental: 14, flag: "originBack", rel: { mentor: 12 }, fb: "혼자가 아니라는 사실만으로도 큰 위로와 힘이 됐습니다." },
+            { text: "이를 악물고 더 무리하게 영업 일정을 잡아 버틴다.", trust: 0, skill: 6, mental: -14, fb: "잠깐 버틸 순 있지만, 멘탈이 크게 흔들립니다." }
+          ]
+        };
+      }
+      return {
+        title: "이서연 동기와의 리프레시·공동 상담",
+        desc: "피로가 쌓여갈 무렵, 이서연 동기가 “우리 잠깐 숨 좀 돌리면서 같이 사례나 나눠볼래?”라고 제안합니다.",
+        choices: [
+          { text: "동기와 함께 카페에서 서로의 고민을 나누며 에너지를 회복한다.", trust: 4, skill: 4, mental: 18, flag: "originBack", rel: { peer: 12 }, fb: "함께 걸어가는 동료가 있다는 건 정말 큰 복입니다!", script: "“서로 힘든 걸 솔직히 나누고 나니 다시 시작할 힘이 나네요.”" },
+          { text: "공동 상담 프로젝트를 열어 서로의 강점을 합친다.", trust: 8, skill: 10, mental: 8, flag: "teamPlayer", rel: { peer: 10, customer: 6 }, fb: "부담은 줄고 전문성은 두 배가 됐습니다!" },
+          { text: "혼자만의 짧은 여행을 다녀오며 초심을 일기에 적는다.", trust: 2, skill: 2, mental: 16, flag: "originBack", fb: "내가 처음 이 일을 시작한 이유를 다시 떠올렸습니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "5년차 · 멘토링 제안",
+    resolve: () => {
+      const peer = (state.relations && state.relations.peer) || 50;
+      if (peer >= 60) {
+        return {
+          title: "동기와 함께하는 멘토링",
+          desc: "이서연 동기가 “우리 둘이 신입 FC들의 공동 멘토가 되어줄래?”라며 즐겁게 제안했습니다.",
+          choices: [
+            { text: "기꺼이 수락하고, 내가 겪었던 시행착오와 초심을 아낌없이 나눈다.", trust: 10, skill: 10, mental: 6, flag: "mentor", rel: { peer: 10, manager: 8 }, fb: "동기와 함께 후배를 가르치며 진정한 리더로 성장하고 있습니다.", script: "“처음엔 다 서툴러요. 제가 겪었던 실수를 미리 알려드릴 테니, 정직하게 같이 가봅시다.”" },
+            { text: "동반 상담을 다니며 현장의 생생한 화법을 보여준다.", trust: 8, skill: 12, mental: 4, flag: "mentor", rel: { customer: 6, peer: 8 }, fb: "말보다 행동으로 보여주는 최고의 멘토링입니다!" },
+            { text: "아직은 내 고객 관리에 집중하고 싶다며 정중히 사양한다.", trust: 4, skill: 8, mental: 4, flag: "specialistPath", fb: "내 페이스를 지키는 것도 훌륭한 선택입니다." }
+          ]
+        };
+      }
+      return {
+        title: "동기의 견제 속 멘토링 제안",
+        desc: "신입 멘토 자리를 두고 동기들 사이에 미묘한 견제가 흐릅니다. 부담스럽지만 중요한 기회입니다.",
+        choices: [
+          { text: "견제에 흔들리지 않고 묵묵히 후배 한 명부터 진심으로 챙긴다.", trust: 10, skill: 8, mental: 2, flag: "mentor", rel: { peer: 6, mentor: 6 }, fb: "진심은 결국 경쟁도 존경으로 바꿉니다." },
+          { text: "기존 고객 관리 루틴과 보장분석 템플릿을 체계화한다.", trust: 8, skill: 14, mental: 4, flag: "specialistPath", rel: { customer: 8 }, fb: "시스템이 만들어지니 영업이 훨씬 편안하고 안정적입니다." },
+          { text: "최신 세법·보상 판례 강의를 수강하며 전문성을 끌어올린다.", trust: 6, skill: 14, mental: 2, fb: "꾸준한 공부가 10년 롱런의 가장 확실한 무기입니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "6년차 · 팀장 승진",
+    resolve: () => {
+      const mgr = (state.relations && state.relations.manager) || 50;
+      if (mgr >= 60 && state.trust >= 60) {
+        return {
+          title: "팀장 승진 발령",
+          desc: "박지점장님이 당신의 실력과 신뢰를 인정해 첫 팀장(SM) 승진 발령을 공식 발표했습니다.",
+          choices: [
+            { text: "팀장직을 수락하고 팀원들의 현장 코칭과 동반 상담을 이끈다.", trust: 12, skill: 8, mental: 0, flag: "leaderPath", rel: { manager: 10, peer: 10 }, fb: "실력과 인망을 모두 인정받은 최고의 승진입니다!", script: "“혼자 잘하는 팀장이 아니라, 팀원 모두가 오래 버티고 성장할 수 있는 든든한 우산이 되겠습니다.”" },
+            { text: "승진 대신 전문 분야 심화(개인 마스터)에 집중하겠다고 양보한다.", trust: 8, skill: 12, mental: 4, flag: "specialistPath", rel: { peer: 8 }, fb: "내 색깔을 아는 현명한 선택입니다." },
+            { text: "이서연 동기와 공동 리더십 체계를 제안해 부담을 나눈다.", trust: 10, skill: 6, mental: 6, rel: { peer: 12, manager: 6 }, fb: "협업형 리더십이 조직 분위기를 한층 끌어올렸습니다." }
+          ]
+        };
+      }
+      return {
+        title: "승진 보류와 재검증",
+        desc: "신뢰도 또는 조직 평가 기준이 조금 부족해 팀장 승진이 보류되었습니다. 다시 증명해야 할 때입니다.",
+        choices: [
+          { text: "감정을 다스리고 내 고객 유지율과 실적으로 조용히 증명한다.", trust: 10, skill: 12, mental: 2, flag: "specialistPath", rel: { customer: 8, manager: 6 }, fb: "흔들리지 않는 실력은 결국 누구도 무시하지 못합니다.", script: "“직함보다 중요한 건 제 고객님들이 저를 믿고 계속 맡겨주신다는 사실입니다.”" },
+          { text: "정선배 멘토를 찾아가 속마음을 털어놓고 커리어 방향을 다시 점검한다.", trust: 6, skill: 8, mental: 10, rel: { mentor: 12 }, fb: "멘토의 조언 덕분에 마음을 다잡고 7년차를 준비합니다." },
+          { text: "동기들과 솔직한 대화 자리를 만들어 오해를 푼다.", trust: 8, skill: 4, mental: 8, rel: { peer: 10 }, fb: "적 대신 동료를 얻은 값진 하루였습니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "7년차 · 까다로운 컨설팅 분쟁",
+    resolve: () => {
+      if (state.flags.uwRisk) {
+        return {
+          title: "고지의무 위반 해지 사건",
+          desc: "⚠️ 1년차에 고지 누락을 묵인했던 고객의 대형 청구가 거절되고 계약 해지 통보가 날아왔습니다! 신뢰 회복이 쉽지 않은 위기입니다.",
+          choices: [
+            { text: "약관·판례를 밤새 검토해 정면으로 해법을 찾는다.", trust: 14, skill: 14, mental: -5, flag: "masterSolve", fb: "결정적 순간에 빛나는 전문가의 저력!", script: "“거절 통보만으로 끝난 건 아닙니다. 약관과 판례를 다시 검토해 정당한 권리를 찾을 수 있도록 끝까지 돕겠습니다.”" },
+            { text: "외부 전문가(손해사정사/변호사)와 협업해 완벽히 대응한다.", trust: 12, skill: 12, mental: 2, flag: "networkPro", fb: "팀으로 해결하는 것도 7년차의 능력입니다." },
+            { text: "기존 고객 관리 매뉴얼을 점검하며 차분히 대응한다.", trust: 10, skill: 10, mental: 2, fb: "뼈아픈 경험이 다시는 같은 실수를 하지 않게 합니다." }
+          ]
+        };
+      }
+      if (state.flags.specCorp) {
+        return {
+          title: "법인 가업승계 자문",
+          desc: "법인 대표 고객이 가업승계와 퇴직금 재원 문제로 급히 자문을 요청했습니다.",
+          choices: [
+            { text: "법인 정관·세법을 밤새 검토해 맞춤 플랜을 제시한다.", trust: 14, skill: 14, mental: -3, flag: "masterSolve", fb: "법인 대표님이 깊은 신뢰를 보냅니다!", script: "“대표님의 법인 자금 흐름과 퇴직금, 가업승계 리스크를 한눈에 정리해드리겠습니다.”" },
+            { text: "세무사·노무사와 협업해 종합 솔루션을 만든다.", trust: 12, skill: 12, mental: 2, flag: "networkPro", fb: "전문가 네트워크가 큰 힘을 발휘했습니다." },
+            { text: "후배에게 케이스 분석을 함께 맡겨 노하우를 전수한다.", trust: 10, skill: 10, mental: 4, fb: "경험이 조직 전체의 자산이 됩니다." }
+          ]
+        };
+      }
+      if (state.flags.specTax) {
+        return {
+          title: "상속세 재원 부족 위기",
+          desc: "자산가 고객이 갑작스러운 상속세 재원 부족을 걱정하며 찾아왔습니다 (2026년 기준).",
+          choices: [
+            { text: "2026년 기준 세법에 맞춰 유동성 확보 플랜을 설계한다.", trust: 14, skill: 14, mental: -3, flag: "masterSolve", fb: "자산가 고객이 평생 파트너로 인정했습니다!", script: "“갑작스러운 세금 부담으로 자산을 급매하지 않도록 현실적인 재원을 준비해드리겠습니다.”" },
+            { text: "세무사·변호사와 협업해 자산 이전 구조를 정비한다.", trust: 12, skill: 12, mental: 2, flag: "networkPro", fb: "협업으로 완벽한 솔루션을 완성했습니다." },
+            { text: "가족 전체를 모아 투명한 상속 소통 자리를 마련한다.", trust: 12, skill: 10, mental: 4, fb: "가족 간의 갈등까지 미리 예방했습니다." }
+          ]
+        };
+      }
+      return {
+        title: "보험금 지급 거절 위기",
+        desc: "장기 고객의 대형 보험금 청구가 지급 거절 위기에 놓였습니다.",
+        choices: [
+          { text: "약관·판례를 밤새 검토해 정면으로 해법을 찾는다.", trust: 14, skill: 14, mental: -5, flag: "masterSolve", fb: "결정적 순간에 빛나는 전문가의 저력! 평생 소개가 이어집니다.", script: "“고객님, 거절 통보만으로 끝난 건 아닙니다. 약관과 판례를 꼼꼼히 다시 검토해 정당한 권리를 찾을 수 있도록 끝까지 돕겠습니다.”" },
+          { text: "외부 전문가(손해사정사)와 협업해 완벽히 대응한다.", trust: 12, skill: 12, mental: 2, flag: "networkPro", fb: "혼자 다 하지 않고 팀으로 해결하는 것도 7년차의 능력입니다." },
+          { text: state.flags.mentor ? "신입 후배와 함께 케이스를 분석하며 실전을 가르친다." : "기존 고객 관리 매뉴얼을 점검하며 차분히 대응한다.", trust: 10, skill: 10, mental: 2, fb: "경험이 자산이 되어 조직 전체의 수준을 높입니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "9년차 · 지점장 vs 현역 마스터",
+    resolve: () => {
+      if (state.flags.leaderPath) {
+        return {
+          title: "지점 분할과 공식 지점장 제안",
+          desc: "본부에서 당신에게 새 지점을 맡아 지점장으로 도약해달라고 제안했습니다.",
+          choices: [
+            { text: "지점장을 맡아 더 많은 좋은 설계사를 양성한다.", trust: 10, skill: 6, mental: -2, flag: "leaderPath", rel: { manager: 8, peer: 8 }, fb: "당신 같은 리더 덕분에 업계가 더 건강해집니다.", script: "“저 혼자 잘하는 것보다, 고객에게 신뢰받는 좋은 설계사를 열 명, 백 명 키워내는 지점을 만들고 싶습니다.”" },
+            { text: "현역 마스터 FC로 남아 끝까지 고객 곁을 지킨다.", trust: 12, skill: 10, mental: 6, flag: "specialistPath", rel: { customer: 10 }, fb: "고객이 인생을 믿고 맡기는 진정한 평생 파트너의 길입니다." },
+            { text: "강연과 컨설팅을 병행하며 초심을 전파하는 멘토가 된다.", trust: 12, skill: 8, mental: 8, flag: "lecturerPath", rel: { mentor: 10, peer: 6 }, fb: "완전 초보와 지친 설계사 모두에게 등대가 되어주는 선택입니다." }
+          ]
+        };
+      }
+      return {
+        title: "9년차의 자유, 나만의 독립 마스터 길",
+        desc: "이제 직함에 얽매이지 않고 내가 원하는 방식으로 일할 수 있는 9년차가 되었습니다.",
+        choices: [
+          { text: "현역 마스터 FC로 남아 끝까지 고객 곁을 지킨다.", trust: 12, skill: 10, mental: 6, flag: "specialistPath", rel: { customer: 10 }, fb: "고객이 인생을 믿고 맡기는 진정한 평생 파트너의 길입니다." },
+          { text: "강연과 컨설팅을 병행하며 초심을 전파하는 멘토가 된다.", trust: 12, skill: 8, mental: 8, flag: "lecturerPath", rel: { mentor: 10, peer: 6 }, fb: "완전 초보와 지친 설계사 모두에게 등대가 되어주는 선택입니다." },
+          { text: "그래도 조직을 키워보기 위해 지점장 트랙에 도전한다.", trust: 10, skill: 6, mental: -2, flag: "leaderPath", rel: { manager: 8, peer: 8 }, fb: "새로운 리더십의 장을 열었습니다." }
+        ]
+      };
+    }
+  },
+  {
+    day: "10년차 · 마스터 에필로그",
+    resolve: () => {
+      const cust = (state.relations && state.relations.customer) || 50;
+      if (cust >= 70) {
+        return {
+          title: "10년의 감사 편지, 그리고 당신의 이름",
+          desc: "김민수 고객님을 비롯한 수많은 단골들이 10주년 감사 메시지를 보내왔습니다. 이제 어떤 이름으로 기억되고 싶나요?",
+          choices: [
+            { text: "고객이 가장 먼저 떠올리는 정직한 인생 파트너", trust: 10, skill: 5, mental: 10, fb: "10년의 여정을 완주했습니다! 최종 엔딩 명함 카드를 확인하세요.", script: "“10년 전의 초심 그대로, 앞으로도 고객님 곁에서 가장 정직하고 든든한 인생 파트너로 남겠습니다.”" },
+            { text: "어려운 약관과 세무까지 꿰뚫는 최고의 전문가", trust: 5, skill: 15, mental: 5, fb: "10년의 여정을 완주했습니다! 최종 엔딩 명함 카드를 확인하세요." },
+            { text: "후배들에게 초심과 희망을 나누는 따뜻한 선배", trust: 10, skill: 5, mental: 10, fb: "10년의 여정을 완주했습니다! 최종 엔딩 명함 카드를 확인하세요." }
+          ]
+        };
+      }
+      return {
+        title: "10년의 시간, 초심으로 돌아가는 자리",
+        desc: "리크루팅 첫날의 긴장했던 표정이 떠오릅니다. 아쉬움도 보람도 모두 내 자산이 된 지금, 어떤 사람으로 기억되고 싶나요?",
+        choices: [
+          { text: "실수를 딛고 다시 정직하게 서는 설계사", trust: 10, skill: 5, mental: 10, fb: "10년의 여정을 완주했습니다! 최종 엔딩 명함 카드를 확인하세요.", script: "“완벽하진 않았지만, 이제라도 가장 정직하고 든든한 파트너로 남겠습니다.”" },
+          { text: "끝까지 배우며 성장하는 현장 전문가", trust: 5, skill: 15, mental: 5, fb: "10년의 여정을 완주했습니다! 최종 엔딩 명함 카드를 확인하세요." },
+          { text: "후배들에게 시행착오와 희망을 나누는 선배", trust: 10, skill: 5, mental: 10, fb: "10년의 여정을 완주했습니다! 최종 엔딩 명함 카드를 확인하세요." }
+        ]
+      };
+    }
+  }
+];
+
+const ACCURACY_NOTICE = `<p class="sub-note" style="margin:10px 0 0; font-size:11.5px; color:var(--muted);">※ 상품·세대·약관에 따라 다를 수 있습니다. 최종 확인은 증권과 약관으로 하세요.</p>`;
+
+const STUDY_NOTES = [
+  {
+    title: "① 손보 공통 · 금융소비자보호법 핵심",
+    items: [
+      "3대 기본지키기: 약관 교부 및 주요 내용 설명 / 청약서 부본 교부 / 계약자 자필서명",
+      "금소법 6대 판매원칙: 적합성·적정성·설명의무·불공정영업 금지·부당권유 금지·허위과장광고 금지",
+      "이득금지 원칙 & 비례보상: 실제 손해액 이상 보상 불가, 중복가입 시 비례보상(정액담보 제외)"
+    ]
+  },
+  {
+    title: "② 제3보험 · 실손의료보험 핵심",
+    items: [
+      "상해의 3요건: 급격성 · 우연성 · 외래성 (질병·내인성 원인은 제외)",
+      "도수치료 등 비급여 특약: 세대별 연간 한도(예: 연 50회 한도 등) 및 의학적 호전 입증 요건 확인",
+      "청약철회: 증권 수령일로부터 15일(청약일로부터 30일) 이내 가능"
+    ]
+  },
+  {
+    title: "③ 자동차 · 화재 · 배상책임 핵심",
+    items: [
+      "자동차 의무보험: 대인배상Ⅰ + 대물배상(2,000만 원 이상) 미가입 시 과태료",
+      "일상생활배상책임: 피보험자의 법률상 배상책임 보상 (고의·차량·직무 중 사고 제외)",
+      "보험사기방지 특별법: 허위·과장 청구 시 형사처벌 및 보험금 환수"
+    ]
+  },
+  {
+    title: "④ 연금 · 노후 · 세제 핵심 (2026년 기준)",
+    items: [
+      "3층 연금: 1층 국민연금 / 2층 퇴직연금 / 3층 개인연금(연금저축·IRP)",
+      "DB(확정급여형): 회사 운용 책임 / DC(확정기여형): 근로자 운용 책임",
+      "세제적격 연금계좌 (2026년 기준): 세액공제 + 과세이연 + 연금수령 시 저율 분리과세 (중도해지 시 기타소득세 16.5%)"
+    ]
+  }
+];
+
+const STUDY_QUIZZES = [
+  { cat: "손보 공통·법규", q: "보험계약자 보호를 위한 '3대 기본지키기'에 해당하지 않는 것은?", choices: ["약관 교부 및 중요 내용 설명", "청약서 부본 교부", "계약자 자필서명", "보험료 대납 약정"], ans: 3, exp: "보험료 대납은 특별이익 제공 금지 위반입니다." },
+  { cat: "손보 공통·법규", q: "금융소비자보호법(금소법) 6대 판매원칙이 아닌 것은?", choices: ["적합성 원칙", "설명의무", "수익률 보장 의무", "부당권유 금지"], ans: 2, exp: "금소법은 수익률을 보장하도록 규정하지 않습니다." },
+  { cat: "손보 공통·법규", q: "실제 발생한 손해액을 초과하여 보상받을 수 없다는 원칙은?", choices: ["이득금지의 원칙", "신의성실의 원칙", "대수의 법칙", "수지상등의 원칙"], ans: 0, exp: "손해보험은 실제 손해를 보상하는 실손보상·이득금지 원칙이 핵심입니다." },
+  { cat: "손보 공통·법규", q: "동일한 위험을 여러 보험사에 중복 가입했을 때 손해보험의 보상 방식은?", choices: ["각 보험사 전액 중복 지급", "비례보상", "가장 늦게 가입한 곳만 지급", "가장 싼 보험만 지급"], ans: 1, exp: "실손보상 담보는 보험가입금액 비율에 따라 비례보상합니다." },
+  { cat: "손보 공통·법규", q: "위법계약해지권의 행사 기간으로 옳은 것은?", choices: ["안 날부터 1년, 계약일부터 5년 이내", "안 날부터 3개월, 계약일부터 1년 이내", "계약일부터 30일 이내", "기간 제한 없음"], ans: 0, exp: "금소법상 위법 사실을 안 날로부터 1년, 계약일로부터 5년 이내에 행사 가능합니다." },
+  { cat: "손보 공통·법규", q: "보험설계사 보수교육의 법정 주기는?", choices: ["매년", "2년마다", "3년마다", "5년마다"], ans: 1, exp: "보험연수원 등을 통한 등록 후 보수교육 주기는 2년입니다." },
+  { cat: "손보 공통·법규", q: "청약철회는 원칙적으로 보험증권을 받은 날부터 며칠 이내 가능한가?", choices: ["7일", "15일", "30일", "60일"], ans: 1, exp: "증권을 받은 날부터 15일 이내(단, 청약일부터 30일 초과 불가) 가능합니다." },
+  { cat: "손보 공통·법규", q: "고지의무(계약 전 알릴 의무) 위반 시 보험회사가 할 수 있는 조치는?", choices: ["보험료 2배 인상", "계약 해지 및 보상 거절 가능", "무조건 전액 지급", "설계사에게만 청구"], ans: 1, exp: "인과관계가 있는 사고에 대해 계약 해지 및 보험금 지급 거절이 가능합니다." },
+
+  { cat: "제3보험", q: "상해보험에서 인정되는 '상해'의 3요건이 아닌 것은?", choices: ["급격성", "우연성", "외래성", "고의성"], ans: 3, exp: "상해는 급격하고도 우연한 외래의 사고여야 합니다." },
+  { cat: "제3보험", q: "실손의료보험에서 도수치료 등 비급여 특약 안내 시 유의할 사항은?", choices: ["무제한 전액 지급", "세대별 연간 한도(예: 연 50회 한도) 등 확인 필요", "영수증 없이 지급", "건강보험료에 합산"], ans: 1, exp: "도수치료는 가입 세대에 따라 연 50회 한도 등 조건이 다르므로 증권과 약관을 확인해야 합니다." },
+  { cat: "제3보험", q: "질병보험의 암 진단비에서 흔히 적용되는 면책기간은?", choices: ["10일", "30일", "90일", "1년"], ans: 2, exp: "일반적으로 암 보장 개시는 계약일로부터 그 날을 포함하여 90일이 지난 다음 날입니다." },
+  { cat: "제3보험", q: "정액보상 담보(예: 암 진단비)를 두 보험사에 가입한 경우 지급 방식은?", choices: ["비례보상", "각각 약정 금액 지급", "한 곳만 지급", "지급 거절"], ans: 1, exp: "정액담보는 중복 가입해도 각 약정 금액이 지급됩니다." },
+  { cat: "제3보험", q: "제3보험에 해당하는 담보로만 짝지어진 것은?", choices: ["화재·자동차", "상해·질병·간병", "해상·항공", "보증·배상책임"], ans: 1, exp: "제3보험은 상해, 질병, 간병을 보장하는 영역입니다." },
+  { cat: "제3보험", q: "입원의료비 지급에서 가장 중요한 판단 기준은?", choices: ["단순 휴식 의사", "의사의 진단 및 치료 필요성", "병원 거리", "가족 요청"], ans: 1, exp: "실질적인 치료 목적의 입원인지 의학적 소견이 기준입니다." },
+
+  { cat: "자동차·화재·배상", q: "자동차손해배상 보장법상 의무보험에 해당하는 것은?", choices: ["자기차량손해", "대인배상Ⅰ·대물배상(2천만 원 이상)", "무보험차상해", "자동차상해"], ans: 1, exp: "대인배상Ⅰ과 대물배상 2,000만 원 이상이 법정 의무보험입니다." },
+  { cat: "자동차·화재·배상", q: "일상생활배상책임 특약에서 보상하지 않는 손해는?", choices: ["누수로 아랫집 피해", "자전거로 행인 상해", "피보험자의 고의 사고", "반려동물로 인한 타인 피해"], ans: 2, exp: "피보험자의 고의 사고는 면책입니다." },
+  { cat: "자동차·화재·배상", q: "화재보험에서 '보험가액'보다 '보험가입금액'이 낮은 계약을 무엇이라 하는가?", choices: ["초과보험", "일부보험", "전부보험", "중복보험"], ans: 1, exp: "보험가입금액 < 보험가액인 경우 일부보험입니다." },
+  { cat: "자동차·화재·배상", q: "자동차보험에서 대인배상Ⅱ가 중요한 이유는?", choices: ["차 수리비를 올려줘서", "대인Ⅰ 한도 초과 손해를 보상해서", "세금을 깎아줘서", "운전자 벌금을 내줘서"], ans: 1, exp: "대인배상Ⅰ의 법정 한도를 넘는 손해를 보상합니다." },
+  { cat: "자동차·화재·배상", q: "보험사기방지 특별법의 주요 취지는?", choices: ["수수료 인상", "보험사기 조사·처벌 및 보험금 환수 강화", "약관 폐지", "청구 기한 단축"], ans: 1, exp: "보험사기 행위를 방지하고 처벌하여 선량한 계약자를 보호합니다." },
+  { cat: "자동차·화재·배상", q: "운전자보험에서 주로 보장하는 '3대 핵심'이 아닌 것은?", choices: ["형사합의금", "벌금", "변호사선임비용", "주유비 지원"], ans: 3, exp: "운전자보험은 형사·행정적 비용 리스크를 보장합니다." },
+
+  { cat: "연금·노후·세제", q: "대한민국의 3층 연금 구조에 해당하지 않는 것은?", choices: ["국민연금", "퇴직연금", "개인연금(연금저축·IRP)", "주택청약저축"], ans: 3, exp: "주택청약저축은 청약용 저축이며 3층 연금에 포함되지 않습니다." },
+  { cat: "연금·노후·세제", q: "퇴직연금 중 근로자가 직접 적립금을 운용하고 성과에 책임지는 제도는?", choices: ["DB(확정급여형)", "DC(확정기여형)", "실손형", "정액형"], ans: 1, exp: "DC형은 근로자가 운용하며, DB형은 회사가 운용 책임을 집니다." },
+  { cat: "연금·노후·세제", q: "연금저축·IRP 등 세제적격 연금계좌의 대표적 세제 혜택이 아닌 것은? (2026년 기준)", choices: ["연말정산 세액공제", "운용수익 과세이연", "연금수령 시 저율 분리과세", "중도해지 시 전액 비과세"], ans: 3, exp: "2026년 기준 세제적격 연금계좌를 중도해지하면 기타소득세(16.5%)가 부과됩니다." },
+  { cat: "연금·노후·세제", q: "변액연금보험의 특징으로 옳은 것은?", choices: ["운용 실적에 따라 적립금이 변동됨", "예금자보호법으로 전액 원금 보장", "이자율이 영구 고정됨", "중도해지 시 항상 이익"], ans: 0, exp: "변액보험은 펀드 운용 실적에 따라 적립금이 변동하는 실적배당형 상품입니다." }
+];
+
+const CLAIM_DOCS = [
+  { type: "🏥 통원 (실손)", docs: "진료비 영수증, 진료비 세부내역서, 처방전(약제비 영수증)" },
+  { type: "🛏️ 입원 · 수술", docs: "입퇴원 확인서(진단명·입원기간), 수술확인서, 진료비 영수증 및 세부내역서" },
+  { type: "🩺 진단비 (암·뇌·심장)", docs: "진단서(질병분류코드 포함), 조직검사·영상판독 결과지(CT/MRI 등)" },
+  { type: "🦴 도수 · 비급여 치료", docs: "의사 소견서(치료 필요성·호전 내용), 진료비 세부내역서, 치료 횟수 확인서 (연 50회 한도 등 확인)" }
+];
+
+const CHAT_SCENARIOS = [
+  {
+    title: "도수치료 30회 청구 문의",
+    cust: "설계사님~ 저 허리 아파서 도수치료 30번 받았는데 실비에서 다 나오는 거 맞죠?",
+    choices: [
+      { text: "네~ 병원비 쓴 건 무조건 다 나와요! 걱정 마세요.", ok: false, fb: "비급여 도수치료는 가입 세대별 한도(예: 연 50회 한도)와 의사 소견·병적 개선 효과 확인 여부에 따라 지급이 제한될 수 있습니다." },
+      { text: "가입하신 실손 세대에 따라 연간 횟수/한도(예: 연 50회 한도, 4세대는 10회마다 호전 입증 필요 등)가 달라요. 증권부터 같이 확인해드릴게요!", ok: true, fb: "정확한 안내입니다! 약관상 기준을 먼저 확인해주는 것이 신뢰의 핵심입니다." }
+    ]
+  },
+  {
+    title: "해지환급금 문의",
+    cust: "제가 3년 낸 보험 해지하려는데, 낸 돈 그대로 원금 다 돌려받는 거죠?",
+    choices: [
+      { text: "보장성 보험은 사업비와 위험보험료가 차감돼 중도 해지 시 원금보다 적거나 없을 수 있어요. 해지 전 조정안도 함께 비교해드릴게요.", ok: true, fb: "정직하고 명확한 안내입니다. 해지 전 납입유예·감액 등을 함께 안내하면 신뢰가 올라갑니다." },
+      { text: "네, 3년이나 내셨으니 원금 이상 나올 거예요.", ok: false, fb: "부정확한 안내는 민원으로 이어집니다. 해지환급금 예시표와 증권을 함께 확인해야 합니다." }
+    ]
+  },
+  {
+    title: "특별이익 요구",
+    cust: "친구가 첫 달 보험료 대신 내주면 가입하겠다고 하는데, 해줘도 되죠?",
+    choices: [
+      { text: "딱 한 달만 조용히 내주면 괜찮겠지 뭐.", ok: false, fb: "보험업법상 특별이익 제공 금지 위반으로 과태료·자격정지 등 중대한 제재 대상입니다." },
+      { text: "안 됩니다! 보험료 대납이나 현금성 사은품 제공은 불법(특별이익 제공 금지)이라 정중히 거절하고 정직한 보장으로 승부해야 해요.", ok: true, fb: "완벽한 답변입니다. 준법이 10년 롱런의 가장 확실한 안전벨트입니다." }
+    ]
+  }
+];
+
+function renderHUD() {
+  document.getElementById("hudRank").textContent = getRankLabel();
+  document.getElementById("hudSpec").textContent = getSpecialtyLabel();
+  document.getElementById("profileName").textContent = state.nick;
+  document.getElementById("profileStage").textContent = `${DAYS[state.dayIdx]?.day.split("·")[0].trim() || "완주"} (${state.dayIdx + 1}/${DAYS.length}단계)`;
+  document.getElementById("valTrust").textContent = state.trust;
+  document.getElementById("valSkill").textContent = state.skill;
+  document.getElementById("valMental").textContent = state.mental;
+  document.getElementById("barTrust").style.width = `${state.trust}%`;
+  document.getElementById("barSkill").style.width = `${state.skill}%`;
+  document.getElementById("barMental").style.width = `${state.mental}%`;
+  document.getElementById("avatarBox").innerHTML = renderAvatarSVG();
+
+  const rel = state.relations || DEFAULT_STATE.relations;
+  const relEl = document.getElementById("relationBar");
+  if (relEl) {
+    relEl.innerHTML = `
+      <span class="pill">👤 김민수 고객 ${rel.customer}</span>
+      <span class="pill">🏢 박지점장 ${rel.manager}</span>
+      <span class="pill">🤝 이서연 동기 ${rel.peer}</span>
+      <span class="pill">🧭 정선배 멘토 ${rel.mentor}</span>
+    `;
+  }
+
+  const unlocked = Boolean(state.ended || state.hasCompletedOnce);
+  document.querySelectorAll("#navBar button").forEach(b => {
+    if (b.dataset.tab !== "story") {
+      b.style.display = unlocked ? "" : "none";
+    }
+  });
+  const totalQ = STUDY_QUIZZES.length;
+  const solvedCount = state.solvedStudy.length;
+  const pred = Math.min(100, Math.round((solvedCount / totalQ) * 100));
+  const sp = document.getElementById("studyProgress");
+  if (sp) sp.textContent = `학습 ${solvedCount} / ${totalQ} · 합격 예측 ${pred}%`;
+}
+
+function switchTab(tab) {
+  const unlocked = Boolean(state.ended || state.hasCompletedOnce);
+  if (tab !== "story" && !unlocked) {
+    toast("엔딩 명함 카드를 확인하면 열립니다!");
+    return;
+  }
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("#navBar button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const el = document.getElementById(`tab-${tab}`);
+  if (el) el.classList.add("active");
+  if (tab === "chat") { renderChat(); renderClaimChecklist(); }
+  if (tab === "study") renderStudy();
+  if (tab === "diary") renderDiary();
+}
+
+function renderBizCard(title, desc) {
+  return `<div class="biz-card">
+    <div style="display:flex; gap:12px; align-items:center;">
+      <div style="width:62px; height:62px; border:2px solid var(--primary); border-radius:10px; overflow:hidden; flex:0 0 auto;">${renderAvatarSVG()}</div>
+      <div>
+        <div style="font-size:11px; font-weight:800; color:var(--denim);">CAREER REPORT CARD</div>
+        <div style="font-size:17px; font-weight:900;">${state.nick}</div>
+        <div style="font-size:12px; color:var(--muted);">${title} · ${getSpecialtyLabel()}</div>
+      </div>
+    </div>
+    <p style="font-size:13px; margin:10px 0 8px;">${desc}</p>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <span class="pill green">신뢰 ${state.trust}</span>
+      <span class="pill denim">전문 ${state.skill}</span>
+      <span class="pill gold">멘탈 ${state.mental}</span>
+    </div>
+    <div style="margin-top:10px; text-align:right;">
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ 명함 인쇄 / PDF 저장</button>
+    </div>
+  </div>`;
+}
+
+function renderResignCrossroad(year) {
+  const box = document.getElementById("dayCard");
+  box.innerHTML = `
+    <span class="pill gold">${year}년차 연말 · 퇴사의 기로</span>
+    <h2 style="margin:8px 0;">1년을 돌아보며, 계속할까요?</h2>
+    <p class="sub-note">현재 신뢰 ${state.trust} · 전문 ${state.skill} · 멘탈 ${state.mental}</p>
+    <div class="choice-list">
+      <button class="choice-btn" onclick="handleResign(${year}, 'stay')"><strong>1.</strong> 🔥 초심으로 1년 더 버틴다 (멘탈 -2, 신뢰 +4)</button>
+      <button class="choice-btn" onclick="handleResign(${year}, 'rest')"><strong>2.</strong> 🌿 잠시 휴식·리프레시 후 복귀한다 (멘탈 +12)</button>
+      <button class="choice-btn" onclick="handleResign(${year}, 'quit')"><strong>3.</strong> 🚪 여기서 설계사를 그만두고 퇴사한다 (퇴사 엔딩)</button>
+    </div>
+  `;
+}
+function handleResign(year, action) {
+  state.flags[`resignChecked_${year}`] = true;
+  state.resignPending = null;
+  if (action === "quit") {
+    state.resigned = true;
+    state.ended = true;
+    state.hasCompletedOnce = true;
+    saveState(); renderHUD();
+    document.getElementById("dayCard").innerHTML = `<div style="text-align:center; padding:12px;">
+      <div style="font-size:38px;">🧳</div><h2>${year}년차 퇴사 엔딩</h2>
+      <p class="sub-note">${year}년간의 소중한 현장을 뒤로하고 새로운 길을 선택했습니다.</p>
+      ${renderBizCard(`${year}년차 졸업 FC`, "언제든 다시 초심으로 돌아올 수 있습니다.")}
+      <div style="margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="switchTab('chat')">💬 카톡 상담 열기</button>
+        <button class="btn btn-primary btn-sm" onclick="switchTab('study')">✍️ 시험 공부 열기</button>
+        <button class="btn btn-outline btn-sm" onclick="resetGame()">처음부터 다시 도전</button>
+      </div>
+    </div>`;
+    return;
+  }
+  if (action === "stay") { state.trust = clamp(state.trust + 4); state.mental = clamp(state.mental - 2); }
+  if (action === "rest") { state.mental = clamp(state.mental + 12); }
+  nextDay();
+}
+
+function copyScript(txt) {
+  try { navigator.clipboard.writeText(txt); toast("실전 화법 멘트를 복사했습니다!"); }
+  catch (e) { toast("복사를 지원하지 않는 환경입니다."); }
+}
+
+function renderDay() {
+  const box = document.getElementById("dayCard");
+  if (state.mental <= 0) {
+    state.ended = true; state.hasCompletedOnce = true; saveState(); renderHUD();
+    box.innerHTML = `<div style="text-align:center; padding:12px;">
+      <div style="font-size:38px;">🫠</div><h2>번아웃 휴직 엔딩</h2>
+      <p class="sub-note">멘탈이 0이 되어 잠시 현장을 떠나 쉬어가기로 했습니다.</p>
+      ${renderBizCard("휴식이 필요한 FC", "지친 마음도 돌보는 것이 진짜 롱런의 시작입니다.")}
+      <div style="margin-top:14px;"><button class="btn btn-primary" onclick="resetGame()">초심으로 다시 도전</button></div>
+    </div>`; return;
+  }
+  if (state.trust <= 0) {
+    state.ended = true; state.hasCompletedOnce = true; saveState(); renderHUD();
+    box.innerHTML = `<div style="text-align:center; padding:12px;">
+      <div style="font-size:38px;">⚠️</div><h2>민원 제재 · 해촉 엔딩</h2>
+      <p class="sub-note">신뢰도가 바닥나 더 이상 계약을 유지할 수 없게 되었습니다.</p>
+      ${renderBizCard("원칙의 중요성을 배운 FC", "정직과 완전판매는 선택이 아닌 생존입니다.")}
+      <div style="margin-top:14px;"><button class="btn btn-primary" onclick="resetGame()">초심으로 다시 도전</button></div>
+    </div>`; return;
+  }
+  if (state.resignPending) { renderResignCrossroad(state.resignPending); return; }
+  const d = DAYS[state.dayIdx];
+  if (!d) return;
+  const resolved = d.resolve ? d.resolve() : d;
+
+  const isLast = state.dayIdx === DAYS.length - 1;
+  const ending = isLast && state.dayResolved ? getEndingInfo() : null;
+  if (ending && !state.ended) {
+    state.ended = true;
+    state.hasCompletedOnce = true;
+    saveState();
+    renderHUD();
+  }
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+      <span class="pill denim">${d.day}</span>
+      <span class="sub-note">${state.dayIdx + 1} / ${DAYS.length}단계</span>
+    </div>
+    <h2 style="margin:0 0 8px; font-size:21px;">${resolved.title}</h2>
+    <p style="margin:0; font-size:15px; line-height:1.65;">${typeof resolved.desc === "function" ? resolved.desc() : resolved.desc}</p>
+    ${!state.dayResolved ? `
+      <div class="choice-list">
+        ${resolved.choices.map((c, i) => `
+          <button class="choice-btn" onclick="chooseDayOption(${i})">
+            <strong>${i + 1}.</strong> <span>${c.text}</span>
+          </button>
+        `).join("")}
+      </div>
+    ` : `
+      <div class="feedback-box">
+        <strong>💬 선배의 피드백</strong><br/>${state.lastFeedback}
+        ${state.lastScript ? `<div class="script-box"><strong>🗣️ 바로 써먹는 실전 화법</strong><br/>${state.lastScript} <div style="margin-top:6px;"><button class="btn btn-outline btn-sm" onclick='copyScript(${JSON.stringify(state.lastScript)})'>📋 멘트 복사</button></div></div>` : ""}
+      </div>
+      ${ending ? `
+        <div class="diary-item" style="margin-top:12px; background:var(--cream); text-align:center;">
+          <div style="font-size:38px;">${ending.icon}</div>
+          <h3 style="margin:6px 0;">최종 엔딩: ${ending.title}</h3>
+          ${renderBizCard(ending.title, ending.desc)}
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+            <button class="btn btn-gold btn-sm" onclick="switchTab('chat')">💬 카톡 상담 열기</button>
+            <button class="btn btn-primary btn-sm" onclick="switchTab('study')">✍️ 시험 공부 열기</button>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('diary')">📓 다이어리 열기</button>
+          </div>
+        </div>
+      ` : `
+        <div style="text-align:right; margin-top:14px;">
+          <button class="btn btn-primary" onclick="nextDay()">다음 날 / 다음 연차로 →</button>
+        </div>
+      `}
+    `}
+    ${ACCURACY_NOTICE}
+  `;
+}
+
+function chooseDayOption(ci) {
+  const d = DAYS[state.dayIdx];
+  const resolved = d.resolve ? d.resolve() : d;
+  const c = resolved.choices[ci];
+  let dTrust = c.trust || 0;
+  let dSkill = c.skill || 0;
+  let dMental = c.mental || 0;
+  let extraNote = "";
+  if (!state.relations) state.relations = { ...DEFAULT_STATE.relations };
+  if (c.rel) {
+    Object.entries(c.rel).forEach(([k, v]) => {
+      state.relations[k] = clamp((state.relations[k] ?? 50) + v);
+    });
+  }
+  // 공통 관계 반영(선택에 별도 rel이 없을 때도 자연스럽게 변화)
+  if (c.flag === "honestConsult" || c.flag === "conflictSolved" || c.flag === "retentionPro" || c.flag === "originBack") state.relations.customer = clamp(state.relations.customer + 8);
+  if (c.flag === "claimAvoid" || c.flag === "uwRisk") state.relations.customer = clamp(state.relations.customer - 10);
+  if (c.flag === "loyal" || c.flag === "principleFC") state.relations.manager = clamp(state.relations.manager + 6);
+  if (c.flag === "teamPlayer" || c.flag === "mentor") state.relations.peer = clamp(state.relations.peer + 8);
+  if (c.flag === "basicStrong" || c.flag === "uwExpert") state.relations.mentor = clamp(state.relations.mentor + 6);
+
+  // 플래그 대가 연결
+  if (d.day.startsWith("6개월차") && (state.flags.honestConsult || state.flags.uwClean) && dTrust < 0) {
+    dTrust = Math.ceil(dTrust / 2);
+    extraNote += " (정직한 상담·완전판매 이력으로 민원 타격 완화)";
+  }
+  if (d.day.startsWith("4년차") && state.flags.burnoutSeed && dMental >= 18) {
+    dMental = 9;
+    extraNote += " (마감 압박 후유증으로 휴식 회복량 감소)";
+  }
+  if (d.day.startsWith("3년차") && state.flags.moneyFirst && (c.flag === "scouted" || c.flag === "consideredTransfer")) {
+    dMental -= 10;
+    extraNote += " (수익 중심 선택·이직 고민 대가: 멘탈 -10)";
+  }
+  // 4) 7년차: uwRisk 있으면 신뢰 회복 폭 절반
+  if (d.day.startsWith("7년차") && state.flags.uwRisk && dTrust > 0) {
+    dTrust = Math.floor(dTrust / 2);
+    extraNote = " (고지의무 위반 해지 여파로 신뢰 회복량 절반)";
+  }
+
+  state.trust = clamp(state.trust + dTrust);
+  state.skill = clamp(state.skill + dSkill);
+  state.mental = clamp(state.mental + dMental);
+  if (c.flag) state.flags[c.flag] = true;
+  state.dayResolved = true;
+  state.lastFeedback = c.fb + extraNote;
+  state.lastScript = c.script || null;
+  state.logs.push({ day: d.day, title: resolved.title, choice: c.text, note: `신뢰 ${dTrust >= 0 ? "+" : ""}${dTrust} / 전문 ${dSkill >= 0 ? "+" : ""}${dSkill} / 멘탈 ${dMental >= 0 ? "+" : ""}${dMental}` });
+  playSfx("ok");
+  saveState();
+  renderHUD();
+  renderDay();
+}
+
+const RANDOM_EVENTS = [
+  { msg: "💌 기존 고객에게서 감사 문자와 함께 지인 소개 연락이 왔습니다! (신뢰 +5, 멘탈 +5)", t: 5, s: 0, m: 5 },
+  { msg: "📉 갑작스러운 경기 침체로 기존 계약 1건이 실효되었습니다. (멘탈 -5)", t: 0, s: 0, m: -5 },
+  { msg: "📚 본부 세미나에서 실무 팁을 하나 건졌습니다! (전문성 +4)", t: 0, s: 4, m: 0 }
+];
+function nextDay() {
+  if (state.dayIdx >= DAYS.length - 1) return;
+  const curYear = parseInt((DAYS[state.dayIdx].day || "").match(/(\d+)년차/)?.[1] || "0", 10);
+  const nextYear = parseInt((DAYS[state.dayIdx + 1].day || "").match(/(\d+)년차/)?.[1] || "0", 10);
+
+  if (curYear > 0 && nextYear > curYear && state.flags[`resignChecked_${curYear}`] !== true) {
+    state.resignPending = curYear;
+    saveState();
+    renderResignCrossroad(curYear);
+    return;
+  }
+  state.dayIdx += 1;
+  state.dayResolved = false;
+  state.lastFeedback = null;
+  state.lastScript = null;
+  // 본편 첫 플레이에서는 랜덤 이벤트 OFF, 엔딩 이후 재플레이에서만 ON
+  if (state.hasCompletedOnce && Math.random() < 0.35) {
+    const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+    state.trust = clamp(state.trust + ev.t);
+    state.skill = clamp(state.skill + ev.s);
+    state.mental = clamp(state.mental + ev.m);
+    toast(ev.msg);
+  }
+  saveState();
+  renderHUD();
+  renderDay();
+}
+
+function renderClaimChecklist() {
+  const box = document.getElementById("claimChecklist");
+  if (!box) return;
+  box.innerHTML = CLAIM_DOCS.map(d => `
+    <label class="diary-item" style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-bottom:8px;">
+      <input type="checkbox" style="margin-top:4px; accent-color:var(--primary); width:16px; height:16px;" />
+      <div>
+        <div style="font-weight:800; font-size:13.5px; color:var(--primary);">${d.type}</div>
+        <div class="sub-note">${d.docs}</div>
+      </div>
+    </label>
+  `).join("") + ACCURACY_NOTICE;
+}
+
+function renderChat() {
+  const box = document.getElementById("chatContainer");
+  box.innerHTML = CHAT_SCENARIOS.map((s, si) => `
+    <div class="diary-item" style="background:#f4f7fb;">
+      <div class="meta">실전 카톡 #${si + 1} · ${s.title}</div>
+      <div class="chat-bubble cust">${s.cust}</div>
+      <div class="choice-list" style="margin-top:8px;">
+        ${s.choices.map((c, ci) => `<button class="choice-btn" id="chat-${si}-${ci}" onclick="answerChat(${si}, ${ci})">${c.text}</button>`).join("")}
+      </div>
+      <div id="chat-fb-${si}"></div>
+    </div>`).join("") + ACCURACY_NOTICE;
+}
+function answerChat(si, ci) {
+  const c = CHAT_SCENARIOS[si].choices[ci];
+  const btn = document.getElementById(`chat-${si}-${ci}`);
+  const fb = document.getElementById(`chat-fb-${si}`);
+  btn.classList.add(c.ok ? "correct" : "wrong");
+  fb.innerHTML = `<div class="feedback-box" style="margin-top:8px;"><strong>${c.ok ? "✅ 좋은 답변!" : "❌ 주의!"}</strong> ${c.fb}</div>`;
+  playSfx(c.ok ? "ok" : "bad");
+}
+
+function setStudyMode(m) {
+  studyMode = m;
+  document.querySelectorAll("#studyModeWrap button").forEach(b => {
+    b.className = b.dataset.mode === m ? "btn btn-gold btn-sm" : "btn btn-outline btn-sm";
+  });
+  document.getElementById("studyFilterWrap").style.display = m === "quiz" ? "flex" : "none";
+  renderStudy();
+}
+function setStudyFilter(cat) {
+  studyFilter = cat;
+  document.querySelectorAll("#studyFilterWrap button").forEach(b => {
+    b.className = b.dataset.cat === cat ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  });
+  renderStudy();
+}
+function renderStudy() {
+  const container = document.getElementById("studyContainer");
+  if (studyMode === "note") {
+    container.innerHTML = STUDY_NOTES.map(n => `
+      <div class="diary-item">
+        <div class="meta">${n.title}</div>
+        <ul style="margin:6px 0 0; padding-left:18px; font-size:13.5px; line-height:1.65;">${n.items.map(it => `<li>${it}</li>`).join("")}</ul>
+      </div>`).join("") + ACCURACY_NOTICE + `<div style="text-align:right; margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="setStudyMode('quiz')">이제 연습문제 풀러 가기 →</button></div>`;
+    return;
+  }
+  let list = [];
+  if (studyMode === "wrong") {
+    const ids = state.wrongStudy || [];
+    if (!ids.length) { container.innerHTML = `<div class="diary-item"><p class="sub-note" style="margin:0;">🎉 오답 노트가 비어 있습니다!</p></div>`; return; }
+    list = ids.map(qi => ({ q: STUDY_QUIZZES[qi], qi }));
+  } else {
+    list = studyFilter === "전체" ? STUDY_QUIZZES.map((q, qi) => ({ q, qi })) : STUDY_QUIZZES.map((q, qi) => ({ q, qi })).filter(it => it.q.cat === studyFilter);
+  }
+  container.innerHTML = list.map(({ q, qi }) => {
+    const solved = state.solvedStudy.includes(qi);
+    return `<div class="diary-item">
+      <div class="meta">[${q.cat}] 연습문제 ${qi + 1} ${solved ? "· 학습 완료 ✓" : ""}</div>
+      <div style="font-size:13.5px; font-weight:700; margin-bottom:8px;">${q.q}</div>
+      <div class="choice-list" style="margin-top:0;">
+        ${q.choices.map((c, ci) => `<button class="choice-btn ${solved && ci === q.ans ? "correct" : ""}" id="sq-${qi}-${ci}" onclick="answerStudy(${qi}, ${ci})">${ci + 1}. ${c}</button>`).join("")}
+      </div>
+      <div id="sq-fb-${qi}">${solved ? `<div class="feedback-box" style="margin-top:8px;"><strong>✅ 정답 해설:</strong> ${q.exp}</div>` : ""}</div>
+    </div>`;
+  }).join("") + ACCURACY_NOTICE;
+}
+function answerStudy(qi, ci) {
+  const q = STUDY_QUIZZES[qi];
+  const ok = ci === q.ans;
+  const btn = document.getElementById(`sq-${qi}-${ci}`);
+  btn.classList.add(ok ? "correct" : "wrong");
+  if (ok) {
+    if (!state.solvedStudy.includes(qi)) state.solvedStudy.push(qi);
+    state.wrongStudy = (state.wrongStudy || []).filter(id => id !== qi);
+    state.skill = clamp(state.skill + 2);
+  } else {
+    if (!state.wrongStudy.includes(qi)) state.wrongStudy.push(qi);
+  }
+  document.getElementById(`sq-fb-${qi}`).innerHTML = `<div class="feedback-box" style="margin-top:8px;"><strong>${ok ? "✅ 정답!" : "❌ 오답!"}</strong> ${q.exp}</div>`;
+  playSfx(ok ? "ok" : "bad");
+  saveState(); renderHUD();
+}
+
+function renderDiary() {
+  const box = document.getElementById("diaryContainer");
+  if (!state.logs.length) {
+    box.innerHTML = `<div class="diary-item"><p class="sub-note" style="margin:0;">아직 기록이 없습니다.</p></div>`;
+    return;
+  }
+  box.innerHTML = state.logs.map(l => `
+    <div class="diary-item">
+      <div class="meta">${l.day}${l.title ? " · " + l.title : ""} · ${l.note}</div>
+      <div style="font-size:13.5px; font-weight:700;">${l.choice}</div>
+    </div>
+  `).join("");
+}
+
+function resetGame() {
+  const keepCompleted = Boolean(state.hasCompletedOnce || state.ended);
+  state = freshState(keepCompleted);
+  saveState();
+  switchTab("story");
+  renderHUD();
+  renderDay();
+  renderStudy();
+  renderDiary();
+  toast("기록·관계·스탯이 모두 초기화되었습니다.");
+}
+
+// 초기 실행
+renderHUD();
+renderDay();
+initAutoBgm();
+</script>
+</body>
+</html>
