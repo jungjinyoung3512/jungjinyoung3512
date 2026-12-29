@@ -347,6 +347,9 @@
      - 잠금 해제 기록: 이 브라우저 localStorage(ceofit.v1.paid)에 리포트 링크(enc)별로 저장
      ════════════════════════════════════════════════════════════════ */
   var LS_PAID = 'ceofit.v1.paid';
+  /* 베타 무료 모드 스위치 — true면 잠금 해제가 결제 없이 ‘베타 무료’ 모달로 열린다.
+     false로 바꾸면 아래 이지페이(KICC) 결제 코드는 그대로 살아 있어 즉시 19,000원 유료로 복귀한다. */
+  var BETA_FREE = true;
   var PAY = {
     STORE_ID: 'store-1884eb8a-c506-4d95-af9c-c3e742cbd981',
     CHANNEL_KEY: 'channel-key-24d6cfdf-43c8-4691-a8c9-8e8078984475',
@@ -722,11 +725,18 @@
                 '<span class="hl-desc">손실 · 월 급여 250만 × 3개월 + 채용·온보딩 교육비</span>' +
               '</div>' +
               '<span class="hl-vs" aria-hidden="true">VS</span>' +
-              '<div class="hl-side hl-good">' +
-                '<span class="hl-cap">사전 점검</span>' +
-                '<span class="hl-num">19,000<span class="hl-unit">원</span></span>' +
-                '<span class="hl-desc">지원자 1명 심층 리포트</span>' +
-              '</div>' +
+              (BETA_FREE
+                ? '<div class="hl-side hl-good">' +
+                    '<span class="hl-cap">베타 무료 (1호 한정)</span>' +
+                    '<span class="hl-num">0<span class="hl-unit">원</span></span>' +
+                    '<span class="hl-was">정가 19,000원</span>' +
+                    '<span class="hl-desc">1호 도입 피드백 · 익명 후기 한 줄 조건</span>' +
+                  '</div>'
+                : '<div class="hl-side hl-good">' +
+                    '<span class="hl-cap">사전 점검</span>' +
+                    '<span class="hl-num">19,000<span class="hl-unit">원</span></span>' +
+                    '<span class="hl-desc">지원자 1명 심층 리포트</span>' +
+                  '</div>') +
               '<p class="hl-basis">※ 통상 3개월 급여·채용·온보딩 비용 기준 · 실제 금액은 직무·급여에 따라 다릅니다</p>' +
             '</div>' +
             '<p class="lead">이력서로는 안 보이는 <b>‘나랑 일할 때 부딪히는 지점’</b>과 면접에서 꼭 던져야 할 <b>맞춤 면접 질문 16개</b>. 30문항으로 대표님의 일하는 결을 먼저 읽고, 지원자에게는 딱 20문항짜리 링크 하나만 보내세요.</p>' +
@@ -745,8 +755,11 @@
             '<div class="hero-price" id="heroPrice" aria-label="이용 요금">' +
               '<span class="hp-item hp-free"><b>무료</b> 대표 성향·지원자 결 점수</span>' +
               '<span class="hp-div" aria-hidden="true"></span>' +
-              '<span class="hp-item hp-paid"><b>심층 리포트</b>(지원자 1명) <strong>19,000원</strong></span>' +
-              '<span class="hp-pack">5명 패키지 69,000원 <small>(건당 13,800원 · 27% 할인 · 도입 문의)</small></span>' +
+              (BETA_FREE
+                ? '<span class="hp-item hp-paid"><b>심층 리포트</b>(지원자 1명) <s class="hp-was">19,000원</s> <strong>0원</strong></span>' +
+                  '<span class="hp-pack">베타 기간 무료 · 정식 오픈 후 건당 19,000원 / 5명 69,000원 <small>(건당 13,800원 · 27% 할인 · 도입 문의)</small></span>'
+                : '<span class="hp-item hp-paid"><b>심층 리포트</b>(지원자 1명) <strong>19,000원</strong></span>' +
+                  '<span class="hp-pack">5명 패키지 69,000원 <small>(건당 13,800원 · 27% 할인 · 도입 문의)</small></span>') +
             '</div>' +
             '<div class="notice"><span>약 3분이면 끝나요. 입력한 내용은 이 브라우저에만 저장되고 서버·로그인·외부 전송이 없습니다.</span></div>' +
           '</div>' +
@@ -1369,13 +1382,14 @@
   }
 
   function paywallHTML(rep) {
+    var beta = BETA_FREE;
     return '' +
       '<section class="panel paywall" id="paywall" aria-label="심층 리포트 잠금 해제">' +
         '<div class="pw-top">' +
           '<div>' +
-            '<p class="sec-kicker">심층 리포트 잠금 해제</p>' +
+            '<p class="sec-kicker">' + (beta ? 'BETA · 선착순 무료 체험 — 심층 리포트 잠금 해제' : '심층 리포트 잠금 해제') + '</p>' +
             '<h2 class="sec-title">점수 아래의 ‘진짜 답’은 심층 리포트에 있어요</h2>' +
-            '<p class="sec-lead">무료 미리보기로 핵심만 먼저 보셨습니다. 결제가 승인되면 아래 5가지가 <b>즉시</b> 열립니다. 무료로 공개한 맞춤 면접 질문 2개 뒤의 나머지 <b>14개 질문</b>도 여기서 이어집니다.</p>' +
+            '<p class="sec-lead">무료 미리보기로 핵심만 먼저 보셨습니다. ' + (beta ? '베타 무료로 열면' : '결제가 승인되면') + ' 아래 5가지가 <b>즉시</b> 열립니다. 무료로 공개한 맞춤 면접 질문 2개 뒤의 나머지 <b>14개 질문</b>도 여기서 이어집니다.</p>' +
           '</div>' +
           '<div class="pw-lock" aria-hidden="true"><span>🔒</span><small>잠금 상태</small></div>' +
         '</div>' +
@@ -1387,15 +1401,22 @@
           '<li><span class="pi-no">⑤</span><div><b>심층 리포트 PNG 2종 저장 + 인쇄</b><small>1080×1920 · 1080×1600 이미지 저장과 종이 인쇄까지.</small></div></li>' +
         '</ol>' +
         '<div class="pw-box">' +
-          '<div class="pw-price"><span class="pw-won">' + fmtWon(PAY.PRICE) + '<small>원</small></span><span class="pw-once">1건 · 결제 후 이 리포트 영구 열람</span></div>' +
-          '<button class="btn btn-primary pw-cta" type="button" data-act="open-pay" id="payOpenBtn">카드로 결제하고 심층 리포트 열기 · ' + fmtWon(PAY.PRICE) + '원</button>' +
-          '<p class="pw-sub">이지페이(KICC) · 신용·체크카드 · 결제 승인 즉시 잠금 해제</p>' +
-          '<p class="pw-pack">지원자 1명 심층 리포트 ' + fmtWon(PAY.PRICE) + '원 · 5명 패키지 ' + fmtWon(PAY.PRICE_PACK5) + '원 (건당 ' + fmtWon(PAY.PRICE_PACK5_PER) + '원 · ' + PAY.PRICE_PACK5_OFF + '% 할인 · 도입 문의) · ' + esc(PAY.BIZ.mail) + ' / ' + esc(PAY.BIZ.tel) + '</p>' +
+          (beta
+            ? '<div class="pw-price"><span class="pw-won">0<small>원</small></span><span class="pw-once">베타 · 선착순 무료 체험 · 정가 <s>' + fmtWon(PAY.PRICE) + '원</s></span></div>' +
+              '<button class="btn btn-primary pw-cta" type="button" data-act="open-pay" id="payOpenBtn">베타 무료로 심층 리포트 열기 · 0원</button>' +
+              '<p class="pw-sub">정식 오픈 전 무료 베타 · 1호 도입 피드백 · 익명 후기 한 줄 조건 · 카드 결제 없음</p>' +
+              '<p class="pw-pack">정식 오픈 후 지원자 1명 심층 리포트 ' + fmtWon(PAY.PRICE) + '원 · 5명 패키지 ' + fmtWon(PAY.PRICE_PACK5) + '원 (건당 ' + fmtWon(PAY.PRICE_PACK5_PER) + '원 · ' + PAY.PRICE_PACK5_OFF + '% 할인 · 도입 문의) · ' + esc(PAY.BIZ.mail) + ' / ' + esc(PAY.BIZ.tel) + '</p>'
+            : '<div class="pw-price"><span class="pw-won">' + fmtWon(PAY.PRICE) + '<small>원</small></span><span class="pw-once">1건 · 결제 후 이 리포트 영구 열람</span></div>' +
+              '<button class="btn btn-primary pw-cta" type="button" data-act="open-pay" id="payOpenBtn">카드로 결제하고 심층 리포트 열기 · ' + fmtWon(PAY.PRICE) + '원</button>' +
+              '<p class="pw-sub">이지페이(KICC) · 신용·체크카드 · 결제 승인 즉시 잠금 해제</p>' +
+              '<p class="pw-pack">지원자 1명 심층 리포트 ' + fmtWon(PAY.PRICE) + '원 · 5명 패키지 ' + fmtWon(PAY.PRICE_PACK5) + '원 (건당 ' + fmtWon(PAY.PRICE_PACK5_PER) + '원 · ' + PAY.PRICE_PACK5_OFF + '% 할인 · 도입 문의) · ' + esc(PAY.BIZ.mail) + ' / ' + esc(PAY.BIZ.tel) + '</p>') +
         '</div>' +
-        '<p class="pw-note">결제는 결제대행사 이지페이(KICC)·포트원이 처리하며, 카드 정보는 이 사이트에 저장되지 않습니다. 결제 전 이용약관·환불 규정을 확인해 주세요.</p>' +
+        (beta
+          ? '<p class="pw-note">베타 기간에는 결제 정보를 받지 않습니다. 써 보신 뒤 솔직한 피드백·익명 후기 한 줄만 남겨 주시면 큰 도움이 됩니다.</p>'
+          : '<p class="pw-note">결제는 결제대행사 이지페이(KICC)·포트원이 처리하며, 카드 정보는 이 사이트에 저장되지 않습니다. 결제 전 이용약관·환불 규정을 확인해 주세요.</p>') +
       '</section>' +
       '<section class="locked-preview" id="lockedPreview" aria-label="잠긴 심층 리포트 미리보기">' +
-        '<div class="lp-head"><span class="lp-badge">🔒 잠긴 심층 리포트 5종</span><span class="lp-hint">결제 후 이 자리에 그대로 열립니다</span></div>' +
+        '<div class="lp-head"><span class="lp-badge">🔒 잠긴 심층 리포트 5종</span><span class="lp-hint">' + (beta ? '무료로 열면 이 자리에 그대로 열립니다' : '결제 후 이 자리에 그대로 열립니다') + '</span></div>' +
         '<div class="lp-grid">' +
           lockCard('①', '6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트') +
           lockCard('②', '3개월 차 갈등 지뢰 &amp; 실제 처방 가이드') +
@@ -1404,6 +1425,36 @@
           lockCard('⑤', '심층 리포트 PNG 2종 저장 + 인쇄') +
         '</div>' +
       '</section>';
+  }
+
+  /* 베타 무료 모달 — BETA_FREE === true일 때만 결제 모달 대신 뜬다. 결제창·카드 정보 없음. */
+  function betaModalHTML(rep) {
+    var nm = rep.V.nm || '지원자';
+    var B = PAY.BIZ;
+    return '' +
+      '<div class="pay-modal beta-modal" id="betaModal" role="dialog" aria-modal="true" aria-labelledby="betaTitle">' +
+        '<div class="pm-back" data-act="pay-close"></div>' +
+        '<div class="pm-card">' +
+          '<button class="pm-x" type="button" data-act="pay-close" aria-label="닫기">✕</button>' +
+          '<p class="pm-kicker">BETA · 선착순 무료 체험</p>' +
+          '<h2 class="pm-title" id="betaTitle">베타 무료로 열어 드립니다</h2>' +
+          '<p class="pm-lead">현재 정식 오픈 전 무료 베타 기간입니다. 써 보신 뒤 솔직한 피드백·익명 후기 한 줄만 남겨 주시면 큰 도움이 됩니다.</p>' +
+          '<div class="pm-order">' +
+            '<div class="pm-line"><span>' + esc(PAY.NAME) + '</span><b><s class="pm-was">' + fmtWon(PAY.PRICE) + '원</s> 0원</b></div>' +
+            '<div class="pm-sub">' + esc(nm) + ' 지원자 · 베타 기간 무료 · 결제 없이 이 리포트가 바로 열립니다</div>' +
+          '</div>' +
+          '<ul class="pm-inc">' +
+            '<li>6축 상세 해석 &amp; 제일 못 참는 유형 충돌 포인트</li>' +
+            '<li>3개월 차 갈등 지뢰 &amp; 실제 처방 가이드</li>' +
+            '<li>맞춤 면접 질문 16개 (무료 2개 맛보기 + 14개 잠금)</li>' +
+            '<li>삼주 기질 협업 포인트 (대표님 전용)</li>' +
+            '<li>심층 리포트 PNG 2종 저장 + 인쇄</li>' +
+          '</ul>' +
+          '<button class="btn btn-primary pm-pay" type="button" data-act="beta-unlock" id="betaUnlockBtn">무료로 전체 열기 <span aria-hidden="true">→</span></button>' +
+          '<p class="pm-sub2">카드 정보·결제 없이 이 브라우저에 열림 기록만 저장됩니다. 열어 보신 뒤 솔직한 피드백·익명 후기 한 줄 부탁드립니다.</p>' +
+          '<p class="pm-biz">' + esc(B.name) + ' · 대표 ' + esc(B.ceo) + ' · 사업자등록번호 ' + esc(B.num) + ' · 고객센터 ' + esc(B.tel) + '</p>' +
+        '</div>' +
+      '</div>';
   }
 
   function payModalHTML(rep) {
@@ -1509,10 +1560,17 @@
       ? '<div class="subj-answer" id="subjAnswer">' + esc(V.s) + '</div>'
       : '<p class="sec-lead" style="margin:0">지원자가 주관식 답변을 비워 두었어요.</p>';
 
+    var paidBadgeHTML = paid
+      ? (paid.beta
+        ? '<div class="paid-badge" id="paidBadge"><span class="pb-ok">✅ 베타 무료로 잠금 해제됨</span>' +
+            '<span class="pb-meta">베타 0원 · 정가 ' + fmtWon(PAY.PRICE) + '원 · ' + fmtDate(paid.at) + '</span></div>' +
+            '<p class="beta-fb" id="betaFeedbackNote">베타 무료 열람 중입니다 · 써 보신 뒤 솔직한 피드백·익명 후기 한 줄 부탁드립니다.</p>'
+        : '<div class="paid-badge" id="paidBadge"><span class="pb-ok">✅ 심층 리포트 잠금 해제됨</span>' +
+            '<span class="pb-meta">결제번호 ' + esc(paid.paymentId || '') + ' · ' + fmtWon(paid.amount || PAY.PRICE) + '원 · ' + fmtDate(paid.at) + '</span></div>')
+      : '';
     var paidSections = unlocked
       ? ('' +
-        '<div class="paid-badge" id="paidBadge"><span class="pb-ok">✅ 심층 리포트 잠금 해제됨</span>' +
-          '<span class="pb-meta">결제번호 ' + esc(paid.paymentId || '') + ' · ' + fmtWon(paid.amount || PAY.PRICE) + '원 · ' + fmtDate(paid.at) + '</span></div>' +
+        paidBadgeHTML +
 
         axisDetailHTML(an) +
 
@@ -1867,10 +1925,23 @@
   function openPay() {
     var rep = state.report; if (!rep) return;
     var root = document.getElementById('payModalRoot'); if (!root) return;
-    root.innerHTML = payModalHTML(rep);
+    root.innerHTML = BETA_FREE ? betaModalHTML(rep) : payModalHTML(rep);
     root.hidden = false;
     document.body.classList.add('modal-open');
-    setTimeout(function () { var cb = $('#payAgree'); if (cb) cb.focus(); }, 40);
+    setTimeout(function () { var f = BETA_FREE ? $('#betaUnlockBtn') : $('#payAgree'); if (f) f.focus(); }, 40);
+  }
+  /* 베타 무료 잠금 해제 — 결제 없이 ceofit.v1.paid 에 beta 기록을 남기고 리포트를 다시 그린다. */
+  function unlockBetaFree() {
+    var rep = state.report; if (!rep) return;
+    var enc = rep.enc;
+    savePaid(enc, {
+      paymentId: 'beta-free', amount: 0, at: new Date().toISOString(),
+      product: PAY.PRODUCT, beta: true, receiptUrl: null
+    });
+    closePay();
+    renderReport(rep.R, enc);
+    toast('베타 무료로 심층 리포트 잠금이 열렸습니다.');
+    setTimeout(function () { var el = $('#paidBadge'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
   }
   function closePay() {
     var root = document.getElementById('payModalRoot'); if (!root) return;
@@ -2141,6 +2212,7 @@
 
     /* ── 리포트 ── */
     if (act === 'open-pay') { openPay(); return; }
+    if (act === 'beta-unlock') { unlockBetaFree(); return; }
     if (act === 'pay-close') { closePay(); return; }
     if (act === 'pay-go') { payByCard(); return; }
     if (act === 'print-report') {
@@ -2227,7 +2299,7 @@
   window.CEO_FIT = {
     sajuOf: sajuOf, resolveBirth: resolveBirth, lunarToSolar: lunarToSolar, analyze: analyze,
     encodePayload: encodePayload, decodePayload: decodePayload, AXES: AXES, KILLERS: KILLERS,
-    PAY: PAY, reportKey: reportKey, paidRecord: paidRecord, isUnlocked: function (enc) { return !!paidRecord(enc); },
+    PAY: PAY, BETA_FREE: BETA_FREE, reportKey: reportKey, paidRecord: paidRecord, isUnlocked: function (enc) { return !!paidRecord(enc); },
     state: state
   };
 })();
