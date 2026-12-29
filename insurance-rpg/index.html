@@ -5,311 +5,443 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
 <title>보험 마스터 RPG: 신입 설계사 10년 성장 다이어리</title>
 <style>
-  :root {
-    --bg: #faf9f6;
-    --surface: #ffffff;
-    --ink: #1f3050;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --primary: #1f3050;
-    --denim: #4a6f9c;
-    --gold: #d89f3c;
-    --cream: #f4efe4;
-    --green: #16a34a;
-    --green-soft: #e8f8ee;
-    --coral: #d94e4e;
-    --coral-soft: #fdecec;
-    --radius: 16px;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    line-height: 1.5;
-  }
-  button, input { font-family: inherit; }
-  button { cursor: pointer; border: none; background: none; color: inherit; }
+:root{
+  --bg0:#DCE9F5; --bg1:#E7F0F9; --bg2:#EAF2F9;
+  --navy:#152E54; --navy2:#1E3D6B; --ink:#17335C;
+  --muted:#5B7696; --muted2:#8399B3;
+  --cobalt:#1D65AD; --cerul:#2997C1; --sky:#D6E7F6; --ice:#EEF6FD; --line:#D3E3F3;
+  --gold:#E7AE45; --gold-soft:#FCF1DC; --green:#16A34A; --green-soft:#E4F6EB;
+  --coral:#D9534F; --coral-soft:#FDECEC;
+  --shadow:0 12px 28px rgba(21,46,84,.10), 0 2px 6px rgba(21,46,84,.05);
+  --primary:#152E54; --denim:#1D65AD; --surface:#ffffff; --cream:#EEF6FD; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+html,body{margin:0;padding:0;}
+body{font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--navy);
+  background:linear-gradient(178deg,#D6E6F4 0%,#E2EEF8 46%,#EAF2F9 100%);background-attachment:fixed;
+  letter-spacing:-0.01em;word-break:keep-all;line-height:1.5;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;border:none;background:none;color:inherit;letter-spacing:inherit;cursor:pointer;padding:0;}
+input{font-family:inherit;}
+ul{margin:0;padding:0;}
 
-  .topbar {
-    position: sticky; top: 0; z-index: 30;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
-    border-bottom: 1.5px solid var(--primary);
-  }
-  .topbar-inner {
-    max-width: 960px; margin: 0 auto;
-    padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-badge {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: var(--primary); color: var(--cream);
-    display: grid; place-items: center; font-weight: 900; font-size: 14px;
-  }
-  .brand-title { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; }
-  .brand-sub { font-size: 11px; color: var(--muted); }
-  .hud-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bg-deco{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;}
+.bg-deco .glow1{position:absolute;left:-90px;top:-110px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 70%);}
+.bg-deco .glow2{position:absolute;right:-120px;top:250px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(41,151,193,.20),rgba(41,151,193,0) 70%);}
+.bg-deco .glow3{position:absolute;left:-100px;bottom:-120px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(29,101,173,.16),rgba(29,101,173,0) 70%);}
 
-  .nav-bar {
-    max-width: 960px; margin: 0 auto;
-    padding: 0 14px 10px;
-    display: flex; gap: 6px; overflow-x: auto;
-  }
-  .nav-bar button {
-    padding: 7px 13px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 800; color: var(--muted);
-    border: 1.5px solid transparent; white-space: nowrap;
-    transition: 0.15s ease;
-  }
-  .nav-bar button:hover { background: var(--cream); color: var(--primary); }
-  .nav-bar button.active {
-    background: var(--primary); color: #fff;
-  }
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:14px 16px 34px;}
 
-  main { max-width: 960px; margin: 0 auto; padding: 16px 14px 60px; }
-  .card {
-    background: var(--surface);
-    border: 1.5px solid var(--primary);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: 4px 4px 0 rgba(31, 48, 80, 0.08);
-    margin-bottom: 14px;
-  }
+/* ---------- header ---------- */
+.topbar{display:block;margin:0 -2px;}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;}
+.fc{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12.5px;
+  background:linear-gradient(150deg,#2F5E9A 0%,#1B3C6C 55%,#152E54 100%);
+  box-shadow:0 5px 12px rgba(21,46,84,.30), inset 0 1px 0 rgba(255,255,255,.30);letter-spacing:.02em;}
+.bwrap{min-width:0;}
+.h-title{font-size:18.5px;font-weight:900;letter-spacing:-0.035em;line-height:1.12;color:var(--navy);white-space:nowrap;}
+.h-title span{color:#3E76AE;}
+.h-sub{font-size:9.4px;color:var(--muted);font-weight:600;letter-spacing:-0.025em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.live{display:inline-flex;align-items:center;gap:4px;flex:none;background:linear-gradient(135deg,#2997C1,#1D65AD);color:#fff;
+  font-weight:800;font-size:9.5px;padding:4px 8px 4px 7px;border-radius:999px;letter-spacing:.06em;
+  box-shadow:0 4px 10px rgba(29,101,173,.35), inset 0 1px 0 rgba(255,255,255,.3);}
+.live i{width:5px;height:5px;border-radius:50%;background:#A8F5C8;box-shadow:0 0 0 2px rgba(168,245,200,.28);}
 
-  .hero-profile {
-    display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center;
-  }
-  .avatar-box {
-    width: 76px; height: 76px; border-radius: 14px;
-    border: 2px solid var(--primary); background: #fff;
-    overflow: hidden; cursor: pointer;
-    box-shadow: 2px 2px 0 rgba(31,48,80,0.12);
-  }
-  .stat-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
-  }
-  .stat-box {
-    background: var(--cream); border: 1px solid rgba(31,48,80,0.14);
-    border-radius: 10px; padding: 7px 9px;
-  }
-  .stat-label { font-size: 11px; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
-  .bar-track { width: 100%; height: 7px; border-radius: 999px; background: rgba(31,48,80,0.12); overflow: hidden; margin-top: 4px; }
-  .bar-fill { height: 100%; border-radius: 999px; background: var(--denim); transition: width 0.28s ease; }
-  .bar-fill.gold { background: var(--gold); }
-  .bar-fill.green { background: var(--green); }
+/* ---------- pills ---------- */
+.pills{display:flex;gap:6px;margin-top:9px;align-items:center;flex-wrap:wrap;}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;padding:3.5px 9px;border-radius:999px;white-space:nowrap;letter-spacing:-0.02em;line-height:1.4;}
+.pill.gold{background:var(--gold-soft);color:#8A5E12;border:1px solid #F0D79E;}
+.pill.denim{background:#E7F0FA;color:#24456E;border:1px solid #C3D6EA;}
+.pill.mint{background:#E3F3FB;color:#1D65AD;border:1px solid #BFE0F2;}
+.pill.green{background:var(--green-soft);color:#116932;border:1px solid #A6E2BD;}
+.pill.ghost{background:rgba(255,255,255,.62);color:#4E6A8B;border:1px solid #D3E3F3;font-weight:700;}
 
-  .pill {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 9px; border-radius: 999px;
-    font-size: 11.5px; font-weight: 800;
-    background: var(--cream); color: var(--primary);
-    border: 1px solid rgba(31,48,80,0.2);
-    white-space: nowrap;
-  }
-  .pill.denim { background: #e8eff7; color: #24456e; border-color: #b7cce3; }
-  .pill.gold { background: #fbf2de; color: #8c6112; border-color: #ebd08d; }
-  .pill.green { background: var(--green-soft); color: #116932; border-color: #a6e2bd; }
+/* ---------- cards ---------- */
+.card{background:#fff;border-radius:22px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.9);position:relative;}
+.card.tint{background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFF 100%);}
 
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    padding: 9px 14px; border-radius: 10px;
-    font-size: 13px; font-weight: 800; transition: 0.15s ease;
-  }
-  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--denim); }
-  .btn-gold { background: var(--gold); color: #1f1604; }
-  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-  .btn-outline:hover { background: var(--cream); }
+/* ---------- profile ---------- */
+.profile{padding:12px 14px 11px;margin-top:10px;}
+.p-top{display:flex;align-items:center;gap:11px;}
+.avatar{width:52px;height:52px;border-radius:15px;flex:none;overflow:hidden;display:grid;place-items:center;cursor:pointer;
+  background:linear-gradient(160deg,#F4FAFF 0%,#D2E6F7 100%);border:1.5px solid #fff;box-shadow:0 4px 10px rgba(21,46,84,.14), inset 0 1px 0 #fff;}
+.avatar svg{width:100%;height:100%;display:block;}
+.p-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.p-name{font-size:16px;font-weight:900;letter-spacing:-0.03em;color:var(--navy);line-height:1.2;}
+.p-tag{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stats{margin-top:9px;display:flex;flex-direction:column;gap:5px;}
+.stat{display:flex;align-items:center;gap:8px;}
+.stat .lb{width:44px;font-size:11.5px;font-weight:800;color:#28486F;flex:none;letter-spacing:-0.02em;}
+.stat .tr{flex:1;height:9px;border-radius:999px;background:#E3EEF8;box-shadow:inset 0 1px 2px rgba(21,46,84,.10);overflow:hidden;position:relative;}
+.stat .fill{height:100%;border-radius:999px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:width .28s ease;}
+.stat .fill::after{content:'';position:absolute;left:2px;right:2px;top:1px;height:3px;border-radius:999px;background:rgba(255,255,255,.35);}
+.fill.trust{background:linear-gradient(90deg,#3CCBA1,#12947A);}
+.fill.skill{background:linear-gradient(90deg,#4BA9E4,#1D65AD);}
+.fill.mental{background:linear-gradient(90deg,#F8D275,#E7A93B);}
+.stat .val{width:26px;text-align:right;font-size:13.5px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums;flex:none;letter-spacing:-0.02em;}
+.rels{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px;}
+.rel{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#31527C;background:#F5F9FD;border:1px solid #DCE9F5;border-radius:9px;padding:4px 8px;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;}
+.rel b{color:var(--cobalt);font-weight:900;font-size:11px;}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px;padding-top:8px;border-top:1px dashed #DCE8F4;}
+.act{font-size:11px;font-weight:700;color:#31527C;background:#F3F8FD;border:1px solid #D6E5F4;border-radius:9px;padding:6px 6px;white-space:nowrap;letter-spacing:-0.03em;text-align:center;transition:0.15s ease;}
+.act:hover,.act:active{background:#E7F1FA;border-color:#BFD9F0;}
 
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+main{display:block;}
 
-  .choice-list { display: grid; gap: 8px; margin-top: 14px; }
-  .choice-btn {
-    width: 100%; text-align: left;
-    padding: 11px 13px; border-radius: 12px;
-    border: 1.5px solid var(--line); background: #fff;
-    font-size: 13.5px; font-weight: 600;
-    display: flex; align-items: flex-start; gap: 8px;
-    transition: 0.14s ease;
-  }
-  .choice-btn:hover { border-color: var(--primary); background: var(--cream); }
-  .choice-btn.correct { border-color: var(--green); background: var(--green-soft); color: #0e5a29; }
-  .choice-btn.wrong { border-color: var(--coral); background: var(--coral-soft); color: #8c1c23; }
+/* ---------- section label ---------- */
+.sec{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px;}
+.sec h3{font-size:13px;font-weight:900;letter-spacing:-0.03em;color:#1E3C64;margin:0;}
+.sec span{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:-0.02em;}
 
-  .feedback-box {
-    margin-top: 14px; padding: 13px 15px; border-radius: 12px;
-    background: var(--cream); border: 1.5px solid rgba(31,48,80,0.2);
-    font-size: 13.5px; line-height: 1.6;
-  }
-  .script-box {
-    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-    background: #fff; border: 1.5px dashed var(--denim);
-    font-size: 13px;
-  }
+/* ---------- puzzle grid ---------- */
+.pz-grid{position:relative;width:100%;aspect-ratio:354 / 248;}
+.tile{position:absolute;width:48.87%;aspect-ratio:173 / 120;display:block;padding:0;text-align:left;color:#fff;transition:transform .12s ease;}
+.tile:active{transform:scale(.975);}
+.tile.tl{left:0;top:0;}
+.tile.tr{left:51.13%;top:0;}
+.tile.bl{left:0;top:51.613%;}
+.tile.br{left:51.13%;top:51.613%;}
+.tile .pz{position:absolute;left:0;top:0;width:109.25%;height:113.33%;filter:drop-shadow(0 8px 12px rgba(16,42,80,.22));pointer-events:none;}
+.tile .tc{position:absolute;left:0;top:0;width:100%;height:100%;padding:12px 13px 11px 14px;display:flex;flex-direction:column;justify-content:space-between;}
+.tile .trow{display:flex;justify-content:space-between;align-items:flex-start;}
+.tile .ttl{display:block;font-size:clamp(13px,3.6vw,17px);font-weight:900;letter-spacing:-0.03em;line-height:1.15;text-shadow:0 1px 2px rgba(10,30,60,.25);}
+.tile .ttl small{font-size:clamp(10px,2.7vw,12.5px);font-weight:800;opacity:.9;}
+.tile .tsub{display:block;font-size:clamp(9.3px,2.45vw,11px);font-weight:600;color:rgba(255,255,255,.82);line-height:1.32;letter-spacing:-0.02em;margin-top:2px;}
+.tile .arr{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.20);display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;flex:none;}
+.ic{display:block;}
+.tile .ic{width:clamp(38px,10vw,52px);height:clamp(38px,10vw,52px);filter:drop-shadow(0 4px 5px rgba(8,30,64,.28));}
+.tile.locked{opacity:.96;}
 
-  .diary-item {
-    border: 1.5px solid var(--line); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 10px; background: #fff;
-  }
-  .diary-item .meta { font-size: 11.5px; font-weight: 800; color: var(--denim); margin-bottom: 4px; }
-  .sub-note { font-size: 12.5px; color: var(--muted); }
+/* ---------- tab row ---------- */
+.tabrow{display:none;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.tabrow::-webkit-scrollbar{display:none;}
+.tabchip{font-size:11px;font-weight:800;padding:5.5px 11px;border-radius:999px;background:rgba(255,255,255,.72);color:#4E6A8B;border:1px solid #D3E3F3;white-space:nowrap;letter-spacing:-0.02em;flex:none;transition:0.15s ease;}
+.tabchip.active{background:linear-gradient(135deg,#234B82,#152E54);color:#fff;border-color:transparent;box-shadow:0 5px 12px rgba(21,46,84,.26);}
 
-  .chat-bubble {
-    display: inline-block; max-width: 92%;
-    padding: 9px 13px; border-radius: 14px;
-    font-size: 13.5px; margin-top: 6px;
-  }
-  .chat-bubble.cust {
-    background: #fff; border: 1.5px solid var(--primary);
-    border-top-left-radius: 4px;
-  }
+/* ---------- screen title ---------- */
+.sc-head{display:flex;align-items:center;gap:10px;margin:12px 2px 0;}
+.sc-badge{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(160deg,#F1F9FF,#D5E9F8);border:1px solid #fff;box-shadow:0 5px 12px rgba(21,46,84,.13);}
+.sc-badge .ic{filter:drop-shadow(0 2px 3px rgba(8,30,64,.18));}
+.sc-title{font-size:17px;font-weight:900;letter-spacing:-0.035em;line-height:1.2;color:var(--navy);}
+.sc-sub{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:-0.02em;line-height:1.45;}
 
-  .biz-card {
-    max-width: 420px; margin: 14px auto 0;
-    border: 2px solid var(--primary); border-radius: 14px;
-    padding: 16px; background: #fff; text-align: left;
-    box-shadow: 5px 5px 0 rgba(31,48,80,0.12);
-  }
+/* ---------- day card ---------- */
+.day{margin-top:11px;padding:12px 14px 13px;}
+.day-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.day-top .pill.denim{font-size:10px;padding:3px 8px;white-space:normal;line-height:1.35;}
+.cnt{font-size:10px;color:var(--muted);font-weight:700;white-space:nowrap;flex:none;}
+.day h2{font-size:16.5px;font-weight:900;letter-spacing:-0.035em;margin:7px 0 4px;color:var(--navy);line-height:1.3;}
+.desc{font-size:12.8px;line-height:1.65;color:#3D5878;font-weight:500;letter-spacing:-0.02em;margin:0;}
 
-  .toast-wrap {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-    z-index: 90; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
-  }
-  .toast {
-    background: var(--primary); color: #fff;
-    padding: 9px 16px; border-radius: 999px;
-    font-size: 12.5px; font-weight: 700;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-  }
+/* ---------- choice buttons (day / chat) ---------- */
+.choice-list{display:grid;gap:6px;margin-top:11px;}
+.choice-btn{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid #D7E6F5;border-radius:14px;padding:10px 11px;box-shadow:0 2px 6px rgba(21,46,84,.05);font-size:12.4px;font-weight:700;line-height:1.5;color:#26466F;letter-spacing:-0.025em;transition:border-color .14s ease, background .14s ease;}
+.choice-btn:hover{border-color:#59AEE0;background:#F4FAFF;}
+.choice-btn .num{width:21px;height:21px;border-radius:7px;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:900;background:#E7F1FA;color:#31527C;}
+.choice-btn .ct{flex:1;min-width:0;}
+.choice-btn.correct{background:linear-gradient(180deg,#F2FAFF,#E6F4FD);border-color:#59AEE0;box-shadow:0 6px 14px rgba(29,101,173,.16);color:#15355E;}
+.choice-btn.correct .num{background:linear-gradient(135deg,#2997C1,#1D65AD);color:#fff;}
+.choice-btn.correct::after{content:'✓';margin-left:auto;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#2997C1,#1D65AD);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none;}
+.choice-btn.wrong{background:#FDECEC;border-color:#E59A97;color:#8C1C23;}
+.choice-btn.wrong .num{background:#D9534F;color:#fff;}
+.choice-btn.wrong::after{content:'✕';margin-left:auto;width:20px;height:20px;border-radius:50%;background:#D9534F;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:900;flex:none;}
 
-  @media print {
-    .topbar, .hero-profile, .btn, .nav-bar, .toast-wrap { display: none !important; }
-    .card { border: none; box-shadow: none; }
-    .biz-card { box-shadow: none; margin: 0 auto; }
-  }
+/* ---------- feedback ---------- */
+.feedback-box{margin-top:11px;background:#EAF6FD;border-radius:14px;padding:11px 12px;border-left:3px solid #2997C1;}
+.feedback-box .fb-h{font-size:12px;font-weight:900;color:#12568F;letter-spacing:-0.02em;margin-bottom:3px;}
+.feedback-box .fb-t{font-size:12.3px;font-weight:600;color:#2E4E74;line-height:1.6;letter-spacing:-0.02em;}
+.script-box{margin-top:9px;padding:10px 11px;border-radius:12px;background:#fff;border:1.5px dashed #8FC1E3;font-size:12px;line-height:1.6;color:#2E4E74;letter-spacing:-0.02em;}
+.script-box .sc-t{font-size:11.5px;font-weight:900;color:#12568F;margin-bottom:2px;}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:800;transition:0.15s ease;letter-spacing:-0.02em;}
+.btn-sm{padding:7px 13px;font-size:11.5px;}
+.btn-primary{background:linear-gradient(135deg,#2997C1,#1D65AD);color:#fff;box-shadow:0 6px 14px rgba(29,101,173,.32);}
+.btn-gold{background:linear-gradient(135deg,#F5C35B,#E7A93B);color:#3A2604;box-shadow:0 6px 14px rgba(231,169,59,.30);}
+.btn-outline{background:#fff;color:#1D65AD;border:1.5px solid #BFD9F0;}
+
+/* ---------- chat ---------- */
+.card.chat{margin-top:10px;padding:13px 13px 12px;}
+.c-meta{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--cobalt);letter-spacing:-0.02em;flex-wrap:wrap;line-height:1.4;}
+.c-meta .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#2997C1,#1D65AD);box-shadow:0 0 0 3px rgba(41,151,193,.18);flex:none;}
+.bubble-row{display:flex;gap:8px;margin-top:11px;align-items:flex-start;}
+.cust-av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;
+  background:linear-gradient(160deg,#F1F9FF,#CFE5F7);border:1.5px solid #fff;box-shadow:0 3px 8px rgba(21,46,84,.14);}
+.bubble{position:relative;max-width:calc(100% - 40px);background:linear-gradient(150deg,#23487C 0%,#17335C 55%,#152E54 100%);color:#fff;border-radius:16px;border-top-left-radius:5px;padding:10px 13px;
+  box-shadow:0 8px 16px rgba(21,46,84,.25), inset 0 1px 0 rgba(255,255,255,.16);}
+.bubble .who{font-size:9.5px;font-weight:800;color:#9CCBF0;letter-spacing:0.02em;margin-bottom:2px;}
+.bubble .msg{font-size:12.6px;font-weight:700;line-height:1.55;letter-spacing:-0.02em;}
+.sel-label{font-size:10px;font-weight:800;color:var(--muted);margin:11px 2px 5px;letter-spacing:-0.02em;}
+.fb{margin-top:9px;background:#EAF6FD;border-radius:13px;padding:10px 11px;border-left:3px solid #2997C1;}
+.fb.bad{background:#FDECEC;border-left-color:#D9534F;}
+.fb-h{font-size:12px;font-weight:900;color:#12568F;letter-spacing:-0.02em;}
+.fb.bad .fb-h{color:#8C1C23;}
+.fb-t{font-size:11.8px;font-weight:600;color:#2E4E74;line-height:1.55;margin-top:3px;letter-spacing:-0.02em;}
+.fb.bad .fb-t{color:#7A2A2C;}
+
+/* ---------- claim checklist ---------- */
+.card.claim{margin-top:10px;padding:13px 13px 12px;}
+.claim-head{display:flex;align-items:center;gap:9px;}
+.claim .sc-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#D9EFFC,#A6D4F0);box-shadow:inset 0 1px 0 #fff, 0 5px 12px rgba(21,46,84,.14);}
+.claim h3{font-size:13px;font-weight:900;letter-spacing:-0.03em;color:var(--navy);line-height:1.25;margin:0;}
+.claim .sub{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;letter-spacing:-0.02em;}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:8px;background:#F6FAFE;border:1px solid #E0ECF7;border-radius:11px;padding:8px 10px;cursor:pointer;position:relative;transition:0.15s ease;}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;margin:0;}
+.chk .box{width:16px;height:16px;border-radius:5px;border:1.8px solid #9DBFE0;flex:none;margin-top:1px;background:#fff;display:grid;place-items:center;font-size:10px;font-weight:900;color:transparent;line-height:1;}
+.chk.done{background:#EEF7FE;border-color:#BFE0F2;}
+.chk.done .box{background:linear-gradient(135deg,#2997C1,#1D65AD);border-color:transparent;color:#fff;}
+.chk b{font-size:11.5px;font-weight:800;color:var(--navy);letter-spacing:-0.02em;display:block;}
+.chk p{font-size:10.5px;color:#4B6788;font-weight:500;line-height:1.5;letter-spacing:-0.02em;margin:2px 0 0;}
+
+/* ---------- study ---------- */
+.card.prog{margin-top:11px;padding:13px 15px;display:flex;align-items:center;gap:13px;}
+.gauge{position:relative;width:64px;height:64px;flex:none;}
+.gauge svg{display:block;}
+.gauge .gv{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--navy);letter-spacing:-0.03em;}
+.pbody{flex:1;min-width:0;}
+.ptop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.ptop b{font-size:13px;font-weight:900;color:var(--navy);letter-spacing:-0.03em;}
+.pbar{height:9px;border-radius:999px;background:#E3EEF8;box-shadow:inset 0 1px 2px rgba(21,46,84,.10);margin-top:6px;overflow:hidden;}
+.pbar div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38A9D6,#1D65AD);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:width .3s ease;}
+.psub{font-size:10px;color:var(--muted);font-weight:600;margin-top:5px;letter-spacing:-0.02em;}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.chip{font-size:11px;font-weight:800;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid #D3E3F3;color:#3F5D80;white-space:nowrap;letter-spacing:-0.02em;transition:0.15s ease;}
+.chip.active{background:linear-gradient(135deg,#2997C1,#1D65AD);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(29,101,173,.30);}
+.chip.dark{background:linear-gradient(135deg,#234B82,#152E54);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(21,46,84,.25);}
+
+.card.quiz{margin-top:10px;padding:14px 14px 13px;}
+.qmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.qmeta .pill{font-size:9.5px;padding:3px 8px;}
+.qmeta .qn{font-size:10px;font-weight:800;color:var(--muted);}
+.qmeta .done{margin-left:auto;font-size:9.5px;font-weight:900;color:#0E7A5A;background:#DEF5EA;border-radius:999px;padding:3px 8px;letter-spacing:-0.02em;}
+.q{font-size:14.5px;font-weight:900;line-height:1.42;color:var(--navy);letter-spacing:-0.035em;margin:10px 0 3px;}
+.opt{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1.5px solid #D7E6F5;background:#fff;border-radius:13px;padding:10px 11px;margin-top:7px;box-shadow:0 2px 5px rgba(21,46,84,.04);font-size:12.2px;font-weight:700;color:#28486F;letter-spacing:-0.025em;line-height:1.45;transition:border-color .14s ease, background .14s ease;}
+.opt:hover{border-color:#59AEE0;}
+.opt .on{width:21px;height:21px;border-radius:7px;flex:none;display:grid;place-items:center;font-size:10px;font-weight:900;background:#E7F1FA;color:#31527C;}
+.opt .ot{flex:1;min-width:0;}
+.opt.correct{background:linear-gradient(180deg,#F2FAFF,#E3F2FC);border-color:#59AEE0;box-shadow:0 5px 12px rgba(29,101,173,.15);color:#12335D;font-weight:800;}
+.opt.correct .on{background:linear-gradient(135deg,#2997C1,#1D65AD);color:#fff;}
+.opt.correct::after{content:'✓';margin-left:auto;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#2997C1,#1D65AD);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:900;flex:none;}
+.opt.wrong{background:#FDECEC;border-color:#E59A97;color:#8C1C23;}
+.opt.wrong .on{background:#D9534F;color:#fff;}
+.opt.wrong::after{content:'✕';margin-left:auto;width:19px;height:19px;border-radius:50%;background:#D9534F;color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:900;flex:none;}
+.exp{margin-top:9px;display:flex;gap:9px;align-items:center;background:#EAF6FD;border-radius:13px;padding:9px 10px;border-left:3px solid #2997C1;}
+.exp.bad{background:#FDECEC;border-left-color:#D9534F;}
+.exp .eb{width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(160deg,#D9EFFC,#A6D4F0);display:grid;place-items:center;box-shadow:inset 0 1px 0 #fff, 0 3px 8px rgba(21,46,84,.14);}
+.exp.bad .eb{background:linear-gradient(160deg,#FDE2E1,#F3B9B6);}
+.exp .eh{font-size:11px;font-weight:900;color:#12568F;letter-spacing:-0.02em;}
+.exp.bad .eh{color:#8C1C23;}
+.exp .et{font-size:11px;font-weight:600;color:#2E4E74;line-height:1.5;margin-top:1px;letter-spacing:-0.02em;}
+
+/* ---------- diary / notes ---------- */
+.diary-item{background:#fff;border:1px solid #E0ECF7;border-radius:14px;padding:11px 13px;margin-bottom:8px;box-shadow:0 3px 8px rgba(21,46,84,.05);}
+.diary-item .meta{font-size:11px;font-weight:800;color:var(--cobalt);margin-bottom:4px;letter-spacing:-0.02em;line-height:1.45;}
+.diary-item .choice-txt{font-size:12.5px;font-weight:700;color:#26466F;line-height:1.55;letter-spacing:-0.02em;}
+.note-list{margin:6px 0 0;padding-left:17px;font-size:12.3px;line-height:1.65;color:#2E4E74;font-weight:500;letter-spacing:-0.02em;}
+.note-list li{margin-bottom:4px;}
+.sub-note{font-size:11.5px;color:var(--muted);line-height:1.55;}
+
+/* ---------- ending ---------- */
+.ending{text-align:center;padding:8px 0 2px;}
+.ending .e-ico{font-size:38px;line-height:1;}
+.ending h2{font-size:18px;margin:6px 0 4px;font-weight:900;letter-spacing:-0.03em;color:var(--navy);}
+.ending h3{font-size:15px;margin:6px 0;font-weight:900;letter-spacing:-0.03em;color:var(--navy);}
+.ending .desc{font-size:12.5px;color:var(--muted);}
+.e-btns{margin-top:12px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+.biz-card{max-width:420px;margin:14px auto 0;border-radius:18px;padding:15px;background:linear-gradient(180deg,#FFFFFF 0%,#F2F9FF 100%);border:1.5px solid #D3E3F3;text-align:left;box-shadow:var(--shadow);}
+.biz-card .bc-top{display:flex;gap:11px;align-items:center;}
+.biz-card .bc-av{width:56px;height:56px;border:1.5px solid #fff;border-radius:14px;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;background:linear-gradient(160deg,#F4FAFF 0%,#D2E6F7 100%);box-shadow:0 4px 10px rgba(21,46,84,.14);}
+.biz-card .bc-av svg{width:100%;height:100%;display:block;}
+.biz-card .bc-k{font-size:10px;font-weight:800;color:var(--cobalt);letter-spacing:.02em;}
+.biz-card .bc-n{font-size:17px;font-weight:900;color:var(--navy);}
+.biz-card .bc-s{font-size:11px;color:var(--muted);}
+.biz-card p{font-size:12.5px;margin:10px 0 9px;line-height:1.6;color:#3D5878;letter-spacing:-0.02em;}
+
+/* ---------- notice ---------- */
+.notice{font-size:9.5px;color:#7A91AC;text-align:center;margin:10px 0 0;padding:0;line-height:1.45;letter-spacing:-0.02em;}
+.notice.left{text-align:left;margin-top:8px;font-size:9px;}
+
+/* ---------- toast ---------- */
+.toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:center;width:max-content;max-width:92vw;}
+.toast{background:linear-gradient(135deg,#23487C,#152E54);color:#fff;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 8px 20px rgba(21,46,84,.35);text-align:center;}
+
+@media (min-width: 600px){
+  .app{max-width:560px;padding-top:22px;}
+}
+@media print{
+  .topbar,.pz-grid,.sec,.acts,.toast-wrap,.tabrow{display:none !important;}
+  body{background:#fff;}
+  .app{max-width:none;padding:0;}
+  .card{box-shadow:none;border:1px solid #ccc;}
+  .biz-card{box-shadow:none;}
+}
 </style>
 </head>
 <body>
-
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="g-tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F5B97"/><stop offset=".55" stop-color="#1E4376"/><stop offset="1" stop-color="#152E54"/></linearGradient>
+<linearGradient id="g-tr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3696D6"/><stop offset=".55" stop-color="#2377C0"/><stop offset="1" stop-color="#1D65AD"/></linearGradient>
+<linearGradient id="g-bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#41B8D8"/><stop offset=".55" stop-color="#2CA0C6"/><stop offset="1" stop-color="#2283AE"/></linearGradient>
+<linearGradient id="g-br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A6DB4"/><stop offset=".55" stop-color="#1F5391"/><stop offset="1" stop-color="#163F78"/></linearGradient>
+<linearGradient id="sh-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9E0FA"/><stop offset=".45" stop-color="#43A8E2"/><stop offset="1" stop-color="#1A5FA8"/></linearGradient>
+<linearGradient id="sh-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".05"/></linearGradient>
+<linearGradient id="ch-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D5EEFC"/><stop offset="1" stop-color="#88C8EE"/></linearGradient>
+<linearGradient id="ch-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE6FB" stop-opacity=".95"/><stop offset="1" stop-color="#6FB7E6" stop-opacity=".9"/></linearGradient>
+<linearGradient id="ca-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D9EEFB"/><stop offset="1" stop-color="#9CCFEF"/></linearGradient>
+<linearGradient id="ca-k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4DA9E0"/><stop offset="1" stop-color="#1D65AD"/></linearGradient>
+<linearGradient id="ca-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDF8E"/><stop offset="1" stop-color="#E8A93A"/></linearGradient>
+<linearGradient id="cl-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#D9EEFB"/><stop offset="1" stop-color="#9CCFEF"/></linearGradient>
+<linearGradient id="cl-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F9CD8"/><stop offset="1" stop-color="#1D65AD"/></linearGradient>
+<linearGradient id="pg-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D3EBFA"/><stop offset="1" stop-color="#8FC6EA"/></linearGradient>
+<linearGradient id="pg-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE49B"/><stop offset="1" stop-color="#E5A63A"/></linearGradient>
+<linearGradient id="md-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A9"/><stop offset=".55" stop-color="#F5C35B"/><stop offset="1" stop-color="#D9942A"/></linearGradient>
+<linearGradient id="md-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4BA9E1"/><stop offset="1" stop-color="#1D65AD"/></linearGradient>
+<linearGradient id="md-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BB6D6"/><stop offset="1" stop-color="#2287B5"/></linearGradient>
+<linearGradient id="lk-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D3EBFA"/><stop offset="1" stop-color="#92C8EC"/></linearGradient>
+<linearGradient id="lk-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE49B"/><stop offset="1" stop-color="#E5A63A"/></linearGradient>
+<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#45B4DC"/><stop offset="1" stop-color="#1D65AD"/></linearGradient>
+</defs></svg>
+<div class="bg-deco" aria-hidden="true"><div class="glow1"></div><div class="glow2"></div><div class="glow3"></div></div>
+<div class="app">
 <header class="topbar">
-  <div class="topbar-inner">
+  <div class="hdr">
     <div class="brand">
-      <div class="brand-badge">FC</div>
-      <div>
-        <div class="brand-title">보험 마스터 RPG: 신입 설계사 10년 성장기</div>
-        <div class="brand-sub">입사 첫날부터 10년차 마스터까지 · 분기형 커리어 시뮬레이션</div>
+      <div class="fc">FC</div>
+      <div class="bwrap">
+        <div class="h-title">보험 마스터 <span>RPG</span></div>
+        <div class="h-sub">입사 첫날부터 10년차 마스터까지 · 분기형 커리어 시뮬레이션</div>
       </div>
     </div>
-    <div class="hud-pills">
-      <span class="pill gold" id="hudRank">신입 FC</span>
-      <span class="pill denim" id="hudSpec">분야 미선택</span>
-      <button class="btn btn-outline btn-sm" id="bgmBtn" onclick="toggleBgm()">🔇 BGM OFF</button>
-    </div>
+    <div class="live"><i></i>LIVE</div>
   </div>
-  <nav class="nav-bar" id="navBar">
-    <button data-tab="story" class="active" onclick="switchTab('story')">📖 10년 성장 스토리</button>
-    <button data-tab="chat" style="display:none;" onclick="switchTab('chat')">💬 실전 카톡 상담</button>
-    <button data-tab="study" style="display:none;" onclick="switchTab('study')">✍️ 시험 공부 (합격 코스)</button>
-    <button data-tab="diary" style="display:none;" onclick="switchTab('diary')">📓 성장 다이어리</button>
+  <div class="pills">
+    <span class="pill gold" id="hudRank">신입 FC</span>
+    <span class="pill denim" id="hudSpec">분야 미선택</span>
+    <button type="button" class="pill ghost" id="bgmBtn" onclick="toggleBgm()">🔇 BGM OFF</button>
+  </div>
+  <nav class="tabrow" id="navBar">
+    <button type="button" data-tab="story" class="tabchip active" onclick="switchTab('story')">📖 10년 성장 스토리</button>
+    <button type="button" data-tab="chat" class="tabchip" style="display:none;" onclick="switchTab('chat')">💬 실전 카톡 상담</button>
+    <button type="button" data-tab="study" class="tabchip" style="display:none;" onclick="switchTab('study')">✍️ 시험 공부 (합격 코스)</button>
+    <button type="button" data-tab="diary" class="tabchip" style="display:none;" onclick="switchTab('diary')">📓 성장 다이어리</button>
   </nav>
 </header>
 
 <main>
   <!-- 프로필 요약 카드 -->
-  <section class="card hero-profile">
-    <div class="avatar-box" id="avatarBox" title="클릭해서 얼굴 스타일 변경" onclick="cycleAvatarStyle()"></div>
-    <div>
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-        <strong style="font-size:18px;" id="profileName">신입 FC</strong>
-        <span class="pill green" id="profileStage">Day 1 / 15단계</span>
-      </div>
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="stat-label"><span>신뢰도</span><span id="valTrust">50</span></div>
-          <div class="bar-track"><div class="bar-fill green" id="barTrust" style="width:50%"></div></div>
+  <section class="card profile hero-profile">
+    <div class="p-top">
+      <div class="avatar avatar-box" id="avatarBox" title="클릭해서 얼굴 스타일 변경" onclick="cycleAvatarStyle()"></div>
+      <div style="min-width:0;flex:1;">
+        <div class="p-name-row">
+          <strong class="p-name" id="profileName">신입 FC</strong>
+          <span class="pill mint" id="profileStage">Day 1 / 15단계</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-label"><span>전문성</span><span id="valSkill">20</span></div>
-          <div class="bar-track"><div class="bar-fill" id="barSkill" style="width:20%"></div></div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label"><span>멘탈</span><span id="valMental">80</span></div>
-          <div class="bar-track"><div class="bar-fill gold" id="barMental" style="width:80%"></div></div>
-        </div>
+        <div class="p-tag" id="profileTag">Day 1 · 입사 첫날 리크루팅 면접</div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
-        <button class="btn btn-outline btn-sm" onclick="editNickname()">✏️ 닉네임 변경</button>
-        <button class="btn btn-outline btn-sm" onclick="editSpecialty()">🏷️ 전문분야 입력</button>
-        <button class="btn btn-outline btn-sm" onclick="cycleAvatarStyle()">🙂 얼굴 스타일 변경</button>
-        <button class="btn btn-outline btn-sm" onclick="resetGame()">🔄 처음부터</button>
-      </div>
-      <div id="relationBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lb">신뢰도</span><div class="tr"><div class="fill trust bar-fill" id="barTrust" style="width:50%"></div></div><span class="val" id="valTrust">50</span></div>
+      <div class="stat"><span class="lb">전문성</span><div class="tr"><div class="fill skill bar-fill" id="barSkill" style="width:20%"></div></div><span class="val" id="valSkill">20</span></div>
+      <div class="stat"><span class="lb">멘탈</span><div class="tr"><div class="fill mental bar-fill" id="barMental" style="width:80%"></div></div><span class="val" id="valMental">80</span></div>
+    </div>
+    <div class="rels" id="relationBar"></div>
+    <div class="acts">
+      <button type="button" class="act" onclick="editNickname()">✏️ 닉네임 변경</button>
+      <button type="button" class="act" onclick="editSpecialty()">🏷️ 전문분야 입력</button>
+      <button type="button" class="act" onclick="cycleAvatarStyle()">🙂 얼굴 스타일 변경</button>
+      <button type="button" class="act" onclick="resetGame()">🔄 처음부터</button>
     </div>
   </section>
 
   <!-- 1. 본편 15단계 스토리 탭 -->
   <section class="tab-panel active" id="tab-story">
-    <div class="card" id="dayCard"></div>
+    <div class="sec"><h3>핵심 모듈 4가지</h3><span>퍼즐 조각을 눌러 바로 시작</span></div>
+    <div class="pz-grid" id="pzGrid"><button type="button" class="tile tl" id="tile-story" aria-label="10년 성장 스토리 열기" onclick="switchTab('story')"><svg class="pz" viewBox="0 0 189 136" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 18 0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 51.5 C 187.5 51.5, 187.5 68.5, 173.0 68.5 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 95.0 120.0 C 95.0 134.5, 78.0 134.5, 78.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="url(#g-tl)" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M 18 0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 51.5 C 187.5 51.5, 187.5 68.5, 173.0 68.5 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 95.0 120.0 C 95.0 134.5, 78.0 134.5, 78.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.2" transform="translate(0,1.2)"/></svg><span class="tc"><span class="trow"><svg class="ic" width="40" height="40" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M32 4 L55 11.5 V29.5 C55 43.5 45 53 32 59.5 C19 53 9 43.5 9 29.5 V11.5 Z" fill="url(#sh-a)" stroke="#E9F7FF" stroke-opacity=".75" stroke-width="2" stroke-linejoin="round"/><path d="M32 4 L55 11.5 V29.5 C55 43.5 45 53 32 59.5 Z" fill="url(#sh-b)" opacity=".7"/><path d="M32 10.5 L49.5 16 V29.5 C49.5 40.5 41.5 48 32 53.2 C22.5 48 14.5 40.5 14.5 29.5 V16 Z" fill="none" stroke="#FFFFFF" stroke-opacity=".38" stroke-width="1.6"/><ellipse cx="23" cy="16.5" rx="9" ry="4.2" fill="#FFFFFF" opacity=".33" transform="rotate(-22 23 16.5)"/><path d="M22 31.5 L29.2 38.8 L42.5 24.5" fill="none" stroke="#FFFFFF" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="arr">›</span></span><span><span class="ttl">10년 성장 스토리</span><span class="tsub">입사 첫날부터 10년차<br>마스터까지 15단계</span></span></span></button><button type="button" class="tile tr" id="tile-chat" aria-label="실전 카톡 상담 열기" onclick="switchTab('chat')"><svg class="pz" viewBox="0 0 189 136" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 18 0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 95.0 120.0 C 95.0 134.5, 78.0 134.5, 78.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 68.5 C 14.5 68.5, 14.5 51.5, 0.0 51.5 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="url(#g-tr)" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M 18 0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 95.0 120.0 C 95.0 134.5, 78.0 134.5, 78.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 68.5 C 14.5 68.5, 14.5 51.5, 0.0 51.5 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.2" transform="translate(0,1.2)"/></svg><span class="tc"><span class="trow"><svg class="ic" width="40" height="40" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 10 h30 a8 8 0 0 1 8 8 v11 a8 8 0 0 1 -8 8 h-17 l-8 8 v-8 h-5 a8 8 0 0 1 -8 -8 v-11 a8 8 0 0 1 8 -8 z" fill="url(#ch-b)" stroke="#EAF7FF" stroke-opacity=".7" stroke-width="1.6"/><path d="M28 22 h24 a9 9 0 0 1 9 9 v11 a9 9 0 0 1 -9 9 h-6 v8 l-9 -8 h-9 a9 9 0 0 1 -9 -9 v-11 a9 9 0 0 1 9 -9 z" fill="url(#ch-a)" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="36.5" r="3" fill="#1D65AD"/><circle cx="41" cy="36.5" r="3" fill="#2997C1"/><circle cx="50" cy="36.5" r="3" fill="#1D65AD"/></svg><span class="arr">›</span></span><span><span class="ttl">실전 카톡 상담</span><span class="tsub">까다로운 고객 질문에<br>정확하게 답해보세요</span></span></span></button><button type="button" class="tile bl" id="tile-study" aria-label="시험 공부 합격 코스 열기" onclick="switchTab('study')"><svg class="pz" viewBox="0 0 189 136" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 18 0 L 78.0 0.0 C 78.0 14.5, 95.0 14.5, 95.0 0.0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 51.5 C 187.5 51.5, 187.5 68.5, 173.0 68.5 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="url(#g-bl)" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M 18 0 L 78.0 0.0 C 78.0 14.5, 95.0 14.5, 95.0 0.0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 51.5 C 187.5 51.5, 187.5 68.5, 173.0 68.5 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.2" transform="translate(0,1.2)"/></svg><span class="tc"><span class="trow"><svg class="ic" width="40" height="40" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="13" y="5" width="38" height="54" rx="9" fill="url(#ca-a)" stroke="#FFFFFF" stroke-width="2"/><rect x="18.5" y="11" width="27" height="11" rx="3.5" fill="#17335C"/><rect x="20.5" y="13" width="14" height="3" rx="1.5" fill="#7FD0F5" opacity=".85"/><g fill="url(#ca-k)"><rect x="18.5" y="27" width="8" height="7" rx="2.4"/><rect x="28" y="27" width="8" height="7" rx="2.4"/><rect x="37.5" y="27" width="8" height="7" rx="2.4"/><rect x="18.5" y="36.5" width="8" height="7" rx="2.4"/><rect x="28" y="36.5" width="8" height="7" rx="2.4"/><rect x="37.5" y="36.5" width="8" height="7" rx="2.4"/><rect x="18.5" y="46" width="8" height="7" rx="2.4"/><rect x="28" y="46" width="8" height="7" rx="2.4"/></g><rect x="37.5" y="46" width="8" height="7" rx="2.4" fill="url(#ca-g)"/></svg><span class="arr">›</span></span><span><span class="ttl">시험 공부 <small>(합격 코스)</small></span><span class="tsub">과목별 연습문제 24제<br>오답 노트까지</span></span></span></button><button type="button" class="tile br" id="tile-diary" aria-label="성장 다이어리 열기" onclick="switchTab('diary')"><svg class="pz" viewBox="0 0 189 136" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 18 0 L 78.0 0.0 C 78.0 14.5, 95.0 14.5, 95.0 0.0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 68.5 C 14.5 68.5, 14.5 51.5, 0.0 51.5 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="url(#g-br)" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/><path d="M 18 0 L 78.0 0.0 C 78.0 14.5, 95.0 14.5, 95.0 0.0 L 155.0 0.0 A 18 18 0 0 1 173.0 18.0 L 173.0 102.0 A 18 18 0 0 1 155.0 120.0 L 18.0 120.0 A 18 18 0 0 1 0.0 102.0 L 0.0 68.5 C 14.5 68.5, 14.5 51.5, 0.0 51.5 L 0.0 18.0 A 18 18 0 0 1 18.0 0.0 Z" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.2" transform="translate(0,1.2)"/></svg><span class="tc"><span class="trow"><svg class="ic" width="40" height="40" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="12" y="9" width="34" height="49" rx="7" fill="url(#cl-a)" stroke="#FFFFFF" stroke-width="2"/><rect x="21" y="4.5" width="16" height="10" rx="4" fill="url(#cl-b)" stroke="#EAF7FF" stroke-width="1.4"/><circle cx="20.5" cy="25" r="3.2" fill="#2997C1"/><rect x="26.5" y="23.2" width="14" height="3.4" rx="1.7" fill="#8FC1E3"/><circle cx="20.5" cy="35" r="3.2" fill="#2997C1"/><rect x="26.5" y="33.2" width="12" height="3.4" rx="1.7" fill="#8FC1E3"/><circle cx="20.5" cy="45" r="3.2" fill="#2997C1"/><rect x="26.5" y="43.2" width="10" height="3.4" rx="1.7" fill="#8FC1E3"/><circle cx="44" cy="41" r="9.5" fill="#F2FAFF" fill-opacity=".92" stroke="#17335C" stroke-width="3.4"/><line x1="51" y1="48" x2="58" y2="55" stroke="#F0B84B" stroke-width="5.4" stroke-linecap="round"/></svg><span class="arr">›</span></span><span><span class="ttl">성장 다이어리</span><span class="tsub">지금까지 내린 선택과<br>성장 기록</span></span></span></button></div>
+    <div class="card day tint" id="dayCard"></div>
   </section>
 
   <!-- 2. 실전 카톡 상담 & 청구 서류 체크리스트 탭 -->
   <section class="tab-panel" id="tab-chat">
-    <div class="card">
-      <h2 style="margin:0 0 6px; font-size:18px;">💬 실전 카톡 상담 시뮬레이션</h2>
-      <p class="sub-note" style="margin:0 0 12px;">현장에서 고객이 자주 묻는 까다로운 질문에 정확하게 답해보세요.</p>
-      <div id="chatContainer"></div>
+    <div class="sc-head">
+      <div class="sc-badge"><svg class="ic" width="30" height="30" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M10 10 h30 a8 8 0 0 1 8 8 v11 a8 8 0 0 1 -8 8 h-17 l-8 8 v-8 h-5 a8 8 0 0 1 -8 -8 v-11 a8 8 0 0 1 8 -8 z" fill="url(#ch-b)" stroke="#EAF7FF" stroke-opacity=".7" stroke-width="1.6"/><path d="M28 22 h24 a9 9 0 0 1 9 9 v11 a9 9 0 0 1 -9 9 h-6 v8 l-9 -8 h-9 a9 9 0 0 1 -9 -9 v-11 a9 9 0 0 1 9 -9 z" fill="url(#ch-a)" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="32" cy="36.5" r="3" fill="#1D65AD"/><circle cx="41" cy="36.5" r="3" fill="#2997C1"/><circle cx="50" cy="36.5" r="3" fill="#1D65AD"/></svg></div>
+      <div>
+        <div class="sc-title">실전 카톡 상담 시뮬레이션</div>
+        <div class="sc-sub">현장에서 고객이 자주 묻는 까다로운 질문에 정확하게 답해보세요.</div>
+      </div>
     </div>
-    <div class="card">
-      <h2 style="margin:0 0 6px; font-size:18px;">📋 실전 보상 청구 필수 서류 체크리스트</h2>
-      <p class="sub-note" style="margin:0 0 12px;">상담 및 청구 안내 시 바로 확인하세요.</p>
+    <div id="chatContainer"></div>
+    <section class="card claim">
+      <div class="claim-head">
+        <div class="sc-badge"><svg class="ic" width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="11" r="6.6" fill="url(#pg-g)" stroke="#FFF3D0" stroke-width="1.4"/><circle cx="32" cy="11" r="3.4" fill="none" stroke="#D99A2E" stroke-width="1.4"/><rect x="23" y="20.5" width="18" height="4.2" rx="2.1" fill="#1D65AD"/><path d="M12 30 C8 22 16 18 22 22 L20 30 Z" fill="#BFE2F7" stroke="#FFFFFF" stroke-width="1.4"/><path d="M22 23 C28 17 44 17 50 25 C56 30 57 36 55 41 C52 49 42 53 32 53 C21 53 12 48 10 40 C8.5 35 10 30 14 27 Z" fill="url(#pg-a)" stroke="#FFFFFF" stroke-width="2"/><rect x="15" y="50" width="8" height="9" rx="3.5" fill="#9CCFEF"/><rect x="40" y="50" width="8" height="9" rx="3.5" fill="#9CCFEF"/><ellipse cx="51.5" cy="38" rx="6.5" ry="5.6" fill="#8CC4E8" stroke="#EAF7FF" stroke-width="1.4"/><circle cx="50" cy="37.5" r="1.4" fill="#17335C"/><circle cx="54" cy="37.5" r="1.4" fill="#17335C"/><circle cx="43" cy="29.5" r="2.1" fill="#17335C"/><path d="M13 34 q-4 1 -3 5" fill="none" stroke="#8CC4E8" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="30" cy="26" rx="12" ry="3.6" fill="#FFFFFF" opacity=".45"/></svg></div>
+        <div>
+          <h3>실전 보상 청구 필수 서류 체크리스트</h3>
+          <div class="sub">상담 및 청구 안내 시 바로 확인하세요.</div>
+        </div>
+      </div>
       <div id="claimChecklist"></div>
-    </div>
+    </section>
   </section>
 
   <!-- 3. 시험 공부 (합격 코스) 탭 -->
   <section class="tab-panel" id="tab-study">
-    <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-        <div>
-          <h2 style="margin:0; font-size:18px;">손해보험 · 제3보험 · 연금 합격 코스</h2>
-          <p class="sub-note" style="margin:2px 0 0;">요약 노트 → 과목별 연습문제 24제 → 오답 노트 순서로 학습하세요.</p>
-        </div>
-        <span class="pill gold" id="studyProgress">학습 0 / 24 · 합격 예측 0%</span>
+    <div class="sc-head">
+      <div class="sc-badge"><svg class="ic" width="30" height="30" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 4 L30 4 L38 26 L27 28 Z" fill="url(#md-b)"/><path d="M46 4 L34 4 L26 26 L37 28 Z" fill="url(#md-c)"/><circle cx="32" cy="40" r="19" fill="url(#md-a)" stroke="#FFF3D2" stroke-width="2"/><circle cx="32" cy="40" r="14" fill="#FFE7A6" stroke="#D9942A" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 30.5 L35.1 36.8 L42 37.8 L37 42.6 L38.2 49.4 L32 46.2 L25.8 49.4 L27 42.6 L22 37.8 L28.9 36.8 Z" fill="#1D65AD"/><ellipse cx="25" cy="31" rx="7" ry="3.4" fill="#FFFFFF" opacity=".45" transform="rotate(-28 25 31)"/></svg></div>
+      <div>
+        <div class="sc-title">손해보험 · 제3보험 · 연금 합격 코스</div>
+        <div class="sc-sub">요약 노트 → 과목별 연습문제 24제 → 오답 노트 순서로 학습하세요.</div>
       </div>
-
-      <div id="studyModeWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-        <button class="btn btn-outline btn-sm" data-mode="note" onclick="setStudyMode('note')">📌 핵심 요약 노트</button>
-        <button class="btn btn-gold btn-sm" data-mode="quiz" onclick="setStudyMode('quiz')">✍️ 과목별 연습문제 24제</button>
-        <button class="btn btn-outline btn-sm" data-mode="wrong" onclick="setStudyMode('wrong')">🔥 오답 노트</button>
-      </div>
-
-      <div id="studyFilterWrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-        <button class="btn btn-primary btn-sm" data-cat="전체" onclick="setStudyFilter('전체')">전체</button>
-        <button class="btn btn-outline btn-sm" data-cat="손보 공통·법규" onclick="setStudyFilter('손보 공통·법규')">손보 공통·법규</button>
-        <button class="btn btn-outline btn-sm" data-cat="제3보험" onclick="setStudyFilter('제3보험')">제3보험</button>
-        <button class="btn btn-outline btn-sm" data-cat="자동차·화재·배상" onclick="setStudyFilter('자동차·화재·배상')">자동차·화재·배상</button>
-        <button class="btn btn-outline btn-sm" data-cat="연금·노후·세제" onclick="setStudyFilter('연금·노후·세제')">연금·노후·세제</button>
-      </div>
-
-      <div id="studyContainer"></div>
     </div>
+    <section class="card prog">
+      <div class="gauge">
+        <svg width="64" height="64" viewBox="0 0 58 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="29" cy="29" r="25" fill="none" stroke="#E3EEF8" stroke-width="6.5"/>
+          <circle id="gaugeArc" cx="29" cy="29" r="25" fill="none" stroke="url(#gg)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 157.1" transform="rotate(-90 29 29)"/>
+        </svg>
+        <div class="gv" id="gaugeText">0%</div>
+      </div>
+      <div class="pbody">
+        <div class="ptop"><b id="studyProgress">학습 0 / 24 · 합격 예측 0%</b><span class="pill mint">전문성 +2</span></div>
+        <div class="pbar"><div id="studyBarFill"></div></div>
+        <div class="psub" id="studySub">과목별 연습문제 24제 중 0제 학습 완료 · 오답 0제</div>
+      </div>
+    </section>
+    <div class="chips" id="studyModeWrap">
+      <button type="button" class="chip" data-mode="note" onclick="setStudyMode('note')">📌 핵심 요약 노트</button>
+      <button type="button" class="chip active" data-mode="quiz" onclick="setStudyMode('quiz')">✍️ 과목별 연습문제 24제</button>
+      <button type="button" class="chip" data-mode="wrong" onclick="setStudyMode('wrong')">🔥 오답 노트</button>
+    </div>
+    <div class="chips" id="studyFilterWrap" style="margin-top:6px">
+      <button type="button" class="chip dark" data-cat="전체" onclick="setStudyFilter('전체')">전체</button>
+      <button type="button" class="chip" data-cat="손보 공통·법규" onclick="setStudyFilter('손보 공통·법규')">손보 공통·법규</button>
+      <button type="button" class="chip" data-cat="제3보험" onclick="setStudyFilter('제3보험')">제3보험</button>
+      <button type="button" class="chip" data-cat="자동차·화재·배상" onclick="setStudyFilter('자동차·화재·배상')">자동차·화재·배상</button>
+      <button type="button" class="chip" data-cat="연금·노후·세제" onclick="setStudyFilter('연금·노후·세제')">연금·노후·세제</button>
+    </div>
+    <div id="studyContainer"></div>
   </section>
 
   <!-- 4. 성장 다이어리 탭 -->
   <section class="tab-panel" id="tab-diary">
-    <div class="card">
-      <h2 style="margin:0 0 6px; font-size:18px;">📓 나의 성장 다이어리</h2>
-      <p class="sub-note" style="margin:0 0 12px;">지금까지 내린 선택과 성장 기록입니다.</p>
-      <div id="diaryContainer"></div>
+    <div class="sc-head">
+      <div class="sc-badge"><svg class="ic" width="30" height="30" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="12" y="9" width="34" height="49" rx="7" fill="url(#cl-a)" stroke="#FFFFFF" stroke-width="2"/><rect x="21" y="4.5" width="16" height="10" rx="4" fill="url(#cl-b)" stroke="#EAF7FF" stroke-width="1.4"/><circle cx="20.5" cy="25" r="3.2" fill="#2997C1"/><rect x="26.5" y="23.2" width="14" height="3.4" rx="1.7" fill="#8FC1E3"/><circle cx="20.5" cy="35" r="3.2" fill="#2997C1"/><rect x="26.5" y="33.2" width="12" height="3.4" rx="1.7" fill="#8FC1E3"/><circle cx="20.5" cy="45" r="3.2" fill="#2997C1"/><rect x="26.5" y="43.2" width="10" height="3.4" rx="1.7" fill="#8FC1E3"/><circle cx="44" cy="41" r="9.5" fill="#F2FAFF" fill-opacity=".92" stroke="#17335C" stroke-width="3.4"/><line x1="51" y1="48" x2="58" y2="55" stroke="#F0B84B" stroke-width="5.4" stroke-linecap="round"/></svg></div>
+      <div>
+        <div class="sc-title">나의 성장 다이어리</div>
+        <div class="sc-sub">지금까지 내린 선택과 성장 기록입니다.</div>
+      </div>
     </div>
+    <div id="diaryContainer"></div>
   </section>
 </main>
+</div>
 
 <div class="toast-wrap" id="toastWrap"></div>
 <script>
@@ -338,6 +470,7 @@ function freshState(keepCompleted = false) {
     },
     solvedStudy: [],
     wrongStudy: [],
+    claimChecks: [],
     logs: [],
     flags: {},
     resignPending: null,
@@ -468,27 +601,27 @@ function initAutoBgm() {
 function renderAvatarSVG() {
   const s = (state.avatarStyle || 0) % 6;
   const hairPaths = [
-    `<path d="M12 24 C18 8, 58 8, 64 24 L64 14 L12 14 Z" fill="#1f3050"/>`,
-    `<path d="M12 22 Q24 6 38 18 Q52 6 64 22 L64 10 L12 10 Z" fill="#1f3050"/>`,
-    `<path d="M12 28 L12 12 L64 12 L64 28 L54 20 L22 20 Z" fill="#1f3050"/>`,
-    `<path d="M10 24 Q20 12 30 20 Q40 10 50 20 Q60 12 66 24 L66 8 L10 8 Z" fill="#1f3050"/>`,
-    `<path d="M16 14 L60 14 L60 22 L16 22 Z" fill="#1f3050"/>`,
-    `<path d="M12 20 L64 10 L64 26 Z" fill="#1f3050"/>`
+    `<path d="M12 24 C18 8, 58 8, 64 24 L64 14 L12 14 Z" fill="#152E54"/>`,
+    `<path d="M12 22 Q24 6 38 18 Q52 6 64 22 L64 10 L12 10 Z" fill="#152E54"/>`,
+    `<path d="M12 28 L12 12 L64 12 L64 28 L54 20 L22 20 Z" fill="#152E54"/>`,
+    `<path d="M10 24 Q20 12 30 20 Q40 10 50 20 Q60 12 66 24 L66 8 L10 8 Z" fill="#152E54"/>`,
+    `<path d="M16 14 L60 14 L60 22 L16 22 Z" fill="#152E54"/>`,
+    `<path d="M12 20 L64 10 L64 26 Z" fill="#152E54"/>`
   ];
   const eyes = s === 1
-    ? `<circle cx="28" cy="39" r="6" fill="none" stroke="#1f3050" stroke-width="2"/><circle cx="48" cy="39" r="6" fill="none" stroke="#1f3050" stroke-width="2"/><line x1="34" y1="39" x2="42" y2="39" stroke="#1f3050" stroke-width="2"/><circle cx="28" cy="39" r="2" fill="#1f3050"/><circle cx="48" cy="39" r="2" fill="#1f3050"/>`
+    ? `<circle cx="28" cy="39" r="6" fill="none" stroke="#152E54" stroke-width="2"/><circle cx="48" cy="39" r="6" fill="none" stroke="#152E54" stroke-width="2"/><line x1="34" y1="39" x2="42" y2="39" stroke="#152E54" stroke-width="2"/><circle cx="28" cy="39" r="2" fill="#152E54"/><circle cx="48" cy="39" r="2" fill="#152E54"/>`
     : s === 5
-      ? `<path d="M24 35 L32 43 M32 35 L24 43 M44 35 L52 43 M52 35 L44 43" stroke="#1f3050" stroke-width="2.4" stroke-linecap="round"/>`
-      : `<circle cx="28" cy="39" r="2.6" fill="#1f3050"/><circle cx="48" cy="39" r="2.6" fill="#1f3050"/>`;
+      ? `<path d="M24 35 L32 43 M32 35 L24 43 M44 35 L52 43 M52 35 L44 43" stroke="#152E54" stroke-width="2.4" stroke-linecap="round"/>`
+      : `<circle cx="28" cy="39" r="2.6" fill="#152E54"/><circle cx="48" cy="39" r="2.6" fill="#152E54"/>`;
   const mouth = s === 3
-    ? `<path d="M26 53 Q38 48 50 53" fill="none" stroke="#1f3050" stroke-width="3.6" stroke-linecap="round"/><path d="M33 59 Q38 62 43 59" fill="none" stroke="#1f3050" stroke-width="2"/>`
-    : `<path d="M31 54 Q38 60 45 54" fill="none" stroke="#1f3050" stroke-width="2.2" stroke-linecap="round"/>`;
+    ? `<path d="M26 53 Q38 48 50 53" fill="none" stroke="#152E54" stroke-width="3.6" stroke-linecap="round"/><path d="M33 59 Q38 62 43 59" fill="none" stroke="#152E54" stroke-width="2"/>`
+    : `<path d="M31 54 Q38 60 45 54" fill="none" stroke="#152E54" stroke-width="2.2" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 76 76" width="76" height="76" xmlns="http://www.w3.org/2000/svg">
-    <rect width="76" height="76" fill="#ffffff"/>
     ${hairPaths[s]}
     ${eyes}
-    <path d="M38 42 L36 48 L40 48" fill="none" stroke="#1f3050" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M38 42 L36 48 L40 48" fill="none" stroke="#152E54" stroke-width="1.8" stroke-linecap="round"/>
     ${mouth}
+    <ellipse cx="21" cy="46" rx="4" ry="2.4" fill="#FFB9A8" opacity=".55"/><ellipse cx="55" cy="46" rx="4" ry="2.4" fill="#FFB9A8" opacity=".55"/>
   </svg>`;
 }
 function cycleAvatarStyle() {
@@ -972,7 +1105,8 @@ const DAYS = [
   }
 ];
 
-const ACCURACY_NOTICE = `<p class="sub-note" style="margin:10px 0 0; font-size:11.5px; color:var(--muted);">※ 상품·세대·약관에 따라 다를 수 있습니다. 최종 확인은 증권과 약관으로 하세요.</p>`;
+const ACCURACY_NOTICE = `<p class="notice left">※ 상품·세대·약관에 따라 다를 수 있습니다. 최종 확인은 증권과 약관으로 하세요.</p>`;
+const ICON_ANSWER = `<svg class="ic" width="24" height="24" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20 27 V19 a10 10 0 0 1 20 0 V27" fill="none" stroke="#CFE8FA" stroke-width="5.6" stroke-linecap="round"/><rect x="13" y="25" width="34" height="31" rx="8" fill="url(#lk-a)" stroke="#FFFFFF" stroke-width="2"/><circle cx="30" cy="37" r="4" fill="#17335C"/><rect x="28.2" y="39" width="3.6" height="9" rx="1.8" fill="#17335C"/><circle cx="52" cy="44" r="5.4" fill="none" stroke="url(#lk-g)" stroke-width="3.6"/><line x1="48.4" y1="48.2" x2="39.5" y2="57" stroke="#F0B84B" stroke-width="4" stroke-linecap="round"/><line x1="43" y1="51.5" x2="46" y2="54.5" stroke="#F0B84B" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 
 const STUDY_NOTES = [
   {
@@ -1085,15 +1219,17 @@ function renderHUD() {
   document.getElementById("barSkill").style.width = `${state.skill}%`;
   document.getElementById("barMental").style.width = `${state.mental}%`;
   document.getElementById("avatarBox").innerHTML = renderAvatarSVG();
+  const tagEl = document.getElementById("profileTag");
+  if (tagEl) tagEl.textContent = DAYS[state.dayIdx] ? DAYS[state.dayIdx].day : "10년 성장 완주";
 
   const rel = state.relations || DEFAULT_STATE.relations;
   const relEl = document.getElementById("relationBar");
   if (relEl) {
     relEl.innerHTML = `
-      <span class="pill">👤 김민수 고객 ${rel.customer}</span>
-      <span class="pill">🏢 박지점장 ${rel.manager}</span>
-      <span class="pill">🤝 이서연 동기 ${rel.peer}</span>
-      <span class="pill">🧭 정선배 멘토 ${rel.mentor}</span>
+      <span class="rel">👤 김민수 고객 <b>${rel.customer}</b></span>
+      <span class="rel">🏢 박지점장 <b>${rel.manager}</b></span>
+      <span class="rel">🤝 이서연 동기 <b>${rel.peer}</b></span>
+      <span class="rel">🧭 정선배 멘토 <b>${rel.mentor}</b></span>
     `;
   }
 
@@ -1108,6 +1244,14 @@ function renderHUD() {
   const pred = Math.min(100, Math.round((solvedCount / totalQ) * 100));
   const sp = document.getElementById("studyProgress");
   if (sp) sp.textContent = `학습 ${solvedCount} / ${totalQ} · 합격 예측 ${pred}%`;
+  const gt = document.getElementById("gaugeText");
+  if (gt) gt.textContent = `${pred}%`;
+  const arc = document.getElementById("gaugeArc");
+  if (arc) { const c = 2 * Math.PI * 25; arc.setAttribute("stroke-dasharray", `${(c * pred / 100).toFixed(1)} ${c.toFixed(1)}`); arc.style.opacity = pred > 0 ? "1" : "0"; }
+  const bar = document.getElementById("studyBarFill");
+  if (bar) bar.style.width = `${pred}%`;
+  const sub = document.getElementById("studySub");
+  if (sub) sub.textContent = `과목별 연습문제 ${totalQ}제 중 ${solvedCount}제 학습 완료 · 오답 ${(state.wrongStudy || []).length}제`;
 }
 
 function switchTab(tab) {
@@ -1120,29 +1264,32 @@ function switchTab(tab) {
   document.querySelectorAll("#navBar button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   const el = document.getElementById(`tab-${tab}`);
   if (el) el.classList.add("active");
+  const nav = document.getElementById("navBar");
+  if (nav) nav.style.display = tab === "story" ? "none" : "flex";
   if (tab === "chat") { renderChat(); renderClaimChecklist(); }
   if (tab === "study") renderStudy();
   if (tab === "diary") renderDiary();
+  try { window.scrollTo(0, 0); } catch (e) {}
 }
 
 function renderBizCard(title, desc) {
   return `<div class="biz-card">
-    <div style="display:flex; gap:12px; align-items:center;">
-      <div style="width:62px; height:62px; border:2px solid var(--primary); border-radius:10px; overflow:hidden; flex:0 0 auto;">${renderAvatarSVG()}</div>
+    <div class="bc-top">
+      <div class="bc-av">${renderAvatarSVG()}</div>
       <div>
-        <div style="font-size:11px; font-weight:800; color:var(--denim);">CAREER REPORT CARD</div>
-        <div style="font-size:17px; font-weight:900;">${state.nick}</div>
-        <div style="font-size:12px; color:var(--muted);">${title} · ${getSpecialtyLabel()}</div>
+        <div class="bc-k">CAREER REPORT CARD</div>
+        <div class="bc-n">${state.nick}</div>
+        <div class="bc-s">${title} · ${getSpecialtyLabel()}</div>
       </div>
     </div>
-    <p style="font-size:13px; margin:10px 0 8px;">${desc}</p>
+    <p>${desc}</p>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <span class="pill green">신뢰 ${state.trust}</span>
-      <span class="pill denim">전문 ${state.skill}</span>
+      <span class="pill mint">전문 ${state.skill}</span>
       <span class="pill gold">멘탈 ${state.mental}</span>
     </div>
     <div style="margin-top:10px; text-align:right;">
-      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ 명함 인쇄 / PDF 저장</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ 명함 인쇄 / PDF 저장</button>
     </div>
   </div>`;
 }
@@ -1150,13 +1297,13 @@ function renderBizCard(title, desc) {
 function renderResignCrossroad(year) {
   const box = document.getElementById("dayCard");
   box.innerHTML = `
-    <span class="pill gold">${year}년차 연말 · 퇴사의 기로</span>
-    <h2 style="margin:8px 0;">1년을 돌아보며, 계속할까요?</h2>
-    <p class="sub-note">현재 신뢰 ${state.trust} · 전문 ${state.skill} · 멘탈 ${state.mental}</p>
+    <div class="day-top"><span class="pill denim">${year}년차 연말 · 퇴사의 기로</span><span class="cnt">연말 결산</span></div>
+    <h2>1년을 돌아보며, 계속할까요?</h2>
+    <p class="desc">현재 신뢰 ${state.trust} · 전문 ${state.skill} · 멘탈 ${state.mental}</p>
     <div class="choice-list">
-      <button class="choice-btn" onclick="handleResign(${year}, 'stay')"><strong>1.</strong> 🔥 초심으로 1년 더 버틴다 (멘탈 -2, 신뢰 +4)</button>
-      <button class="choice-btn" onclick="handleResign(${year}, 'rest')"><strong>2.</strong> 🌿 잠시 휴식·리프레시 후 복귀한다 (멘탈 +12)</button>
-      <button class="choice-btn" onclick="handleResign(${year}, 'quit')"><strong>3.</strong> 🚪 여기서 설계사를 그만두고 퇴사한다 (퇴사 엔딩)</button>
+      <button type="button" class="choice-btn" onclick="handleResign(${year}, 'stay')"><span class="num">1</span><span class="ct">🔥 초심으로 1년 더 버틴다 (멘탈 -2, 신뢰 +4)</span></button>
+      <button type="button" class="choice-btn" onclick="handleResign(${year}, 'rest')"><span class="num">2</span><span class="ct">🌿 잠시 휴식·리프레시 후 복귀한다 (멘탈 +12)</span></button>
+      <button type="button" class="choice-btn" onclick="handleResign(${year}, 'quit')"><span class="num">3</span><span class="ct">🚪 여기서 설계사를 그만두고 퇴사한다 (퇴사 엔딩)</span></button>
     </div>
   `;
 }
@@ -1168,14 +1315,14 @@ function handleResign(year, action) {
     state.ended = true;
     state.hasCompletedOnce = true;
     saveState(); renderHUD();
-    document.getElementById("dayCard").innerHTML = `<div style="text-align:center; padding:12px;">
-      <div style="font-size:38px;">🧳</div><h2>${year}년차 퇴사 엔딩</h2>
-      <p class="sub-note">${year}년간의 소중한 현장을 뒤로하고 새로운 길을 선택했습니다.</p>
+    document.getElementById("dayCard").innerHTML = `<div class="ending">
+      <div class="e-ico">🧳</div><h2>${year}년차 퇴사 엔딩</h2>
+      <p class="desc">${year}년간의 소중한 현장을 뒤로하고 새로운 길을 선택했습니다.</p>
       ${renderBizCard(`${year}년차 졸업 FC`, "언제든 다시 초심으로 돌아올 수 있습니다.")}
-      <div style="margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button class="btn btn-gold btn-sm" onclick="switchTab('chat')">💬 카톡 상담 열기</button>
-        <button class="btn btn-primary btn-sm" onclick="switchTab('study')">✍️ 시험 공부 열기</button>
-        <button class="btn btn-outline btn-sm" onclick="resetGame()">처음부터 다시 도전</button>
+      <div class="e-btns">
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('chat')">💬 카톡 상담 열기</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="switchTab('study')">✍️ 시험 공부 열기</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetGame()">처음부터 다시 도전</button>
       </div>
     </div>`;
     return;
@@ -1194,20 +1341,20 @@ function renderDay() {
   const box = document.getElementById("dayCard");
   if (state.mental <= 0) {
     state.ended = true; state.hasCompletedOnce = true; saveState(); renderHUD();
-    box.innerHTML = `<div style="text-align:center; padding:12px;">
-      <div style="font-size:38px;">🫠</div><h2>번아웃 휴직 엔딩</h2>
-      <p class="sub-note">멘탈이 0이 되어 잠시 현장을 떠나 쉬어가기로 했습니다.</p>
+    box.innerHTML = `<div class="ending">
+      <div class="e-ico">🫠</div><h2>번아웃 휴직 엔딩</h2>
+      <p class="desc">멘탈이 0이 되어 잠시 현장을 떠나 쉬어가기로 했습니다.</p>
       ${renderBizCard("휴식이 필요한 FC", "지친 마음도 돌보는 것이 진짜 롱런의 시작입니다.")}
-      <div style="margin-top:14px;"><button class="btn btn-primary" onclick="resetGame()">초심으로 다시 도전</button></div>
+      <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="resetGame()">초심으로 다시 도전</button></div>
     </div>`; return;
   }
   if (state.trust <= 0) {
     state.ended = true; state.hasCompletedOnce = true; saveState(); renderHUD();
-    box.innerHTML = `<div style="text-align:center; padding:12px;">
-      <div style="font-size:38px;">⚠️</div><h2>민원 제재 · 해촉 엔딩</h2>
-      <p class="sub-note">신뢰도가 바닥나 더 이상 계약을 유지할 수 없게 되었습니다.</p>
+    box.innerHTML = `<div class="ending">
+      <div class="e-ico">⚠️</div><h2>민원 제재 · 해촉 엔딩</h2>
+      <p class="desc">신뢰도가 바닥나 더 이상 계약을 유지할 수 없게 되었습니다.</p>
       ${renderBizCard("원칙의 중요성을 배운 FC", "정직과 완전판매는 선택이 아닌 생존입니다.")}
-      <div style="margin-top:14px;"><button class="btn btn-primary" onclick="resetGame()">초심으로 다시 도전</button></div>
+      <div style="margin-top:14px;"><button type="button" class="btn btn-primary" onclick="resetGame()">초심으로 다시 도전</button></div>
     </div>`; return;
   }
   if (state.resignPending) { renderResignCrossroad(state.resignPending); return; }
@@ -1225,39 +1372,40 @@ function renderDay() {
   }
 
   box.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+    <div class="day-top">
       <span class="pill denim">${d.day}</span>
-      <span class="sub-note">${state.dayIdx + 1} / ${DAYS.length}단계</span>
+      <span class="cnt">${state.dayIdx + 1} / ${DAYS.length}단계</span>
     </div>
-    <h2 style="margin:0 0 8px; font-size:21px;">${resolved.title}</h2>
-    <p style="margin:0; font-size:15px; line-height:1.65;">${typeof resolved.desc === "function" ? resolved.desc() : resolved.desc}</p>
+    <h2>${resolved.title}</h2>
+    <p class="desc">${typeof resolved.desc === "function" ? resolved.desc() : resolved.desc}</p>
     ${!state.dayResolved ? `
       <div class="choice-list">
         ${resolved.choices.map((c, i) => `
-          <button class="choice-btn" onclick="chooseDayOption(${i})">
-            <strong>${i + 1}.</strong> <span>${c.text}</span>
+          <button type="button" class="choice-btn" onclick="chooseDayOption(${i})">
+            <span class="num">${i + 1}</span><span class="ct">${c.text}</span>
           </button>
         `).join("")}
       </div>
     ` : `
       <div class="feedback-box">
-        <strong>💬 선배의 피드백</strong><br/>${state.lastFeedback}
-        ${state.lastScript ? `<div class="script-box"><strong>🗣️ 바로 써먹는 실전 화법</strong><br/>${state.lastScript} <div style="margin-top:6px;"><button class="btn btn-outline btn-sm" onclick='copyScript(${JSON.stringify(state.lastScript)})'>📋 멘트 복사</button></div></div>` : ""}
+        <div class="fb-h">💬 선배의 피드백</div>
+        <div class="fb-t">${state.lastFeedback}</div>
+        ${state.lastScript ? `<div class="script-box"><div class="sc-t">🗣️ 바로 써먹는 실전 화법</div>${state.lastScript} <div style="margin-top:7px;"><button type="button" class="btn btn-outline btn-sm" onclick='copyScript(${JSON.stringify(state.lastScript)})'>📋 멘트 복사</button></div></div>` : ""}
       </div>
       ${ending ? `
-        <div class="diary-item" style="margin-top:12px; background:var(--cream); text-align:center;">
-          <div style="font-size:38px;">${ending.icon}</div>
-          <h3 style="margin:6px 0;">최종 엔딩: ${ending.title}</h3>
+        <div class="ending">
+          <div class="e-ico">${ending.icon}</div>
+          <h3>최종 엔딩: ${ending.title}</h3>
           ${renderBizCard(ending.title, ending.desc)}
-          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
-            <button class="btn btn-gold btn-sm" onclick="switchTab('chat')">💬 카톡 상담 열기</button>
-            <button class="btn btn-primary btn-sm" onclick="switchTab('study')">✍️ 시험 공부 열기</button>
-            <button class="btn btn-outline btn-sm" onclick="switchTab('diary')">📓 다이어리 열기</button>
+          <div class="e-btns">
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('chat')">💬 카톡 상담 열기</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="switchTab('study')">✍️ 시험 공부 열기</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('diary')">📓 다이어리 열기</button>
           </div>
         </div>
       ` : `
-        <div style="text-align:right; margin-top:14px;">
-          <button class="btn btn-primary" onclick="nextDay()">다음 날 / 다음 연차로 →</button>
+        <div style="text-align:right; margin-top:13px;">
+          <button type="button" class="btn btn-primary" onclick="nextDay()">다음 날 / 다음 연차로 →</button>
         </div>
       `}
     `}
@@ -1355,44 +1503,66 @@ function nextDay() {
 function renderClaimChecklist() {
   const box = document.getElementById("claimChecklist");
   if (!box) return;
-  box.innerHTML = CLAIM_DOCS.map(d => `
-    <label class="diary-item" style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-bottom:8px;">
-      <input type="checkbox" style="margin-top:4px; accent-color:var(--primary); width:16px; height:16px;" />
+  const checks = Array.isArray(state.claimChecks) ? state.claimChecks : [];
+  box.innerHTML = CLAIM_DOCS.map((d, i) => `
+    <label class="chk ${checks[i] ? "done" : ""}" for="ck-${i}">
+      <input type="checkbox" id="ck-${i}" ${checks[i] ? "checked" : ""} onchange="toggleClaimDoc(${i}, this)" />
+      <span class="box">✓</span>
       <div>
-        <div style="font-weight:800; font-size:13.5px; color:var(--primary);">${d.type}</div>
-        <div class="sub-note">${d.docs}</div>
+        <b>${d.type}</b>
+        <p>${d.docs}</p>
       </div>
     </label>
   `).join("") + ACCURACY_NOTICE;
+}
+function toggleClaimDoc(i, el) {
+  if (!Array.isArray(state.claimChecks)) state.claimChecks = [];
+  state.claimChecks[i] = Boolean(el.checked);
+  if (el && el.closest) { const lab = el.closest(".chk"); if (lab) lab.classList.toggle("done", el.checked); }
+  saveState();
 }
 
 function renderChat() {
   const box = document.getElementById("chatContainer");
   box.innerHTML = CHAT_SCENARIOS.map((s, si) => `
-    <div class="diary-item" style="background:#f4f7fb;">
-      <div class="meta">실전 카톡 #${si + 1} · ${s.title}</div>
-      <div class="chat-bubble cust">${s.cust}</div>
-      <div class="choice-list" style="margin-top:8px;">
-        ${s.choices.map((c, ci) => `<button class="choice-btn" id="chat-${si}-${ci}" onclick="answerChat(${si}, ${ci})">${c.text}</button>`).join("")}
+    <section class="card chat">
+      <div class="c-meta"><span class="dot"></span>실전 카톡 #${si + 1} · ${s.title}</div>
+      <div class="bubble-row">
+        <div class="cust-av">👤</div>
+        <div class="bubble">
+          <div class="who">김민수 고객</div>
+          <div class="msg">${s.cust}</div>
+        </div>
+      </div>
+      <div class="sel-label">답변 선택 · 가장 정확한 답을 골라보세요</div>
+      <div class="choice-list" style="margin-top:0;">
+        ${s.choices.map((c, ci) => `<button type="button" class="choice-btn" id="chat-${si}-${ci}" onclick="answerChat(${si}, ${ci})"><span class="num">${ci + 1}</span><span class="ct">${c.text}</span></button>`).join("")}
       </div>
       <div id="chat-fb-${si}"></div>
-    </div>`).join("") + ACCURACY_NOTICE;
+    </section>`).join("") + ACCURACY_NOTICE;
 }
 function answerChat(si, ci) {
   const c = CHAT_SCENARIOS[si].choices[ci];
   const btn = document.getElementById(`chat-${si}-${ci}`);
   const fb = document.getElementById(`chat-fb-${si}`);
   btn.classList.add(c.ok ? "correct" : "wrong");
-  fb.innerHTML = `<div class="feedback-box" style="margin-top:8px;"><strong>${c.ok ? "✅ 좋은 답변!" : "❌ 주의!"}</strong> ${c.fb}</div>`;
+  fb.innerHTML = `<div class="fb ${c.ok ? "" : "bad"}"><div class="fb-h">${c.ok ? "✅ 좋은 답변!" : "❌ 주의!"}</div><div class="fb-t">${c.fb}</div></div>`;
   playSfx(c.ok ? "ok" : "bad");
 }
 
 function setStudyMode(m) {
   studyMode = m;
   document.querySelectorAll("#studyModeWrap button").forEach(b => {
-    b.className = b.dataset.mode === m ? "btn btn-gold btn-sm" : "btn btn-outline btn-sm";
+    b.className = b.dataset.mode === m ? "chip active" : "chip";
   });
   document.getElementById("studyFilterWrap").style.display = m === "quiz" ? "flex" : "none";
+  renderStudy();
+}
+function setStudyFilter(cat) {
+  studyFilter = cat;
+  document.querySelectorAll("#studyFilterWrap button").forEach(b => {
+    b.className = b.dataset.cat === cat ? "chip dark" : "chip";
+  });
   renderStudy();
 }
 function setStudyFilter(cat) {
@@ -1406,30 +1576,31 @@ function renderStudy() {
   const container = document.getElementById("studyContainer");
   if (studyMode === "note") {
     container.innerHTML = STUDY_NOTES.map(n => `
-      <div class="diary-item">
+      <div class="diary-item note" style="margin-top:10px;">
         <div class="meta">${n.title}</div>
-        <ul style="margin:6px 0 0; padding-left:18px; font-size:13.5px; line-height:1.65;">${n.items.map(it => `<li>${it}</li>`).join("")}</ul>
-      </div>`).join("") + ACCURACY_NOTICE + `<div style="text-align:right; margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="setStudyMode('quiz')">이제 연습문제 풀러 가기 →</button></div>`;
+        <ul class="note-list">${n.items.map(it => `<li>${it}</li>`).join("")}</ul>
+      </div>`).join("") + ACCURACY_NOTICE + `<div style="text-align:right; margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="setStudyMode('quiz')">이제 연습문제 풀러 가기 →</button></div>`;
     return;
   }
   let list = [];
   if (studyMode === "wrong") {
     const ids = state.wrongStudy || [];
-    if (!ids.length) { container.innerHTML = `<div class="diary-item"><p class="sub-note" style="margin:0;">🎉 오답 노트가 비어 있습니다!</p></div>`; return; }
+    if (!ids.length) { container.innerHTML = `<div class="card quiz"><p class="sub-note" style="margin:0;">🎉 오답 노트가 비어 있습니다!</p></div>`; return; }
     list = ids.map(qi => ({ q: STUDY_QUIZZES[qi], qi }));
   } else {
     list = studyFilter === "전체" ? STUDY_QUIZZES.map((q, qi) => ({ q, qi })) : STUDY_QUIZZES.map((q, qi) => ({ q, qi })).filter(it => it.q.cat === studyFilter);
   }
   container.innerHTML = list.map(({ q, qi }) => {
     const solved = state.solvedStudy.includes(qi);
-    return `<div class="diary-item">
-      <div class="meta">[${q.cat}] 연습문제 ${qi + 1} ${solved ? "· 학습 완료 ✓" : ""}</div>
-      <div style="font-size:13.5px; font-weight:700; margin-bottom:8px;">${q.q}</div>
-      <div class="choice-list" style="margin-top:0;">
-        ${q.choices.map((c, ci) => `<button class="choice-btn ${solved && ci === q.ans ? "correct" : ""}" id="sq-${qi}-${ci}" onclick="answerStudy(${qi}, ${ci})">${ci + 1}. ${c}</button>`).join("")}
+    return `<section class="card quiz">
+      <div class="qmeta">
+        <span class="pill mint">[${q.cat}]</span><span class="qn">연습문제 ${qi + 1}</span>
+        ${solved ? `<span class="done">학습 완료 ✓</span>` : ""}
       </div>
-      <div id="sq-fb-${qi}">${solved ? `<div class="feedback-box" style="margin-top:8px;"><strong>✅ 정답 해설:</strong> ${q.exp}</div>` : ""}</div>
-    </div>`;
+      <h3 class="q">${q.q}</h3>
+      ${q.choices.map((c, ci) => `<button type="button" class="opt ${solved && ci === q.ans ? "correct" : ""}" id="sq-${qi}-${ci}" onclick="answerStudy(${qi}, ${ci})"><span class="on">${ci + 1}</span><span class="ot">${c}</span></button>`).join("")}
+      <div id="sq-fb-${qi}">${solved ? `<div class="exp"><div class="eb">${ICON_ANSWER}</div><div><div class="eh">✅ 정답 해설:</div><div class="et">${q.exp}</div></div></div>` : ""}</div>
+    </section>`;
   }).join("") + ACCURACY_NOTICE;
 }
 function answerStudy(qi, ci) {
@@ -1444,7 +1615,7 @@ function answerStudy(qi, ci) {
   } else {
     if (!state.wrongStudy.includes(qi)) state.wrongStudy.push(qi);
   }
-  document.getElementById(`sq-fb-${qi}`).innerHTML = `<div class="feedback-box" style="margin-top:8px;"><strong>${ok ? "✅ 정답!" : "❌ 오답!"}</strong> ${q.exp}</div>`;
+  document.getElementById(`sq-fb-${qi}`).innerHTML = `<div class="exp ${ok ? "" : "bad"}"><div class="eb">${ICON_ANSWER}</div><div><div class="eh">${ok ? "✅ 정답!" : "❌ 오답!"}</div><div class="et">${q.exp}</div></div></div>`;
   playSfx(ok ? "ok" : "bad");
   saveState(); renderHUD();
 }
@@ -1452,15 +1623,15 @@ function answerStudy(qi, ci) {
 function renderDiary() {
   const box = document.getElementById("diaryContainer");
   if (!state.logs.length) {
-    box.innerHTML = `<div class="diary-item"><p class="sub-note" style="margin:0;">아직 기록이 없습니다.</p></div>`;
+    box.innerHTML = `<div class="card quiz" style="margin-top:10px;"><p class="sub-note" style="margin:0;">아직 기록이 없습니다.</p></div>`;
     return;
   }
-  box.innerHTML = state.logs.map(l => `
+  box.innerHTML = `<div style="margin-top:10px;">` + state.logs.map(l => `
     <div class="diary-item">
       <div class="meta">${l.day}${l.title ? " · " + l.title : ""} · ${l.note}</div>
-      <div style="font-size:13.5px; font-weight:700;">${l.choice}</div>
+      <div class="choice-txt">${l.choice}</div>
     </div>
-  `).join("");
+  `).join("") + `</div>`;
 }
 
 function resetGame() {
