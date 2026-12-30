@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0c0d0a">
+<meta name="theme-color" content="#5C7596">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🔋</text></svg>">
 <title>진행자 · 번아웃 16문항 실시간 진단 | 소진예방 컨설턴트 정진영</title>
 <meta name="description" content="진행자 · 번아웃 16문항 실시간 진단 — 영역별 소진 레이더·취약 영역 순위·강연장 멘트와 리더 코칭. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연.">
@@ -299,15 +299,6 @@
     font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.24s;box-shadow:0 16px 40px rgba(0,0,0,.6)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
-  /* 연출 오버레이 */
-  .roll{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;
-    background:radial-gradient(60% 60% at 50% 45%, rgba(243,201,120,.16), rgba(10,10,8,.95))}
-  .roll.on{display:flex}
-  .roll .rr{font-size:clamp(30px,3.6vw,54px);font-weight:900;letter-spacing:-0.03em;color:#f0d699;
-    animation:thump .6s ease-in-out infinite;text-shadow:0 0 60px rgba(243,201,120,.55)}
-  @keyframes thump{0%,100%{transform:scale(1)}35%{transform:scale(1.05)}}
-  .roll .rs{font-size:13.5px;font-weight:800;color:#a2977f}
-
   @media (max-width:1100px){
     html,body{height:auto;min-height:100%;overflow-y:auto;overflow-x:hidden}
     .host{height:auto;min-height:100vh}
@@ -350,6 +341,174 @@
     .cbtn{padding:8px 14px;font-size:12.5px}
   }
 </style>
+<style id="denim-theme">
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-30 · 톤앤매너 통일 — '마음 배터리 점검' 슬라이드와 한 세트
+     데님 블루 텍스처 배경 · 화이트 라운드 카드 · 배터리 레드 포인트
+     ══════════════════════════════════════════════════════════════════ */
+  :root{
+    --bg:#5C7596; --bg2:#738EAE;
+    --panel:#FFFFFF; --panel2:#FAFBFD;
+    --line:#E2E8F0; --line2:#CBD5E1;
+    --gold:#E53535; --amber:#DC2626; --amber2:#EF4444; --amber3:#B91C1C; --ink:#FFFFFF;
+    --safe:#16A34A; --care:#CA8A04; --warn:#EA580C; --danger:#DC2626;
+    --text:#1F2937; --muted:#475569; --dim:#64748B;
+    --denim1:#5C7596; --denim2:#738EAE; --denim3:#637C9D;
+    --paper:#FAFBFD; --paper2:#FFFFFF; --ink1:#1F2937; --ink2:#475569; --ink3:#64748B;
+    --red:#E53535; --red2:#DC2626; --red-soft:#FEF2F2; --red-line:#FECACA; --slate-line:#E2E8F0;
+  }
+  html,body{background:#5C7596;color:#1F2937}
+  body::before{
+    background:
+      radial-gradient(120% 70% at 12% 0%, rgba(255,255,255,.13) 0%, rgba(255,255,255,0) 58%),
+      radial-gradient(110% 70% at 100% 100%, rgba(15,23,42,.20) 0%, rgba(15,23,42,0) 62%),
+      linear-gradient(158deg,#5C7596 0%,#738EAE 46%,#637C9D 100%);
+    opacity:1;filter:none;
+  }
+  body.revealed::before{opacity:1;filter:none}
+  body::after,body.revealed::after{
+    background:
+      repeating-linear-gradient(118deg, rgba(255,255,255,.055) 0 1px, rgba(255,255,255,0) 1px 3px),
+      repeating-linear-gradient(28deg, rgba(15,23,42,.045) 0 1px, rgba(15,23,42,0) 1px 4px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+    background-size:auto,auto,220px 220px !important;
+    opacity:.22 !important;mix-blend-mode:soft-light;
+  }
+
+  /* ── 상단 바 ── */
+  .hbar{background:rgba(255,255,255,.95);border-bottom:1px solid var(--slate-line);backdrop-filter:blur(10px)}
+  .brand b{color:var(--ink1);text-shadow:none}
+  .brand span{color:var(--red)}
+  .chip{color:#334155;border:1px solid var(--slate-line);background:#F1F5F9}
+  .chip.room{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+  .chip i{background:#94A3B8}
+  .chip.on i{background:#16A34A;box-shadow:none}
+  .snd{color:#334155;border:1px solid #CBD5E1;background:#FFFFFF}
+  .snd:hover{background:#F1F5F9}
+  .snd.muted{color:#94A3B8;border-color:var(--slate-line);background:#F8FAFC}
+  .snd.bgm{color:#B91C1C;border-color:var(--red-line);background:var(--red-soft)}
+  .snd.bgm:hover{background:#FEE2E2}
+  .snd.bgm.muted{color:#94A3B8;border-color:var(--slate-line);background:#F8FAFC}
+
+  /* 컨트롤 줄 */
+  .cbar{background:rgba(250,251,253,.88);border-bottom:1px solid var(--slate-line);backdrop-filter:blur(8px)}
+  .cbtn.start{background:#FFFFFF;border-color:#CBD5E1;color:#334155}
+  .cbtn.start:hover{background:#F1F5F9}
+  .cbtn.gold{background:var(--red);color:#FFFFFF;box-shadow:0 8px 20px rgba(229,53,53,.30)}
+  .cbtn.gold:hover{filter:brightness(.95)}
+  .cbtn.ghost{background:#FFFFFF;border-color:#CBD5E1;color:#334155}
+  .cbtn.ghost:hover{background:#F1F5F9}
+  .cbtn.danger{background:var(--red-soft);border-color:var(--red-line);color:#B91C1C}
+  .cbtn.danger:hover{background:#FEE2E2}
+  .cbtn.armed{background:var(--red2);border-color:var(--red2);color:#FFFFFF}
+  .cbar .hint{color:#64748B}
+  .cbar .hint kbd{background:#FFFFFF;border:1px solid #CBD5E1;color:#334155}
+
+  /* ── 공개 전 (데님 위) ── */
+  .counterzone .lbl{color:rgba(255,255,255,.82)}
+  .counter .num{color:#FFFFFF;text-shadow:none}
+  .counter .unit{color:#E6EEF7}
+  .counter.zero .num{color:rgba(255,255,255,.55)}
+  .livehint{color:rgba(255,255,255,.90)}
+  .livehint .pulse{background:var(--red);box-shadow:0 0 0 4px rgba(229,53,53,.22)}
+  .lock{border:1px solid var(--slate-line);background:var(--paper);box-shadow:0 8px 20px rgba(15,23,42,.16);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .lock::after{display:none}
+  .lock .lt{color:#475569}
+  .lock .lv{color:#94A3B8}
+  .locknote{color:rgba(255,255,255,.88)}
+  .locknote b{color:#FFFFFF}
+  .joincard{border:1px solid rgba(255,255,255,.65);border-top:6px solid var(--red);background:var(--paper);
+    box-shadow:0 18px 40px rgba(15,23,42,.24);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .joincard .qmini{background:#FFFFFF;border:1px solid var(--slate-line)}
+  .joincard .jtx b{color:var(--ink1)}
+  .joincard .jtx span{color:var(--ink2)}
+  .joincard .jtx code{color:var(--red)}
+
+  /* ── 공개 후 (데님 위 헤더) ── */
+  .tag{border:1px solid var(--red-line);background:var(--red-soft);color:#B91C1C}
+  .rhead .title{color:#FFFFFF}
+  .rhead .tot{color:rgba(255,255,255,.86)}
+  .rhead .tot b{color:#FFFFFF}
+
+  /* 등급 카드 */
+  .gcard{background:var(--paper) !important;border:1px solid var(--slate-line) !important;border-top:4px solid var(--gc,#E53535) !important;
+    box-shadow:0 10px 24px rgba(15,23,42,.18);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .gcard .g1{color:var(--ink1)}
+  .gcard .g2 b{color:var(--gc,#E53535);filter:brightness(.62) saturate(1.5)}
+  .gcard .g2 span{color:var(--ink3)}
+  .gcard .g3{color:var(--ink2)}
+  .gcard .gbar{background:#E2E8F0}
+  .stack{background:#E2E8F0;border:1px solid var(--slate-line)}
+  .stackzero{color:#64748B}
+
+  /* 결과 패널 */
+  .rpane{background:var(--paper);border:1px solid var(--slate-line);box-shadow:0 10px 24px rgba(15,23,42,.16);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .rpane .ph b{color:var(--ink1)}
+  .rpane .ph span{color:var(--ink3)}
+  .arow.hot{background:linear-gradient(100deg, rgba(229,53,53,.10), rgba(229,53,53,.03));border-color:var(--red-line);box-shadow:none}
+  .arow .ark{background:#E2E8F0;color:#475569}
+  .arow.hot .ark{background:var(--red);color:#FFFFFF}
+  .arow .aname{color:var(--ink1)}
+  .arow .atag{color:var(--ink3);border:1px solid var(--slate-line)}
+  .arow .ahot{background:var(--red-soft);border:1px solid var(--red-line);color:#B91C1C}
+  .arow .apct{color:var(--ink1)}
+  .arow .abar{background:#E2E8F0}
+  .radar .rl{fill:#475569}
+  .radar .rl.top{fill:#DC2626}
+  .top3p #topRows{overflow:hidden}
+  .trow{background:#FFFFFF;border:1px solid var(--slate-line)}
+  .trow .rk{color:#FFFFFF;background:var(--red)}
+  .trow .cat.c0{color:#0E7490;background:#ECFEFF}
+  .trow .cat.c1{color:#C2410C;background:#FFF7ED}
+  .trow .cat.c2{color:#6D28D9;background:#F5F3FF}
+  .trow .cat.c3{color:#BE185D;background:#FDF2F8}
+  .trow .cat.c4{color:#A16207;background:#FEFCE8}
+  .trow .cat.c5{color:#15803D;background:#F0FDF4}
+  .trow .qt p{color:var(--ink1)}
+  .trow .qt .bar{background:#E2E8F0}
+  .trow .qt .bar i{background:linear-gradient(90deg,#F87171,#E53535)}
+  .trow .cnt{color:var(--ink3)}
+  .trow .cnt b{color:var(--ink1)}
+  .trow .cnt small{color:#94A3B8}
+  .empty3{color:#64748B}
+  .coachgrid .cbox{background:#F8FAFC;border:1px solid var(--slate-line)}
+  .cbox .ck{color:var(--red)}
+  .cbox p{color:#334155}
+  .cbox p b{color:#DC2626}
+  .cbox.heal{background:var(--red-soft);border-color:var(--red-line)}
+  .cbox.heal .ck{color:#B91C1C}
+  .cbox.heal p{color:var(--ink1)}
+  .cbox.heal p b{color:#DC2626}
+  .coach .ci{color:var(--ink2)}
+  .coach .ci b{color:#DC2626}
+
+  /* 출처 박스 */
+  .src{background:var(--paper);border:1px solid var(--slate-line);box-shadow:0 8px 20px rgba(15,23,42,.14)}
+  .src .st{color:var(--red)}
+  .src p{color:var(--ink2)}
+  .src p b{color:var(--ink1)}
+  .src p em{color:var(--ink3)}
+  .bottombar{color:rgba(255,255,255,.82);border-top:1px solid rgba(255,255,255,.28)}
+
+  /* QR 모달 */
+  .modal{background:rgba(15,23,42,.72)}
+  .msheet{background:var(--paper);border:1px solid var(--slate-line);box-shadow:0 30px 80px rgba(15,23,42,.55)}
+  .msheet .qwrap2{background:#FFFFFF;border:1px solid var(--slate-line)}
+  .msheet .qinfo .kick{color:var(--red)}
+  .msheet .qinfo h2{color:var(--ink1)}
+  .msheet .qinfo p{color:var(--ink2)}
+  .msheet .qinfo .url{color:#334155;background:#F1F5F9;border:1px solid var(--slate-line)}
+  .msheet .qinfo .roomno{color:var(--red);background:var(--red-soft);border:1px solid var(--red-line)}
+  .mclose{color:#FFFFFF;background:var(--red)}
+
+  .toast{background:#1F2937;border:1px solid #334155;color:#FFFFFF;box-shadow:0 16px 40px rgba(15,23,42,.45)}
+  .counterzone .lbl,.livehint,.locknote,.bottombar,.rhead .tot{text-shadow:0 1px 2px rgba(15,23,42,.38)}
+</style>
+
 </head>
 <body>
 <div class="host">
@@ -499,7 +658,6 @@
   </div>
 </div>
 
-<div class="roll" id="roll"><div class="rr">결과 집계 중…</div><div class="rs">잠시만 기다려 주세요</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -628,39 +786,6 @@
       const t = this.ctx.currentTime + 0.01;
       this.tone(t, 880, 0.09, "sine", 0.045);
     },
-    drumroll(dur){
-      if(!this.on || !this.iface()) return this.ctx ? this.ctx.currentTime : 0;
-      const ctx = this.ctx, t0 = ctx.currentTime + 0.04;
-      let t = t0;
-      while(t < t0 + dur){
-        const prog = Math.min(1, (t - t0) / dur);
-        const src = ctx.createBufferSource(); src.buffer = this.noiseBuf();
-        const bp = ctx.createBiquadFilter(); bp.type = "bandpass";
-        bp.frequency.value = 1000 + 1500 * prog; bp.Q.value = 0.9;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.08 + 0.30 * prog, t);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.055);
-        src.connect(bp); bp.connect(g); g.connect(this.master);
-        src.start(t); src.stop(t + 0.07);
-        t += 0.064 - 0.036 * prog;
-      }
-      return t0 + dur;
-    },
-    fanfare(at){
-      if(!this.on || !this.iface()) return;
-      const ctx = this.ctx;
-      const t0 = Math.max(at || ctx.currentTime + 0.02, ctx.currentTime + 0.02);
-      [523.25, 659.25, 783.99, 1046.5].forEach((f,i) => this.tone(t0 + i*0.10, f, 0.40, "triangle", 0.20));
-      [523.25, 659.25, 783.99, 1046.5].forEach(f => this.tone(t0 + 0.44, f, 1.5, "triangle", 0.10));
-      const src = ctx.createBufferSource(); src.buffer = this.noiseBuf();
-      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3800;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0 + 0.42);
-      g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.46);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.7);
-      src.connect(hp); hp.connect(g); g.connect(this.master);
-      src.start(t0 + 0.42); src.stop(t0 + 1.8);
-    }
   };
 
   /* ================= 배경음악 (BGM) =================
@@ -845,22 +970,22 @@
     let s = '<svg class="radar" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet">';
     [0.25, 0.5, 0.75, 1].forEach(k => {
       const pts = AREAS.map((_, i) => { const q = pt(i, R * k); return f(q[0]) + "," + f(q[1]); }).join(" ");
-      s += '<polygon points="' + pts + '" fill="' + (k === 1 ? 'rgba(243,201,120,.045)' : 'none') + '" stroke="rgba(243,201,120,.18)" stroke-width="1"/>';
+      s += '<polygon points="' + pts + '" fill="' + (k === 1 ? 'rgba(229,53,53,.05)' : 'none') + '" stroke="rgba(31,41,55,.16)" stroke-width="1"/>';
     });
     AREAS.forEach((A, i) => {
       const q = pt(i, R);
-      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + f(q[0]) + '" y2="' + f(q[1]) + '" stroke="rgba(243,201,120,.16)" stroke-width="1"/>';
+      s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + f(q[0]) + '" y2="' + f(q[1]) + '" stroke="rgba(31,41,55,.14)" stroke-width="1"/>';
     });
     const dpts = AREAS.map((A, i) => {
       const q = pt(i, R * Math.max(0, Math.min(100, pcts[i])) / 100);
       return f(q[0]) + "," + f(q[1]);
     }).join(" ");
-    s += '<polygon points="' + dpts + '" fill="rgba(243,201,120,.18)" stroke="#e8b861" stroke-width="2.2" stroke-linejoin="round"/>';
+    s += '<polygon points="' + dpts + '" fill="rgba(229,53,53,.15)" stroke="#E53535" stroke-width="2.4" stroke-linejoin="round"/>';
     AREAS.forEach((A, i) => {
       const r = R * Math.max(0, Math.min(100, pcts[i])) / 100;
       const q = pt(i, r);
       const hot = i === topIdx;
-      s += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + (hot ? 5 : 3.4) + '" fill="' + (hot ? '#d95b75' : A.color) + '"' + (hot ? ' stroke="#FFD6DC" stroke-width="1.4"' : '') + '/>';
+      s += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + (hot ? 5 : 3.4) + '" fill="' + (hot ? '#DC2626' : A.color) + '"' + (hot ? ' stroke="#FFFFFF" stroke-width="1.6"' : '') + '/>';
     });
     AREAS.forEach((A, i) => {
       const q = pt(i, R + 20);
@@ -958,7 +1083,7 @@
               '<span class="aname">' + a.name + '</span>' +
               '<span class="atag">' + a.tag + '</span>' +
               '<span class="aright">' + (hot ? '<span class="ahot">' + (tieTop ? '🚨 공동 1위 취약' : '🚨 1위 취약') + '</span>' : '') +
-                '<b class="apct" style="color:' + (hot ? '#FFD6DC' : '#F5EEDB') + '">' + a.pct + '%</b></span>' +
+                '<b class="apct" style="color:' + (hot ? '#B91C1C' : '#1F2937') + '">' + a.pct + '%</b></span>' +
             '</div>' +
             '<div class="abar"><i style="background:' + a.color + '"></i></div>' +
           '</div>' +
@@ -1017,16 +1142,14 @@
     if(S.total === 0){ toast("아직 참여자가 없습니다 · QR로 입장 안내를 먼저 해 주세요"); return; }
     if(!roomRef){ toast("연결을 기다리는 중입니다"); return; }
     S.revealing = true;
-    Sound.iface();
-    $("roll").classList.add("on");
-    const end = Sound.drumroll(1.25);
-    setTimeout(() => {
-      $("roll").classList.remove("on");
-      pub({ phase:"revealed", ts:Date.now() });
-      S.revealing = false;
-      Sound.fanfare(end);
-      paint(true);
-    }, 1300);
+    /* 결과보기 클릭 즉시 · 카운트다운/드럼롤 연출·효과음 없이 바로 공개 */
+    pub({ phase:"revealed", ts:Date.now() });
+    S.phase = "revealed";
+    document.body.classList.add("revealed");
+    $("stWait").classList.remove("on");
+    $("stReveal").classList.add("on");
+    paint(true);
+    S.revealing = false;
   }
 
   function reset(){

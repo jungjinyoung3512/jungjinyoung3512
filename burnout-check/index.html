@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0c0d0a">
+<meta name="theme-color" content="#5C7596">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🔋</text></svg>">
@@ -468,6 +468,230 @@
   .sn-modal .mclose{width:100%;border:1px solid rgba(243,201,120,.28);background:rgba(243,201,120,.08);color:#efe3c9;
     font-family:var(--sans);font-size:13px;font-weight:800;padding:11px 14px;border-radius:12px;cursor:pointer}
 </style>
+<style id="denim-theme">
+  /* ══════════════════════════════════════════════════════════════════
+     2026-12-30 · 톤앤매너 통일 — '마음 배터리 점검' 슬라이드와 한 세트
+     데님 블루 텍스처 배경 · 화이트 라운드 카드(상단 레드 바) · 배터리 레드 포인트
+     ══════════════════════════════════════════════════════════════════ */
+  :root{
+    --bg:#5C7596; --bg2:#738EAE;
+    --panel:#FFFFFF; --panel2:#FAFBFD;
+    --line:#E2E8F0; --line2:#CBD5E1;
+    --gold:#E53535; --amber:#DC2626; --amber2:#EF4444; --amber3:#B91C1C; --ink:#FFFFFF;
+    --safe:#16A34A; --care:#CA8A04; --warn:#EA580C; --danger:#DC2626;
+    --text:#F8FAFC; --muted:#E2ECF6; --dim:#C9D6E6;
+    --denim1:#5C7596; --denim2:#738EAE; --denim3:#637C9D;
+    --paper:#FAFBFD; --paper2:#FFFFFF; --ink1:#1F2937; --ink2:#475569; --ink3:#64748B;
+    --red:#E53535; --red2:#DC2626; --red-soft:#FEF2F2; --red-line:#FECACA; --slate-line:#E2E8F0;
+    --sans:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --serif:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  html{background:#5C7596}
+  body{background:#5C7596;color:#F8FAFC}
+  /* 데님 블루 텍스처 그라데이션 + 미세 트윌·노이즈 */
+  body::before{
+    background:
+      radial-gradient(120% 70% at 12% 0%, rgba(255,255,255,.13) 0%, rgba(255,255,255,0) 58%),
+      radial-gradient(110% 70% at 100% 100%, rgba(15,23,42,.20) 0%, rgba(15,23,42,0) 62%),
+      linear-gradient(158deg,#5C7596 0%,#738EAE 46%,#637C9D 100%);
+    opacity:1;filter:none;
+  }
+  body::after,body.done::after{
+    background:
+      repeating-linear-gradient(118deg, rgba(255,255,255,.055) 0 1px, rgba(255,255,255,0) 1px 3px),
+      repeating-linear-gradient(28deg, rgba(15,23,42,.045) 0 1px, rgba(15,23,42,0) 1px 4px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+    background-size:auto,auto,220px 220px !important;
+    opacity:.22 !important;mix-blend-mode:soft-light;
+  }
+  body.done::before{opacity:1;filter:none}
+
+  /* ── 상단 ── */
+  .brand .name{color:#FFFFFF;text-shadow:none}
+  .brand .creator{color:rgba(255,255,255,.86)}
+  .net{color:#E8F0F8;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.14)}
+  .net i{background:#C9D6E6}
+  .net.on{color:#FFFFFF;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.22)}
+  .net.on i{background:#FFFFFF;box-shadow:0 0 8px rgba(255,255,255,.8)}
+
+  /* ── 시작 카드 ── */
+  .herocard{
+    background:var(--paper);border:1px solid rgba(255,255,255,.65);border-top:6px solid var(--red);
+    box-shadow:0 20px 44px rgba(15,23,42,.28);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .batt::before{background:radial-gradient(circle, rgba(229,53,53,.20) 0%, rgba(229,53,53,.06) 42%, rgba(229,53,53,0) 70%)}
+  .batt .ring{border:1px solid rgba(229,53,53,.42)}
+  .batt .core{filter:none;font-size:42px}
+  .hero-t{color:var(--ink1)}
+  .hero-t em{color:var(--red);text-shadow:none}
+  .hero-s{color:var(--ink2)}
+  .hero-s b{color:var(--red)}
+  .chips span{color:#334155;background:#F1F5F9;border:1px solid var(--slate-line)}
+  .chips span b{color:var(--red);font-weight:900}
+
+  .btn.primary{background:var(--red);color:#FFFFFF;
+    box-shadow:0 12px 26px rgba(229,53,53,.32)}
+  .btn.primary:hover{filter:brightness(.95)}
+  .btn.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.48);color:#FFFFFF;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .note{color:rgba(255,255,255,.86)}
+  .note b{color:#FFFFFF}
+  .roomline{color:rgba(255,255,255,.62)}
+
+  /* ── 문항 ── */
+  .prog .row{color:rgba(255,255,255,.86)}
+  .prog .row b{color:#FFFFFF}
+  .segs i{background:rgba(255,255,255,.30)}
+  .segs i.on{background:var(--red);box-shadow:none}
+  .segs i.cur{background:rgba(255,255,255,.58)}
+  .qcard{
+    background:var(--paper);border:1px solid rgba(255,255,255,.65);border-top:6px solid var(--red);
+    box-shadow:0 20px 44px rgba(15,23,42,.28);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .qcat{border-color:currentColor;background:#F1F5F9}
+  .qcat.c0{color:#0E7490;background:#ECFEFF}
+  .qcat.c1{color:#C2410C;background:#FFF7ED}
+  .qcat.c2{color:#6D28D9;background:#F5F3FF}
+  .qcat.c3{color:#BE185D;background:#FDF2F8}
+  .qcat.c4{color:#A16207;background:#FEFCE8}
+  .qcat.c5{color:#15803D;background:#F0FDF4}
+  .qtext{color:var(--ink1);text-shadow:none;font-weight:800}
+  .qsub{color:var(--ink3)}
+  .abtn.yes{background:var(--red);color:#FFFFFF;box-shadow:0 12px 26px rgba(229,53,53,.30)}
+  .abtn.no{background:#FFFFFF;border:2px solid #CBD5E1;color:#475569;
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 8px 20px rgba(15,23,42,.14)}
+  .abtn.no .lab b{color:var(--ink1)}
+  .back{color:rgba(255,255,255,.88)}
+  .back:active{background:rgba(255,255,255,.14)}
+
+  /* ── 제출 확인 ── */
+  .confirmbox{
+    background:var(--paper);border:1px solid rgba(255,255,255,.65);border-top:6px solid var(--red);
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 20px 44px rgba(15,23,42,.26);
+  }
+  .mini-check{color:var(--red);background:var(--red-soft);border:1px solid var(--red-line);box-shadow:none}
+  .confirm-t{color:var(--ink1)}
+  .confirm-s{color:var(--ink2)}
+  .confirm-s b{color:var(--red)}
+
+  /* ── 제출 완료 · 대기 (데님 위) ── */
+  .check{background:#FFFFFF;border:2px solid #FFFFFF;
+    box-shadow:0 16px 34px rgba(15,23,42,.28), 0 0 0 8px rgba(255,255,255,.16)}
+  .check::before{border-right:5.5px solid var(--red);border-bottom:5.5px solid var(--red);filter:none}
+  .wait-t{color:#FFFFFF}
+  .wait-s{color:rgba(255,255,255,.92)}
+  .wait-s b{color:#FFFFFF}
+  .frontnote{color:#FFFFFF;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5)}
+  .frontnote .dot{background:#FFFFFF}
+  .dots i{background:rgba(255,255,255,.72)}
+
+  /* ── 채널 CTA ── */
+  .ctaHub a{color:var(--ink1);background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.9);
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 6px 16px rgba(15,23,42,.14)}
+  .ctaHub a.hot{color:#FFFFFF;background:var(--red);border-color:var(--red);font-weight:900}
+  .ctaHub a.book{background:#FFFFFF;border-color:rgba(255,255,255,.9)}
+  .ctaHub a.saju{background:#FFFFFF !important;border-color:rgba(255,255,255,.9) !important;color:var(--ink1) !important}
+
+  /* ── 내 결과 카드 ── */
+  #vResult::-webkit-scrollbar-thumb{background:rgba(255,255,255,.55)}
+  .res-head{background:var(--paper);border:1px solid rgba(255,255,255,.65);border-top:6px solid var(--red);
+    box-shadow:0 20px 44px rgba(15,23,42,.26);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .res-sec{background:var(--paper);border:1px solid var(--slate-line);
+    box-shadow:0 10px 26px rgba(15,23,42,.14);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .res-kicker{color:var(--red)}
+  .battlab{color:var(--ink2)}
+  .battlab b{color:var(--ink1)}
+  .battbar{background:#E2E8F0;border:1px solid #E2E8F0}
+  .res-grade{background:#F8FAFC !important;border-color:var(--slate-line) !important}
+  .res-grade .gt b{color:var(--ink1) !important}
+  .res-grade .gt small{color:var(--ink3)}
+  .res-gmsg{color:var(--ink2)}
+  .sec-h .n{color:#FFFFFF;background:var(--red)}
+  .sec-h b{color:var(--ink1)}
+  .sec-h small{color:var(--ink3)}
+  .arow .atop{color:#334155}
+  .arow .atop em{color:var(--ink3);border:1px solid var(--slate-line)}
+  .arow .atop b{color:var(--ink1)}
+  .arow .atag{background:var(--red-soft);border:1px solid var(--red-line);color:#B91C1C}
+  .arow .abar{background:#E2E8F0}
+  .arow.top{background:var(--red-soft);border:1px solid var(--red-line)}
+  .arow.top .atop b{color:var(--ink1)}
+  .combo{background:#F1F5F9;border:1px solid var(--slate-line)}
+  .combo span{color:var(--red)}
+  .combo b{color:var(--ink1)}
+  .combo p{color:var(--ink2)}
+  .dh{color:var(--ink1)}
+  .dtext{color:#334155}
+  .dname{filter:brightness(.56) saturate(1.5)}
+  .rxrow{background:#F8FAFC;border:1px solid var(--slate-line)}
+  .rxrow .rk2{background:var(--red-soft);color:#B91C1C;border:1px solid var(--red-line)}
+  .rxrow p{color:#334155}
+  .mission{background:var(--red-soft);border:1px solid var(--red-line)}
+  .mission .mk{color:var(--red)}
+  .mission p{color:var(--ink1)}
+  .hname{filter:brightness(.56) saturate(1.5)}
+  .quote{background:#F8FAFC;border:1px solid var(--slate-line);border-left:4px solid var(--red);color:var(--ink1)}
+  .taboo{background:#FFF7ED;border:1px dashed #FDBA74}
+  .taboo .tk{color:#C2410C}
+  .taboo p{color:#7C2D12}
+  .taboo p b{color:#9A3412}
+  .res-foot{color:rgba(255,255,255,.86)}
+  .res-foot b{color:#FFFFFF}
+
+  /* 회복 컬러 */
+  .rc-card{background:linear-gradient(135deg, var(--rc-soft, #F1F5F9), #FFFFFF 72%) !important;
+    border:1px solid var(--slate-line) !important;box-shadow:0 8px 20px rgba(15,23,42,.10) !important}
+  .rc-kicker{color:var(--ink2) !important}
+  .rc-name{color:var(--ink1) !important}
+  .rc-hex{color:#334155 !important;border-color:var(--slate-line) !important;background:#FFFFFF !important}
+  .rc-why{color:#334155 !important}
+  .rc-tip{background:#F8FAFC !important;border:1px solid var(--slate-line) !important}
+  .rc-tip .rk3{color:#334155 !important;border-color:var(--slate-line) !important;background:#FFFFFF !important}
+  .rc-tip p{color:#475569 !important}
+
+  /* 오늘의 나에게 쓰는 한마디 */
+  .sn-priv{color:var(--ink2);background:#F8FAFC;border:1px dashed #CBD5E1}
+  .sn-priv b{color:var(--red)}
+  .sn-chip{color:#334155;background:#F1F5F9;border:1px solid var(--slate-line)}
+  .sn-chip.on{background:var(--red-soft);border-color:var(--red-line);color:#B91C1C}
+  .sn-input{color:var(--ink1);background:#FFFFFF;border:1px solid #CBD5E1;caret-color:var(--red)}
+  .sn-input::placeholder{color:#94A3B8}
+  .sn-input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,53,53,.14)}
+  .sn-count{color:var(--ink3)}
+  .sn-count.warn{color:var(--red)}
+  .sn-submit{color:#FFFFFF;background:var(--red);box-shadow:0 10px 22px rgba(229,53,53,.28)}
+  .sn-card{background:var(--paper) !important;border:1px solid var(--red-line) !important;
+    box-shadow:0 14px 32px rgba(15,23,42,.16) !important}
+  .sn-card::before{opacity:.18}
+  .sn-topline{background:linear-gradient(90deg, transparent, var(--red) 28%, #FF8A8A 50%, var(--red) 72%, transparent) !important;
+    box-shadow:none !important}
+  .sn-date{color:var(--ink3) !important}
+  .sn-batt{color:#334155;background:#F1F5F9;border:1px solid var(--slate-line)}
+  .sn-quote{color:var(--ink1);text-shadow:none}
+  .sn-foot{border-top:1px dashed var(--slate-line)}
+  .sn-sign{color:var(--ink3)}
+  .sn-edit{background:#FFFFFF;border:1px solid #CBD5E1;color:#334155}
+  .sn-share{color:#FFFFFF;background:var(--red);box-shadow:0 10px 22px rgba(229,53,53,.26)}
+  .sn-share.ghost{background:#FFFFFF;border:1px solid #CBD5E1;color:#334155;box-shadow:0 8px 18px rgba(15,23,42,.10)}
+  .sn-alt{color:var(--ink3)}
+  .sn-alt::before,.sn-alt::after{background:var(--slate-line)}
+  .sn-sharehint{color:var(--ink3)}
+
+  /* 공유 이미지 모달 */
+  .sn-modal{background:rgba(15,23,42,.72)}
+  .sn-modal .mbox{background:var(--paper);border:1px solid var(--slate-line);box-shadow:0 24px 60px rgba(15,23,42,.5)}
+  .sn-modal img{border:1px solid var(--slate-line)}
+  .sn-modal p{color:var(--ink1)}
+  .sn-modal .mclose{border:1px solid #CBD5E1;background:#F1F5F9;color:#334155}
+
+  .toast{background:#1F2937;border:1px solid #334155;color:#FFFFFF;box-shadow:0 14px 32px rgba(15,23,42,.45)}
+  .note,.res-foot,.roomline,.wait-s,.prog .row,.back{text-shadow:0 1px 2px rgba(15,23,42,.38)}
+</style>
+
 <!-- ══════════════════════════════════════════════════════════════
      강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
      · 기본값(closed)은 서버 응답이 없을 때만 쓰이는 폴백입니다.
@@ -562,7 +786,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         <a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🧵</span>스레드</a>
         <a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🌙</span>매월 리셋밤</a>
         <a class="book" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">📘</span>책 보러가기</a>
-      <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,rgba(243,201,120,.16),rgba(217,164,82,.10));border-color:rgba(243,201,120,.38);color:#f6e3bb !important;"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>
+      <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:#FFFFFF;border-color:#FFFFFF;color:#1F2937 !important;"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>
       </div>
     </section>
 
@@ -578,7 +802,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         <a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🧵</span>스레드</a>
         <a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🌙</span>매월 리셋밤</a>
         <a class="book" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">📘</span>책 보러가기</a>
-      <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,rgba(243,201,120,.16),rgba(217,164,82,.10));border-color:rgba(243,201,120,.38);color:#f6e3bb !important;"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>
+      <a class="saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;background:#FFFFFF;border-color:#FFFFFF;color:#1F2937 !important;"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>
       </div>
     </section>
   </main>
