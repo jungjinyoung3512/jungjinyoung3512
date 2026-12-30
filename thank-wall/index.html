@@ -494,10 +494,23 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
     const b = e.target.closest(".chip");
     if (!b) return;
     const tx = b.querySelector(".tx").textContent.trim();
-    el.msg.value = tx;
+    const cur = (el.msg.value || "").trim();
+    if (!cur){
+      /* 비어 있을 때만 문장을 그대로 넣는다 */
+      el.msg.value = tx;
+    } else if (cur.indexOf(tx) === -1){
+      /* 쓰던 글이 있으면 지우지 않고 뒤에 이어 붙인다 */
+      const joined = cur + " " + tx;
+      if (joined.length > MAX_LEN){
+        toast("80자까지라 이 문장은 다 못 넣어요 — 쓰신 글은 그대로 뒀어요");
+        el.msg.focus();
+        return;
+      }
+      el.msg.value = joined;
+    }
     updateCount();
     el.msg.focus();
-    try { el.msg.setSelectionRange(tx.length, tx.length); } catch(_) {}
+    try { const n = el.msg.value.length; el.msg.setSelectionRange(n, n); } catch(_) {}
   });
 
   /* ===== 화면 전환 ===== */
