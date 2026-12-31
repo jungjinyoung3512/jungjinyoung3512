@@ -366,9 +366,186 @@ body.ready .footbar{opacity:1;}
   opacity:0;transition:all .3s;pointer-events:none;box-shadow:var(--shadow);
 }
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ================= v2 · OPTION A (엄마 얼굴 태블릿) + 96명 · 팀 확장 · 개인전 ================= */
+:root{
+  --paper:#FBF8F1; --card:#FFFDF9; --card2:#FAF5EA;
+  --line:#EADFC9; --line2:#D6C9AE;
+  --coral:#F97316; --coral2:#C2570C; --coralbg:#FFEBD9;
+  --mint:#10B981; --mint2:#0B9C6C; --mintbg:#DDF6EC;
+}
+body{
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(64rem 44rem at 104% -14%, rgba(249,115,22,.10), transparent 62%),
+    radial-gradient(58rem 40rem at -8% 112%, rgba(16,185,129,.13), transparent 62%),
+    radial-gradient(44rem 30rem at 50% 124%, rgba(255,212,59,.15), transparent 60%);
+}
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .7s ease;}
+.ambient i{position:absolute;right:-1.2rem;bottom:-.6rem;width:40rem;max-width:42vw;aspect-ratio:16/9;
+  background:url("assets/bg-rookie-mom.jpg") right bottom/contain no-repeat;opacity:.14;filter:saturate(1.03);
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 26%);mask-image:linear-gradient(90deg, transparent 0%, #000 26%);}
+body[data-phase="rules"] .ambient, body[data-phase="crisis"] .ambient, body[data-phase="vote"] .ambient, body[data-phase="result"] .ambient{opacity:1}
+
+/* ---- badges · step pills · buttons → warm cream / coral-orange / mint ---- */
+.steps span.on{background:linear-gradient(135deg,var(--coral),#FB8C2E);color:#fff;box-shadow:0 .5rem 1rem -.5rem rgba(249,115,22,.65);}
+.btn.primary{background:linear-gradient(135deg,var(--coral),#FB8C2E);color:#fff;box-shadow:0 .55rem 0 var(--coral2), 0 1.2rem 2rem -1rem rgba(249,115,22,.6);}
+.btn.coral{background:var(--lemon);color:var(--ink);box-shadow:0 .55rem 0 #E0B420, 0 1.2rem 2rem -1rem rgba(255,212,59,.55);}
+.crisisbanner{background:linear-gradient(100deg,#F97316 0%,#FB8C2E 62%,#FFB13D 100%);box-shadow:0 1.4rem 2.4rem -1.4rem rgba(249,115,22,.75);}
+.kicker{color:var(--coral2);}
+.brandline{font-size:.72rem;font-weight:800;letter-spacing:-.01em;color:var(--muted);white-space:nowrap;padding-right:.4rem;}
+.brandline::before{content:"";display:inline-block;width:.42rem;height:.42rem;border-radius:50%;background:var(--coral);margin-right:.45rem;vertical-align:middle;}
+
+/* ---- lobby ---- */
+.lobby{grid-template-columns:25fr 75fr;gap:1.2rem;}
+.joinbox{justify-content:center;gap:.72rem;padding:1.3rem 1.5rem;}
+.joinbox::after{background:radial-gradient(circle at 30% 30%, var(--coralbg), rgba(255,235,217,0) 70%);}
+.steps3{margin-top:.55rem;}
+.steps3 i{background:linear-gradient(135deg,var(--coral),#FB8C2E);}
+.lobbyright{display:flex;flex-direction:column;gap:.82rem;min-height:0;min-width:0;}
+.herobar{position:relative;flex-shrink:0;height:12rem;display:flex;align-items:center;gap:.8rem;
+  background:linear-gradient(100deg,#FFFDF8 0%,#FFF8EC 58%,#FDF3E3 100%);
+  border:1px solid var(--line);border-radius:1.9rem;box-shadow:var(--shadow-sm);padding:0 .6rem 0 1.9rem;overflow:hidden;}
+.herobar::before{content:"";position:absolute;left:-6rem;top:-8rem;width:24rem;height:24rem;border-radius:50%;
+  background:radial-gradient(circle, rgba(16,185,129,.16), transparent 62%);pointer-events:none;}
+.herobar::after{content:"";position:absolute;left:30%;top:-10rem;width:22rem;height:22rem;border-radius:50%;
+  background:radial-gradient(circle, rgba(249,115,22,.12), transparent 64%);pointer-events:none;}
+.herotext{position:relative;z-index:1;min-width:0;flex:1;}
+.herotext .kicker{display:block;}
+.herotext h2{font-size:1.78rem;font-weight:900;letter-spacing:-.04em;line-height:1.14;margin-top:.32rem;}
+.herotext p{font-size:.84rem;font-weight:700;color:var(--muted);margin-top:.42rem;word-break:keep-all;}
+.momart{position:relative;height:100%;aspect-ratio:16/9;flex-shrink:0;margin-right:-.3rem;}
+.momart img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);mask-image:linear-gradient(90deg, transparent 0, #000 22%);}
+
+.hostbar{display:flex;align-items:center;gap:.6rem;flex-wrap:nowrap;flex-shrink:0;min-height:2.9rem;min-width:0;}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:99rem;padding:.2rem;box-shadow:var(--shadow-sm);flex-shrink:0;}
+.seg button{font-size:.82rem;font-weight:900;padding:.42rem .95rem;border-radius:99rem;color:var(--muted);white-space:nowrap;}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 .4rem .8rem -.4rem rgba(22,38,44,.6);}
+.seg button.solo.on{background:linear-gradient(135deg,var(--coral),#FB8C2E);}
+.cfg{display:inline-flex;align-items:center;gap:.38rem;background:var(--card);border:1px solid var(--line);border-radius:99rem;padding:.24rem .45rem .24rem .9rem;box-shadow:var(--shadow-sm);font-size:.8rem;font-weight:800;color:var(--ink2);white-space:nowrap;flex-shrink:0;}
+.cfg .cfgl{color:var(--muted);font-weight:800;}
+.cfg .cfgv{min-width:2.6em;text-align:center;font-weight:900;color:var(--ink);font-size:.88rem;}
+.stp{width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-size:.96rem;font-weight:900;color:var(--ink2);line-height:1;flex-shrink:0;}
+.stp:hover{background:#fff;border-color:var(--line2);}
+.stp.sm{width:1.4rem;height:1.4rem;font-size:.78rem;}
+.cfgbtn{font-size:.76rem;font-weight:900;padding:.4rem .75rem;border-radius:99rem;background:var(--card2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap;transition:background .15s;}
+.cfgbtn:hover{background:#fff;}
+.cfgbtn.add{background:var(--mintbg);border-color:rgba(16,185,129,.5);color:var(--mint2);}
+.cfgbtn.del{background:var(--coralbg);border-color:rgba(249,115,22,.45);color:#B4490B;}
+.cfgbtn.on{background:linear-gradient(135deg,var(--coral),#FB8C2E);border-color:var(--coral);color:#fff;}
+.cntchip{margin-left:auto;display:inline-flex;align-items:baseline;gap:.22rem;font-size:.8rem;font-weight:800;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:99rem;padding:.45rem 1rem;box-shadow:var(--shadow-sm);white-space:nowrap;flex-shrink:0;}
+.cntchip b{font-size:1.1rem;font-weight:900;color:var(--coral2);}
+.cntchip small{color:var(--muted);font-weight:800;}
+.note{font-size:.8rem;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+
+.slotsbox{flex:1;min-height:0;display:flex;flex-direction:column;}
+.sechead{margin-bottom:.55rem;}
+.slotgrid{flex:1;min-height:0;display:grid;gap:.7rem;grid-auto-rows:1fr;grid-template-columns:none;}
+.slot{padding:.7rem .45rem .5rem;gap:.16rem;border-radius:1.3rem;}
+.slotlet{left:.6rem;top:.6rem;width:1.7rem;height:1.7rem;font-size:.86rem;border-radius:.55rem;}
+.slotx{position:absolute;right:.5rem;top:.5rem;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:.62rem;font-weight:900;color:var(--muted);display:grid;place-items:center;}
+.slotx:hover{background:var(--coralbg);color:var(--coral);}
+.slotav{font-size:2.4rem;}
+.slotname{font-size:.98rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .2rem;}
+.slotmeta{font-size:.72rem;}
+.slot .fullb{color:var(--coral);font-weight:900;}
+.slot.full{border-color:rgba(249,115,22,.55);border-style:solid;}
+.caprow{display:flex;align-items:center;gap:.3rem;margin-top:.05rem;}
+.capv{font-size:.7rem;font-weight:900;color:var(--ink2);min-width:3.5em;text-align:center;white-space:nowrap;}
+.slotgrid.mini{gap:.48rem;}
+.slotgrid.mini .slot{padding:.72rem .25rem .2rem;gap:0;border-radius:.95rem;overflow:hidden;}
+.slotgrid.mini .slot > div,.slotgrid.mini .slot > span{flex-shrink:0;}
+.slotgrid.mini .slotlet{width:1.25rem;height:1.25rem;font-size:.66rem;left:.36rem;top:.36rem;}
+.slotgrid.mini .slotx{width:1.1rem;height:1.1rem;font-size:.52rem;right:.3rem;top:.3rem;}
+.slotgrid.mini .slotav{font-size:1.42rem;line-height:1.05;}
+.slotgrid.mini .slotname{font-size:.78rem;line-height:1.2;}
+.slotgrid.mini .slotmeta{font-size:.6rem;line-height:1.25;}
+.slotgrid.mini .caprow{margin-top:.06rem;}
+.slotgrid.mini .capv{font-size:.6rem;min-width:3em;}
+.slotgrid.mini .stp.sm{width:1.02rem;height:1.02rem;font-size:.6rem;}
+
+.sologrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));grid-auto-rows:min-content;gap:.5rem;align-content:start;overflow:auto;padding-right:.3rem;}
+.solochip{display:flex;align-items:center;gap:.42rem;background:var(--card);border:1px solid var(--line);border-radius:.95rem;padding:.4rem .55rem;box-shadow:var(--shadow-sm);min-width:0;}
+.solochip .sn{font-size:.6rem;font-weight:900;color:var(--muted);min-width:1.5em;text-align:right;font-variant-numeric:tabular-nums;}
+.solochip .av{font-size:1.3rem;line-height:1;flex-shrink:0;}
+.solochip .st{min-width:0;}
+.solochip b{display:block;font-size:.8rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.solochip small{display:block;font-size:.62rem;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.soloempty{grid-column:1/-1;text-align:center;font-size:.85rem;font-weight:800;color:var(--muted);padding:2rem 0;}
+
+/* ---- phasehead extras · pager ---- */
+.phright{display:flex;flex-direction:column;align-items:flex-end;gap:.42rem;flex-shrink:0;}
+.pager{display:inline-flex;align-items:center;gap:.32rem;}
+.pgb{width:1.8rem;height:1.8rem;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:.76rem;font-weight:900;color:var(--ink2);display:grid;place-items:center;box-shadow:var(--shadow-sm);}
+.pgb:hover{background:#fff;}
+.pgind{font-size:.78rem;font-weight:900;color:var(--ink2);min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums;}
+.pgind b{color:var(--coral2);}
+.pgauto{font-size:.7rem;font-weight:900;padding:.28rem .68rem;border-radius:99rem;border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap;}
+.pgauto.on{background:var(--mintbg);color:var(--mint2);border-color:rgba(16,185,129,.5);}
+.emptyhint{grid-column:1/-1;align-self:center;justify-self:center;font-size:.95rem;font-weight:800;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99rem;padding:1rem 1.8rem;box-shadow:var(--shadow-sm);}
+
+/* ---- grids with pagination density ---- */
+.rulegrid, .replygrid, .votegrid{grid-template-rows:none;grid-auto-rows:1fr;}
+.let.idx{font-size:.72rem;letter-spacing:-.02em;}
+.let.w2{font-size:.58rem;}
+
+.rulegrid.dense, .replygrid.dense, .votegrid.dense{gap:.68rem;}
+.rulegrid.dense .tcard{padding:.6rem .68rem;border-radius:1.15rem;gap:.3rem;}
+.rulegrid.dense .thead{gap:.4rem;}
+.rulegrid.dense .let{width:1.42rem;height:1.42rem;font-size:.74rem;border-radius:.48rem;}
+.rulegrid.dense .av{font-size:1.42rem;}
+.rulegrid.dense .tn b{font-size:.92rem;}
+.rulegrid.dense .tn small{font-size:.6rem;}
+.rulegrid.dense .prog{font-size:.66rem;padding:.14rem .42rem;}
+.rulegrid.dense .rrow{padding:.24rem .42rem;border-radius:.62rem;gap:.28rem;}
+.rulegrid.dense .rrow i{font-size:.64rem;}
+.rulegrid.dense .rrow small{font-size:.56rem;}
+.rulegrid.dense .rrow p{font-size:.72rem;line-height:1.32;-webkit-line-clamp:2;}
+.rulegrid.dense .stamp{font-size:.6rem;padding:.2rem .48rem;}
+
+.replygrid.dense .tcard{padding:.6rem .7rem;border-radius:1.15rem;gap:.3rem;}
+.replygrid.dense .thead{gap:.4rem;}
+.replygrid.dense .let{width:1.42rem;height:1.42rem;font-size:.74rem;border-radius:.48rem;}
+.replygrid.dense .av{font-size:1.42rem;}
+.replygrid.dense .tn b{font-size:.92rem;}
+.replygrid.dense .tn small{font-size:.6rem;}
+.replygrid.dense .status{font-size:.58rem;padding:.14rem .42rem;}
+.replygrid.dense .replytext{font-size:.72rem;line-height:1.42;-webkit-line-clamp:6;}
+.replygrid.dense .thinking{font-size:.72rem;}
+.replygrid.dense .stamp{font-size:.6rem;padding:.2rem .48rem;}
+
+.votegrid.dense .votrow{padding:.7rem .8rem;border-radius:1.2rem;}
+.votegrid.dense .vothead{gap:.4rem;}
+.votegrid.dense .vothead .let{width:1.42rem;height:1.42rem;font-size:.74rem;}
+.votegrid.dense .vothead .av{font-size:1.42rem;}
+.votegrid.dense .vothead b{font-size:.92rem;}
+.votegrid.dense .vothead small{font-size:.6rem;overflow:hidden;text-overflow:ellipsis;}
+.votegrid.dense .vothead .vcnt{font-size:1.05rem;}
+.votegrid.dense .vbar{height:.9rem;}
+
+/* ---- crisis top row (banner + pager) ---- */
+.crisistop{display:flex;align-items:stretch;gap:.7rem;flex-shrink:0;}
+.crisistop .crisisbanner{flex:1;min-width:0;}
+.crisispager{display:flex;align-items:center;flex-shrink:0;}
+
+/* ---- result rank list ---- */
+.ranklist{overflow:auto;min-height:0;}
+.ranklist.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-content:start;}
+.ranklist.grid2 .rankrow{padding:.45rem .7rem;}
+.ranklist.grid2 .rankrow b{font-size:.88rem;}
+.ranklist.grid2 .rankrow .av{font-size:1.3rem;}
+.ranklist.grid2 .rankrow .rc{font-size:.9rem;}
+
+/* vacant (아직 입장 전) reply cards */
+.creply.vacant .thinking{opacity:.72;}
+.creply.vacant .dots i{animation:none;opacity:.35;}
+
 </style>
 </head>
 <body>
+
+<div class="ambient" aria-hidden="true"><i></i></div>
 
 <header class="topbar">
   <div class="brand">
@@ -2745,7 +2922,9 @@ var FB_CONFIG = {
   appId: "1:977342156141:web:f9842fcc67a819ce621e64"
 };
 var APP_ROOT = "rooms/rookieAiBattle/";
-var TEAM_IDS = ["A", "B", "C", "D", "E", "F"];
+var TEAM_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX".split("");
+var DEFAULT_TEAM_COUNT = 11, MAX_TEAM_COUNT = 24, DEFAULT_MAX_PER_TEAM = 9, MAX_PARTICIPANTS = 96;
+var TEAM_IDS = TEAM_LETTERS.slice(0, DEFAULT_TEAM_COUNT);
 var AVATARS = ["🐣", "🤖", "🦊", "🐶", "🐙", "🦁"];
 var JOIN_BASE = "https://jylab.pages.dev/rookie-ai-battle/";
 var PHASES = ["lobby", "rules", "crisis", "vote", "result"];
@@ -2957,16 +3136,17 @@ function countMembers(members, id) {
   var m = members && members[id];
   return m ? Object.keys(m).length : 0;
 }
-function tallyVotes(votes) {
-  var cnt = {}; TEAM_IDS.forEach(function (id) { cnt[id] = 0; });
+function tallyVotes(votes, ids) {
+  ids = (ids && ids.length !== undefined) ? ids : TEAM_IDS;
+  var cnt = {}; ids.forEach(function (id) { cnt[id] = 0; });
   var total = 0;
   Object.keys(votes || {}).forEach(function (uid) {
     var t = votes[uid];
     if (t && cnt.hasOwnProperty(t)) { cnt[t]++; total++; }
   });
   var max = 0;
-  TEAM_IDS.forEach(function (id) { if (cnt[id] > max) max = cnt[id]; });
-  var winners = max > 0 ? TEAM_IDS.filter(function (id) { return cnt[id] === max; }) : [];
+  ids.forEach(function (id) { if (cnt[id] > max) max = cnt[id]; });
+  var winners = max > 0 ? ids.filter(function (id) { return cnt[id] === max; }) : [];
   return { cnt: cnt, max: max, winners: winners, total: total };
 }
 function newRoundId() {
@@ -2974,6 +3154,68 @@ function newRoundId() {
 }
 function makeUid(prefix) {
   return prefix + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+/* ---------- 방 설정: 팀 수(기본 11) · 팀별 정원 · 개인전(솔로) ---------- */
+function roomMode(meta) { return (meta && meta.mode === "solo") ? "solo" : "team"; }
+function roomTeamCount(meta) {
+  var n = parseInt(meta && meta.teamCount, 10);
+  if (!(n >= 1)) n = DEFAULT_TEAM_COUNT;
+  return Math.max(1, Math.min(MAX_TEAM_COUNT, n));
+}
+function roomMaxPerTeam(meta) {
+  if (!meta || meta.maxPerTeam === undefined || meta.maxPerTeam === null || meta.maxPerTeam === "") return DEFAULT_MAX_PER_TEAM;
+  var n = parseInt(meta.maxPerTeam, 10);
+  if (isNaN(n) || n < 0) return DEFAULT_MAX_PER_TEAM;
+  return Math.min(MAX_PARTICIPANTS, n);
+}
+function teamCap(meta, id) {
+  var caps = (meta && meta.teamCaps) || {};
+  var c = caps[id];
+  if (c === undefined || c === null || c === "") return roomMaxPerTeam(meta);
+  var n = parseInt(c, 10);
+  if (isNaN(n) || n < 0) return roomMaxPerTeam(meta);
+  return Math.min(MAX_PARTICIPANTS, n);
+}
+function teamIdsFor(meta) { return TEAM_LETTERS.slice(0, roomTeamCount(meta)); }
+function syncTeamIds(meta) {
+  var ids = roomMode(meta) === "solo" ? [] : teamIdsFor(meta);
+  TEAM_IDS.length = 0;
+  ids.forEach(function (x) { TEAM_IDS.push(x); });
+  return TEAM_IDS;
+}
+function contestantRecord(S, id) {
+  if (roomMode(S && S.meta) === "solo") return ((S && S.solo) || {})[id] || {};
+  return ((S && S.teams) || {})[id] || {};
+}
+function contestantIds(S) {
+  if (roomMode(S && S.meta) === "solo") {
+    var solo = (S && S.solo) || {};
+    return Object.keys(solo).sort(function (a, b) { return (solo[a].jts || solo[a].ts || 0) - (solo[b].jts || solo[b].ts || 0); });
+  }
+  return teamIdsFor(S && S.meta);
+}
+function contestantHas(S, id) {
+  var rec = contestantRecord(S, id);
+  if (roomMode(S && S.meta) === "solo") return !!(teamName(rec) || rec.nick || rec.tone || rec.catch || rec.forbid || rec.trick);
+  return hasTeamSetup(rec) || countMembers(S.members, id) > 0;
+}
+function contestantLabel(S, id) {
+  if (roomMode(S && S.meta) === "solo") {
+    var r = ((S && S.solo) || {})[id] || {};
+    return cleanTxt(r.nick, 12) || "참가자";
+  }
+  return id + "팀";
+}
+function totalParticipants(S) {
+  if (roomMode(S && S.meta) === "solo") return Object.keys((S && S.solo) || {}).length;
+  var n = 0, m = (S && S.members) || {};
+  Object.keys(m).forEach(function (k) { n += Object.keys(m[k] || {}).length; });
+  return n;
+}
+function teamFull(meta, id, n) {
+  var cap = teamCap(meta, id);
+  return cap > 0 && n >= cap;
 }
 
 </script>
@@ -3004,13 +3246,64 @@ function makeUid(prefix) {
   }
 
   /* ================= state ================= */
-  var S = { meta: {}, teams: {}, members: {}, replies: {}, votes: {} };
+  var S = { meta: {}, teams: {}, members: {}, solo: {}, replies: {}, votes: {} };
   var db = null, roomRef = null;
   var curPhase = null, lastRound = null, lastVoteRound = null;
   var slotSeen = {};
-  var reveal = { rid: null, list: [], shown: {}, done: true, timers: [] };
+  var reveal = { rid: null, list: [], shown: {}, done: true, timers: [], instant: false };
   var timer = { total: 0, left: 0, endAt: 0, running: false };
   var timersOfPhase = { rules: 480, crisis: 600, vote: 180 };
+  var PAGE_SIZE = 12;
+  var pg = { rules: 0, crisis: 0, vote: 0, auto: true, lastAt: 0 };
+
+  function isSolo() { return roomMode(S.meta) === "solo"; }
+  function contestantIdsForPhase(phase) {
+    if (phase === "vote") {
+      return contestantIds(S).filter(function (id) { return contestantHas(S, id); });
+    }
+    return contestantIds(S);
+  }
+  function pageCount(total) { return Math.max(1, Math.ceil(total / PAGE_SIZE)); }
+  function slicePage(k, all) {
+    var n = pageCount(all.length);
+    if (pg[k] >= n) pg[k] = 0;
+    if (pg[k] < 0) pg[k] = n - 1;
+    var start = pg[k] * PAGE_SIZE;
+    return { ids: all.slice(start, start + PAGE_SIZE), page: pg[k], pages: n, total: all.length, start: start };
+  }
+  function pagerHtml(k, info) {
+    if (info.pages <= 1) return "";
+    return '<div class="pager" data-pg="' + k + '">'
+      + '<button type="button" class="pgb" data-dir="-1" title="이전">◀</button>'
+      + '<span class="pgind"><b>' + (info.page + 1) + '</b> / ' + info.pages + '</span>'
+      + '<button type="button" class="pgb" data-dir="1" title="다음">▶</button>'
+      + '<button type="button" class="pgauto ' + (pg.auto ? "on" : "") + '" data-auto="1">' + (pg.auto ? "⏸ 자동 넘김" : "▶ 자동 넘김") + '</button>'
+      + '</div>';
+  }
+  function wirePager() {
+    document.querySelectorAll(".pager").forEach(function (box) {
+      var k = box.getAttribute("data-pg");
+      box.querySelectorAll(".pgb").forEach(function (b) {
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          pg[k] += parseInt(b.getAttribute("data-dir"), 10);
+          pg.lastAt = Date.now();
+          rerenderCurrent();
+        });
+      });
+      var ab = box.querySelector(".pgauto");
+      if (ab) ab.addEventListener("click", function (e) {
+        e.stopPropagation();
+        pg.auto = !pg.auto; pg.lastAt = Date.now();
+        rerenderCurrent();
+      });
+    });
+  }
+  function rerenderCurrent() {
+    if (curPhase === "rules") updateRules();
+    else if (curPhase === "crisis") updateCrisis();
+    else if (curPhase === "vote") updateVote();
+  }
 
   /* ================= firebase ================= */
   function initFB() {
@@ -3046,11 +3339,14 @@ function makeUid(prefix) {
       meta: raw.meta || {},
       teams: raw.teams || {},
       members: raw.members || {},
+      solo: raw.solo || {},
       replies: raw.replies || {},
       votes: raw.votes || {}
     };
     if (!S.meta.phase) S.meta.phase = "lobby";
+    syncTeamIds(S.meta);
     document.body.classList.add("ready");
+    document.body.setAttribute("data-mode", roomMode(S.meta));
     onData();
   }
 
@@ -3076,8 +3372,12 @@ function makeUid(prefix) {
 
   function enterPhase(phase) {
     setSteps(phase);
+    document.body.setAttribute("data-phase", phase);
     stopConfetti();
     clearRevealTimers();
+    reveal.rid = null;
+    pg[phase] = 0;
+    pg.lastAt = Date.now();
     var dur = timersOfPhase[phase] || 0;
     if (dur > 0) setTimer(dur); else hideTimer();
 
@@ -3171,7 +3471,134 @@ function makeUid(prefix) {
     paintTimer();
   }, 250);
 
+  /* ================= ROOM CONFIG (팀 추가/삭제 · 정원 · 팀전/개인전) ================= */
+  function setRoomCfg(patch) {
+    if (!roomRef) { toast("연결을 기다리는 중입니다"); return; }
+    var upd = {};
+    Object.keys(patch).forEach(function (k) {
+      upd["meta/" + k] = patch[k];
+      var seg = k.split("/");
+      if (seg.length === 1) {
+        S.meta[seg[0]] = patch[k];
+      } else if (seg[0] === "teamCaps") {
+        S.meta.teamCaps = S.meta.teamCaps || {};
+        if (patch[k] === null) delete S.meta.teamCaps[seg[1]];
+        else S.meta.teamCaps[seg[1]] = patch[k];
+      }
+    });
+    syncTeamIds(S.meta);
+    document.body.setAttribute("data-mode", roomMode(S.meta));
+    if (curPhase === "lobby") updateLobby(); else rerenderCurrent();
+    roomRef.update(upd).catch(function () {
+      toast("⚠️ 설정 저장 실패 — 연결을 확인해 주세요");
+    });
+  }
+
+  function addTeam() {
+    var tc = roomTeamCount(S.meta);
+    if (tc >= MAX_TEAM_COUNT) { toast("팀은 최대 " + MAX_TEAM_COUNT + "개까지 만들 수 있습니다"); return; }
+    setRoomCfg({ teamCount: tc + 1 });
+    toast("➕ " + TEAM_LETTERS[tc] + "팀이 추가되었습니다 (" + (tc + 1) + "팀)");
+  }
+
+  function removeLastTeam() {
+    var tc = roomTeamCount(S.meta);
+    if (tc <= 1) { toast("팀은 최소 1개 이상이어야 합니다"); return; }
+    var last = TEAM_LETTERS[tc - 1];
+    var rec = S.teams[last] || {};
+    var n = countMembers(S.members, last);
+    if (hasTeamSetup(rec) || n > 0) {
+      if (!window.confirm(last + "팀에 참가자 " + n + "명" + (hasTeamSetup(rec) ? " · '" + (teamName(rec) || "이름 없음") + "'" : "") + " 데이터가 있습니다.\n" + last + "팀을 삭제할까요?")) return;
+    }
+    if (!roomRef) return;
+    var upd = {};
+    upd["meta/teamCount"] = tc - 1;
+    upd["teams/" + last] = null;
+    upd["members/" + last] = null;
+    upd["meta/teamCaps/" + last] = null;
+    // 로컬 낙관 반영
+    S.meta.teamCount = tc - 1;
+    if (S.teams) delete S.teams[last];
+    if (S.members) delete S.members[last];
+    if (S.meta.teamCaps) delete S.meta.teamCaps[last];
+    delete slotSeen[last];
+    syncTeamIds(S.meta);
+    if (curPhase === "lobby") updateLobby(); else rerenderCurrent();
+    roomRef.update(upd).then(function () {
+      toast("➖ " + last + "팀을 삭제했습니다 (" + (tc - 1) + "팀)");
+    }, function () { toast("⚠️ 팀 삭제 실패 — 연결을 확인해 주세요"); });
+  }
+
+  function stepCap(id, dir) {
+    var cur = teamCap(S.meta, id);
+    var next;
+    if (dir > 0) next = (cur === 0) ? 1 : Math.min(MAX_PARTICIPANTS, cur + 1);
+    else next = (cur <= 1) ? 0 : cur - 1; // 1 → 0(제한 없음 ∞)
+    var patch = {}; patch["teamCaps/" + id] = next;
+    setRoomCfg(patch);
+  }
+
+  function handleCfgAct(act) {
+    if (!act) return;
+    if (act === "mode-team") {
+      if (roomMode(S.meta) === "team") return;
+      if (!window.confirm("팀전으로 바꿀까요?\n참가자는 팀을 골라 입장합니다.")) return;
+      setRoomCfg({ mode: "team" });
+    } else if (act === "mode-solo") {
+      if (roomMode(S.meta) === "solo") return;
+      if (!window.confirm("개인전으로 바꿀까요?\n참가자는 팀 선택 없이 닉네임 · 신입 AI 이름만으로 각자 1인 입장합니다. (최대 96명)")) return;
+      setRoomCfg({ mode: "solo" });
+    } else if (act === "team-add") addTeam();
+    else if (act === "team-del") removeLastTeam();
+    else if (act === "cap-inc") {
+      var m = roomMaxPerTeam(S.meta);
+      setRoomCfg({ maxPerTeam: m === 0 ? DEFAULT_MAX_PER_TEAM : Math.min(MAX_PARTICIPANTS, m + 1) });
+    } else if (act === "cap-dec") {
+      var m2 = roomMaxPerTeam(S.meta);
+      setRoomCfg({ maxPerTeam: m2 === 0 ? DEFAULT_MAX_PER_TEAM : Math.max(1, m2 - 1) });
+    } else if (act === "cap-unlim") {
+      var m3 = roomMaxPerTeam(S.meta);
+      setRoomCfg({ maxPerTeam: m3 === 0 ? DEFAULT_MAX_PER_TEAM : 0 });
+    }
+  }
+
   /* ================= LOBBY ================= */
+  function hostBarHtml(mode, tc, mx, tot) {
+    var seg = '<div class="seg">'
+      + '<button type="button" class="' + (mode === "team" ? "on" : "") + '" data-act="mode-team">👥 팀전</button>'
+      + '<button type="button" class="solo ' + (mode === "solo" ? "on" : "") + '" data-act="mode-solo">🙋 개인전</button>'
+      + '</div>';
+    var mid;
+    if (mode === "solo") {
+      mid = '<span class="note">개인전 — 팀 선택 없이 닉네임·신입 AI 이름으로 바로 입장 · 최대 96명</span>';
+    } else {
+      mid = '<div class="cfg">'
+          + '<span class="cfgl">팀</span>'
+          + '<button type="button" class="cfgbtn add" data-act="team-add">＋ 팀 추가</button>'
+          + '<b class="cfgv teamnum">' + tc + '팀</b>'
+          + '<button type="button" class="cfgbtn del" data-act="team-del">− 팀 삭제</button>'
+          + '</div>'
+        + '<div class="cfg">'
+          + '<span class="cfgl">기본 정원</span>'
+          + '<button type="button" class="stp" data-act="cap-dec">−</button>'
+          + '<b class="cfgv capnum">' + (mx === 0 ? "∞" : mx + "명") + '</b>'
+          + '<button type="button" class="stp" data-act="cap-inc">＋</button>'
+          + '<button type="button" class="cfgbtn ' + (mx === 0 ? "on" : "") + '" data-act="cap-unlim">' + (mx === 0 ? "제한 없음 ✓" : "제한 없음") + '</button>'
+          + '</div>';
+    }
+    var chip = '<div class="cntchip">👥 입장 <b>' + tot + '</b><small>/' + MAX_PARTICIPANTS + '</small></div>';
+    return seg + mid + chip;
+  }
+
+  function slotsShellHtml(mode) {
+    if (mode === "solo") {
+      return '<div class="sechead"><h2>🙋 개인전 입장 현황</h2><span class="sub">각자 1인의 신입 AI · 실시간 입장 현황</span></div>'
+        + '<div class="sologrid" id="slotGrid"></div>';
+    }
+    return '<div class="sechead"><h2>🐣 신입 AI 면접 대기실</h2><span class="sub">실시간 입장 현황 · 팀 카드의 정원(±)을 바로 조정</span></div>'
+      + '<div class="slotgrid" id="slotGrid"></div>';
+  }
+
   function buildLobby() {
     $("#stage").innerHTML = ''
       + '<div class="view lobby">'
@@ -3180,38 +3607,113 @@ function makeUid(prefix) {
       + '    <div class="roomrow"><span>방 코드</span><b>' + esc(ROOM) + '</b></div>'
       + '    <div class="qrwrap" id="qrBox">' + qrSvg(JOIN_URL) + '</div>'
       + '    <div class="joinurl">' + esc(JOIN_URL) + '</div>'
-      + '    <div class="steps3">'
-      + '      <div><i>1</i>QR 찍기</div>'
-      + '      <div><i>2</i>팀 고르기 (A~F)</div>'
-      + '      <div><i>3</i>신입 AI 이름 짓기</div>'
+      + '    <div class="steps3" id="lobbySteps"></div>'
+      + '  </section>'
+      + '  <div class="lobbyright">'
+      + '    <div class="herobar">'
+      + '      <div class="herotext">'
+      + '        <span class="kicker">🐣 오늘의 신입 AI 면접</span>'
+      + '        <h2>엄마 얼굴 태블릿으로<br>키우는 신입 AI</h2>'
+      + '        <p>규칙 카드 3장을 먹고, 위기 배틀에서 살아남습니다 — QR을 찍어 우리 신입 AI를 키워 주세요!</p>'
+      + '      </div>'
+      + '      <div class="momart"><img src="assets/bg-rookie-mom.jpg" alt="엄마 얼굴 태블릿을 쓴 아빠가 아기 AI 로봇에게 우유를 먹이고 있다"></div>'
       + '    </div>'
-      + '  </section>'
-      + '  <section class="slotsbox">'
-      + '    <div class="sechead"><h2>🐣 신입 AI 면접 대기실</h2><span class="sub">6개 팀 · A~F팀 · 실시간 입장 현황</span></div>'
-      + '    <div class="slotgrid" id="slotGrid"></div>'
-      + '  </section>'
+      + '    <div class="hostbar" id="hostBar"></div>'
+      + '    <section class="slotsbox" id="slotsBox"></section>'
+      + '  </div>'
       + '</div>';
+    var bar = $("#hostBar");
+    bar.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b || !bar.contains(b)) return;
+      handleCfgAct(b.getAttribute("data-act"));
+    };
+    updateLobby();
   }
 
   function updateLobby() {
-    var grid = $("#slotGrid");
-    if (!grid) return;
+    if (!$("#hostBar")) return;
+    var mode = roomMode(S.meta);
+    var tc = roomTeamCount(S.meta);
+    var mx = roomMaxPerTeam(S.meta);
+    var tot = totalParticipants(S);
+
+    var steps = $("#lobbySteps");
+    if (steps) {
+      var s3 = mode === "solo"
+        ? '<div><i>1</i>QR 찍기</div><div><i>2</i>닉네임·AI 이름</div><div><i>3</i>바로 입장</div>'
+        : '<div><i>1</i>QR 찍기</div><div><i>2</i>팀 고르기 (' + tc + '팀)</div><div><i>3</i>신입 AI 이름 짓기</div>';
+      if (steps.getAttribute("data-k") !== s3) { steps.setAttribute("data-k", s3); steps.innerHTML = s3; }
+    }
+
+    var bar = $("#hostBar");
+    if (bar) {
+      var bh = hostBarHtml(mode, tc, mx, tot);
+      if (bar.getAttribute("data-k") !== bh) { bar.setAttribute("data-k", bh); bar.innerHTML = bh; }
+    }
+
+    var slotsBox = $("#slotsBox");
+    if (slotsBox) {
+      if (slotsBox.getAttribute("data-k") !== mode) {
+        slotsBox.setAttribute("data-k", mode);
+        slotsBox.innerHTML = slotsShellHtml(mode);
+      }
+      var grid = $("#slotGrid");
+      if (grid) {
+        if (mode === "solo") renderSoloGrid(grid);
+        else renderTeamGrid(grid);
+      }
+    }
+  }
+
+  function renderTeamGrid(grid) {
+    var ids = teamIdsFor(S.meta);
+    var n = ids.length;
+    var rows = Math.max(1, Math.ceil(n / 6));
+    var cols = Math.min(n, Math.ceil(n / rows));
+    if (cols < 1) cols = 1;
+    grid.className = "slotgrid" + (n > 12 ? " mini" : "");
+    grid.style.gridTemplateColumns = "repeat(" + cols + ",1fr)";
     var html = "";
-    TEAM_IDS.forEach(function (id) {
+    ids.forEach(function (id, i) {
       var tm = S.teams[id] || {};
-      var n = countMembers(S.members, id);
+      var cnt = countMembers(S.members, id);
       var nm = teamName(tm);
-      var filled = !!(nm || n > 0 || hasTeamSetup(tm));
+      var filled = !!(nm || cnt > 0 || hasTeamSetup(tm));
       var isNew = filled && !slotSeen[id];
       slotSeen[id] = true;
-      html += '<div class="slot ' + (filled ? "on " : "") + (isNew ? "pop" : "") + '">'
+      var cap = teamCap(S.meta, id);
+      var full = cap > 0 && cnt >= cap;
+      html += '<div class="slot ' + (filled ? "on " : "") + (isNew ? "pop " : "") + (full ? "full " : "") + '" data-tid="' + id + '">'
         + '<span class="slotlet">' + id + '</span>'
+        + (i === n - 1 && n > 1 ? '<button type="button" class="slotx" data-act="team-del" title="마지막 팀 삭제">✕</button>' : '')
         + '<div class="slotav">' + (filled ? esc(teamAvatar(tm, id)) : "＋") + '</div>'
         + '<div class="slotname">' + (filled ? esc(nm || "이름 짓는 중…") : "빈자리") + '</div>'
-        + '<div class="slotmeta">' + (filled ? (id + "팀 · 팀원 " + n + "명") : "기다리는 중…") + '</div>'
+        + '<div class="slotmeta">' + (cnt > 0 ? "팀원 " + cnt + "명" : "기다리는 중…") + (full ? ' <b class="fullb">마감</b>' : '') + '</div>'
+        + '<div class="caprow">'
+        + '  <button type="button" class="stp sm" data-act="tcap-dec" data-tid="' + id + '" title="' + id + '팀 정원 줄이기">−</button>'
+        + '  <span class="capv">정원 ' + (cap === 0 ? "∞" : cap) + '</span>'
+        + '  <button type="button" class="stp sm" data-act="tcap-inc" data-tid="' + id + '" title="' + id + '팀 정원 늘리기">＋</button>'
+        + '</div>'
         + '</div>';
     });
     grid.innerHTML = html;
+    grid.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b || !grid.contains(b)) return;
+      var act = b.getAttribute("data-act");
+      if (act === "tcap-dec" || act === "tcap-inc") stepCap(b.getAttribute("data-tid"), act === "tcap-inc" ? 1 : -1);
+      else if (act === "team-del") removeLastTeam();
+    };
+  }
+
+  function renderSoloGrid(grid) {
+    var ids = contestantIds(S);
+    var html = ids.map(function (id, i) {
+      var rec = S.solo[id] || {};
+      return '<div class="solochip"><span class="sn">' + (i + 1) + '</span><span class="av">' + esc(teamAvatar(rec, id)) + '</span><span class="st"><b>' + esc(teamName(rec) || "이름 없음") + '</b><small>' + esc(cleanTxt(rec.nick, 12) || "참가자") + '</small></span></div>';
+    }).join("");
+    grid.innerHTML = html || '<div class="soloempty">아직 입장한 참가자가 없습니다 — 참가자들이 QR을 스캔하면 여기에 표시됩니다!</div>';
   }
 
   /* ================= RULES ================= */
@@ -3220,8 +3722,8 @@ function makeUid(prefix) {
       + '<div class="view">'
       + '  <div class="phasehead">'
       + '    <div><h2>2단계 · 신입 AI 육아 규칙 카드 3장</h2>'
-      + '    <p>폰에서 우리 팀 AI의 ① 말투·유행어 ② 절대 금지 행동 ③ 생존 필살기를 정해 주세요</p></div>'
-      + '    <div class="chip">① 말투 ② 금지 ③ 필살기 — 3장 완성 = 규칙 완성!</div>'
+      + '    <p id="rulesSub">폰에서 우리 신입 AI의 ① 말투·유행어 ② 절대 금지 행동 ③ 생존 필살기를 정해 주세요</p></div>'
+      + '    <div class="phright"><div class="chip" id="rulesChip">① 말투 ② 금지 ③ 필살기 — 3장 완성 = 규칙 완성!</div><div id="rulesPager"></div></div>'
       + '  </div>'
       + '  <div class="rulegrid" id="ruleGrid"></div>'
       + '</div>';
@@ -3230,24 +3732,34 @@ function makeUid(prefix) {
   function updateRules() {
     var grid = $("#ruleGrid");
     if (!grid) return;
+    var solo = isSolo();
+    var all = contestantIdsForPhase("rules");
+    var info = slicePage("rules", all);
+    var ids = info.ids;
+    var cols = ids.length <= 6 ? 3 : 4;
+    var rrows = Math.max(cols >= 4 ? 3 : 2, Math.ceil(ids.length / cols));
+    grid.style.gridTemplateColumns = "repeat(" + Math.max(1, cols) + ",1fr)";
+    grid.style.gridTemplateRows = "repeat(" + rrows + ",minmax(0,1fr))";
+    grid.className = "rulegrid" + (cols >= 4 ? " dense" : "");
     var html = "";
-    TEAM_IDS.forEach(function (id) {
-      var tm = S.teams[id] || {};
-      var n = countMembers(S.members, id);
-      var nm = teamName(tm);
-      var has = hasTeamSetup(tm) || n > 0;
+    ids.forEach(function (id, k) {
+      var idx = info.start + k;
+      var rec = contestantRecord(S, id);
+      var has = solo ? true : (hasTeamSetup(rec) || countMembers(S.members, id) > 0);
+      var badge = solo ? ('<span class="let idx' + (String(idx + 1).length > 1 ? " w2" : "") + '">' + (idx + 1) + '</span>') : ('<span class="let">' + id + '</span>');
+      var subline = solo ? (esc(contestantLabel(S, id) + (teamTone(rec) ? " · " + teamTone(rec).emoji + " " + teamTone(rec).label : ""))) : (id + "팀 · 팀원 " + countMembers(S.members, id) + "명");
       if (!has) {
         html += '<article class="tcard rcard empty">'
-          + '<div class="thead"><span class="let">' + id + '</span><span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
+          + '<div class="thead">' + badge + '<span class="av">' + esc(teamAvatar(rec, id)) + '</span>'
           + '<div class="tn"><b>입장 대기 중…</b><small>' + id + '팀 · 아직 참가자 없음</small></div></div>'
           + '<div class="rrow"><i>①</i><small>말투</small><p class="dim">팀이 입장하면 여기에 나타납니다</p></div>'
           + '</article>';
         return;
       }
-      var tone = teamTone(tm);
-      var catchp = cleanTxt(tm.catch, 24);
-      var forbid = cleanTxt(tm.forbid, 30);
-      var trick = cleanTxt(tm.trick, 30);
+      var tone = teamTone(rec);
+      var catchp = cleanTxt(rec.catch, 24);
+      var forbid = cleanTxt(rec.forbid, 30);
+      var trick = cleanTxt(rec.trick, 30);
       var f1 = !!(tone || catchp), f2 = !!forbid, f3 = !!trick;
       var cnt = (f1 ? 1 : 0) + (f2 ? 1 : 0) + (f3 ? 1 : 0);
       var done = cnt === 3;
@@ -3255,22 +3767,32 @@ function makeUid(prefix) {
       if (tone) toneTxt += esc(tone.emoji + " " + tone.label);
       if (catchp) toneTxt += (toneTxt ? " · " : "") + '“' + esc(catchp) + '”';
       html += '<article class="tcard rcard ' + (done ? "done" : "") + '">'
-        + '<div class="thead"><span class="let">' + id + '</span><span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<div class="tn"><b>' + esc(nm || "이름 짓는 중…") + '</b><small>' + id + '팀 · 팀원 ' + n + '명</small></div>'
+        + '<div class="thead">' + badge + '<span class="av">' + esc(teamAvatar(rec, id)) + '</span>'
+        + '<div class="tn"><b>' + esc(teamName(rec) || "이름 짓는 중…") + '</b><small>' + subline + '</small></div>'
         + '<span class="prog">' + (done ? "✓ 완성" : cnt + "/3") + '</span></div>'
         + '<div class="rrow"><i>①</i><small>말투</small><p class="' + (f1 ? "" : "dim") + '">' + (f1 ? toneTxt : "아직 고민 중…") + '</p></div>'
         + '<div class="rrow"><i>②</i><small>금지</small><p class="' + (f2 ? "" : "dim") + '">' + (f2 ? esc(forbid) : "아직 고민 중…") + '</p></div>'
         + '<div class="rrow"><i>③</i><small>필살기</small><p class="' + (f3 ? "" : "dim") + '">' + (f3 ? esc(trick) : "아직 고민 중…") + '</p></div>'
         + '</article>';
     });
+    if (!html) html = '<div class="emptyhint">아직 입장한 참가자가 없습니다 — 1단계 입장에서 QR을 보여 주세요!</div>';
     grid.innerHTML = html;
+    var pager = $("#rulesPager");
+    if (pager) { pager.innerHTML = pagerHtml("rules", info); wirePager(); }
+    var sub = $("#rulesSub");
+    if (sub) sub.textContent = solo
+      ? "폰에서 내 신입 AI의 ① 말투·유행어 ② 절대 금지 행동 ③ 생존 필살기를 정해 주세요"
+      : "폰에서 우리 신입 AI의 ① 말투·유행어 ② 절대 금지 행동 ③ 생존 필살기를 정해 주세요";
   }
 
   /* ================= CRISIS ================= */
   function buildCrisis() {
     $("#stage").innerHTML = ''
       + '<div class="view crisisview">'
-      + '  <div class="crisisbanner idle" id="crisisBanner"></div>'
+      + '  <div class="crisistop">'
+      + '    <div class="crisisbanner idle" id="crisisBanner"></div>'
+      + '    <div class="crisispager" id="crisisPager"></div>'
+      + '  </div>'
       + '  <div class="replygrid" id="replyGrid"></div>'
       + '</div>';
   }
@@ -3283,48 +3805,49 @@ function makeUid(prefix) {
   function beginReveal(rid, instant) {
     clearRevealTimers();
     var reps = S.replies[rid] || {};
-    var list = TEAM_IDS.filter(function (id) { return !!reps[id]; });
-    reveal = { rid: rid, list: list, shown: {}, done: false, timers: [] };
-    if (instant) {
+    var ids = contestantIdsForPhase("crisis");
+    var list = ids.filter(function (id) { return !!reps[id]; });
+    reveal = { rid: rid, list: list, shown: {}, done: false, timers: [], instant: false };
+    if (instant || list.length > 16) {
       list.forEach(function (id) { reveal.shown[id] = true; });
       reveal.done = true;
+      reveal.instant = true;
       return;
     }
-    var delay = 400;
+    var step = list.length > 6 ? 420 : 850;
+    var delay = 300;
     list.forEach(function (id, i) {
       var t = setTimeout(function () {
         reveal.shown[id] = true;
-        updateCrisisCards();
+        updateCrisisCards(currentReplyPageIds());
         if (i === list.length - 1) reveal.done = true;
-      }, delay + i * 850);
+      }, delay + i * step);
       reveal.timers.push(t);
     });
     if (!list.length) reveal.done = true;
+  }
+
+  var replyPageCache = { ids: [] };
+  function currentReplyPageIds() {
+    var info = slicePage("crisis", contestantIdsForPhase("crisis"));
+    return info.ids;
   }
 
   function updateCrisis() {
     var rid = S.meta.round || null;
     var banner = $("#crisisBanner");
     var grid = $("#replyGrid");
+    var pagerEl = $("#crisisPager");
     if (!banner || !grid) return;
 
     if (!rid || !S.meta.crisis) {
       banner.className = "crisisbanner idle";
       banner.innerHTML = '<div class="cbicon">🚨</div><div class="cbmain"><span class="cbk">돌발 위기</span><h3>아직 터진 위기가 없습니다 — [⚡ 위기 상황 터뜨리기]를 눌러 주세요</h3></div>';
       grid.innerHTML = "";
-      grid.removeAttribute("data-rid");
+      grid.removeAttribute("data-key");
+      if (pagerEl) pagerEl.innerHTML = "";
       lastRound = null;
       return;
-    }
-
-    if (grid.getAttribute("data-rid") !== rid) {
-      grid.setAttribute("data-rid", rid);
-      grid.innerHTML = replySkeleton(rid);
-      var fresh = (Date.now() - (S.meta.phaseTs || 0)) < 4000;
-      beginReveal(rid, !fresh);
-      lastRound = rid;
-    } else if (reveal.rid !== rid) {
-      beginReveal(rid, true);
     }
 
     banner.className = "crisisbanner";
@@ -3338,37 +3861,67 @@ function makeUid(prefix) {
       + '<div class="cbmain"><span class="cbk">돌발 위기 상황</span><h3>' + esc(S.meta.crisis) + '</h3></div>'
       + '<span class="cbround">⚔️ 위기 배틀 #' + roundNo + '</span>';
 
-    updateCrisisCards();
+    var all = contestantIdsForPhase("crisis");
+    var info = slicePage("crisis", all);
+    var ids = info.ids;
+    var cols = ids.length <= 6 ? 3 : 4;
+
+    if (reveal.rid !== rid) {
+      var fresh = (Date.now() - (S.meta.phaseTs || 0)) < 4000;
+      beginReveal(rid, !fresh);
+    } else if (reveal.done) {
+      var repsNow = S.replies[rid] || {};
+      Object.keys(repsNow).forEach(function (id) { reveal.shown[id] = true; });
+    }
+
+    var rrows = Math.max(cols >= 4 ? 3 : 2, Math.ceil(ids.length / cols));
+    grid.style.gridTemplateColumns = "repeat(" + Math.max(1, cols) + ",1fr)";
+    grid.style.gridTemplateRows = "repeat(" + rrows + ",minmax(0,1fr))";
+    grid.className = "replygrid" + (cols >= 4 ? " dense" : "");
+    var key = rid + "|" + info.page + "|" + ids.join(",");
+    if (grid.getAttribute("data-key") !== key) {
+      grid.setAttribute("data-key", key);
+      grid.innerHTML = replySkeleton(rid, ids) || '<div class="emptyhint">아직 입장한 참가자가 없습니다 — 1단계 입장에서 QR을 보여 주세요!</div>';
+    }
+    if (pagerEl) { pagerEl.innerHTML = pagerHtml("crisis", info); wirePager(); }
+    updateCrisisCards(ids);
   }
 
-  function replySkeleton(rid) {
-    var reps = S.replies[rid] || {};
+  function replySkeleton(rid, ids) {
+    var solo = isSolo();
     var html = "";
-    TEAM_IDS.forEach(function (id) {
-      var tm = S.teams[id] || {};
-      var rep = reps[id];
-      var tone = teamTone(tm);
-      html += '<article class="tcard creply waiting" id="rc_' + id + '" data-tid="' + id + '">'
-        + '<div class="thead"><span class="let">' + id + '</span><span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<div class="tn"><b>' + esc(teamName(tm) || "이름 짓는 중…") + '</b><small>' + (tone ? esc(tone.emoji + " " + tone.label) : "말투 미정") + '</small></div>'
-        + '<span class="status" id="st_' + id + '">🤖 생각 정리 중</span></div>'
+    ids.forEach(function (id) {
+      var rec = contestantRecord(S, id);
+      var tone = teamTone(rec);
+      var idx = contestantIdsForPhase("crisis").indexOf(id) + 1;
+      var badge = solo ? ('<span class="let idx' + (String(idx).length > 1 ? " w2" : "") + '">' + idx + '</span>') : ('<span class="let">' + id + '</span>');
+      var sub = solo
+        ? esc(contestantLabel(S, id)) + (tone ? " · " + esc(tone.emoji + " " + tone.label) : "")
+        : (tone ? esc(tone.emoji + " " + tone.label) : "말투 미정");
+      var has = solo ? true : contestantHas(S, id);
+      html += '<article class="tcard creply waiting' + (has ? '' : ' vacant') + '" id="rc_' + id + '" data-tid="' + id + '">'
+        + '<div class="thead">' + badge + '<span class="av">' + esc(teamAvatar(rec, id)) + '</span>'
+        + '<div class="tn"><b>' + esc(teamName(rec) || "이름 짓는 중…") + '</b><small>' + sub + '</small></div>'
+        + '<span class="status" id="st_' + id + '">' + (has ? "🤖 생각 정리 중" : "💤 입장 대기") + '</span></div>'
         + '<p class="replytext" id="tx_' + id + '"></p>'
-        + '<div class="thinking"><span class="dots"><i></i><i></i><i></i></span><span>신입 AI가 규칙 카드를 뒤적이는 중…</span></div>'
+        + '<div class="thinking"><span class="dots"><i></i><i></i><i></i></span><span>' + (has ? "신입 AI가 규칙 카드를 뒤적이는 중…" : "아직 입장 전 — 이 팀이 참가하면 답변이 나타납니다") + '</span></div>'
         + '</article>';
     });
     return html;
   }
 
-  function updateCrisisCards() {
+  function updateCrisisCards(ids) {
     var rid = S.meta.round;
     if (!rid) return;
+    if (!ids || !ids.length) return;
+    replyPageCache.ids = ids;
     var reps = S.replies[rid] || {};
-    TEAM_IDS.forEach(function (id) {
+    ids.forEach(function (id) {
       var card = document.getElementById("rc_" + id);
       if (!card) return;
-      var tm = S.teams[id] || {};
+      var rec = contestantRecord(S, id);
       var rep = reps[id];
-      var nm = teamName(tm);
+      var nm = teamName(rec);
       var nb = card.querySelector(".tn b");
       if (nb) nb.textContent = nm || "이름 짓는 중…";
       var show = !!rep && !!reveal.shown[id];
@@ -3396,10 +3949,9 @@ function makeUid(prefix) {
     var rid = newRoundId();
     var now = Date.now();
     var replies = {};
-    TEAM_IDS.forEach(function (id) {
-      var tm = S.teams[id];
-      if (hasTeamSetup(tm)) {
-        replies[id] = { text: buildReply(tm, { preset: presetId, text: txt }), locked: false, edited: false, ts: now };
+    contestantIds(S).forEach(function (id) {
+      if (contestantHas(S, id)) {
+        replies[id] = { text: buildReply(contestantRecord(S, id), { preset: presetId, text: txt }), locked: false, edited: false, ts: now };
       }
     });
     var upd = {};
@@ -3445,7 +3997,7 @@ function makeUid(prefix) {
       + '  <div class="phasehead">'
       + '    <div><h2>4단계 · 최종 면접 투표</h2>'
       + '    <p>“우리 회사에 진짜 뽑고 싶은 최강 신입 AI는?” — 관객이 폰으로 실시간 투표합니다</p></div>'
-      + '    <div class="chip" id="voteTotalChip">총 0표</div>'
+      + '    <div class="phright"><div class="chip" id="voteTotalChip">총 0표</div><div id="votePager"></div></div>'
       + '  </div>'
       + '  <div class="votegrid" id="voteGrid"></div>'
       + '</div>';
@@ -3454,43 +4006,53 @@ function makeUid(prefix) {
   function updateVote() {
     var grid = $("#voteGrid");
     if (!grid) return;
+    var solo = isSolo();
     var vr = S.meta.voteRound || "final";
     var votes = S.votes[vr] || {};
-    var res = tallyVotes(votes);
+    var all = contestantIdsForPhase("vote");
+    var res = tallyVotes(votes, all);
     var total = res.total;
 
-    // 투표 라운드가 바뀌면 스켈레톤 재구성
-    var voteTeams = TEAM_IDS.filter(function (id) {
-      return hasTeamSetup(S.teams[id]) || countMembers(S.members, id) > 0;
-    });
-    var vkey = vr + "|" + voteTeams.join("");
-    if (grid.getAttribute("data-vr") !== vkey) {
-      grid.setAttribute("data-vr", vkey);
+    var info = slicePage("vote", all);
+    var ids = info.ids;
+    var cols = ids.length <= 4 ? 2 : (ids.length <= 9 ? 3 : 4);
+    var vrows = Math.max(1, Math.ceil(ids.length / cols));
+    grid.style.gridTemplateColumns = "repeat(" + Math.max(1, cols) + ",1fr)";
+    grid.style.gridTemplateRows = "repeat(" + vrows + ",minmax(0,11.5rem))";
+    grid.style.alignContent = "center";
+    grid.className = "votegrid" + (cols >= 3 ? " dense" : "");
+
+    var key = vr + "|" + info.page + "|" + ids.join(",");
+    if (grid.getAttribute("data-vr") !== key) {
+      grid.setAttribute("data-vr", key);
       var h = "";
-      voteTeams.forEach(function (id) {
-        var tm = S.teams[id] || {};
-        var tone = teamTone(tm);
+      ids.forEach(function (id, k) {
+        var rec = contestantRecord(S, id);
+        var tone = teamTone(rec);
+        var idx = info.start + k + 1;
+        var badge = solo ? ('<span class="let idx' + (String(idx).length > 1 ? " w2" : "") + '">' + idx + '</span>') : ('<span class="let">' + id + '</span>');
+        var sub = solo
+          ? esc(contestantLabel(S, id)) + (tone ? " · " + esc(tone.emoji + " " + tone.label) : "")
+          : esc(tone ? tone.emoji + " " + tone.label : "—");
         h += '<div class="votrow" id="vr_' + id + '">'
-          + '<div class="vothead"><span class="let">' + id + '</span><span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-          + '<b>' + esc(teamName(tm) || ("신입 AI " + id)) + '</b>'
-          + '<small>' + esc(tone ? tone.emoji + " " + tone.label : "—") + '</small>'
+          + '<div class="vothead">' + badge + '<span class="av">' + esc(teamAvatar(rec, id)) + '</span>'
+          + '<b>' + esc(teamName(rec) || (solo ? "이름 없음" : ("신입 AI " + id))) + '</b>'
+          + '<small>' + sub + '</small>'
           + '<span class="crown">👑</span>'
           + '<span class="vcnt"><span class="num">0</span><small>표</small></span></div>'
           + '<div class="vbar"><i></i></div>'
           + '</div>';
       });
-      grid.innerHTML = h || '<div class="chip" style="grid-column:1/-1;align-self:center;justify-self:center;padding:1.2rem 2rem;font-size:1rem">아직 입장한 팀이 없습니다 — 1단계 입장부터 시작하세요!</div>';
+      grid.innerHTML = h || '<div class="chip" style="grid-column:1/-1;align-self:center;justify-self:center;padding:1.2rem 2rem;font-size:1rem">아직 입장한 참가자가 없습니다 — 1단계 입장부터 시작하세요!</div>';
     }
 
-    TEAM_IDS.forEach(function (id) {
+    ids.forEach(function (id) {
       var row = document.getElementById("vr_" + id);
       if (!row) return;
-      var tm = S.teams[id] || {};
-      var tone = teamTone(tm);
+      var rec = contestantRecord(S, id);
+      var tone = teamTone(rec);
       var nb = row.querySelector(".vothead b");
-      if (nb) nb.textContent = teamName(tm) || ("신입 AI " + id);
-      var sm = row.querySelector(".vothead small");
-      if (sm) sm.textContent = tone ? tone.emoji + " " + tone.label : "—";
+      if (nb) nb.textContent = teamName(rec) || (solo ? "이름 없음" : ("신입 AI " + id));
       var cnt = res.cnt[id] || 0;
       var pct = total > 0 ? Math.round(cnt / total * 100) : 0;
       var bar = row.querySelector(".vbar i");
@@ -3500,6 +4062,8 @@ function makeUid(prefix) {
     });
     var chip = $("#voteTotalChip");
     if (chip) chip.textContent = "🗳️ 총 " + total + "표";
+    var pager = $("#votePager");
+    if (pager) { pager.innerHTML = pagerHtml("vote", info); wirePager(); }
   }
 
   /* ================= RESULT ================= */
@@ -3511,7 +4075,8 @@ function makeUid(prefix) {
   function updateResult() {
     var vr = S.meta.voteRound || "final";
     var votes = S.votes[vr] || {};
-    var res = tallyVotes(votes);
+    var all = contestantIdsForPhase("vote");
+    var res = tallyVotes(votes, all);
     var total = res.total;
     var winners = res.winners.slice();
     var wbox = $("#winnerBox");
@@ -3523,64 +4088,68 @@ function makeUid(prefix) {
       return;
     }
     var w = winners[0];
-    var wt = S.teams[w] || {};
+    var rec = contestantRecord(S, w);
     var lastReply = "";
     var rid = S.meta.round;
     if (rid && S.replies[rid] && S.replies[rid][w]) lastReply = S.replies[rid][w].text;
-    if (!lastReply) lastReply = buildReply(wt, { preset: S.meta.crisisPreset || "friday", text: S.meta.crisis || CRISES.friday.text });
+    if (!lastReply) lastReply = buildReply(rec, { preset: S.meta.crisisPreset || "friday", text: S.meta.crisis || CRISES.friday.text });
     var pct = total > 0 ? Math.round(res.cnt[w] / total * 100) : 0;
-    var tone = teamTone(wt);
+    var tone = teamTone(rec);
+    var sub = contestantLabel(S, w) + (tone ? " · " + esc(tone.label) : "");
     wbox.innerHTML = ''
       + '<div class="wcrown">👑</div>'
-      + '<div class="wav">' + esc(teamAvatar(wt, w)) + '</div>'
+      + '<div class="wav">' + esc(teamAvatar(rec, w)) + '</div>'
       + '<div class="wk">' + (winners.length > 1 ? "공동 최강 신입 AI 당선 🎉" : "최강 신입 AI 당선 🎉") + '</div>'
-      + '<div class="wname">' + esc(teamName(wt) || ("신입 AI " + w)) + '<span>' + w + '팀' + (tone ? " · " + esc(tone.label) : "") + '</span></div>'
+      + '<div class="wname">' + esc(teamName(rec) || ("신입 AI " + w)) + '<span>' + sub + '</span></div>'
       + '<div class="wvotes"><b>' + res.cnt[w] + '</b>표 · ' + pct + '%</div>'
       + '<blockquote class="wreply">' + esc(lastReply) + '</blockquote>';
 
-    var sorted = TEAM_IDS.filter(function (id) {
-      return hasTeamSetup(S.teams[id]) || (res.cnt[id] || 0) > 0;
+    var sorted = all.filter(function (id) {
+      return contestantHas(S, id) || (res.cnt[id] || 0) > 0;
     }).sort(function (a, b) {
       var d = (res.cnt[b] || 0) - (res.cnt[a] || 0);
       if (d !== 0) return d;
-      return TEAM_IDS.indexOf(a) - TEAM_IDS.indexOf(b);
+      return all.indexOf(a) - all.indexOf(b);
     });
-    var medals = ["🥇", "🥈", "🥉", "4", "5", "6"];
+    var medals = ["🥇", "🥈", "🥉", "4", "5", "6", "7", "8", "9", "10"];
     var rh = "";
     sorted.forEach(function (id, i) {
-      var tm = S.teams[id] || {};
+      var rec = contestantRecord(S, id);
       var isWin = winners.indexOf(id) >= 0;
       rh += '<div class="rankrow ' + (isWin ? "win" : "") + '">'
         + '<span class="rankno">' + medals[i] + '</span>'
-        + '<span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<b>' + esc(teamName(tm) || "빈자리") + '</b>'
-        + '<small>' + id + '팀</small>'
+        + '<span class="av">' + esc(teamAvatar(rec, id)) + '</span>'
+        + '<b>' + esc(teamName(rec) || "빈자리") + '</b>'
+        + '<small>' + esc(isSolo() ? contestantLabel(S, id) : (id + "팀")) + '</small>'
         + '<span class="rc">' + (res.cnt[id] || 0) + '표</span>'
         + '</div>';
     });
-    $("#rankList").innerHTML = rh;
+    var rl = $("#rankList");
+    rl.className = "ranklist" + (sorted.length > 8 ? " grid2" : "");
+    rl.innerHTML = rh;
   }
 
   /* ================= FOOTER ================= */
   function buildFooter(phase) {
     var fb = $("#footbar");
     var h = "";
+    var brand = '<span class="brandline">소진예방 컨설턴트 정진영</span>';
     if (phase === "lobby") {
-      h = '<button class="btn ghost" id="btnQr2" type="button">📱 QR 크게 보기</button><span class="spacer"></span>'
+      h = brand + '<button class="btn ghost" id="btnQr2" type="button">📱 QR 크게 보기</button><span class="spacer"></span>'
         + '<button class="btn primary" id="btnToRules" type="button">2단계 · 육아 규칙 카드 주기 ▶</button>';
     } else if (phase === "rules") {
-      h = '<button class="btn ghost" id="btnToLobby" type="button">◀ 로비</button><span class="spacer"></span>'
+      h = brand + '<button class="btn ghost" id="btnToLobby" type="button">◀ 로비</button><span class="spacer"></span>'
         + '<button class="btn primary" id="btnToCrisis" type="button">3단계 · 위기 상황 배틀 ⚔️</button>';
     } else if (phase === "crisis") {
-      h = '<button class="btn ghost" id="btnToRules" type="button">◀ 육아 규칙</button>'
+      h = brand + '<button class="btn ghost" id="btnToRules" type="button">◀ 육아 규칙</button>'
         + '<button class="btn ghost" id="btnPickCrisis" type="button">⚡ 위기 상황 터뜨리기</button><span class="spacer"></span>'
         + '<button class="btn primary" id="btnToVote" type="button">4단계 · 최종 면접 투표 🗳️</button>';
     } else if (phase === "vote") {
-      h = '<button class="btn ghost" id="btnToCrisis" type="button">◀ 위기 배틀</button>'
+      h = brand + '<button class="btn ghost" id="btnToCrisis" type="button">◀ 위기 배틀</button>'
         + '<button class="btn ghost" id="btnResetVotes" type="button">↺ 투표 비우기</button><span class="spacer"></span>'
         + '<button class="btn coral" id="btnResult" type="button">🏆 개표 마감 · 당선 발표</button>';
     } else if (phase === "result") {
-      h = '<button class="btn ghost" id="btnVoteAgain" type="button">🔁 투표 다시 하기</button><span class="spacer"></span>'
+      h = brand + '<button class="btn ghost" id="btnVoteAgain" type="button">🔁 투표 다시 하기</button><span class="spacer"></span>'
         + '<button class="btn primary" id="btnResetRoom" type="button">🔄 방 초기화 (새 게임)</button>';
     }
     fb.innerHTML = h;
@@ -3597,7 +4166,6 @@ function makeUid(prefix) {
     on("btnVoteAgain", function () { voteAgain(); });
     on("btnResetRoom", resetRoom);
   }
-  // btnToCrisis id appears in both rules footer & vote footer — buildFooter sets one at a time.
 
   function setPhase(p) {
     if (!roomRef) { toast("연결을 기다리는 중입니다"); return; }
@@ -3658,7 +4226,7 @@ function makeUid(prefix) {
     cv.classList.add("on");
     conf.w = cv.width = window.innerWidth;
     conf.h = cv.height = window.innerHeight;
-    var colors = ["#10B981", "#FFD43B", "#FF6B57", "#3B9DFF", "#7C5CFC", "#FF8A3D"];
+    var colors = ["#10B981", "#FFD43B", "#F97316", "#3B9DFF", "#7C5CFC", "#FB8C2E"];
     conf.parts = [];
     for (var i = 0; i < 170; i++) {
       conf.parts.push({
@@ -3703,6 +4271,22 @@ function makeUid(prefix) {
     if (curPhase === "result") { var cv = $("#confetti"); if (cv) { conf.w = cv.width = window.innerWidth; conf.h = cv.height = window.innerHeight; } }
   });
 
+  /* ================= AUTO PAGER ================= */
+  setInterval(function () {
+    if (!pg.auto) return;
+    if (curPhase !== "rules" && curPhase !== "crisis" && curPhase !== "vote") return;
+    if (document.hidden) return;
+    var qo = $("#qrOverlay"), po = $("#pickerOverlay");
+    if ((qo && qo.classList.contains("on")) || (po && po.classList.contains("on"))) return;
+    var total = contestantIdsForPhase(curPhase).length;
+    if (curPhase === "crisis" && (!S.meta.round || !S.meta.crisis)) return;
+    if (pageCount(total) <= 1) return;
+    if (Date.now() - pg.lastAt < 5000) return;
+    pg[curPhase] = (pg[curPhase] + 1) % pageCount(total);
+    pg.lastAt = Date.now();
+    rerenderCurrent();
+  }, 1000);
+
   /* ================= wire up ================= */
   $("#roomCodeTxt").textContent = ROOM;
   $("#qrBtn").addEventListener("click", openQr);
@@ -3727,16 +4311,27 @@ function makeUid(prefix) {
     if (k === "q") { e.preventDefault(); if ($("#qrOverlay").classList.contains("on")) closeQr(); else openQr(); }
     else if (k === "escape") { closeQr(); closePicker(); }
     else if (k === " ") { e.preventDefault(); toggleTimer(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      if (curPhase === "rules" || curPhase === "crisis" || curPhase === "vote") {
+        var total = contestantIdsForPhase(curPhase).length;
+        if (pageCount(total) > 1) {
+          pg[curPhase] += (e.key === "ArrowRight" ? 1 : -1);
+          pg.lastAt = Date.now();
+          rerenderCurrent();
+        }
+      }
+    }
   });
 
   initFB();
   // 초기 뼈대 (파이어베이스 첫 응답 전)
   setSteps("lobby");
   buildLobby();
-  updateLobby();
   buildFooter("lobby");
   curPhase = "lobby";
+  document.body.setAttribute("data-phase", "lobby");
 })();
+
 </script>
 </body>
 </html>

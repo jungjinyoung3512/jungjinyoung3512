@@ -244,6 +244,47 @@ label.lbl small{font-weight:700;opacity:.8;}
 }
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
 .footnote{text-align:center;font-size:11px;font-weight:700;color:#A9A394;padding:18px 16px 6px;}
+
+/* ================= v2 · OPTION A (엄마 얼굴 태블릿) + 96명 · 팀 확장 · 개인전 ================= */
+:root{
+  --paper:#FBF8F1; --card:#FFFDF9; --card2:#FAF5EA;
+  --line:#EADFC9; --line2:#D6C9AE;
+  --coral:#F97316; --coral2:#C2570C; --coralbg:#FFEBD9;
+  --mint:#10B981; --mint2:#0B9C6C; --mintbg:#DDF6EC;
+}
+body{
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(40rem 26rem at 110% -5%, rgba(249,115,22,.12), transparent 62%),
+    radial-gradient(34rem 24rem at -10% 105%, rgba(16,185,129,.14), transparent 60%);
+}
+.mhead{background:rgba(251,248,241,.9);border-bottom-color:rgba(234,223,201,.8);}
+
+/* ---- mom hero banner (entry) ---- */
+.mombanner{position:relative;margin:14px 0 0;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:#FBF7ED;}
+.mombanner img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 30%;}
+.mombanner .mbcap{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:900;color:var(--ink);
+  background:rgba(255,253,249,.92);border-radius:99px;padding:5px 11px;box-shadow:var(--shadow-sm);border:1px solid var(--line);}
+.modepill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--coralbg);color:#B4490B;
+  border:1px solid rgba(249,115,22,.4);border-radius:99px;padding:6px 13px;font-size:12px;font-weight:900;}
+
+/* ---- cards · badges · buttons → warm cream / coral-orange / mint ---- */
+.cardhead .num{background:linear-gradient(135deg,var(--coral),#FB8C2E);}
+.cardhead .cardhint{margin-left:auto;font-size:11px;font-weight:900;color:var(--coral2);background:var(--coralbg);
+  border:1px solid rgba(249,115,22,.35);border-radius:99px;padding:3px 9px;white-space:nowrap;}
+.bigbtn{background:linear-gradient(135deg,var(--coral),#FB8C2E);box-shadow:0 6px 0 var(--coral2), 0 14px 22px -12px rgba(249,115,22,.55);}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--coral2);}
+.bigbtn.mint{background:var(--mint);box-shadow:0 6px 0 var(--mint2);}
+.bigbtn.ghost{background:var(--card);color:var(--ink2);border:1.5px solid var(--line);box-shadow:var(--shadow-sm);}
+.crisisbox{background:linear-gradient(100deg,#F97316,#FB8C2E);box-shadow:0 14px 24px -14px rgba(249,115,22,.85);}
+.hero .rb{background:var(--ink);}
+.ttile.full{opacity:.55;border-style:dashed;}
+.ttile.full .mm{color:var(--coral);font-weight:900;}
+.ttile .mm{font-variant-numeric:tabular-nums;}
+.field:focus{border-color:var(--coral);}
+.teamchip .av{background:var(--coralbg);}
+
 </style>
 </head>
 <body>
@@ -280,7 +321,9 @@ var FB_CONFIG = {
   appId: "1:977342156141:web:f9842fcc67a819ce621e64"
 };
 var APP_ROOT = "rooms/rookieAiBattle/";
-var TEAM_IDS = ["A", "B", "C", "D", "E", "F"];
+var TEAM_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX".split("");
+var DEFAULT_TEAM_COUNT = 11, MAX_TEAM_COUNT = 24, DEFAULT_MAX_PER_TEAM = 9, MAX_PARTICIPANTS = 96;
+var TEAM_IDS = TEAM_LETTERS.slice(0, DEFAULT_TEAM_COUNT);
 var AVATARS = ["🐣", "🤖", "🦊", "🐶", "🐙", "🦁"];
 var JOIN_BASE = "https://jylab.pages.dev/rookie-ai-battle/";
 var PHASES = ["lobby", "rules", "crisis", "vote", "result"];
@@ -492,16 +535,17 @@ function countMembers(members, id) {
   var m = members && members[id];
   return m ? Object.keys(m).length : 0;
 }
-function tallyVotes(votes) {
-  var cnt = {}; TEAM_IDS.forEach(function (id) { cnt[id] = 0; });
+function tallyVotes(votes, ids) {
+  ids = (ids && ids.length !== undefined) ? ids : TEAM_IDS;
+  var cnt = {}; ids.forEach(function (id) { cnt[id] = 0; });
   var total = 0;
   Object.keys(votes || {}).forEach(function (uid) {
     var t = votes[uid];
     if (t && cnt.hasOwnProperty(t)) { cnt[t]++; total++; }
   });
   var max = 0;
-  TEAM_IDS.forEach(function (id) { if (cnt[id] > max) max = cnt[id]; });
-  var winners = max > 0 ? TEAM_IDS.filter(function (id) { return cnt[id] === max; }) : [];
+  ids.forEach(function (id) { if (cnt[id] > max) max = cnt[id]; });
+  var winners = max > 0 ? ids.filter(function (id) { return cnt[id] === max; }) : [];
   return { cnt: cnt, max: max, winners: winners, total: total };
 }
 function newRoundId() {
@@ -509,6 +553,68 @@ function newRoundId() {
 }
 function makeUid(prefix) {
   return prefix + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+/* ---------- 방 설정: 팀 수(기본 11) · 팀별 정원 · 개인전(솔로) ---------- */
+function roomMode(meta) { return (meta && meta.mode === "solo") ? "solo" : "team"; }
+function roomTeamCount(meta) {
+  var n = parseInt(meta && meta.teamCount, 10);
+  if (!(n >= 1)) n = DEFAULT_TEAM_COUNT;
+  return Math.max(1, Math.min(MAX_TEAM_COUNT, n));
+}
+function roomMaxPerTeam(meta) {
+  if (!meta || meta.maxPerTeam === undefined || meta.maxPerTeam === null || meta.maxPerTeam === "") return DEFAULT_MAX_PER_TEAM;
+  var n = parseInt(meta.maxPerTeam, 10);
+  if (isNaN(n) || n < 0) return DEFAULT_MAX_PER_TEAM;
+  return Math.min(MAX_PARTICIPANTS, n);
+}
+function teamCap(meta, id) {
+  var caps = (meta && meta.teamCaps) || {};
+  var c = caps[id];
+  if (c === undefined || c === null || c === "") return roomMaxPerTeam(meta);
+  var n = parseInt(c, 10);
+  if (isNaN(n) || n < 0) return roomMaxPerTeam(meta);
+  return Math.min(MAX_PARTICIPANTS, n);
+}
+function teamIdsFor(meta) { return TEAM_LETTERS.slice(0, roomTeamCount(meta)); }
+function syncTeamIds(meta) {
+  var ids = roomMode(meta) === "solo" ? [] : teamIdsFor(meta);
+  TEAM_IDS.length = 0;
+  ids.forEach(function (x) { TEAM_IDS.push(x); });
+  return TEAM_IDS;
+}
+function contestantRecord(S, id) {
+  if (roomMode(S && S.meta) === "solo") return ((S && S.solo) || {})[id] || {};
+  return ((S && S.teams) || {})[id] || {};
+}
+function contestantIds(S) {
+  if (roomMode(S && S.meta) === "solo") {
+    var solo = (S && S.solo) || {};
+    return Object.keys(solo).sort(function (a, b) { return (solo[a].jts || solo[a].ts || 0) - (solo[b].jts || solo[b].ts || 0); });
+  }
+  return teamIdsFor(S && S.meta);
+}
+function contestantHas(S, id) {
+  var rec = contestantRecord(S, id);
+  if (roomMode(S && S.meta) === "solo") return !!(teamName(rec) || rec.nick || rec.tone || rec.catch || rec.forbid || rec.trick);
+  return hasTeamSetup(rec) || countMembers(S.members, id) > 0;
+}
+function contestantLabel(S, id) {
+  if (roomMode(S && S.meta) === "solo") {
+    var r = ((S && S.solo) || {})[id] || {};
+    return cleanTxt(r.nick, 12) || "참가자";
+  }
+  return id + "팀";
+}
+function totalParticipants(S) {
+  if (roomMode(S && S.meta) === "solo") return Object.keys((S && S.solo) || {}).length;
+  var n = 0, m = (S && S.members) || {};
+  Object.keys(m).forEach(function (k) { n += Object.keys(m[k] || {}).length; });
+  return n;
+}
+function teamFull(meta, id, n) {
+  var cap = teamCap(meta, id);
+  return cap > 0 && n >= cap;
 }
 
 </script>
@@ -523,9 +629,11 @@ function makeUid(prefix) {
   }
   if (!ROOM) {
     // 방 코드를 직접 입력하는 화면
+    document.body.setAttribute("data-phase", "join");
     $("#app").innerHTML = ''
       + '<div class="hero"><span class="egg">🐣</span><h1>우리 팀 신입 AI<br>육아 배틀</h1>'
       + '<p>진행자 화면에 표시된 4자리 방 코드를 입력해 주세요!</p></div>'
+      + '<div class="mombanner"><img src="assets/bg-rookie-mom.jpg" alt="엄마 얼굴 태블릿을 쓴 아빠가 아기 AI 로봇에게 우유를 먹이고 있다"><span class="mbcap">신입 AI, 엄마 얼굴 태블릿으로 키웁니다 😂</span></div>'
       + '<div class="card"><label class="lbl">방 코드</label>'
       + '<input class="field" id="roomIn" maxlength="4" placeholder="예) K3F7" autocapitalize="characters" autocomplete="off" style="text-align:center;font-size:26px;letter-spacing:.3em;font-weight:900;">'
       + '<button class="bigbtn" id="roomGo" type="button">입장하기 🚀</button></div>';
@@ -556,11 +664,11 @@ function makeUid(prefix) {
   var UID = lsGet("rab_uid") || makeUid("u");
   lsSet("rab_uid", UID);
   var TEAM = lsGet("rab_team_" + ROOM);
-  if (TEAM_IDS.indexOf(TEAM) < 0) TEAM = "";
+  if (TEAM_LETTERS.indexOf(TEAM) < 0) TEAM = "";
   var NICK = lsGet("rab_nick") || "";
 
   /* ================= state ================= */
-  var S = { meta: {}, teams: {}, members: {}, replies: {}, votes: {} };
+  var S = { meta: {}, teams: {}, members: {}, solo: {}, replies: {}, votes: {} };
   var db = null, roomRef = null;
   var curPhase = null, curKey = "";
   var joinedFlag = !!TEAM;
@@ -571,6 +679,15 @@ function makeUid(prefix) {
   var joinSelTeam = TEAM || "";
   var joinSelAvatar = "";
   var joinNameTouched = false;
+  var joinMode = "";
+
+  function isSolo() { return roomMode(S.meta) === "solo"; }
+  function myId() { return isSolo() ? UID : TEAM; }
+  function myRec() { return contestantRecord(S, myId()); }
+  function myLabel() { return isSolo() ? "내 AI" : (TEAM + "팀"); }
+  function voteContestants() {
+    return contestantIds(S).filter(function (id) { return contestantHas(S, id); });
+  }
 
   function initFB() {
     if (typeof firebase === "undefined" || !firebase.initializeApp) {
@@ -591,9 +708,10 @@ function makeUid(prefix) {
         var raw = snap.val() || {};
         loaded = true;
         S = {
-          meta: raw.meta || {}, teams: raw.teams || {}, members: raw.members || {},
+          meta: raw.meta || {}, teams: raw.teams || {}, members: raw.members || {}, solo: raw.solo || {},
           replies: raw.replies || {}, votes: raw.votes || {}
         };
+        syncTeamIds(S.meta);
         onData();
       }, function (err) {
         $("#net").classList.add("bad");
@@ -614,15 +732,17 @@ function makeUid(prefix) {
   function onData() {
     var phase = S.meta.phase || "lobby";
     if (PHASES.indexOf(phase) < 0) phase = "lobby";
-    var joined = joinedFlag && TEAM && S.members[TEAM] && S.members[TEAM][UID];
+    var solo = isSolo();
+    var joined = solo ? !!(S.solo && S.solo[UID])
+      : (joinedFlag && TEAM && S.members[TEAM] && S.members[TEAM][UID]);
     if (!joined) {
-      if (joinedFlag && TEAM && !loaded) return; // 첫 스냅샷 기다리는 중
+      if (!solo && joinedFlag && TEAM && !loaded) return; // 첫 스냅샷 기다리는 중
       curPhase = null; curKey = "";
       renderJoin();
       return;
     }
     $("#teamChip").style.display = "";
-    var key = phaseKey(phase);
+    var key = phaseKey(phase) + "|" + (solo ? "s" : "t");
     if (phase !== curPhase || key !== curKey) {
       curPhase = phase; curKey = key;
       buildScreen(phase);
@@ -638,6 +758,7 @@ function makeUid(prefix) {
     else if (phase === "result") buildResult();
   }
   function updateScreen(phase) {
+    document.body.setAttribute("data-phase", phase);
     updateChip();
     if (phase === "lobby") updateLobby();
     else if (phase === "rules") updateRules();
@@ -647,14 +768,24 @@ function makeUid(prefix) {
   }
 
   function updateChip() {
-    var tm = S.teams[TEAM] || {};
-    var n = countMembers(S.members, TEAM);
     var el = $("#teamChip");
     el.style.display = "";
+    if (isSolo()) {
+      var rec = S.solo[UID] || {};
+      el.innerHTML = '<div class="teamchip">'
+        + '<div class="av">' + esc(teamAvatar(rec, UID)) + '</div>'
+        + '<div class="info"><b>' + esc(teamName(rec) || "이름 짓는 중…") + '</b>'
+        + '<small>🙋 개인전 · ' + esc(cleanTxt(rec.nick, 10) || NICK || "익명") + '</small></div>'
+        + '</div>';
+      return;
+    }
+    var tm = S.teams[TEAM] || {};
+    var n = countMembers(S.members, TEAM);
+    var cap = teamCap(S.meta, TEAM);
     el.innerHTML = '<div class="teamchip">'
       + '<div class="av">' + esc(teamAvatar(tm, TEAM)) + '</div>'
       + '<div class="info"><b>' + esc(teamName(tm) || "이름 짓는 중…") + '</b>'
-      + '<small>' + TEAM + '팀 · 팀원 ' + n + '명 · 나 ' + esc(NICK || "익명") + '</small></div>'
+      + '<small>' + TEAM + '팀 · 팀원 ' + n + '명' + (cap > 0 ? ' / 정원 ' + cap + '명' : '') + ' · 나 ' + esc(NICK || "익명") + '</small></div>'
       + '<button class="sw" id="btnSwitch" type="button">팀 바꾸기</button>'
       + '</div>';
     var b = document.getElementById("btnSwitch");
@@ -662,10 +793,11 @@ function makeUid(prefix) {
   }
 
   function switchTeam() {
+    if (isSolo()) return;
     if (!window.confirm("팀을 바꿀까요? 지금 팀에서 나갑니다.")) return;
     if (roomRef && TEAM) roomRef.child("members/" + TEAM + "/" + UID).remove();
-    var old = TEAM;
-    TEAM = ""; joinedFlag = false;
+    TEAM = "";
+    joinedFlag = false;
     lsDel("rab_team_" + ROOM);
     joinSelTeam = ""; joinSelAvatar = ""; joinNameTouched = false;
     curPhase = null; curKey = "";
@@ -673,18 +805,47 @@ function makeUid(prefix) {
   }
 
   /* ================= JOIN ================= */
+  function heroHtml(mode) {
+    return '<div class="hero"><span class="egg">🐣</span><h1>우리 팀 신입 AI<br>육아 배틀</h1>'
+      + '<p>' + (mode === "solo" ? '혼자서 1인 신입 AI가 되어<br>육아 규칙 3장과 위기 배틀에 도전하세요!' : '신입 AI에게 육아 규칙 3장을 주고<br>위기 상황에서 살아남게 하세요!') + '</p>'
+      + '<div class="rb">방 코드 <b>' + esc(ROOM) + '</b></div>'
+      + (mode === "solo" ? '<div class="modepill">🙋 개인전 — 팀 선택 없이 바로 입장!</div>' : '')
+      + '</div>'
+      + '<div class="mombanner"><img src="assets/bg-rookie-mom.jpg" alt="엄마 얼굴 태블릿을 쓴 아빠가 아기 AI 로봇에게 우유를 먹이고 있다"><span class="mbcap">우리 신입 AI, 엄마 얼굴 태블릿으로 키웁니다 😂</span></div>';
+  }
+
   function renderJoin() {
     $("#teamChip").style.display = "none";
     $("#mhead").style.display = "";
     $("#hRoom").textContent = ROOM;
+    document.body.setAttribute("data-phase", "join");
     var app = $("#app");
-    if (app.getAttribute("data-screen") === "join") { updateJoin(); return; }
+    var mode = roomMode(S.meta);
+    if (app.getAttribute("data-screen") === "join" && joinMode === mode) { updateJoin(); return; }
     app.setAttribute("data-screen", "join");
-    app.innerHTML = ''
-      + '<div class="hero"><span class="egg">🐣</span><h1>우리 팀 신입 AI<br>육아 배틀</h1>'
-      + '<p>신입 AI에게 육아 규칙 3장을 주고<br>위기 상황에서 살아남게 하세요!</p>'
-      + '<div class="rb">방 코드 <b>' + esc(ROOM) + '</b></div></div>'
-      + '<div class="card"><div class="cardhead"><span class="num">1</span><h3>우리 팀 고르기</h3></div>'
+    joinMode = mode;
+    if (mode === "solo") buildJoinSolo(app);
+    else buildJoinTeam(app);
+    $("#footnote").textContent = "🐣 규칙 카드 조합 엔진 · 서버비 0원 실시간 참여 웹앱 · 소진예방 컨설턴트 정진영";
+    updateJoin();
+  }
+
+  function bindAvatarPicker(ap, getSel, setSel) {
+    ap.innerHTML = AVATARS.map(function (a) {
+      return '<button type="button" data-av="' + a + '" class="' + (a === getSel() ? "sel" : "") + '">' + a + '</button>';
+    }).join("");
+    ap.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setSel(b.getAttribute("data-av"));
+        ap.querySelectorAll("button").forEach(function (x) { x.classList.toggle("sel", x === b); });
+      });
+    });
+  }
+
+  function buildJoinTeam(app) {
+    var tc = roomTeamCount(S.meta);
+    app.innerHTML = heroHtml("team")
+      + '<div class="card"><div class="cardhead"><span class="num">1</span><h3>우리 팀 고르기</h3><span class="cardhint" id="teamHint">' + tc + '팀 · 최대 ' + MAX_PARTICIPANTS + '명</span></div>'
       + '<div class="teampick" id="teamPick"></div></div>'
       + '<div class="card"><div class="cardhead"><span class="num">2</span><h3>우리 신입 AI 이름 짓기</h3></div>'
       + '<div class="avpick" id="avPick"></div>'
@@ -695,28 +856,73 @@ function makeUid(prefix) {
       + '</div>'
       + '<button class="bigbtn" id="joinBtn" type="button">이 팀에 입장! 🚀</button>'
       + '<div style="height:8px"></div>';
-    $("#footnote").textContent = "🐣 규칙 카드 조합 엔진 · 서버비 0원 실시간 참여 웹앱";
 
     // avatar picker
     var ap = $("#avPick");
     joinSelAvatar = joinSelAvatar || AVATARS[Math.max(0, TEAM_IDS.indexOf(joinSelTeam)) % AVATARS.length];
-    ap.innerHTML = AVATARS.map(function (a) {
-      return '<button type="button" data-av="' + a + '" class="' + (a === joinSelAvatar ? "sel" : "") + '">' + a + '</button>';
-    }).join("");
-    ap.querySelectorAll("button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        joinSelAvatar = b.getAttribute("data-av");
-        ap.querySelectorAll("button").forEach(function (x) { x.classList.toggle("sel", x === b); });
-      });
-    });
+    bindAvatarPicker(ap, function () { return joinSelAvatar; }, function (v) { joinSelAvatar = v; });
     var nameIn = $("#joinName");
     nameIn.addEventListener("input", function () { joinNameTouched = true; });
     $("#joinNick").addEventListener("input", function () { NICK = $("#joinNick").value.trim(); lsSet("rab_nick", NICK); });
     $("#joinBtn").addEventListener("click", doJoin);
-    updateJoin();
+  }
+
+  function buildJoinSolo(app) {
+    app.innerHTML = heroHtml("solo")
+      + '<div class="card"><div class="cardhead"><span class="num">1</span><h3>내 신입 AI 아바타</h3></div>'
+      + '<div class="avpick" id="avPick"></div></div>'
+      + '<div class="card"><div class="cardhead"><span class="num">2</span><h3>내 신입 AI 이름 짓기</h3></div>'
+      + '<label class="lbl">신입 AI 이름 <small>(최대 14자)</small></label>'
+      + '<input class="field" id="joinName" maxlength="14" placeholder="예) 칼퇴요정 봇" autocomplete="off">'
+      + '<label class="lbl">내 닉네임 <small>(최대 10자)</small></label>'
+      + '<input class="field" id="joinNick" maxlength="10" placeholder="예) 진영" autocomplete="off" value="' + esc(NICK) + '">'
+      + '</div>'
+      + '<button class="bigbtn" id="joinBtn" type="button">개인전 입장! 🚀</button>'
+      + '<div style="height:8px"></div>';
+
+    var ap = $("#avPick");
+    joinSelAvatar = joinSelAvatar || AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    bindAvatarPicker(ap, function () { return joinSelAvatar; }, function (v) { joinSelAvatar = v; });
+    $("#joinName").addEventListener("input", function () { joinNameTouched = true; });
+    $("#joinNick").addEventListener("input", function () { NICK = $("#joinNick").value.trim(); lsSet("rab_nick", NICK); });
+    $("#joinBtn").addEventListener("click", doJoin);
+  }
+
+  function updateJoin() {
+    if (isSolo()) return;
+    var pick = $("#teamPick");
+    if (!pick) return;
+    var html = "";
+    var ids = teamIdsFor(S.meta);
+    if (joinSelTeam && ids.indexOf(joinSelTeam) < 0) joinSelTeam = "";
+    var hint = $("#teamHint");
+    if (hint) hint.textContent = ids.length + "팀 · 최대 " + MAX_PARTICIPANTS + "명";
+    ids.forEach(function (id) {
+      var tm = S.teams[id] || {};
+      var n = countMembers(S.members, id);
+      var nm = teamName(tm);
+      var cap = teamCap(S.meta, id);
+      var full = cap > 0 && n >= cap;
+      var capTxt = cap === 0 ? "∞" : cap;
+      var mm = full ? ("마감 " + n + "/" + capTxt) : (n + "/" + capTxt + "명");
+      if (joinSelTeam === id && full) joinSelTeam = "";
+      html += '<button type="button" class="ttile ' + (joinSelTeam === id ? "sel " : "") + (full ? "full" : "") + '" data-tid="' + id + '"' + (full ? " disabled" : "") + '>'
+        + '<span class="let">' + id + '</span>'
+        + '<span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
+        + '<span class="nm">' + esc(nm || "빈자리") + '</span>'
+        + '<span class="mm">' + mm + '</span>'
+        + '</button>';
+    });
+    pick.innerHTML = html;
+    pick.querySelectorAll(".ttile").forEach(function (b) {
+      b.addEventListener("click", function () { selectJoinTeam(b.getAttribute("data-tid")); });
+    });
   }
 
   function selectJoinTeam(id) {
+    var n = countMembers(S.members, id);
+    var cap = teamCap(S.meta, id);
+    if (cap > 0 && n >= cap) { toast("이 팀은 정원이 찼어요 (" + n + "/" + cap + ") — 다른 팀을 골라 주세요"); return; }
     joinSelTeam = id;
     var tm = S.teams[id] || {};
     if (tm.avatar) {
@@ -734,39 +940,46 @@ function makeUid(prefix) {
     updateJoin();
   }
 
-  function updateJoin() {
-    var pick = $("#teamPick");
-    if (!pick) return;
-    var html = "";
-    TEAM_IDS.forEach(function (id) {
-      var tm = S.teams[id] || {};
-      var n = countMembers(S.members, id);
-      var nm = teamName(tm);
-      html += '<button type="button" class="ttile ' + (joinSelTeam === id ? "sel" : "") + '" data-tid="' + id + '">'
-        + '<span class="let">' + id + '</span>'
-        + '<span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<span class="nm">' + esc(nm || "빈자리") + '</span>'
-        + '<span class="mm">' + (n > 0 ? "팀원 " + n + "명" : "첫 입장 대기") + '</span>'
-        + '</button>';
-    });
-    pick.innerHTML = html;
-    pick.querySelectorAll(".ttile").forEach(function (b) {
-      b.addEventListener("click", function () { selectJoinTeam(b.getAttribute("data-tid")); });
-    });
-  }
-
   function doJoin() {
-    if (!joinSelTeam) { toast("먼저 우리 팀을 골라 주세요!"); return; }
     if (!roomRef) { toast("연결 중입니다 — 잠시 후 다시 눌러 주세요"); return; }
-    var nameVal = cleanTxt(($("#joinName").value || ""), 14) || (teamName(S.teams[joinSelTeam] || {}) || ("신입 AI " + joinSelTeam));
     var nickVal = cleanTxt(($("#joinNick").value || ""), 10) || "익명";
+    var nameVal = cleanTxt(($("#joinName").value || ""), 14);
     NICK = nickVal; lsSet("rab_nick", NICK);
+    var soloMode = isSolo();
+
+    if (soloMode) {
+      var soloAll = S.solo || {};
+      if (!soloAll[UID] && Object.keys(soloAll).length >= MAX_PARTICIPANTS) { toast("정원(" + MAX_PARTICIPANTS + "명)이 가득 찼습니다"); return; }
+      var prev = soloAll[UID] || {};
+      var now = Date.now();
+      var updS = {};
+      updS["solo/" + UID] = {
+        nick: nickVal,
+        name: nameVal || prev.name || ("신입 AI " + (Object.keys(soloAll).length + 1)),
+        avatar: joinSelAvatar || prev.avatar || AVATARS[0],
+        tone: prev.tone || "", catch: prev.catch || "", forbid: prev.forbid || "", trick: prev.trick || "",
+        jts: prev.jts || now, ts: now
+      };
+      roomRef.update(updS).then(function () {
+        toast("개인전 입장 완료! 🎉");
+      }, function (e) {
+        toast("⚠️ 입장 실패 — 다시 눌러 주세요");
+      });
+      return;
+    }
+
+    if (!joinSelTeam || teamIdsFor(S.meta).indexOf(joinSelTeam) < 0) { joinSelTeam = ""; toast("먼저 우리 팀을 골라 주세요!"); return; }
+    var n = countMembers(S.members, joinSelTeam);
+    var cap = teamCap(S.meta, joinSelTeam);
+    if (cap > 0 && n >= cap) { toast("이 팀은 정원이 찼어요 (" + n + "/" + cap + ") — 다른 팀을 골라 주세요"); return; }
+    if (totalParticipants(S) >= MAX_PARTICIPANTS) { toast("정원(" + MAX_PARTICIPANTS + "명)이 가득 찼습니다"); return; }
+    var teamNm = cleanTxt(($("#joinName").value || ""), 14) || teamName(S.teams[joinSelTeam] || {}) || ("신입 AI " + joinSelTeam);
     TEAM = joinSelTeam;
     lsSet("rab_team_" + ROOM, TEAM);
     joinedFlag = true;
     var upd = {};
     upd["members/" + TEAM + "/" + UID] = { nick: nickVal, ts: Date.now() };
-    upd["teams/" + TEAM + "/name"] = nameVal;
+    upd["teams/" + TEAM + "/name"] = teamNm;
     upd["teams/" + TEAM + "/avatar"] = joinSelAvatar;
     upd["teams/" + TEAM + "/ts"] = Date.now();
     roomRef.update(upd).then(function () {
@@ -781,12 +994,14 @@ function makeUid(prefix) {
   function buildLobby() {
     var app = $("#app");
     app.setAttribute("data-screen", "lobby");
-    var tm = S.teams[TEAM] || {};
+    var tm = myRec();
+    var solo = isSolo();
+    var who = solo ? "내 신입 AI" : "우리 팀 신입 AI";
     app.innerHTML = ''
       + '<div class="card">'
-      + '  <div class="cardhead"><span class="num">✏️</span><h3>우리 팀 신입 AI 소개</h3></div>'
+      + '  <div class="cardhead"><span class="num">✏️</span><h3>' + who + ' 소개</h3></div>'
       + '  <div class="avpick" id="lobbyAv"></div>'
-      + '  <label class="lbl">신입 AI 이름</label>'
+      + '  <label class="lbl">' + (solo ? '내 신입 AI 이름' : '신입 AI 이름') + '</label>'
       + '  <input class="field" id="lobbyName" maxlength="14" placeholder="예) 칼퇴요정 봇" autocomplete="off">'
       + '</div>'
       + '<div class="card waitcard">'
@@ -796,7 +1011,7 @@ function makeUid(prefix) {
       + '  <div class="mini" id="lobbyTeams"></div>'
       + '</div>';
     lobbyEls = { av: $("#lobbyAv"), name: $("#lobbyName") };
-    var av = teamAvatar(tm, TEAM);
+    var av = teamAvatar(tm, solo ? UID : TEAM);
     lobbyEls.av.innerHTML = AVATARS.map(function (a) {
       return '<button type="button" data-av="' + a + '" class="' + (a === av ? "sel" : "") + '">' + a + '</button>';
     }).join("");
@@ -817,8 +1032,9 @@ function makeUid(prefix) {
 
   function updateLobby() {
     if (!lobbyEls) return;
-    var tm = S.teams[TEAM] || {};
-    var av = teamAvatar(tm, TEAM);
+    var solo = isSolo();
+    var tm = myRec();
+    var av = teamAvatar(tm, solo ? UID : TEAM);
     lobbyEls.av.querySelectorAll("button").forEach(function (x) {
       x.classList.toggle("sel", x.getAttribute("data-av") === av);
     });
@@ -829,12 +1045,19 @@ function makeUid(prefix) {
     var l = $("#lobbyTeams");
     if (l) {
       var html = "";
-      TEAM_IDS.forEach(function (id) {
-        var t = S.teams[id] || {};
-        var n = countMembers(S.members, id);
-        if (!teamName(t) && n === 0) return;
-        html += '<span class="minispan">' + esc(teamAvatar(t, id)) + ' ' + id + '팀 ' + esc(teamName(t) || "이름 짓는 중") + ' · ' + n + '명</span>';
-      });
+      if (solo) {
+        contestantIds(S).forEach(function (id, i) {
+          var t = S.solo[id] || {};
+          html += '<span class="minispan">' + (i + 1) + '. ' + esc(teamAvatar(t, id)) + ' ' + esc(teamName(t) || "이름 없음") + ' · ' + esc(cleanTxt(t.nick, 10) || "참가자") + '</span>';
+        });
+      } else {
+        TEAM_IDS.forEach(function (id) {
+          var t = S.teams[id] || {};
+          var n = countMembers(S.members, id);
+          if (!teamName(t) && n === 0) return;
+          html += '<span class="minispan">' + esc(teamAvatar(t, id)) + ' ' + id + '팀 ' + esc(teamName(t) || "이름 짓는 중") + ' · ' + n + '명</span>';
+        });
+      }
       l.innerHTML = html;
     }
   }
@@ -848,10 +1071,13 @@ function makeUid(prefix) {
     }, 450);
   }
   function saveField(field, value, flash) {
-    if (!roomRef || !TEAM) return;
-    pending[field] = Date.now() + 1500;
+    if (!roomRef) return;
+    var my = myId();
+    if (!my) return;
     var o = {}; o[field] = value; o.ts = Date.now();
-    roomRef.child("teams/" + TEAM).update(o).then(function () {
+    pending[field] = Date.now() + 1500;
+    var ref = isSolo() ? roomRef.child("solo/" + my) : roomRef.child("teams/" + my);
+    ref.update(o).then(function () {
       if (flash) toast("저장됨 ✓");
     }, function (e) {
       toast("⚠️ 저장 실패 — 연결을 확인해 주세요");
@@ -863,13 +1089,14 @@ function makeUid(prefix) {
   function buildRules() {
     var app = $("#app");
     app.setAttribute("data-screen", "rules");
-    var tm = S.teams[TEAM] || {};
+    var tm = myRec();
     var tone = tm.tone || "";
+    var who = isSolo() ? "내 신입 AI" : "우리 팀";
     var html = ''
       + '<div class="card tight"><div class="cardhead" style="margin-bottom:8px"><span class="num">💬</span>'
       + '<h3>진행자가 규칙 카드를 열었습니다!</h3><span class="saved" id="savedTag">저장됨 ✓</span></div>'
-      + '<p class="sub">우리 팀 AI에게 <b>말투</b>와 <b>금지 행동</b>, <b>필살기</b> 3장을 채워 주세요. 팀원 누가 입력해도 됩니다.</p></div>'
-      + '<div class="card"><div class="cardhead"><span class="num">1</span><h3>우리 팀 말투·유행어</h3></div>'
+      + '<p class="sub">' + who + ' AI에게 <b>말투</b>와 <b>금지 행동</b>, <b>필살기</b> 3장을 채워 주세요.' + (isSolo() ? '' : ' 팀원 누가 입력해도 됩니다.') + '</p></div>'
+      + '<div class="card"><div class="cardhead"><span class="num">1</span><h3>' + who + ' 말투·유행어</h3></div>'
       + '<div class="tonepick" id="tonePick">'
       + TONE_LIST.map(function (id) {
           var t = TONES[id];
@@ -884,11 +1111,11 @@ function makeUid(prefix) {
       + '<div class="chips" id="catchChips"></div>'
       + '</div>'
       + '<div class="card"><div class="cardhead"><span class="num">2</span><h3>절대 금지 행동</h3></div>'
-      + '<p class="sub">우리 신입 AI가 <b>절대로 하지 않을</b> 행동 1가지</p>'
+      + '<p class="sub">' + (isSolo() ? '내' : '우리') + ' 신입 AI가 <b>절대로 하지 않을</b> 행동 1가지</p>'
       + '<input class="field" id="forbidIn" maxlength="24" placeholder="직접 입력도 가능!" autocomplete="off" style="margin-top:10px">'
       + '<div class="chips" id="forbidChips"></div>'
       + '</div>'
-      + '<div class="card"><div class="cardhead"><span class="num">3</span><h3>우리 팀 생존 필살기·꼼수</h3></div>'
+      + '<div class="card"><div class="cardhead"><span class="num">3</span><h3>' + who + ' 생존 필살기·꼼수</h3></div>'
       + '<p class="sub">위기 순간 꺼내 드는 <b>한 수</b></p>'
       + '<input class="field" id="trickIn" maxlength="24" placeholder="직접 입력도 가능!" autocomplete="off" style="margin-top:10px">'
       + '<div class="chips" id="trickChips"></div>'
@@ -975,11 +1202,12 @@ function makeUid(prefix) {
 
   function currentLocalTeam() {
     // 폼에 입력 중인 로컬 값 우선
-    if (!ruleEls) return S.teams[TEAM] || {};
+    if (!ruleEls) return myRec();
     var sel = ruleEls.tonePick.querySelector(".tone.sel");
+    var base = myRec();
     return {
-      name: teamName(S.teams[TEAM] || {}),
-      avatar: teamAvatar(S.teams[TEAM] || {}, TEAM),
+      name: teamName(base),
+      avatar: teamAvatar(base, myId()),
       tone: sel ? sel.getAttribute("data-tone") : "",
       catch: ruleEls.catchIn.value,
       forbid: ruleEls.forbidIn.value,
@@ -995,7 +1223,7 @@ function makeUid(prefix) {
 
   function updateRules() {
     if (!ruleEls) return;
-    var tm = S.teams[TEAM] || {};
+    var tm = myRec();
     if (!(pending.tone > Date.now())) {
       var tone = tm.tone || "";
       ruleEls.tonePick.querySelectorAll(".tone").forEach(function (x) {
@@ -1036,7 +1264,7 @@ function makeUid(prefix) {
       + '    <div class="btns"><button type="button" class="c" id="btnCancelEdit">취소</button><button type="button" class="a" id="btnApplyEdit">적용하기</button></div>'
       + '  </div>'
       + '</div>'
-      + '<div class="card"><div class="cardhead"><span class="num">👀</span><h3>다른 팀 신입 AI들은?</h3></div>'
+      + '<div class="card"><div class="cardhead"><span class="num">👀</span><h3>' + (isSolo() ? '다른 참가자 신입 AI들은?' : '다른 팀 신입 AI들은?') + '</h3></div>'
       + '  <div class="peek" id="peekList"></div></div>'
       + '<div style="height:8px"></div>';
     $("#crisisTxt").textContent = crisisTxt;
@@ -1087,15 +1315,17 @@ function makeUid(prefix) {
   function myReply() {
     var rid = S.meta.round;
     if (!rid || !S.replies[rid]) return null;
-    return S.replies[rid][TEAM] || null;
+    return S.replies[rid][myId()] || null;
   }
   function applyReply(rid, obj) {
     if (!roomRef) { toast("연결 대기 중입니다"); return; }
+    var me = myId();
+    if (!me) return;
     // 낙관적 로컬 반영 (DB 응답 전에도 화면이 끊기지 않게)
     if (!S.replies[rid]) S.replies[rid] = {};
-    S.replies[rid][TEAM] = obj;
+    S.replies[rid][me] = obj;
     var upd = {};
-    upd["replies/" + rid + "/" + TEAM] = obj;
+    upd["replies/" + rid + "/" + me] = obj;
     roomRef.update(upd).catch(function () { toast("⚠️ 전송 실패 — 연결을 확인해 주세요"); });
     if (curPhase === "crisis") { syncCrisisUI(); updatePeek(); }
   }
@@ -1109,11 +1339,11 @@ function makeUid(prefix) {
     if (ct) ct.textContent = S.meta.crisis || "갑자기 위기 상황이 터졌습니다!";
 
     var reps = S.replies[rid] || {};
-    var rep = reps[TEAM];
-    // 아직 우리 팀 답변이 없으면 규칙 카드로 즉석 생성 (서버비 0원!)
+    var rep = reps[myId()];
+    // 아직 내 신입 AI 답변이 없으면 규칙 카드로 즉석 생성 (서버비 0원!)
     if (!rep && !genTried[rid]) {
       genTried[rid] = true;
-      var tm = S.teams[TEAM] || {};
+      var tm = myRec();
       var text = buildReply(tm, { preset: S.meta.crisisPreset || "custom", text: S.meta.crisis || "" });
       applyReply(rid, { text: text, edited: false, locked: false, by: "engine", ts: Date.now() });
       return;
@@ -1166,17 +1396,22 @@ function makeUid(prefix) {
     var rid = S.meta.round;
     var host = $("#peekList"); if (!host) return;
     var reps = (rid && S.replies[rid]) || {};
+    var me = myId();
+    var solo = isSolo();
     var html = "";
-    TEAM_IDS.forEach(function (id) {
+    contestantIds(S).forEach(function (id) {
       var r = reps[id];
       if (!r) return;
-      var tm = S.teams[id] || {};
-      html += '<div class="peekrow ' + (id === TEAM ? "me" : "") + '">'
+      var tm = contestantRecord(S, id);
+      var head = solo
+        ? (esc(teamName(tm) || "이름 없음") + ' · ' + esc(contestantLabel(S, id)) + (id === me ? " (나)" : ""))
+        : (id + '팀 · ' + esc(teamName(tm) || "이름 짓는 중") + (id === me ? " (우리 팀)" : ""));
+      html += '<div class="peekrow ' + (id === me ? "me" : "") + '">'
         + '<span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<div class="pt"><b>' + id + '팀 · ' + esc(teamName(tm) || "이름 짓는 중") + (id === TEAM ? " (우리 팀)" : "") + (r.locked ? " 🔒" : "") + '</b>'
+        + '<div class="pt"><b>' + head + (r.locked ? " 🔒" : "") + '</b>'
         + '<p>' + esc(r.text) + '</p></div></div>';
     });
-    if (!html) html = '<p class="sub">다른 팀 답변이 아직 없어요.</p>';
+    if (!html) html = '<p class="sub">다른 신입 AI 답변이 아직 없어요.</p>';
     host.innerHTML = html;
   }
 
@@ -1204,23 +1439,27 @@ function makeUid(prefix) {
     var myVote = votes[UID] || "";
     var rid = S.meta.round;
     var reps = (rid && S.replies[rid]) || {};
+    var me = myId();
+    var solo = isSolo();
     var html = "";
-    TEAM_IDS.forEach(function (id) {
-      var tm = S.teams[id] || {};
-      if (!hasTeamSetup(tm) && !reps[id]) return;
+    voteContestants().forEach(function (id) {
+      var tm = contestantRecord(S, id);
       var tone = teamTone(tm);
       var rep = reps[id];
       var snippet = rep ? String(rep.text).split("\n")[0] : "—";
       var mine = myVote === id;
+      var tag = solo
+        ? esc(contestantLabel(S, id)) + (id === me ? " · 나" : "") + (tone ? " · " + esc(tone.label) : "")
+        : id + '팀' + (tone ? " · " + esc(tone.label) : "");
       html += '<button type="button" class="vcard ' + (mine ? "mine" : "") + '" data-vid="' + id + '">'
         + '<span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<span class="vt"><span class="top"><b>' + esc(teamName(tm) || ("신입 AI " + id)) + '</b>'
-        + '<span class="tg">' + id + '팀' + (tone ? " · " + esc(tone.label) : "") + '</span></span>'
+        + '<span class="vt"><span class="top"><b>' + esc(teamName(tm) || (solo ? "이름 없음" : ("신입 AI " + id))) + '</b>'
+        + '<span class="tg">' + tag + '</span></span>'
         + '<p>' + esc(snippet) + '</p></span>'
         + '<span class="pickmark">' + (mine ? "✓ 내 표" : "투표") + '</span>'
         + '</button>';
     });
-    host.innerHTML = html || '<p class="sub">아직 투표할 팀이 없습니다.</p>';
+    host.innerHTML = html || '<p class="sub">아직 투표할 신입 AI가 없습니다.</p>';
     host.querySelectorAll(".vcard").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-vid");
@@ -1228,7 +1467,7 @@ function makeUid(prefix) {
         if (votes[UID] === id) { toast("이미 이 신입 AI에게 투표했어요!"); return; }
         var upd = {}; upd["votes/" + vr + "/" + UID] = id;
         roomRef.update(upd).then(function () {
-          toast("투표 완료! 🗳️ " + (teamName(S.teams[id] || {}) || (id + "팀")) + "에게 한 표");
+          toast("투표 완료! 🗳️ " + (teamName(contestantRecord(S, id)) || (solo ? "이 신입 AI" : (id + "팀"))) + "에게 한 표");
         }, function () { toast("⚠️ 투표 실패 — 다시 눌러 주세요"); });
       });
     });
@@ -1246,46 +1485,49 @@ function makeUid(prefix) {
     var host = $("#resultHost"); if (!host) return;
     var vr = currentVoteRound();
     var votes = S.votes[vr] || {};
-    var res = tallyVotes(votes);
+    var all = voteContestants();
+    var res = tallyVotes(votes, all);
     var total = res.total;
     var winners = res.winners;
+    var solo = isSolo();
+    var me = myId();
     var html = "";
     if (!winners.length) {
       html += '<div class="reswin"><span class="wav">🤔</span><div class="wk">집계된 투표 없음</div><h2>아직 표가 없어요</h2></div>';
     } else {
       var w = winners[0];
-      var wt = S.teams[w] || {};
+      var wt = contestantRecord(S, w);
       var tone = teamTone(wt);
       var rid = S.meta.round;
       var wrep = rid && S.replies[rid] && S.replies[rid][w] ? S.replies[rid][w].text : "";
       if (!wrep) wrep = buildReply(wt, { preset: S.meta.crisisPreset || "friday", text: S.meta.crisis || CRISES.friday.text });
       var pct = total > 0 ? Math.round(res.cnt[w] / total * 100) : 0;
-      var mineWin = winners.indexOf(TEAM) >= 0;
+      var mineWin = winners.indexOf(me) >= 0;
       html += '<div class="reswin">'
         + '<span class="wav">' + esc(teamAvatar(wt, w)) + '</span>'
         + '<div class="wk">' + (winners.length > 1 ? "공동 최강 신입 AI 당선 🎉" : "최강 신입 AI 당선 🎉") + '</div>'
         + '<h2>' + esc(teamName(wt) || ("신입 AI " + w)) + '</h2>'
-        + '<div class="wv">👑 ' + w + '팀' + (tone ? " · " + esc(tone.label) : "") + ' · ' + res.cnt[w] + '표 (' + pct + '%)</div>'
+        + '<div class="wv">👑 ' + (solo ? esc(contestantLabel(S, w)) : (w + '팀')) + (tone ? " · " + esc(tone.label) : "") + ' · ' + res.cnt[w] + '표 (' + pct + '%)</div>'
         + '<div class="wq">' + esc(wrep) + '</div>'
-        + (mineWin ? '<p class="sub" style="color:var(--mint2);font-weight:900">우리 팀이 당선됐습니다!! 🎉🎉</p>' : '')
+        + (mineWin ? '<p class="sub" style="color:var(--mint2);font-weight:900">' + (solo ? "내 신입 AI가 당선됐습니다!! 🎉🎉" : "우리 팀이 당선됐습니다!! 🎉🎉") + '</p>' : '')
         + '</div>';
     }
-    var sorted = TEAM_IDS.filter(function (id) {
-      return hasTeamSetup(S.teams[id]) || (res.cnt[id] || 0) > 0;
+    var sorted = all.filter(function (id) {
+      return contestantHas(S, id) || (res.cnt[id] || 0) > 0;
     }).sort(function (a, b) {
       var d = (res.cnt[b] || 0) - (res.cnt[a] || 0);
       if (d !== 0) return d;
-      return TEAM_IDS.indexOf(a) - TEAM_IDS.indexOf(b);
+      return all.indexOf(a) - all.indexOf(b);
     });
-    var medals = ["🥇", "🥈", "🥉", "4", "5", "6"];
+    var medals = ["🥇", "🥈", "🥉", "4", "5", "6", "7", "8", "9", "10"];
     html += '<div class="ranklist">';
     sorted.forEach(function (id, i) {
-      var tm = S.teams[id] || {};
+      var tm = contestantRecord(S, id);
       var isWin = winners.indexOf(id) >= 0;
       html += '<div class="rankrow ' + (isWin ? "win" : "") + '">'
-        + '<span class="no">' + medals[i] + '</span>'
+        + '<span class="no">' + (medals[i] || (i + 1)) + '</span>'
         + '<span class="av">' + esc(teamAvatar(tm, id)) + '</span>'
-        + '<b>' + esc(teamName(tm) || "빈자리") + '</b><small>' + id + '팀</small>'
+        + '<b>' + esc(teamName(tm) || "빈자리") + '</b><small>' + (solo ? esc(contestantLabel(S, id)) : (id + '팀')) + '</small>'
         + '<span class="rc">' + (res.cnt[id] || 0) + '표</span></div>';
     });
     html += '</div><div style="height:8px"></div>';
@@ -1295,6 +1537,7 @@ function makeUid(prefix) {
   /* ================= boot ================= */
   $("#hRoom").textContent = ROOM;
   $("#mhead").style.display = "";
+  $("#footnote").textContent = "🐣 규칙 카드 조합 엔진 · 서버비 0원 실시간 참여 웹앱 · 소진예방 컨설턴트 정진영";
   initFB();
   if (joinedFlag && TEAM) {
     $("#app").setAttribute("data-screen", "waiting");
@@ -1303,6 +1546,7 @@ function makeUid(prefix) {
     renderJoin();
   }
 })();
+
 </script>
 </body>
 </html>
