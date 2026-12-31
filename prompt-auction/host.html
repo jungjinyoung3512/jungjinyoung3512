@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🔨 15글자 프롬프트 경매 · 진행자</title>
 <meta name="description" content="15글자 프롬프트 경매 — 강연 참여 인터랙티브 웹앱 진행자 화면. 소진예방 컨설턴트 정진영.">
+<meta name="theme-color" content="#0d0e11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
@@ -12,21 +13,20 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#08090d; --panel:#12141c; --line:rgba(232,199,122,.16); --line2:rgba(232,199,122,.42);
-  --gold:#e8c77a; --gold2:#f9e7b6; --amber:#ffb03a; --ink:#f3eee2; --muted:#9b937f; --dim:#6a6455;
+  --bg:#0d0e11; --panel:#12141c; --line:rgba(229,190,103,.20); --line2:rgba(229,190,103,.48);
+  --gold:#e5be67; --gold2:#f7e4b5; --amber:#ffb03a; --ink:#f5f0e4; --muted:#a39b86; --dim:#6e6757;
   --win:#8fe3a0; --lose:#ff7a7a;
   --serif:'Playfair Display','Noto Serif KR',Georgia,'Batang',serif;
   --krserif:'Noto Serif KR','Playfair Display',Georgia,'Batang',serif;
 }
 html{height:100%;font-size:clamp(9px, .88vw, 22px)}
-body{height:100%;overflow:hidden;background:#08090d;color:var(--ink);
+body{height:100%;overflow:hidden;background:#0d0e11;color:var(--ink);
   font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;inset:0;z-index:-2;background:
-  radial-gradient(62rem 42rem at 78% -10%, rgba(232,199,122,.14), transparent 62%),
-  radial-gradient(42rem 32rem at 0% 112%, rgba(255,157,46,.09), transparent 62%),
-  linear-gradient(180deg,#0a0c12 0%, #07080c 100%)}
-body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(52rem 36rem at 2% -8%, rgba(229,190,103,.10), transparent 62%),
+  radial-gradient(40rem 30rem at 100% 112%, rgba(229,190,103,.07), transparent 62%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.26;
   background-image:linear-gradient(rgba(232,199,122,.035) 1px, transparent 1px),linear-gradient(90deg, rgba(232,199,122,.035) 1px, transparent 1px);
   background-size:4rem 4rem;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 82%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 82%)}
 ::-webkit-scrollbar{width:.4rem;height:.4rem}
@@ -256,9 +256,72 @@ button{font-family:inherit}
   .topbar{flex-wrap:wrap;height:auto;padding:.6rem 1rem;gap:.5rem}
   .brand small{display:none}
 }
+
+/* ═════════ v2 · GLITCH-EYE ATMOSPHERE — obsidian #0d0e11 · champagne gold #e5be67 · ivory · emerald #8fe3a0 ═════════ */
+.bgArt,.bgScrim,.bgVeil{position:fixed;inset:0;pointer-events:none}
+.bgArt{z-index:-4;background:#0d0e11 url("assets/bg-auction.jpg") center center/cover no-repeat;filter:saturate(1.04) contrast(1.02);transform-origin:60% 40%;transform:translateY(-60px) scale(1.1)}
+body[data-phase="lobby"] .bgArt{filter:saturate(1.14) contrast(1.04) brightness(1.08)}
+.bgScrim{z-index:-3;background:
+  linear-gradient(90deg, rgba(9,10,12,.975) 0%, rgba(10,11,13,.95) 18%, rgba(10,11,14,.86) 30%, rgba(11,12,15,.56) 41%, rgba(11,12,15,.2) 50%, rgba(11,12,15,.04) 55%, rgba(11,12,15,0) 59%),
+  linear-gradient(180deg, rgba(7,8,10,.94) 0%, rgba(8,9,11,.6) 4.5%, rgba(8,9,11,0) 11%, rgba(8,9,11,0) 74%, rgba(8,9,11,.52) 89%, rgba(6,7,9,.95) 100%),
+  radial-gradient(125% 104% at 50% 46%, rgba(13,14,17,0) 44%, rgba(9,10,13,.5) 100%)}
+.bgVeil{z-index:-2;opacity:0;transition:opacity .7s ease;background:
+  radial-gradient(94% 80% at 50% 46%, rgba(13,14,17,.68) 0%, rgba(12,13,16,.84) 58%, rgba(8,9,11,.96) 100%),
+  linear-gradient(180deg, rgba(8,9,11,.84) 0%, rgba(9,10,12,.8) 50%, rgba(7,8,10,.9) 100%)}
+body:not([data-phase="lobby"]) .bgVeil{opacity:1}
+
+/* chrome */
+.topbar{background:linear-gradient(180deg, rgba(13,14,17,.88), rgba(10,11,14,.62));border-bottom-color:rgba(229,190,103,.24);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.side{background:linear-gradient(180deg, rgba(13,14,17,.7), rgba(8,9,12,.78));border-left-color:rgba(229,190,103,.2);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.panel{background:linear-gradient(180deg, rgba(20,22,31,.9), rgba(12,13,19,.92));border-color:rgba(229,190,103,.22)}
+.tpill.state{color:var(--gold2);border-color:rgba(229,190,103,.52);background:rgba(229,190,103,.1);box-shadow:0 0 1.4rem -.6rem rgba(229,190,103,.55)}
+.qrbtn{border-color:rgba(229,190,103,.5);background:rgba(229,190,103,.1)}
+
+/* lobby — artwork shines; copy stays razor-sharp */
+.lobby-copy .kicker{text-shadow:0 1px .6em rgba(0,0,0,.9)}
+.lobby-copy h1{text-shadow:0 .045em .28em rgba(0,0,0,.92),0 0 .05em rgba(0,0,0,.6)}
+.lobby-copy h1 em{text-shadow:none;filter:drop-shadow(0 0 1.5rem rgba(229,190,103,.34)) drop-shadow(0 .04em .1em rgba(0,0,0,.75))}
+.lede{text-shadow:0 1px .5em rgba(0,0,0,.94),0 1px 2px rgba(0,0,0,.8)}
+.lede b{color:var(--gold2)}
+.steps span{background:rgba(13,14,17,.62);border-color:rgba(229,190,103,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);text-shadow:0 1px .4em rgba(0,0,0,.9)}
+.lobby-count{text-shadow:0 2px .6em rgba(0,0,0,.9)}
+.lc-num{color:var(--gold2);text-shadow:0 0 1.8rem rgba(229,190,103,.4),0 2px .4em rgba(0,0,0,.85)}
+.chip{background:rgba(13,14,17,.6);border-color:rgba(229,190,103,.26);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.qr-card{border-color:rgba(229,190,103,.62);background:linear-gradient(180deg, rgba(18,20,28,.94), rgba(10,11,16,.96));
+  box-shadow:0 0 0 1px rgba(229,190,103,.2),0 0 3.4rem -.8rem rgba(229,190,103,.48),0 2rem 5rem rgba(0,0,0,.72);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.qr-frame{box-shadow:0 0 3rem rgba(229,190,103,.26)}
+
+/* active phases — smoky obsidian surfaces + gold rims, 100% readable */
+.kicker{text-shadow:0 1px .6em rgba(0,0,0,.85)}
+.mission-quote{text-shadow:0 .05em .3em rgba(0,0,0,.9)}
+.bigclock{text-shadow:0 0 3rem rgba(229,190,103,.3),0 .04em .18em rgba(0,0,0,.85)}
+.sm-top b{text-shadow:0 1px .5em rgba(0,0,0,.85)}
+.acard{background:linear-gradient(180deg, rgba(20,23,32,.95), rgba(12,14,20,.96));border-color:rgba(229,190,103,.28);box-shadow:0 .9rem 2.2rem -.9rem rgba(0,0,0,.9)}
+.acard::before{background:linear-gradient(180deg,var(--gold),rgba(229,190,103,0))}
+.acard.clickable:hover{box-shadow:0 0 2.4rem rgba(229,190,103,.32),0 .9rem 2.2rem -.9rem rgba(0,0,0,.9)}
+.jackpot{background:linear-gradient(180deg, rgba(229,190,103,.17), rgba(229,190,103,.04));border-color:rgba(229,190,103,.52);box-shadow:0 0 2.6rem -.9rem rgba(229,190,103,.5)}
+.jackpot .jp-sub b{color:var(--win)}
+.win-card{border-color:rgba(229,190,103,.85);box-shadow:0 0 5rem rgba(229,190,103,.22),0 1.6rem 4rem -1.2rem rgba(0,0,0,.9)}
+.win-badges span{background:rgba(10,11,14,.5);border-color:rgba(229,190,103,.42)}
+.author-bonus{background:rgba(229,190,103,.08);border-color:rgba(229,190,103,.48)}
+.pay-col{background:linear-gradient(180deg, rgba(18,20,29,.95), rgba(12,13,19,.96));border-color:rgba(229,190,103,.22)}
+.pr{background:rgba(255,255,255,.035)}
+.pr.hit{background:rgba(143,227,160,.1);border:1px solid rgba(143,227,160,.34)}
+.pay-foot{border-top-color:rgba(229,190,103,.22)}
+.toast{background:rgba(15,17,24,.97);border-color:rgba(229,190,103,.5)}
+.qr-modal{background:linear-gradient(180deg,#161925,#0c0e15);border-color:rgba(229,190,103,.5)}
+.ctl-input{background:rgba(8,9,12,.6);border-color:rgba(229,190,103,.26)}
+.preset{background:rgba(255,255,255,.03);border-color:rgba(229,190,103,.2)}
+.big-btn{background:linear-gradient(180deg,#f9e9c0,#e2b95d 55%,#c8912e);box-shadow:0 .6rem 1.8rem rgba(229,190,103,.28), inset 0 1px 0 rgba(255,255,255,.55)}
 </style>
 </head>
-<body>
+<body data-phase="lobby">
+<div class="bgArt" aria-hidden="true"></div>
+<div class="bgScrim" aria-hidden="true"></div>
+<div class="bgVeil" aria-hidden="true"></div>
 
 <header class="topbar">
   <div class="brand">
@@ -2975,6 +3038,7 @@ function updateBetStats(){
 function renderStage(){
   if(!S.meta) return;
   var st = S.meta.state;
+  if(document.body) document.body.setAttribute('data-phase', st);
   if(st === 'lobby') renderLobby();
   else if(st === 'submit') renderSubmit();
   else if(st === 'bet') renderBet();
