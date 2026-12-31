@@ -316,6 +316,60 @@ body:not([data-phase="lobby"]) .bgVeil{opacity:1}
 .ctl-input{background:rgba(8,9,12,.6);border-color:rgba(229,190,103,.26)}
 .preset{background:rgba(255,255,255,.03);border-color:rgba(229,190,103,.2)}
 .big-btn{background:linear-gradient(180deg,#f9e9c0,#e2b95d 55%,#c8912e);box-shadow:0 .6rem 1.8rem rgba(229,190,103,.28), inset 0 1px 0 rgba(255,255,255,.55)}
+
+/* ═════════ v3 · 팀전/개인전 · 최대 96명 · 유연 팀(기본 11팀·최대 24팀) ═════════ */
+.lobbybar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.lobbybar .seg.mseg{flex:0 0 auto;gap:.3rem}
+.lobbybar .seg.mseg button{padding:.42rem .82rem;font-size:.82rem;border-radius:999px;background:rgba(13,14,17,.62);border-color:rgba(229,190,103,.26);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);text-shadow:0 1px .4em rgba(0,0,0,.9)}
+.lobbybar .seg.mseg button.on{background:linear-gradient(180deg,rgba(229,190,103,.28),rgba(229,190,103,.1));border-color:var(--gold);color:var(--gold2);box-shadow:0 0 1.2rem -.5rem rgba(229,190,103,.5)}
+.cfg{display:inline-flex;align-items:center;gap:.32rem;background:rgba(13,14,17,.62);border:1px solid rgba(229,190,103,.26);border-radius:999px;padding:.2rem .42rem .2rem .78rem;font-size:.8rem;font-weight:800;color:#e9dfc6;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cfg .cfgl{color:var(--muted);font-weight:800}
+.cfg .cfgv{min-width:2.5em;text-align:center;font-weight:900;color:var(--gold2);font-size:.86rem;font-family:var(--serif)}
+.stp{width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:rgba(229,190,103,.08);border:1px solid rgba(229,190,103,.34);font-size:.9rem;font-weight:900;color:var(--gold2);line-height:1;cursor:pointer;padding:0}
+.stp:hover{background:rgba(229,190,103,.22);border-color:var(--gold)}
+.stp.sm{width:1.25rem;height:1.25rem;font-size:.72rem}
+.cfgbtn{font-size:.74rem;font-weight:900;padding:.34rem .66rem;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(229,190,103,.28);color:#e9dfc6;white-space:nowrap;cursor:pointer;transition:.15s}
+.cfgbtn:hover{border-color:var(--gold);color:var(--gold2)}
+.cfgbtn.add{background:rgba(143,227,160,.1);border-color:rgba(143,227,160,.42);color:#c9f2d1}
+.cfgbtn.del{background:rgba(255,122,122,.08);border-color:rgba(255,122,122,.36);color:#ffb3b3}
+.cfgbtn.on{background:linear-gradient(180deg,rgba(229,190,103,.34),rgba(229,190,103,.16));border-color:var(--gold);color:var(--gold2)}
+.cntpill{display:inline-flex;align-items:baseline;gap:.28rem;font-size:.8rem;font-weight:800;color:#e9dfc6;background:rgba(13,14,17,.62);border:1px solid rgba(229,190,103,.3);border-radius:999px;padding:.36rem .8rem;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cntpill b{font-family:var(--serif);font-size:1.08rem;font-weight:800;color:var(--gold2)}
+.cntpill small{color:var(--muted);font-weight:800;font-size:.74rem}
+.modenote{font-size:.8rem;font-weight:700;color:var(--muted);padding:.34rem .6rem;opacity:.95;text-shadow:0 1px .5em rgba(0,0,0,.9)}
+.lobby-copy.team h1.sm{font-size:3.5rem;line-height:1.06}
+.lobby-copy.team .lede.sm{font-size:1.02rem;line-height:1.55;margin-top:.55rem}
+.lobby-copy.team .steps{margin-top:.7rem}
+.lobby-copy.team .steps span{font-size:.8rem;padding:.3rem .62rem}
+.teamgrid{display:grid;gap:.5rem;margin-top:.85rem;align-content:start}
+.teamgrid.mini{gap:.36rem}
+.tcard{position:relative;background:linear-gradient(180deg, rgba(19,22,31,.86), rgba(10,12,18,.9));border:1px solid rgba(229,190,103,.22);border-radius:.85rem;padding:.6rem .45rem .5rem;display:flex;flex-direction:column;align-items:center;gap:.12rem;min-width:0;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);transition:border-color .2s,box-shadow .2s}
+.tcard.on{border-color:rgba(229,190,103,.6);box-shadow:0 0 1.6rem -.7rem rgba(229,190,103,.45)}
+.tcard.full{border-color:rgba(255,122,122,.55)}
+.tc-let{font-family:var(--serif);font-weight:800;font-size:.92rem;color:#17120a;background:linear-gradient(180deg,#f9e9c0,#e2b95d);width:1.55rem;height:1.55rem;border-radius:.45rem;display:grid;place-items:center;line-height:1;position:absolute;left:.42rem;top:.42rem}
+.tcard:not(.on) .tc-let{background:rgba(229,190,103,.14);color:var(--gold)}
+.tc-x{position:absolute;right:.36rem;top:.36rem;width:1.25rem;height:1.25rem;border-radius:50%;background:rgba(255,122,122,.1);border:1px solid rgba(255,122,122,.34);color:#ffb3b3;font-size:.56rem;font-weight:900;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.tc-x:hover{background:rgba(255,122,122,.28);color:#fff}
+.tc-nm{font-family:var(--krserif);font-weight:900;font-size:1.02rem;color:var(--ink);margin-top:1.05rem;line-height:1.15}
+.tcard:not(.on) .tc-nm{color:var(--muted)}
+.tc-meta{font-size:.7rem;font-weight:800;color:var(--muted);white-space:nowrap}
+.tcard.on .tc-meta{color:#d9d0b8}
+.tcard .fullb{color:#ff9b9b;font-weight:900}
+.tc-mem{font-size:.6rem;font-weight:700;color:var(--dim);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:.85em}
+.tcard.on .tc-mem{color:#bdb49f}
+.caprow{display:flex;align-items:center;gap:.24rem;margin-top:.14rem}
+.capv{font-size:.66rem;font-weight:900;color:var(--gold2);min-width:3.3em;text-align:center;white-space:nowrap}
+.teamgrid.mini .tc-let{width:1.15rem;height:1.15rem;font-size:.68rem;left:.3rem;top:.3rem;border-radius:.34rem}
+.teamgrid.mini .tc-x{width:1rem;height:1rem;font-size:.5rem;right:.26rem;top:.26rem}
+.teamgrid.mini .tcard{padding:.42rem .22rem .34rem;border-radius:.7rem}
+.teamgrid.mini .tc-nm{font-size:.82rem;margin-top:.86rem}
+.teamgrid.mini .tc-meta{font-size:.58rem}
+.teamgrid.mini .tc-mem{display:none}
+.teamgrid.mini .capv{font-size:.56rem;min-width:2.8em}
+.teamgrid.mini .stp.sm{width:.98rem;height:.98rem;font-size:.58rem}
+.lb .tmc{font-size:.66rem;font-weight:800;color:var(--muted);margin-left:.2rem}
+.pr .tmc{font-size:.72rem;color:var(--muted);margin-left:.3rem;font-weight:700}
+.win-author .tmc{font-size:.9rem;color:var(--muted);margin-left:.35rem}
 </style>
 </head>
 <body data-phase="lobby">
@@ -2741,6 +2795,9 @@ var START_COINS = 100;      /* 1 coin = 1만 코인 (화면 표기: 100만) */
 var BET_SEC = 60;           /* 베팅 기본 제한 시간(초) */
 var BET_EXTEND_MS = 30000;  /* 연장 단위 */
 var PUBLIC_BASE = 'https://jylab.pages.dev/prompt-auction/';
+var MAX_PARTICIPANTS = 96;
+var TEAM_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWX'.split('');
+var DEFAULT_TEAM_COUNT = 11, MAX_TEAM_COUNT = 24, DEFAULT_MAX_PER_TEAM = 9;
 
 var PRESETS = [
   '부장님 기분 안 나쁘게 칼퇴하는 핑계',
@@ -2848,7 +2905,7 @@ function initFB(){
 function ensureMeta(){
   db.ref(ROOT + '/meta').transaction(function(cur){
     if(cur === null){
-      return {state:'lobby', round:1, mission:'', timerSec:90, deadline:0, betDeadline:0, mode:'popular', createdAt: now(), v:1};
+      return {state:'lobby', round:1, mission:'', timerSec:90, deadline:0, betDeadline:0, mode:'solo', pickMode:'popular', teamCount:DEFAULT_TEAM_COUNT, maxPerTeam:DEFAULT_MAX_PER_TEAM, createdAt: now(), v:2};
     }
     return; /* abort — 그대로 둔다 */
   });
@@ -2866,7 +2923,11 @@ function attachMeta(){
       timerSec: m.timerSec || 90,
       deadline: m.deadline || 0,
       betDeadline: m.betDeadline || 0,
-      mode: m.mode || 'popular',
+      mode: playMode(m),
+      pickMode: pickModeOf(m),
+      teamCount: teamCountOf(m),
+      maxPerTeam: maxPerTeam(m),
+      teamCaps: m.teamCaps || {},
       winnerIdx: (m.winnerIdx === 0 || m.winnerIdx) ? m.winnerIdx : null
     };
     if(S.meta.round !== S.roundKey) attachRound(S.meta.round);
@@ -2924,10 +2985,28 @@ function onPlayers(){
 }
 
 /* ── helpers ── */
+/* 방 설정: 최대 96명 · 개인전/팀전 · 기본 11팀(최대 24팀) · 기본/팀별 정원 */
+function playMode(m){ return (m && m.mode === 'team') ? 'team' : 'solo'; }
+function pickModeOf(m){ if(!m) return 'popular'; if(m.pickMode) return m.pickMode === 'judge' ? 'judge' : 'popular'; return m.mode === 'judge' ? 'judge' : 'popular'; }
+function teamCountOf(m){ var n = parseInt(m && m.teamCount, 10); if(!(n >= 1)) n = DEFAULT_TEAM_COUNT; return Math.max(1, Math.min(MAX_TEAM_COUNT, n)); }
+function maxPerTeam(m){ if(!m || m.maxPerTeam === undefined || m.maxPerTeam === null || m.maxPerTeam === '') return DEFAULT_MAX_PER_TEAM; var n = parseInt(m.maxPerTeam, 10); if(isNaN(n) || n < 0) return DEFAULT_MAX_PER_TEAM; return Math.min(MAX_PARTICIPANTS, n); }
+function teamCapOf(m, id){ var caps = (m && m.teamCaps) || {}; var c = caps[id]; if(c === undefined || c === null || c === '') return maxPerTeam(m); var n = parseInt(c, 10); if(isNaN(n) || n < 0) return maxPerTeam(m); return Math.min(MAX_PARTICIPANTS, n); }
+function teamIdsOf(m){ return TEAM_LETTERS.slice(0, teamCountOf(m)); }
+function isTeamMode(){ return !!(S.meta && S.meta.mode === 'team'); }
+function memberCount(p){ return (p && p.members) ? Object.keys(p.members).length : 0; }
+function totalParticipants(){
+  var n = 0;
+  if(isTeamMode()){ Object.keys(S.players || {}).forEach(function(k){ n += memberCount(S.players[k]); }); return n; }
+  return Object.keys(S.players || {}).length;
+}
+function unitWord(){ return isTeamMode() ? '팀' : '명'; }
+
 function sortedPlayers(){
-  return Object.keys(S.players).map(function(pid){
+  var team = isTeamMode();
+  var keys = team ? teamIdsOf(S.meta).filter(function(id){ return !!S.players[id]; }) : Object.keys(S.players);
+  return keys.map(function(pid){
     var p = S.players[pid] || {};
-    return {pid: pid, name: p.name || '?', coins: Math.floor(Math.max(0, +p.coins || 0)), joinedAt: p.joinedAt || 0, online: p.online !== false};
+    return {pid: pid, name: team ? (pid + '팀') : (p.name || '?'), coins: Math.floor(Math.max(0, +p.coins || 0)), joinedAt: p.joinedAt || 0, online: p.online !== false, members: team ? memberCount(p) : 0};
   }).sort(function(a, b){ return (b.coins - a.coins) || (a.joinedAt - b.joinedAt); });
 }
 function anonKeys(){
@@ -2978,7 +3057,7 @@ function syncPresets(){
 }
 function syncMode(){
   var btns = el.modeSeg.querySelectorAll('button');
-  var mode = S.meta ? S.meta.mode : 'popular';
+  var mode = S.meta ? S.meta.pickMode : 'popular';
   for(var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].dataset.mode === mode);
   el.closeBetBtn.textContent = mode === 'judge' ? '🔨 베팅 마감 → 심사위원 픽' : '🔨 베팅 마감 · 낙찰 발표';
 }
@@ -3001,6 +3080,14 @@ function renderCtl(){
 }
 
 function refreshLobbyPeople(){
+  var mode = playMode(S.meta);
+  var total = totalParticipants();
+  var cn = document.getElementById('cntNum'); if(cn) cn.textContent = total;
+  if(mode === 'team'){
+    var g = document.getElementById('teamGrid');
+    if(g) g.innerHTML = teamCardsHtml();
+    return;
+  }
   var list = sortedPlayers();
   var c = document.getElementById('lobbyCount');
   if(c) c.textContent = list.length;
@@ -3009,7 +3096,7 @@ function refreshLobbyPeople(){
 }
 
 function refreshSubmitPeople(){
-  var joined = Object.keys(S.players).length;
+  var joined = sortedPlayers().length;
   var submitted = Object.keys(S.subs).length;
   var sn = document.getElementById('subNow'); if(sn) sn.textContent = submitted;
   var sa = document.getElementById('subAll'); if(sa) sa.textContent = joined;
@@ -3021,17 +3108,168 @@ function refreshSubmitPeople(){
       return '<span class="chip ' + (done ? 'done' : 'wait') + '">' + (done ? '✓ ' : '') + esc(p.name) + '</span>';
     }).join('');
   }
-  el.ctlSubCount.textContent = submitted + ' / ' + joined + '명';
+  el.ctlSubCount.textContent = submitted + ' / ' + joined + unitWord();
 }
 
 function updateBetStats(){
   if(!S.anon) return;
   var pool = calcPool(S.players, S.anon, S.bets);
-  var joined = Object.keys(S.players).length;
+  var joined = sortedPlayers().length;
   var hp = document.getElementById('hostPool'); if(hp) hp.textContent = num(pool.total);
-  var jps = document.getElementById('jpSub'); if(jps) jps.innerHTML = '베팅 <b>' + pool.bettors + '</b> / ' + joined + '명 · 작품 <b>' + anonKeys().length + '</b>개';
-  el.ctlBetCount.textContent = pool.bettors + ' / ' + joined + '명';
+  var jps = document.getElementById('jpSub'); if(jps) jps.innerHTML = '베팅 <b>' + pool.bettors + '</b> / ' + joined + unitWord() + ' · 작품 <b>' + anonKeys().length + '</b>개';
+  el.ctlBetCount.textContent = pool.bettors + ' / ' + joined + unitWord();
   el.ctlPool.textContent = num(pool.total) + '만';
+}
+
+/* ── v3 · 설정(모드/팀/정원) ── */
+function setRoomCfg(patch){
+  if(!S.meta) return;
+  var upd = {};
+  Object.keys(patch).forEach(function(k){
+    upd['meta/' + k] = patch[k];
+    var seg = k.split('/');
+    if(seg.length === 1){
+      if(seg[0] === 'teamCount') S.meta.teamCount = patch[k];
+      else if(seg[0] === 'maxPerTeam') S.meta.maxPerTeam = patch[k];
+      else if(seg[0] === 'mode') S.meta.mode = patch[k];
+      else S.meta[seg[0]] = patch[k];
+    } else if(seg[0] === 'teamCaps'){
+      S.meta.teamCaps = S.meta.teamCaps || {};
+      if(patch[k] === null) delete S.meta.teamCaps[seg[1]];
+      else S.meta.teamCaps[seg[1]] = patch[k];
+    }
+  });
+  renderTopbar(); renderCtl(); renderStage();
+  db.ref(ROOT).update(upd).catch(function(){ toast('⚠️ 설정 저장 실패 — 연결을 확인해 주세요'); });
+}
+
+function addTeam(){
+  if(!S.meta) return;
+  var tc = S.meta.teamCount;
+  if(tc >= MAX_TEAM_COUNT){ toast('팀은 최대 ' + MAX_TEAM_COUNT + '개까지 만들 수 있습니다'); return; }
+  setRoomCfg({ teamCount: tc + 1 });
+  toast('➕ ' + TEAM_LETTERS[tc] + '팀이 추가되었습니다 (' + (tc + 1) + '팀)');
+}
+
+function removeLastTeam(){
+  if(!S.meta) return;
+  var tc = S.meta.teamCount;
+  if(tc <= 1){ toast('팀은 최소 1개 이상이어야 합니다'); return; }
+  var last = TEAM_LETTERS[tc - 1];
+  var n = memberCount(S.players[last]);
+  if(n > 0 || S.subs[last] || S.bets[last]){
+    if(!window.confirm(last + '팀에 참가자 ' + n + '명' + (S.subs[last] ? ' · 제출 1건' : '') + '이 있습니다.\n' + last + '팀을 삭제할까요?')) return;
+  }
+  var upd = {};
+  upd['meta/teamCount'] = tc - 1;
+  upd['meta/teamCaps/' + last] = null;
+  upd['players/' + last] = null;
+  if(S.roundKey !== null){ upd['rounds/' + S.roundKey + '/subs/' + last] = null; upd['rounds/' + S.roundKey + '/bets/' + last] = null; }
+  S.meta.teamCount = tc - 1;
+  if(S.meta.teamCaps) delete S.meta.teamCaps[last];
+  if(S.players) delete S.players[last];
+  renderTopbar(); renderStage();
+  db.ref(ROOT).update(upd).then(function(){ toast('➖ ' + last + '팀을 삭제했습니다 (' + tc - 1 + '팀)'); },
+    function(){ toast('⚠️ 팀 삭제 실패 — 연결을 확인해 주세요'); });
+}
+
+function stepCap(id, dir){
+  if(!S.meta) return;
+  var cur = teamCapOf(S.meta, id), next;
+  if(dir > 0) next = (cur === 0) ? 1 : Math.min(MAX_PARTICIPANTS, cur + 1);
+  else next = (cur <= 1) ? 0 : cur - 1;
+  var patch = {}; patch['teamCaps/' + id] = next;
+  setRoomCfg(patch);
+}
+
+function switchPlayMode(target){
+  if(!S.meta) return;
+  if(S.meta.mode === target) return;
+  var cnt = Object.keys(S.players || {}).length;
+  if(cnt > 0){
+    var msg = target === 'team'
+      ? '👥 팀전으로 바꿀까요?\n\n참가자 ' + cnt + '개 데이터와 진행 중인 라운드가 초기화됩니다. 참가자는 팀을 골라 다시 입장합니다. (기본 11팀 · 최대 24팀 · 최대 96명)'
+      : '🙋 개인전으로 바꿀까요?\n\n참가자 ' + cnt + '개 데이터와 진행 중인 라운드가 초기화됩니다. 참가자는 팀 선택 없이 닉네임으로 각자 1인 입장합니다. (최대 96명)';
+    if(!window.confirm(msg)) return;
+  }
+  var upd = {};
+  upd['players'] = null; upd['rounds'] = null;
+  upd['meta/mode'] = target;
+  upd['meta/pickMode'] = S.meta.pickMode || 'popular';
+  upd['meta/state'] = 'lobby'; upd['meta/round'] = 1; upd['meta/mission'] = '';
+  upd['meta/deadline'] = 0; upd['meta/betDeadline'] = 0; upd['meta/winnerIdx'] = null;
+  S.meta.mode = target; S.meta.state = 'lobby'; S.meta.round = 1; S.meta.mission = '';
+  S.meta.deadline = 0; S.meta.betDeadline = 0; S.meta.winnerIdx = null;
+  S.players = {}; S.subs = {}; S.anon = null; S.bets = {}; S.result = null;
+  if(S.roundRef){ S.roundRef.off(); S.roundRef = null; }
+  S.roundKey = null;
+  renderTopbar(); renderCtl(); renderStage();
+  db.ref(ROOT).update(upd).then(function(){
+    toast(target === 'team' ? '👥 팀전 전환 — 참가자는 팀을 골라 입장합니다' : '🙋 개인전 전환 — 최대 96명');
+  }, function(){ toast('⚠️ 모드 전환 실패 — 연결을 확인해 주세요'); });
+}
+
+function handleCfgAct(act, tid){
+  if(!S.meta || !act) return;
+  if(act === 'mode-team') switchPlayMode('team');
+  else if(act === 'mode-solo') switchPlayMode('solo');
+  else if(act === 'team-add') addTeam();
+  else if(act === 'team-del') removeLastTeam();
+  else if(act === 'tcap-inc') stepCap(tid, 1);
+  else if(act === 'tcap-dec') stepCap(tid, -1);
+  else if(act === 'cap-inc'){ var a = S.meta.maxPerTeam; setRoomCfg({ maxPerTeam: a === 0 ? DEFAULT_MAX_PER_TEAM : Math.min(MAX_PARTICIPANTS, a + 1) }); }
+  else if(act === 'cap-dec'){ var b = S.meta.maxPerTeam; setRoomCfg({ maxPerTeam: b === 0 ? DEFAULT_MAX_PER_TEAM : Math.max(1, b - 1) }); }
+  else if(act === 'cap-unlim'){ var c = S.meta.maxPerTeam; setRoomCfg({ maxPerTeam: c === 0 ? DEFAULT_MAX_PER_TEAM : 0 }); }
+}
+
+function lobbyBarHtml(mode, total){
+  var seg = '<div class="seg mseg">' +
+      '<button type="button" class="' + (mode === 'team' ? 'on' : '') + '" data-act="mode-team">👥 팀전</button>' +
+      '<button type="button" class="' + (mode === 'solo' ? 'on' : '') + '" data-act="mode-solo">🙋 개인전</button>' +
+    '</div>';
+  var mid;
+  if(mode === 'team'){
+    var tc = S.meta.teamCount, mx = S.meta.maxPerTeam;
+    mid = '<div class="cfg"><span class="cfgl">팀</span>' +
+        '<button type="button" class="cfgbtn add" data-act="team-add">＋ 팀 추가</button>' +
+        '<b class="cfgv teamnum">' + tc + '팀</b>' +
+        '<button type="button" class="cfgbtn del" data-act="team-del">− 팀 삭제</button>' +
+      '</div>' +
+      '<div class="cfg"><span class="cfgl">기본 정원</span>' +
+        '<button type="button" class="stp" data-act="cap-dec" title="기본 정원 줄이기">−</button>' +
+        '<b class="cfgv capnum">' + (mx === 0 ? '∞' : mx + '명') + '</b>' +
+        '<button type="button" class="stp" data-act="cap-inc" title="기본 정원 늘리기">＋</button>' +
+        '<button type="button" class="cfgbtn' + (mx === 0 ? ' on' : '') + '" data-act="cap-unlim">' + (mx === 0 ? '제한 없음 ✓' : '제한 없음') + '</button>' +
+      '</div>';
+  } else {
+    mid = '<span class="modenote">🙋 개인전 — 팀 선택 없이 닉네임만으로 각자 1인 입장 · 최대 96명</span>';
+  }
+  var chip = '<div class="cntpill">👥 입장 <b id="cntNum">' + total + '</b><small>/ ' + MAX_PARTICIPANTS + '</small></div>';
+  return '<div class="lobbybar" id="lobbyBar">' + seg + mid + chip + '</div>';
+}
+
+function teamCardsHtml(){
+  var ids = teamIdsOf(S.meta), n = ids.length;
+  return ids.map(function(id, i){
+    var ent = S.players[id] || null;
+    var mc = memberCount(ent);
+    var cap = teamCapOf(S.meta, id);
+    var full = cap > 0 && mc >= cap;
+    var names = (ent && ent.members) ? Object.keys(ent.members).map(function(u){ return (ent.members[u] && ent.members[u].nick) || ''; }).filter(Boolean) : [];
+    var memHtml = names.length ? esc(names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + (names.length - 3) : '')) : '&nbsp;';
+    return '<div class="tcard' + (ent ? ' on' : '') + (full ? ' full' : '') + '" data-tid="' + id + '" data-team="' + id + '">' +
+      '<span class="tc-let">' + id + '</span>' +
+      (i === n - 1 && n > 1 ? '<button type="button" class="tc-x" data-act="team-del" title="마지막 팀 삭제">✕</button>' : '') +
+      '<div class="tc-nm">' + id + '팀</div>' +
+      '<div class="tc-meta">' + (mc > 0 ? ('팀원 ' + mc + '명') : '기다리는 중…') + (full ? ' <b class="fullb">마감</b>' : '') + '</div>' +
+      '<div class="tc-mem">' + memHtml + '</div>' +
+      '<div class="caprow">' +
+        '<button type="button" class="stp sm" data-act="tcap-dec" data-tid="' + id + '" title="' + id + '팀 정원 줄이기">−</button>' +
+        '<span class="capv">정원 ' + (cap === 0 ? '∞' : cap) + '</span>' +
+        '<button type="button" class="stp sm" data-act="tcap-inc" data-tid="' + id + '" title="' + id + '팀 정원 늘리기">＋</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
 }
 
 /* ── stage renderers ── */
@@ -3047,45 +3285,68 @@ function renderStage(){
 }
 
 function renderLobby(){
+  var mode = playMode(S.meta);
+  var total = totalParticipants();
   var list = sortedPlayers();
   var svg = qrSvg(JOIN_URL) || '<div style="padding:3rem 1rem;color:#8a7a5c;font-weight:800">QR을 만들 수 없습니다</div>';
-  el.stage.innerHTML =
-    '<div class="lobby">' +
+  var qrCard =
       '<div class="qr-card">' +
         '<div class="qr-frame"><div class="qr-box" id="qrBox">' + svg + '</div></div>' +
         '<div class="qr-url">' + esc(JOIN_URL) + '</div>' +
-        '<div class="qr-note">📱 카메라로 스캔 → 닉네임 입장 → <b>시작 100만 코인</b></div>' +
-      '</div>' +
+        '<div class="qr-note">' + (mode === 'team' ? '📱 카메라로 스캔 → <b>팀 고르기</b> → 닉네임 입장 → <b>팀당 100만 코인</b>' : '📱 카메라로 스캔 → 닉네임 입장 → <b>시작 100만 코인</b>') + '</div>' +
+      '</div>';
+  if(mode === 'team'){
+    var ids = teamIdsOf(S.meta), n = ids.length;
+    var rows = Math.max(1, Math.ceil(n / 6));
+    var cols = Math.min(n, Math.ceil(n / rows));
+    if(cols < 1) cols = 1;
+    el.stage.innerHTML =
+      '<div class="lobby teammode">' + qrCard +
+        '<div class="lobby-copy team">' +
+          '<div class="kicker"><i></i> LIVE PROMPT AUCTION · TEAM BATTLE <i></i></div>' +
+          '<h1 class="sm">15글자로 <em>판을 뒤집어라</em></h1>' +
+          '<p class="lede sm">미션 하나, 프롬프트는 팀당 딱 <b>15글자</b>.<br>우리 팀 15글자에 코인을 걸고, <b>낙찰작</b>을 맞혀 잭팟을 나눠 가진다.</p>' +
+          '<div class="steps"><span><b>01</b> 미션 공개</span><span><b>02</b> 팀당 15글자 1개</span><span><b>03</b> 익명 베팅</span><span><b>04</b> 낙찰·잭팟</span></div>' +
+          lobbyBarHtml('team', total) +
+          '<div class="teamgrid' + (n > 12 ? ' mini' : '') + '" id="teamGrid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + teamCardsHtml() + '</div>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+  el.stage.innerHTML =
+    '<div class="lobby">' + qrCard +
       '<div class="lobby-copy">' +
         '<div class="kicker"><i></i> LIVE PROMPT AUCTION <i></i></div>' +
         '<h1>15글자로<br><em>판을 뒤집어라</em></h1>' +
         '<p class="lede">미션 하나, 프롬프트는 딱 <b>15글자</b>.<br>누가 썼는지 모르는 15글자에 코인을 걸고,<br><b>낙찰작</b>을 맞혀 잭팟을 나눠 가진다.</p>' +
         '<div class="steps"><span><b>01</b> 미션 공개</span><span><b>02</b> 15글자 제출</span><span><b>03</b> 익명 베팅</span><span><b>04</b> 낙찰·잭팟</span></div>' +
+        lobbyBarHtml('solo', total) +
         '<div class="lobby-count"><div class="lc-num" id="lobbyCount">' + list.length + '</div>' +
-          '<div class="lc-txt"><b>명 입장</b><small>방 코드 <em>' + ROOM + '</em></small></div></div>' +
+          '<div class="lc-txt"><b>명 입장</b><small>방 코드 <em>' + ROOM + '</em> · 최대 ' + MAX_PARTICIPANTS + '명</small></div></div>' +
         '<div class="chips" id="lobbyPlayers">' + list.map(function(p){ return '<span class="chip">' + esc(p.name) + '</span>'; }).join('') + '</div>' +
       '</div>' +
     '</div>';
 }
 
 function renderSubmit(){
-  var joined = Object.keys(S.players).length;
+  var joined = sortedPlayers().length;
   var submitted = Object.keys(S.subs).length;
   var remain = S.meta.deadline ? (S.meta.deadline - now()) : 0;
+  var team = isTeamMode();
   el.stage.innerHTML =
     '<div class="submit-stage">' +
-      '<div class="kicker"><i></i> SUDDEN MISSION · ROUND ' + (S.meta.round || 1) + ' <i></i></div>' +
+      '<div class="kicker"><i></i> SUDDEN MISSION · ROUND ' + (S.meta.round || 1) + (team ? ' · TEAM BATTLE' : '') + ' <i></i></div>' +
       '<div class="mission-quote"><span class="q">“</span>' + esc(S.meta.mission) + '<span class="q">”</span></div>' +
-      '<div class="mission-sub">이 상황을 해내는 <b>AI 프롬프트</b>를 <b>딱 15글자</b>로 적어라 — 띄어쓰기 포함</div>' +
+      '<div class="mission-sub">이 상황을 해내는 <b>AI 프롬프트</b>를 ' + (team ? '팀당' : '') + ' <b>딱 15글자</b>로 적어라 — 띄어쓰기 포함' + (team ? ' · <b>팀원 누구나 제출, 먼저 누른 사람으로 확정</b>' : '') + '</div>' +
       '<div class="submit-mid">' +
         '<div class="bigclock" id="bigClock">' + mmss(remain) + '</div>' +
         '<div class="sub-meter">' +
-          '<div class="sm-top"><span>제출 현황</span><b><em id="subNow">' + submitted + '</em> / <span id="subAll">' + joined + '</span>명</b></div>' +
+          '<div class="sm-top"><span>제출 현황</span><b><em id="subNow">' + submitted + '</em> / <span id="subAll">' + joined + '</span>' + unitWord() + '</b></div>' +
           '<div class="bar"><i id="subBar" style="width:' + (joined ? Math.round(submitted / joined * 100) : 0) + '%"></i></div>' +
           '<div class="chips" id="submitChips"></div>' +
         '</div>' +
       '</div>' +
-      '<div class="submit-foot">🔒 제출된 15글자는 <b>익명</b>으로 공개 · 한 명당 1개 · <b>최대 15자</b> · 시간 종료 시 자동 마감</div>' +
+      '<div class="submit-foot">🔒 제출된 15글자는 <b>익명</b>으로 공개 · ' + (team ? '<b>팀당 1개</b>' : '한 명당 1개') + ' · <b>최대 15자</b> · 시간 종료 시 자동 마감</div>' +
     '</div>';
   refreshSubmitPeople();
 }
@@ -3114,20 +3375,21 @@ function renderBet(){
   var keys = anonKeys();
   if(!keys.length){ el.stage.innerHTML = '<div class="empty">공개된 프롬프트가 없습니다</div>'; return; }
   var pool = calcPool(S.players, S.anon, S.bets);
-  var joined = Object.keys(S.players).length;
-  var mode = S.meta.mode === 'judge';
+  var joined = sortedPlayers().length;
+  var mode = S.meta.pickMode === 'judge';
+  var team = isTeamMode();
   el.stage.innerHTML =
     '<div class="bet-stage">' +
       '<div class="bet-head">' +
         '<div>' +
-          '<div class="kicker"><i></i> ANONYMOUS AUCTION · ROUND ' + (S.meta.round || 1) + '</div>' +
+          '<div class="kicker"><i></i> ANONYMOUS AUCTION · ROUND ' + (S.meta.round || 1) + (team ? ' · TEAM BATTLE' : '') + '</div>' +
           '<h2>어느 15글자가 <em>낙찰</em>될까?</h2>' +
-          '<p class="bet-sub">' + (mode ? '👨‍⚖️ 심사위원(강사)이 직접 낙찰작을 고릅니다' : '🔥 가장 많은 코인이 몰린 작품이 낙찰됩니다') + ' · 참가자는 프롬프트를 고르고 <b>10 / 20 / 30 / 올인</b> 베팅</p>' +
+          '<p class="bet-sub">' + (mode ? '👨‍⚖️ 심사위원(강사)이 직접 낙찰작을 고릅니다' : '🔥 가장 많은 코인이 몰린 작품이 낙찰됩니다') + ' · ' + (team ? '팀을 대표해 한 명이 <b>10 / 20 / 30 / 올인</b> 베팅하면 팀 전체 확정' : '참가자는 프롬프트를 고르고 <b>10 / 20 / 30 / 올인</b> 베팅') + '</p>' +
         '</div>' +
         '<div class="jackpot">' +
           '<div class="jp-label">TOTAL JACKPOT</div>' +
           '<div class="jp-num"><b id="hostPool">' + num(pool.total) + '</b><span>만</span></div>' +
-          '<div class="jp-sub" id="jpSub">베팅 <b>' + pool.bettors + '</b> / ' + joined + '명 · 작품 <b>' + keys.length + '</b>개</div>' +
+          '<div class="jp-sub" id="jpSub">베팅 <b>' + pool.bettors + '</b> / ' + joined + unitWord() + ' · 작품 <b>' + keys.length + '</b>개</div>' +
         '</div>' +
       '</div>' +
       '<div class="grid' + (keys.length > 20 ? ' many' : '') + '" id="anonGrid">' + betCardsHtml(pool, {}) + '</div>' +
@@ -3142,7 +3404,7 @@ function renderReveal(){
     '<div class="reveal-stage">' +
       '<div class="kicker"><i></i> FINAL HAMMER · ROUND ' + (S.meta.round || 1) + '</div>' +
       '<h2>심사위원, <em>낙찰작</em>을 지목하세요</h2>' +
-      '<p class="bet-sub">카드를 클릭하면 즉시 낙찰·정산됩니다 · 총 베팅 풀 <b>' + num(pool.total) + '만</b> · 베팅 ' + pool.bettors + '명</p>' +
+      '<p class="bet-sub">카드를 클릭하면 즉시 낙찰·정산됩니다 · 총 베팅 풀 <b>' + num(pool.total) + '만</b> · 베팅 ' + pool.bettors + unitWord() + '</p>' +
       '<div class="grid' + (keys.length > 20 ? ' many' : '') + '" id="anonGrid">' + betCardsHtml(pool, {click: true}) + '</div>' +
     '</div>';
 }
@@ -3159,7 +3421,7 @@ function renderResult(){
   var lostSum = losers.reduce(function(s, e){ return s + e.stake; }, 0);
   var mult = r.winnerPool > 0 ? (r.totalPool / r.winnerPool) : 0;
   var winRows = winners.map(function(e){
-    return '<div class="pr hit"><span class="nm">' + esc(e.name) + (e.author ? ' 👑' : '') + '</span>' +
+    return '<div class="pr hit"><span class="nm">' + esc(e.name) + (e.members ? '<span class="tmc">· 팀원 ' + e.members + '명</span>' : '') + (e.author ? ' 👑' : '') + '</span>' +
       '<span>' + num(e.stake) + '만</span><span class="x">x' + mult.toFixed(2) + '</span><span class="pay">+' + num(e.payout) + '만</span></div>';
   }).join('');
   if(!winRows) winRows = '<div class="pr none">낙찰작에 베팅한 사람이 없습니다 — 베팅한 코인은 전액 환불</div>';
@@ -3170,7 +3432,7 @@ function renderResult(){
         '<div class="win-card">' +
           '<div class="win-lot">LOT #' + (r.winnerIdx + 1) + '</div>' +
           '<div class="win-text">“' + esc(r.winnerText) + '”</div>' +
-          '<div class="win-author">— <b>' + esc(r.winnerName) + '</b>의 15글자</div>' +
+          '<div class="win-author">— <b>' + esc(r.winnerName) + '</b>' + (r.winnerMembers ? '<span class="tmc">팀원 ' + r.winnerMembers + '명</span>' : '') + '의 15글자</div>' +
           '<div class="win-badges">' +
             '<span>낙찰 풀 <b>' + num(r.winnerPool) + '만</b></span>' +
             '<span>배당 <b>' + (r.winnerPool > 0 ? 'x' + mult.toFixed(2) : '—') + '</b></span>' +
@@ -3182,13 +3444,13 @@ function renderResult(){
           : '<div class="author-bonus">이번 라운드는 낙찰작에 베팅한 사람이 없어 <b>보너스 없음</b> · 전원 환불</div>') +
       '</div>' +
       '<div class="pay-col">' +
-        '<div class="pay-head"><h3>잭팟 정산</h3><span>총 풀 <b>' + num(r.totalPool) + '만</b> · 베팅 ' + (r.bettors || 0) + '명</span></div>' +
+        '<div class="pay-head"><h3>잭팟 정산</h3><span>총 풀 <b>' + num(r.totalPool) + '만</b> · 베팅 ' + (r.bettors || 0) + unitWord() + '</span></div>' +
         '<div class="pay-table">' +
           '<div class="pr head"><span>적중자</span><span>베팅</span><span>배당</span><span style="text-align:right">지급</span></div>' +
           winRows +
         '</div>' +
         '<div class="pay-foot">' +
-          '<span>💸 탈락 ' + losers.length + '명 · <b>−' + num(lostSum) + '만</b> 회수</span>' +
+          '<span>💸 탈락 ' + losers.length + unitWord() + ' · <b>−' + num(lostSum) + '만</b> 회수</span>' +
           '<span>🏦 하우스 보너스 <b>+' + num(r.authorBonus || 0) + '만</b></span>' +
         '</div>' +
       '</div>' +
@@ -3198,7 +3460,8 @@ function renderResult(){
 /* ── leaderboard ── */
 function renderLB(){
   var list = sortedPlayers();
-  el.lbSub.textContent = list.length + '명';
+  var team = isTeamMode();
+  el.lbSub.textContent = list.length + unitWord();
   S.ranks = {};
   var html = '';
   list.slice(0, 15).forEach(function(p, i){
@@ -3209,10 +3472,10 @@ function renderLB(){
       dl = d === 0 ? '<span class="dl"></span>' : '<span class="dl ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲' : '▼') + num(Math.abs(d)) + '</span>';
     }
     var medal = i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
-    html += '<li class="' + (i === 0 ? 'top' : '') + '"><span class="rk">' + medal + '</span><span class="nm">' + esc(p.name) + '</span>' + dl +
+    html += '<li class="' + (i === 0 ? 'top' : '') + '"><span class="rk">' + medal + '</span><span class="nm">' + esc(p.name) + (team ? '<span class="tmc">' + p.members + '명</span>' : '') + '</span>' + dl +
       '<span class="co">' + num(p.coins) + '<small>만</small></span></li>';
   });
-  if(!html) html = '<li class="empty">아직 입장한 참가자가 없어요 — QR을 띄워 주세요</li>';
+  if(!html) html = '<li class="empty">' + (team ? '아직 입장한 팀이 없어요 — QR을 띄워 주세요' : '아직 입장한 참가자가 없어요 — QR을 띄워 주세요') + '</li>';
   el.lbList.innerHTML = html;
 }
 
@@ -3293,7 +3556,7 @@ function closeSubmissions(auto){
 function closeBetting(auto){
   if(S.busy) return;
   if(!S.meta || S.meta.state !== 'bet') return;
-  var judge = S.meta.mode === 'judge';
+  var judge = S.meta.pickMode === 'judge';
   if(judge){
     S.busy = true;
     db.ref(ROOT + '/meta/state').once('value').then(function(s){
@@ -3304,7 +3567,7 @@ function closeBetting(auto){
   }
 }
 
-function computeSettlement(players, anon, bets, pickIdx){
+function computeSettlement(players, anon, bets, pickIdx, teamMode){
   var own = ownIdxMap(anon);
   var keys = Object.keys(anon).map(Number).sort(function(a, b){ return a - b; });
   var recs = [], poolBy = {}, cntBy = {};
@@ -3316,7 +3579,7 @@ function computeSettlement(players, anon, bets, pickIdx){
     if(!(amt > 0)) return;
     if(!anon[t]) return;
     if(own[pid] === t) return; /* 자기 출품작 베팅은 무효 */
-    recs.push({pid: pid, name: p.name || '?', target: t, stake: amt});
+    recs.push({pid: pid, name: p.name || '?', target: t, stake: amt, members: teamMode ? memberCount(p) : 0});
     poolBy[t] = (poolBy[t] || 0) + amt;
     cntBy[t] = (cntBy[t] || 0) + 1;
   });
@@ -3334,7 +3597,9 @@ function computeSettlement(players, anon, bets, pickIdx){
     winnerIdx = best;
   }
   var win = anon[winnerIdx] || {pid: '', text: '', name: ''};
-  var winAuthor = (players[win.pid] && players[win.pid].name) || '?';
+  var winP = players[win.pid] || {};
+  var winAuthor = winP.name || (teamMode ? (win.pid ? win.pid + '팀' : '?') : '?');
+  var winnerMembers = teamMode ? memberCount(winP) : 0;
   var winnerPool = poolBy[winnerIdx] || 0;
   var authorBonus = winnerPool > 0 ? Math.max(10, Math.round(totalPool * 0.2)) : 0;
   var mult = winnerPool > 0 ? Math.round(totalPool / winnerPool * 100) / 100 : 0;
@@ -3345,13 +3610,14 @@ function computeSettlement(players, anon, bets, pickIdx){
     var payout;
     if(winnerPool > 0) payout = won ? Math.floor(r.stake * totalPool / winnerPool) : 0;
     else payout = r.stake; /* 낙찰작에 베팅한 사람이 없으면 전원 환불 */
-    entry[r.pid] = {name: r.name, target: r.target, stake: r.stake, payout: payout, won: won, bonus: 0, author: false};
+    entry[r.pid] = {name: r.name, target: r.target, stake: r.stake, payout: payout, won: won, bonus: 0, author: false, members: r.members || 0};
   });
   if(!entry[win.pid]){
-    entry[win.pid] = {name: winAuthor, target: null, stake: 0, payout: 0, won: false, bonus: 0, author: true};
+    entry[win.pid] = {name: winAuthor, target: null, stake: 0, payout: 0, won: false, bonus: 0, author: true, members: winnerMembers};
   }
   entry[win.pid].author = true;
   entry[win.pid].bonus = authorBonus;
+  entry[win.pid].members = winnerMembers;
 
   var newCoins = {};
   Object.keys(players).forEach(function(pid){
@@ -3364,6 +3630,7 @@ function computeSettlement(players, anon, bets, pickIdx){
     winnerIdx: winnerIdx,
     winnerPid: win.pid,
     winnerName: winAuthor,
+    winnerMembers: winnerMembers,
     winnerText: win.text,
     totalPool: totalPool,
     winnerPool: winnerPool,
@@ -3388,7 +3655,7 @@ function settleRound(pickIdx){
     if(!r.anon || !Object.keys(r.anon).length) throw {msg: '공개된 프롬프트가 없습니다'};
     return db.ref(ROOT + '/players').once('value').then(function(ps){
       var players = ps.val() || {};
-      var calc = computeSettlement(players, r.anon, r.bets || {}, pickIdx);
+      var calc = computeSettlement(players, r.anon, r.bets || {}, pickIdx, isTeamMode());
       var up = {};
       up['rounds/' + round + '/result'] = calc.result;
       Object.keys(calc.newCoins).forEach(function(pid){ up['players/' + pid + '/coins'] = calc.newCoins[pid]; });
@@ -3511,7 +3778,7 @@ function wire(){
 
   el.modeSeg.addEventListener('click', function(e){
     var b = e.target.closest('button'); if(!b || !S.meta) return;
-    db.ref(ROOT + '/meta/mode').set(b.dataset.mode === 'judge' ? 'judge' : 'popular');
+    db.ref(ROOT + '/meta/pickMode').set(b.dataset.mode === 'judge' ? 'judge' : 'popular');
   });
   el.closeBetBtn.addEventListener('click', function(){ closeBetting(false); });
   el.extendBet.addEventListener('click', function(){ extendTime('betDeadline'); });
@@ -3520,6 +3787,11 @@ function wire(){
   el.resetBtn2.addEventListener('click', resetRoom);
 
   el.stage.addEventListener('click', function(e){
+    var actBtn = e.target.closest ? e.target.closest('[data-act]') : null;
+    if(actBtn && S.meta && S.meta.state === 'lobby'){
+      handleCfgAct(actBtn.dataset.act, actBtn.dataset.tid);
+      return;
+    }
     if(!S.meta || S.meta.state !== 'reveal') return;
     var card = e.target.closest('.acard');
     if(!card) return;
