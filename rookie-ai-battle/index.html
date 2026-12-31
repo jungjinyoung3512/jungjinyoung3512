@@ -37,7 +37,7 @@ b{font-weight:800;}
 /* ===== header ===== */
 .mhead{
   position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
-  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  padding:calc(10px + env(safe-area-inset-top)) max(16px, calc(50vw - 260px)) 10px;
   background:rgba(246,242,231,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid rgba(225,218,198,.7);
 }
@@ -51,7 +51,7 @@ b{font-weight:800;}
 .net.bad{background:var(--coral);}
 
 .teamchip{
-  display:flex;align-items:center;gap:10px;margin:12px 16px 0;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;margin:12px auto 0;width:calc(100% - 32px);max-width:520px;padding:10px 12px;
   background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);
 }
 .teamchip .av{font-size:28px;line-height:1;width:42px;height:42px;display:grid;place-items:center;background:var(--lemonbg);border-radius:12px;flex-shrink:0;}
@@ -417,7 +417,7 @@ var CRISIS_IDS = ["friday", "angry", "hoesik", "monday", "simple", "inspect"];
 var FORBID_PRESETS = [
   "금요일 오후 일 시키기",
   "회의 30분 넘기기",
-  "‘확인해보겠습니다’ 금지",
+  "확인해보겠습니다 금지",
   "월요일 아침 9시 회의",
   "이모티콘 없는 카톡",
   "퇴근 후 업무 연락",
@@ -441,8 +441,7 @@ function fillTpl(tpl, map) {
   return String(tpl).replace(/\{(\w+)\}/g, function (m, k) { return (k in map) ? map[k] : m; });
 }
 function cleanTxt(s, max) {
-  var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-  t = t.replace(/^["'“”‘’]+/, "").replace(/["'“”‘’]+$/, "").trim();
+  var t = String(s == null ? "" : s).replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " ").trim();
   var lim = max || 28;
   return t.length > lim ? t.slice(0, lim - 1) + "…" : t;
 }
@@ -1065,8 +1064,8 @@ function makeUid(prefix) {
       var v = ($("#editArea").value || "").replace(/\r/g, "").trim();
       if (!v) { toast("내용을 입력해 주세요"); return; }
       if (v.length > 220) v = v.slice(0, 220);
-      applyReply(rid, { text: v, edited: true, locked: false, by: UID, ts: Date.now() });
       editing = false; $("#editor").hidden = true; $("#btnEdit").disabled = false;
+      applyReply(rid, { text: v, edited: true, locked: false, by: UID, ts: Date.now() });
       toast("우리 AI 답변을 다듬었습니다 ✏️");
     });
     $("#btnLock").addEventListener("click", function () {
@@ -1271,7 +1270,9 @@ function makeUid(prefix) {
         + (mineWin ? '<p class="sub" style="color:var(--mint2);font-weight:900">우리 팀이 당선됐습니다!! 🎉🎉</p>' : '')
         + '</div>';
     }
-    var sorted = TEAM_IDS.slice().sort(function (a, b) {
+    var sorted = TEAM_IDS.filter(function (id) {
+      return hasTeamSetup(S.teams[id]) || (res.cnt[id] || 0) > 0;
+    }).sort(function (a, b) {
       var d = (res.cnt[b] || 0) - (res.cnt[a] || 0);
       if (d !== 0) return d;
       return TEAM_IDS.indexOf(a) - TEAM_IDS.indexOf(b);
@@ -1280,7 +1281,6 @@ function makeUid(prefix) {
     html += '<div class="ranklist">';
     sorted.forEach(function (id, i) {
       var tm = S.teams[id] || {};
-      if (!hasTeamSetup(tm)) return;
       var isWin = winners.indexOf(id) >= 0;
       html += '<div class="rankrow ' + (isWin ? "win" : "") + '">'
         + '<span class="no">' + medals[i] + '</span>'

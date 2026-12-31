@@ -205,7 +205,7 @@ b,strong{font-weight:800;}
 .creply.editing{border-color:var(--lemon);box-shadow:0 0 0 .22rem rgba(255,212,59,.35), var(--shadow-sm);}
 .creply.locked{border-color:var(--mint);box-shadow:0 0 0 .22rem rgba(16,185,129,.2), var(--shadow-sm);}
 .replytext{
-  flex:1;min-height:0;font-size:.85rem;font-weight:800;line-height:1.46;letter-spacing:-.01em;color:var(--ink);
+  flex:1;min-height:0;font-size:.9rem;font-weight:800;line-height:1.46;letter-spacing:-.01em;color:var(--ink);
   white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;
   opacity:0;transform:translateY(.7rem);transition:opacity .55s ease, transform .55s cubic-bezier(.2,.9,.3,1.1);
   display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;
@@ -271,9 +271,9 @@ b,strong{font-weight:800;}
 .wvotes{display:inline-flex;align-items:baseline;gap:.4rem;background:var(--lemon);color:var(--ink);font-weight:900;padding:.4rem 1.3rem;border-radius:99rem;font-size:1.05rem;box-shadow:0 .4rem 0 #E0B420;}
 .wvotes b{font-size:1.6rem;}
 .wreply{
-  margin-top:.6rem;font-size:.86rem;font-weight:800;line-height:1.45;color:var(--ink2);background:var(--card2);
-  border:1px solid var(--line);border-radius:1.1rem;padding:.7rem 1.1rem;max-width:46rem;white-space:pre-line;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:left;
+  margin-top:.6rem;font-size:.84rem;font-weight:800;line-height:1.46;color:var(--ink2);background:var(--card2);
+  border:1px solid var(--line);border-radius:1.1rem;padding:.7rem 1.1rem;max-width:48rem;white-space:pre-line;
+  overflow:hidden;text-align:left;word-break:keep-all;
 }
 .rankbox{display:flex;flex-direction:column;min-height:0;}
 .rankbox h3{font-size:1.1rem;font-weight:900;margin-bottom:.7rem;color:var(--ink2);}
@@ -2879,7 +2879,7 @@ var CRISIS_IDS = ["friday", "angry", "hoesik", "monday", "simple", "inspect"];
 var FORBID_PRESETS = [
   "금요일 오후 일 시키기",
   "회의 30분 넘기기",
-  "‘확인해보겠습니다’ 금지",
+  "확인해보겠습니다 금지",
   "월요일 아침 9시 회의",
   "이모티콘 없는 카톡",
   "퇴근 후 업무 연락",
@@ -2903,8 +2903,7 @@ function fillTpl(tpl, map) {
   return String(tpl).replace(/\{(\w+)\}/g, function (m, k) { return (k in map) ? map[k] : m; });
 }
 function cleanTxt(s, max) {
-  var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-  t = t.replace(/^["'“”‘’]+/, "").replace(/["'“”‘’]+$/, "").trim();
+  var t = String(s == null ? "" : s).replace(/[\r\n\t]+/g, " ").replace(/ {2,}/g, " ").trim();
   var lim = max || 28;
   return t.length > lim ? t.slice(0, lim - 1) + "…" : t;
 }
@@ -3457,10 +3456,14 @@ function makeUid(prefix) {
     var total = res.total;
 
     // 투표 라운드가 바뀌면 스켈레톤 재구성
-    if (grid.getAttribute("data-vr") !== vr) {
-      grid.setAttribute("data-vr", vr);
+    var voteTeams = TEAM_IDS.filter(function (id) {
+      return hasTeamSetup(S.teams[id]) || countMembers(S.members, id) > 0;
+    });
+    var vkey = vr + "|" + voteTeams.join("");
+    if (grid.getAttribute("data-vr") !== vkey) {
+      grid.setAttribute("data-vr", vkey);
       var h = "";
-      TEAM_IDS.forEach(function (id) {
+      voteTeams.forEach(function (id) {
         var tm = S.teams[id] || {};
         var tone = teamTone(tm);
         h += '<div class="votrow" id="vr_' + id + '">'
@@ -3472,7 +3475,7 @@ function makeUid(prefix) {
           + '<div class="vbar"><i></i></div>'
           + '</div>';
       });
-      grid.innerHTML = h;
+      grid.innerHTML = h || '<div class="chip" style="grid-column:1/-1;align-self:center;justify-self:center;padding:1.2rem 2rem;font-size:1rem">아직 입장한 팀이 없습니다 — 1단계 입장부터 시작하세요!</div>';
     }
 
     TEAM_IDS.forEach(function (id) {
@@ -3531,7 +3534,9 @@ function makeUid(prefix) {
       + '<div class="wvotes"><b>' + res.cnt[w] + '</b>표 · ' + pct + '%</div>'
       + '<blockquote class="wreply">' + esc(lastReply) + '</blockquote>';
 
-    var sorted = TEAM_IDS.slice().sort(function (a, b) {
+    var sorted = TEAM_IDS.filter(function (id) {
+      return hasTeamSetup(S.teams[id]) || (res.cnt[id] || 0) > 0;
+    }).sort(function (a, b) {
       var d = (res.cnt[b] || 0) - (res.cnt[a] || 0);
       if (d !== 0) return d;
       return TEAM_IDS.indexOf(a) - TEAM_IDS.indexOf(b);
