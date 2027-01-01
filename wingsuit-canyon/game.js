@@ -5,6 +5,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smoothstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const QS=new URLSearchParams(location.search);
+const qRoom=(QS.get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+const qHost=QS.get("host")==="1";
 const FB_CONFIG={
     apiKey: "AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA",
     authDomain: "jy-run-100m.firebaseapp.com",
@@ -230,42 +232,70 @@ function makeCanvasTex(cv,srgb,repeat){
 }
 function paintCanvas(w,h,fn){const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);return c;}
 
-/* ---- 절차적 PBR 텍스처: 암벽(퇴적층·균열) / 설면(사스트루기·반짝임) ---- */
+/* ---- 절차적 PBR 텍스처: 알파인 화강암 암벽(자연 바위 결·세로 절리) / 설면(사스트루기·반짝임) ---- */
 function buildTextures(){
-  // 1) 협곡 암벽 — 수평 퇴적층(층별 색·그루브) + 세로 균열 + 화강암 결
-  const RW=512,RH=512;
+  // 1) 협곡 암벽 — 알파인 화강암: 다중 옥타브 바위 결 + 세로 방향 암석 절리·균열 (수평 퇴적층/벽돌 줄무늬 없음)
+  const RW=512,RH=512,TAU=Math.PI*2;
   const rockC=paintCanvas(RW,RH,()=>{}),bumpC=paintCanvas(RW,RH,()=>{}),roughC=paintCanvas(RW,RH,()=>{});
   const rx=rockC.getContext("2d"),bx=bumpC.getContext("2d"),ux=roughC.getContext("2d");
   const rImg=rx.createImageData(RW,RH),bImg=bx.createImageData(RW,RH),uImg=ux.createImageData(RW,RH);
   const rD=rImg.data,bD=bImg.data,uD=uImg.data;
-  const NBA=6;
+  // 세로 절리(균열) 목록: 불규칙한 가로 위치 + 위아래로 살짝 흔들리며 길게 이어지다 끊기는 직선 균열
+  const cracks=[];
+  for(let k=0;k<4;k++){
+    cracks.push({u:(k+0.16+0.68*h2(k,3,911))/4,w:0.0024+0.0026*h2(k,5,913),
+      amp:0.008+0.012*h2(k,7,917),f1:1+Math.floor(h2(k,9,919)*2),ph1:h2(k,11,923)*TAU,
+      f2:2+Math.floor(h2(k,13,929)*2),ph2:h2(k,15,937)*TAU,seg:100+k*7,lo:0.30,hi:0.46,str:1.0});
+  }
+  for(let k=0;k<10;k++){
+    cracks.push({u:(k+0.10+0.80*h2(k,23,941))/10,w:0.0011+0.0012*h2(k,25,947),
+      amp:0.004+0.007*h2(k,27,953),f1:1+Math.floor(h2(k,29,967)*2),ph1:h2(k,31,971)*TAU,
+      f2:2+Math.floor(h2(k,33,977)*2),ph2:h2(k,35,983)*TAU,seg:300+k*5,lo:0.40,hi:0.56,str:0.50});
+  }
   for(let y=0;y<RH;y++){
     const fy=y/RH;
+    // 절리별 세로 흔들림·끊김 정도는 y마다 한 번만 계산
+    const cw=[];const cm=[];
+    for(let k=0;k<cracks.length;k++){
+      const c=cracks[k];
+      cw.push(c.amp*Math.sin(fy*TAU*c.f1+c.ph1)+c.amp*0.45*Math.sin(fy*TAU*c.f2+c.ph2));
+      const seg=pnoise(k*1.7+0.3,fy*3,97,3,c.seg);
+      cm.push(smoothstep(c.lo,c.hi,seg)*c.str);
+    }
     for(let x=0;x<RW;x++){
       const fx=x/RW;
-      const warp=pfbm(fx,fy,2,2,3,101);
-      const bandF=fy*NBA+warp*0.6;                       // 물결치는 퇴적층 경계
-      const bi=Math.floor(bandF);
-      const inBand=bandF-bi;
-      const tone=h2(((bi%NBA)+NBA)%NBA+17,3,211);        // 층마다 다른 암질 색
-      const groove=smoothstep(0.0,0.12,inBand)*smoothstep(1.0,0.88,inBand); // 층 사이 그루브
-      const bulge=groove+(h2(((bi%NBA)+NBA)%NBA+41,7,223)-0.5)*0.18;         // 층마다 두께·기울기 다른 판상 암층
-      const grain=pfbm(fx,fy,48,48,2,307);
-      const fine=pfbm(fx,fy,120,120,1,331);
-      const cx=pfbm(fx,fy*0.18,6,1,2,503);
-      const crack=Math.pow(clamp(1-Math.abs(cx-0.5)*16,0,1),2.2);   // 가느다란 세로 균열
-      const cbreak=wfbmC(crack,fx,fy);
-      let hh=0.50*bulge+0.20*grain+0.12*fine+0.20*groove-0.22*crack*cbreak;
+      // 큰 암질 덩어리(등방 다중 옥타브) — 화강암의 밝고 어두운 반점
+      const mass=pfbm(fx,fy,3,3,4,101);
+      const mott=pfbm(fx,fy,7,7,3,157);
+      // 세로로 뻗은 바위 면·골 (가로 주파수 높음 · 세로 주파수 낮음 = 수직 줄무늬)
+      const ribs=pfbm(fx,fy,9,2,3,211);
+      const ribs2=pfbm(fx,fy,17,3,2,239);
+      // 세로 절리·균열 세기
+      let crack=0;
+      for(let k=0;k<cracks.length;k++){
+        const c=cracks[k];
+        if(cm[k]<=0)continue;
+        let du=fx-c.u-cw[k];du-=Math.round(du);
+        const d=Math.abs(du)/c.w;
+        if(d<1.7){const core=Math.exp(-d*d*2.1)*cm[k];if(core>crack)crack=core;}
+      }
+      crack=clamp(crack,0,1);
+      // 화강암 결정 입자
+      const grain=pfbm(fx,fy,48,48,2,503);
+      const fine=pfbm(fx,fy,96,96,1,541);
+      // 높이(범프): 큰 덩어리 + 수직 골 + 입자 − 균열 홈
+      let hh=0.42*mass+0.24*mott+0.12*ribs+0.06*ribs2+0.12*grain+0.06*fine-0.26*crack;
       hh=clamp(hh,0,1);
-      const tt=clamp(0.30+0.30*tone+0.24*bulge+0.12*grain+0.08*groove-0.16*crack*cbreak,0,1);
-      let r=lerp(88,176,tt),g=lerp(103,190,tt),bl=lerp(126,212,tt);
-      const warm=(tone-0.5)*18;
-      r+=warm;g+=warm*0.5;bl-=warm*0.5;
+      // 색: 밝은 화강암 ~ 그늘진 푸른 회색, 수직 골은 살짝 어둡게, 균열은 짙게
+      const tt=clamp(0.20+0.50*mass+0.22*mott+0.10*(ribs-0.5)+0.06*(ribs2-0.5)+0.10*(grain-0.5)-0.34*crack,0,1);
+      let r=lerp(84,192,tt),g=lerp(100,205,tt),bl=lerp(122,224,tt);
+      const warm=(mass-0.5)*20+(mott-0.5)*10;
+      r+=warm;g+=warm*0.55;bl-=warm*0.45;
       const i=(y*RW+x)*4;
       rD[i]=clamp(r,0,255);rD[i+1]=clamp(g,0,255);rD[i+2]=clamp(bl,0,255);rD[i+3]=255;
-      const bh=clamp(36+hh*219,0,255);
+      const bh=clamp(36+hh*216,0,255);
       bD[i]=bD[i+1]=bD[i+2]=bh;bD[i+3]=255;
-      const ro=clamp(150+(1-hh)*95+(grain-0.5)*24,0,255);
+      const ro=clamp(138+(1-hh)*100+(grain-0.5)*26+(fine-0.5)*12,0,255);
       uD[i]=uD[i+1]=uD[i+2]=ro;uD[i+3]=255;
     }
   }
@@ -429,38 +459,23 @@ function buildMaterials(){
 }
 
 /* ---- 협곡 세그먼트(좌·우 암벽 + 바닥 눈길) ---- */
-const W_ROWS=14,W_COLS=10;
+const W_ROWS=16,W_COLS=12;
 function makeWallSegment(z0){
   const group=new THREE.Group();
-  const rockA=new THREE.Color(0x5a6470),rockB=new THREE.Color(0x96a0aa),snowC=new THREE.Color(0xf3f9ff),deepC=new THREE.Color(0x22303f),snowShade=new THREE.Color(0xb9d2ee);
+  const rockA=new THREE.Color(0x5a6470),rockB=new THREE.Color(0xa3adb8),snowC=new THREE.Color(0xf3f9ff),deepC=new THREE.Color(0x22303f),snowShade=new THREE.Color(0xb9d2ee),coolC=new THREE.Color(0x4a6a90);
   [-1,1].forEach(side=>{
-    const pos=[],col=[],uv=[],idx=[];
+    const pos=[],uv=[],idx=[];
     for(let r=0;r<=W_ROWS;r++){
       const hf=r/W_ROWS,h=hf*48-6;
       for(let c=0;c<=W_COLS;c++){
         const z=z0+(c/W_COLS)*SEG_LEN;
-        // 불규칙 암벽: 큰 굴곡 + 암석 덩어리 노이즈 + 퇴적층 단차
-        const big=Math.sin(z*0.085+r*0.85+side*1.3)*2.1+Math.sin(z*0.029+r*4.6+side)*1.5;
-        const chunk=(wfbm(z*0.06+side*9.3,r*0.42+side*4.1,3,23)-0.5)*4.2*Math.pow(hf,0.8);
-        const ledge=Math.sin(r*1.85+z*0.36+side)*0.55;
-        const x=canyonCenter(z)+side*(canyonHalf(z)+hf*24.5+(big+chunk+ledge)*Math.pow(hf,0.72));
+        // 자연 암벽: 수직 버트레스(세로 기둥) + 불규칙 암석 덩어리 + 잔굴곡 — 가로 퇴적 줄무늬 없음
+        const butt=Math.sin(z*0.115+side*1.3)*Math.sin(hf*1.35+side*0.6)*1.5+Math.sin(z*0.045+side*2.1+hf*0.55)*1.1;
+        const chunk=(wfbm(z*0.055+side*9.3,hf*2.6+side*4.1,3,23)-0.5)*4.4*Math.pow(hf,0.8);
+        const fine=(wfbm(z*0.19+side*5.1,hf*3.4+side*2.7,2,131)-0.5)*1.3*Math.pow(hf,0.6);
+        const x=canyonCenter(z)+side*(canyonHalf(z)+hf*24.5+(butt+chunk+fine)*Math.pow(hf,0.72));
         pos.push(x,h,z);
         uv.push(z/17,(h+6)/13);
-        // 눈 쌓임: 높이 + 노이즈 경계선
-        const sn=wfbm(z*0.05+side*13.7,h*0.085,3,41);
-        const snowK=smoothstep(0.50+(sn-0.5)*0.36,0.66+(sn-0.5)*0.36,hf);
-        const vn=wfbm(z*0.045+side*3.3,h*0.06,3,57);
-        const rc=rockA.clone().lerp(rockB,vn);
-        // 높이별 그늘 그라데이션 + 퇴적층 띠 명암
-        const band=0.5+0.5*Math.sin(h*1.25+sn*2.4);
-        let sh=0.40+0.60*smoothstep(-0.12,0.42,hf)+0.10*band;
-        if(side<0){sh*=1.02;}else{sh*=0.92;rc.lerp(new THREE.Color(0x4a6a90),0.14);} // 해 질 녘 태양: 왼쪽 벽이 빛을 받음
-        const cc=rc.multiplyScalar(clamp(sh,0,1.12));
-        cc.lerp(snowC.clone().multiplyScalar(0.94+0.10*vn),snowK);
-        cc.lerp(snowShade,snowK*(1-smoothstep(0.75,1.0,hf))*0.35); // 꼭대기 눈은 밝게
-        // 바닥 가까운 깊은 파란 그늘
-        cc.lerp(deepC,(1-smoothstep(0.0,0.30,hf))*0.46);
-        col.push(cc.r,cc.g,cc.b);
       }
     }
     for(let r=0;r<W_ROWS;r++)for(let c=0;c<W_COLS;c++){
@@ -469,9 +484,40 @@ function makeWallSegment(z0){
     }
     const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
-    g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
     g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
     g.setIndex(idx);g.computeVertexNormals();
+    const nrm=g.attributes.normal,col=[];
+    for(let r=0;r<=W_ROWS;r++){
+      const hf=r/W_ROWS,h=hf*48-6;
+      for(let c=0;c<=W_COLS;c++){
+        const i=r*(W_COLS+1)+c;
+        const z=z0+(c/W_COLS)*SEG_LEN;
+        const ny=nrm.getY(i);
+        // 바위 색: 큰 덩어리 얼룩 + 세로 골 명암 (층 무늬 없음)
+        const vn=wfbm(z*0.045+side*3.3,h*0.06,3,57);
+        const vst=wfbm(z*0.17+side*7.7,h*0.035,2,83);
+        const rc=rockA.clone().lerp(rockB,clamp(vn*0.8+vst*0.35-0.05,0,1));
+        // 높이별 그늘 + 세로 골 밝기 변화
+        let sh=0.42+0.58*smoothstep(-0.12,0.42,hf);
+        sh*=0.80+0.42*vst;
+        sh*=0.86+0.26*clamp(ny*0.5+0.5,0,1);
+        if(side<0){sh*=1.02;}else{sh*=0.92;rc.lerp(coolC,0.14);} // 해 질 녘 태양: 왼쪽 벽이 빛을 받음
+        const cc=rc.multiplyScalar(clamp(sh,0,1.15));
+        // 눈: 높은 곳 불규칙 스노우 캡 + 세로 골(눈이 흘러내린 통로) + 위를 향한 선반에 자연스러운 적설
+        const sn=wfbm(z*0.035+side*13.7,h*0.055,3,41);
+        const tongue=wfbm(z*0.15+side*6.1,h*0.04,3,73);
+        const snowLine=0.52+(sn-0.5)*0.34-(tongue-0.5)*0.26;
+        let snowK=smoothstep(snowLine-0.02,snowLine+0.14,hf);
+        const shelf=clamp((ny-0.18)/0.55,0,1)*smoothstep(0.22,0.52,hf)*(0.35+0.65*wfbm(z*0.11+side*2.2,h*0.09,2,97));
+        snowK=Math.max(snowK,shelf*0.92);
+        cc.lerp(snowC.clone().multiplyScalar(0.90+0.14*vn),clamp(snowK,0,1));
+        cc.lerp(snowShade,clamp(snowK,0,1)*(1-smoothstep(0.75,1.0,hf))*0.30); // 꼭대기 눈은 밝게
+        // 바닥 가까운 깊은 파란 그늘
+        cc.lerp(deepC,(1-smoothstep(0.0,0.30,hf))*0.46);
+        col.push(cc.r,cc.g,cc.b);
+      }
+    }
+    g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
     group.add(new THREE.Mesh(g,MAT.rock));
   });
   // 바닥 눈길 (수평면: y≈-6, z를 앞뒤로 — 노멀이 위(+Y))
@@ -804,38 +850,55 @@ function resize(){
 /* 코스: 링·금화·바위 첨탑 (시드 고정 = 전원 같은 코스) */
 let courseItems=[];
 function makeSpireGeo(radius,h,seed){
-  const g=new THREE.CylinderGeometry(radius*0.20,radius,h,12,7,false);
+  const g=new THREE.CylinderGeometry(radius*0.03,radius,h,22,18,false);
   const p=g.attributes.position;
-  // 불규칙 깎임(노이즈 변형) — 정상으로 갈수록 가늘고 뾰족하게
+  // 뾰족 바위봉우리: 원뿔을 세로 능선·암석 덩어리·불규칙 깎임으로 변형 (가로 고리 없음)
   for(let i=0;i<p.count;i++){
-    const yy=p.getY(i),ty=(yy+h/2)/h;
+    const yy=p.getY(i),ty=clamp((yy+h/2)/h,0,1);
     let x=p.getX(i),z=p.getZ(i);
     const ang=Math.atan2(z,x);
-    const n=wfbm(Math.cos(ang)*1.6+seed*3.1,ty*2.2+seed*1.7,3,seed*13+3);
-    const rr=1+(n-0.5)*0.62*(1-ty*0.35);
-    const lean=Math.sin(ty*2.0+seed)*0.25*radius*ty;
-    p.setX(i,x*rr+lean);p.setZ(i,z*rr+Math.cos(ty*1.7+seed)*0.22*radius*ty);
-    // 뾰족한 바늘 끝
-    if(ty>0.82){const k=1-(ty-0.82)*2.6;p.setX(i,p.getX(i)*Math.max(0.25,k));p.setZ(i,p.getZ(i)*Math.max(0.25,k));}
+    const ca=Math.cos(ang),sa=Math.sin(ang);
+    // 각도·높이에 따른 암석 덩어리(비주기 wfbm) + 세로 능선(각도 고주파·높이 저주파) + 잔돌기
+    const n=wfbm(ca*2.3+seed*3.1+ty*0.6,sa*2.3+ty*1.9+seed*1.7,3,seed*13+3);
+    const ridge=wfbm(ca*5.2+seed*0.9,sa*5.2+ty*0.45+seed*2.3,2,seed*17+9);
+    const crag=wfbm(ca*8.5+seed*2.1,sa*8.5+ty*0.8+seed*0.4,2,seed*19+15);
+    let rr=1+(n-0.5)*0.86*(1-ty*0.30)+(ridge-0.5)*0.48*(1-ty*0.42)+(crag-0.5)*0.26*(1-ty*0.55);
+    // 꼭대기로 갈수록 불규칙하게 가늘어지는 뾰족 끝
+    rr*=1-0.34*Math.pow(ty,2.2);
+    x=x*rr;z=z*rr;
+    // 약간 기운 자세(리닝)
+    x+=Math.sin(ty*1.9+seed)*0.22*radius*ty;
+    z+=Math.cos(ty*1.5+seed*1.3)*0.20*radius*ty;
+    p.setX(i,x);p.setZ(i,z);
   }
-  // uv: 암벽 텍스처가 가로 3회·세로 높이만큼 반복
+  // uv: 암벽 텍스처를 원둘레 4회·높이 비례 반복
   const uv=g.attributes.uv;
-  for(let i=0;i<uv.count;i++){uv.setXY(i,uv.getX(i)*3,uv.getY(i)*h/11);}
+  for(let i=0;i<uv.count;i++){uv.setXY(i,uv.getX(i)*4,uv.getY(i)*h/9);}
   g.computeVertexNormals();
-  // 정점 색: 바위 + 입체감 있는 눈 능선(정상부·바람 맞는 면)
+  // 정점 색: 밝은 화강암 바위 + 윗부분 불규칙 눈 덮임 + 위를 향한 면의 적설
   const nrm=g.attributes.normal;
   const cols=new Float32Array(p.count*3);
-  const rockA=new THREE.Color(0x4f6379),rockB=new THREE.Color(0x8699ab),snowC=new THREE.Color(0xf4f9ff),deep=new THREE.Color(0x1f2e40);
+  const rockA=new THREE.Color(0x808c9b),rockB=new THREE.Color(0xc2ccd6),snowC=new THREE.Color(0xf4f9ff),deep=new THREE.Color(0x2b3d52);
   for(let i=0;i<p.count;i++){
-    const ty=clamp((p.getY(i)+h/2)/h,0,1);
-    const vn=wfbm(p.getX(i)*0.35+seed,p.getZ(i)*0.35+p.getY(i)*0.2,2,seed*7+11);
-    const rc=rockA.clone().lerp(rockB,vn);
-    const lit=clamp(0.66+0.68*(nrm.getX(i)*0.45+nrm.getY(i)*0.35+nrm.getZ(i)*0.55),0.42,1.3);
+    const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
+    const ty=clamp((py+h/2)/h,0,1);
+    const ang=Math.atan2(pz,px);
+    const ca=Math.cos(ang),sa=Math.sin(ang);
+    const vn=wfbm(ca*2.1+seed+py*0.16,sa*2.1+seed*0.7+py*0.10,3,seed*7+11);
+    const vst=wfbm(ca*4.6+seed*1.3,sa*4.6+py*0.12,2,seed*11+5);
+    const rc=rockA.clone().lerp(rockB,clamp(vn*0.85+vst*0.30-0.05,0,1));
+    const ny=nrm.getY(i);
+    const lit=clamp(0.74+0.56*(nrm.getX(i)*0.45+ny*0.35+nrm.getZ(i)*0.55),0.50,1.30);
     rc.multiplyScalar(lit);
-    const sn=wfbm(p.getX(i)*0.3+seed*2,p.getZ(i)*0.3,2,seed*5+7);
-    const snowK=smoothstep(0.42+(sn-0.5)*0.34,0.62+(sn-0.5)*0.34,ty);
-    const c=rc.lerp(snowC.clone().multiplyScalar(0.86+0.2*lit),snowK);
-    c.lerp(deep,(1-smoothstep(0.0,0.3,ty))*0.5);
+    // 윗부분 눈 덮임(불규칙 경계 + 세로로 흘러내리는 눈 자락) + 위를 향한 면의 적설
+    const sn=wfbm(ca*2.6+seed*2+ty*0.8,sa*2.6+ty*0.5,2,seed*5+7);
+    const tongue=wfbm(ca*6.1+seed*0.6,sa*6.1+ty*0.32,2,seed*9+19);
+    const snowLine=0.46+(sn-0.5)*0.42-(tongue-0.5)*0.30;
+    let snowK=smoothstep(snowLine-0.03,snowLine+0.12,ty);
+    const shelf=clamp((ny-0.14)/0.5,0,1)*smoothstep(0.18,0.48,ty)*(0.35+0.65*sn);
+    snowK=Math.max(snowK,shelf*0.92);
+    const c=rc.lerp(snowC.clone().multiplyScalar(1.40+0.42*lit),clamp(snowK,0,1));
+    c.lerp(deep,(1-smoothstep(0.0,0.3,ty))*0.42);
     cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b;
   }
   g.setAttribute("color",new THREE.BufferAttribute(cols,3));
@@ -1024,10 +1087,47 @@ function renderLobby(){
   $("lobbySub").textContent=S.isHost?"참가자에게 방 코드를 알려주세요. 전원 동시 출발합니다.":"진행자가 시작하면 3·2·1 후 동시 출발합니다.";
   $("hostSettings").style.display=S.isHost?"block":"none";
   $("startBtn").style.display=S.isHost?"block":"none";
+  $("hostQrBox").hidden=!S.isHost;
+  if(S.isHost)renderHostQR();
   syncSeg($("speedSeg"),S.speedLevel);syncSeg($("timeSeg"),S.timeLimit);
   $("settingNote").textContent="적용 설정: 속도 "+S.speedLevel+"단계(최고 "+SPEED_LEVELS[S.speedLevel]+"km/h) · 제한시간 "+(S.timeLimit===90?"1분 30초":S.timeLimit===60?"1분":S.timeLimit+"초")+(S.isHost?" — 바꾸면 전원에게 동일 적용됩니다.":"");
 }
 function syncSeg(seg,val){seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",Number(b.dataset.v)===Number(val)));}
+/* 진행자 대기실 QR — 참가자 입장 주소는 https://jylab.pages.dev/wingsuit-canyon/?room=XXXX */
+function hostJoinUrl(code){return "https://jylab.pages.dev/wingsuit-canyon/?room="+encodeURIComponent(code||"");}
+let qrDrawnCode="";
+function ensureQR(cb){
+  if(typeof qrcode==="function"){cb();return;}
+  if(ensureQR._loading){ensureQR._cbs.push(cb);return;}
+  ensureQR._loading=true;ensureQR._cbs=[cb];
+  const s=document.createElement("script");s.src="qr.js?v=20270102hq2";
+  s.onload=()=>{const cbs=ensureQR._cbs||[];ensureQR._cbs=[];ensureQR._loading=false;cbs.forEach(f=>{try{f();}catch(e){}});};
+  s.onerror=()=>{ensureQR._cbs=[];ensureQR._loading=false;};
+  document.head.appendChild(s);
+}
+function renderHostQR(){
+  const code=S.room||"";if(!code)return;
+  const url=hostJoinUrl(code);
+  const urlEl=$("hostQrUrl");if(urlEl)urlEl.textContent=url.replace(/^https?:\/\//,"");
+  if(qrDrawnCode===code)return;
+  ensureQR(()=>{
+    if(typeof qrcode!=="function")return;
+    const cv=$("hostQr");if(!cv)return;
+    const ctx=cv.getContext("2d"),size=cv.width;
+    ctx.fillStyle="#FFFFFF";ctx.fillRect(0,0,size,size);
+    try{
+      const q=qrcode(0,"M");q.addData(url);q.make();
+      const n=q.getModuleCount(),quiet=4,total=n+quiet*2,cell=Math.floor(size/total),off=Math.floor((size-cell*total)/2);
+      ctx.fillStyle="#0B1725";
+      for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))ctx.fillRect(off+(c+quiet)*cell,off+(r+quiet)*cell,cell,cell);
+      qrDrawnCode=code;
+    }catch(e){}
+  });
+}
+function startPractice(){
+  if(!getName())return;
+  initAudio();startMusic();S.mode="practice";show("v-practice");
+}
 function gotoLobby(msg){
   S.mode="lobby";show("v-lobby");$("hud").classList.remove("on");$("touchbtns").classList.remove("on");$("rankbar").classList.remove("on");
   renderLobby();if(msg)toast(msg);
@@ -1064,9 +1164,11 @@ async function joinRoom(codeOverride){
   await FB.players.child(S.uid).set({name:S.name,score:0,dist:0,joinedAt:Date.now()});
   gotoLobby("입장 완료 — 진행자가 시작하면 동시 출발합니다");
 }
-$("hostBtn").addEventListener("click",createRoom);
+$("hostCreateBtn").addEventListener("click",createRoom);
 $("joinBtn").addEventListener("click",()=>joinRoom());
-$("practiceBtn").addEventListener("click",()=>{if(!getName())return;initAudio();startMusic();S.mode="practice";show("v-practice");});
+$("joinMainBtn").addEventListener("click",()=>joinRoom(qRoom));
+$("practiceBtn").addEventListener("click",startPractice);
+$("practiceLink").addEventListener("click",startPractice);
 $("pBackBtn").addEventListener("click",()=>{S.mode="entry";show("v-entry");});
 $("pStartBtn").addEventListener("click",()=>{
   S.room="";S.seed=Math.floor(Math.random()*1e6);buildCourse(S.seed);
@@ -1292,8 +1394,30 @@ function loop(now){
 /* ================= 시작 ================= */
 try{const n=localStorage.getItem("wc_name");if(n)$("nameIn").value=n;}catch(e){}
 initFB();initGL();
-const qRoom=(QS.get("room")||"").toUpperCase();
 if(qRoom)$("codeIn").value=qRoom;
-if(QS.get("host")==="1"){/* 진행자 주소로 들어온 경우 */}
-window.__WC={S,FB,createRoom,joinRoom,startCountdown,sortedPlayers};
+/* 입장 화면 모드 — ?room=XXXX(QR 자동 연결) / ?host=1(진행자 전용) / 기본(방 코드 입력) */
+(function entryMode(){
+  if(qHost){
+    document.body.classList.add("host-mode");
+    $("heroKicker").textContent="WINGSUIT CANYON · 진행자 화면";
+    $("heroTitle").innerHTML="진행자로<br><span class=\"hl\">방을 만드세요</span>";
+    $("heroSub").innerHTML="방을 만들면 참가자용 <b>QR</b>과 <b>4자리 방 코드</b>가 바로 표시됩니다.<br>참가자는 QR을 찍으면 방 코드 입력 없이 바로 입장합니다.";
+    $("tiltBlock").hidden=true;$("codeBlock").hidden=true;$("practiceRow").hidden=true;
+    $("hostBlock").hidden=false;
+    $("entryNote").textContent="방을 만들면 대기실에 참가자용 QR·방 코드·참가자 목록이 표시됩니다.";
+  }else if(qRoom){
+    document.body.classList.add("qr-mode");
+    $("roomBadgeCode").textContent=qRoom;
+    $("roomBadge").hidden=false;
+    $("joinMainBtn").hidden=false;
+    $("practiceLink").hidden=false;
+    $("codeBlock").hidden=true;$("practiceRow").hidden=true;$("hostBlock").hidden=true;
+    $("entryNote").textContent="진행자가 시작하면 3·2·1 후 전원 동시 출발합니다.";
+  }else{
+    $("codeBlock").hidden=false;$("practiceRow").hidden=false;$("hostBlock").hidden=true;
+    $("joinMainBtn").hidden=true;$("practiceLink").hidden=true;$("roomBadge").hidden=true;
+    $("entryNote").textContent="방 코드 4자리는 진행자 화면에 표시됩니다. 코드와 닉네임을 넣고 입장하세요.";
+  }
+})();
+window.__WC={S,FB,createRoom,joinRoom,startCountdown,sortedPlayers,hostJoinUrl,renderLobby};
 })();
