@@ -5,7 +5,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smoothstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const QS=new URLSearchParams(location.search);
+const FIXED_ROOM="JY96"; // PPT QR 기본 고정 방 — 참가자·진행자 모두 코드 입력 없이 이 방으로 자동 연결
 const qRoom=(QS.get("room")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+const JOIN_ROOM=qRoom||FIXED_ROOM; // ?room=XXXX 가 있으면 그 방을 우선 사용
 const qHost=QS.get("host")==="1";
 const FB_CONFIG={
     apiKey: "AIzaSyATHgKSeMI0Xmw1sC01FuQXbnXeS9zkTYA",
@@ -25,7 +27,7 @@ function mulberry(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;l
 
 const S={
   uid:newUid(),name:"",mode:"entry", // entry|lobby|practice|count|race|result
-  isHost:false,room:"",meta:null,players:{},
+  isHost:false,room:"",meta:null,players:{},joined:false,seenInRoom:false,
   speedLevel:2,timeLimit:60,
   dist:0,x:0,y:14,vx:0,vy:0,speed:0,elapsed:0,finished:false,finishMs:0,
   rings:0,coins:0,hits:0,score:0,hitCd:0,shake:0,
@@ -49,7 +51,17 @@ function bindRoom(code){
   FB.root=FB.db.ref("rooms/wingsuit-canyon/"+code);
   FB.meta=FB.root.child("meta");FB.players=FB.root.child("players");
   FB.meta.on("value",snap=>onMeta(snap.val()||{}));
-  FB.players.on("value",snap=>{S.players=snap.val()||{};renderLobby();updateRankBar();if(S.mode==="result")renderResult();});
+  FB.players.on("value",snap=>{
+    S.players=snap.val()||{};
+    if(S.players[S.uid])S.seenInRoom=true;
+    // 진행자가 '대기실 비우기(새 경기)'로 참가자를 정리하면 참가자 화면은 입장 화면으로 돌아간다
+    if(S.joined&&!S.isHost&&S.mode==="lobby"&&S.seenInRoom&&!S.players[S.uid]){
+      S.joined=false;S.seenInRoom=false;S.mode="entry";show("v-entry");
+      toast("대기실이 새로 정리됐어요 — 닉네임을 넣고 다시 입장해 주세요");
+      return;
+    }
+    renderLobby();updateRankBar();if(S.mode==="result")renderResult();
+  });
 }
 function writeMe(data){
   if(!FB.ok||!FB.players||S.mode==="practice")return;
@@ -1078,15 +1090,19 @@ $("bottomBtn").addEventListener("click",()=>showAward(true));
 /* ================= 로비 ================= */
 function renderLobby(){
   if(S.mode!=="lobby")return;
-  const list=Object.values(S.players);
+  const list=Object.values(S.players).filter(p=>p&&!p.host); // 진행자 항목은 참가자 수·명단에서 제외
   $("roomCode").textContent=S.room||"----";
   $("playerCount").textContent="참가자 "+list.length+"명 / 최대 96명";
-  $("playerList").innerHTML=list.map(p=>"<span>"+escapeHtml(p.name||"익명")+"</span>").join("");
+  $("playerList").innerHTML=list.length?list.map(p=>"<span>"+escapeHtml(p.name||"익명")+"</span>").join(""):"<span style='opacity:.65'>아직 입장한 참가자가 없어요</span>";
   $("lobbyKicker").textContent=S.isHost?"진행자 대기실":"참가자 대기실";
-  $("lobbyTitle").textContent=S.isHost?"방이 열렸습니다":"입장 완료";
-  $("lobbySub").textContent=S.isHost?"참가자에게 방 코드를 알려주세요. 전원 동시 출발합니다.":"진행자가 시작하면 3·2·1 후 동시 출발합니다.";
+  $("lobbyTitle").textContent=S.isHost?"대기실이 열렸습니다":"출발 대기 중…";
+  $("lobbySub").textContent=S.isHost?"참가자에게 QR을 보여 주세요. 3·2·1 출발! 을 누르면 전원 동시 출발합니다.":"";
+  $("waitBanner").hidden=S.isHost;
+  $("roomCodeBox").style.display=S.isHost?"block":"none";
   $("hostSettings").style.display=S.isHost?"block":"none";
   $("startBtn").style.display=S.isHost?"block":"none";
+  $("clearLobbyBtn").style.display=S.isHost?"block":"none";
+  $("leaveBtn").style.display=S.isHost?"none":"block";
   $("hostQrBox").hidden=!S.isHost;
   if(S.isHost)renderHostQR();
   syncSeg($("speedSeg"),S.speedLevel);syncSeg($("timeSeg"),S.timeLimit);
@@ -1138,36 +1154,74 @@ function getName(){
   S.name=n;try{localStorage.setItem("wc_name",n);}catch(e){}
   return n;
 }
-async function createRoom(){
-  if(!getName())return;
-  initAudio();startMusic();
-  if(!FB.ok){toast("실시간 연결이 안 돼 방을 만들 수 없어요. 연습 모드를 이용해 주세요");return;}
-  S.isHost=true;S.room=roomCode();S.players={};
-  bindRoom(S.room);
-  await FB.meta.set({state:"wait",round:1,speedLevel:S.speedLevel,timeLimit:S.timeLimit,seed:Math.floor(Math.random()*1e6),hostUid:S.uid,createdAt:Date.now()});
-  await FB.players.child(S.uid).set({name:S.name,score:0,dist:0,joinedAt:Date.now(),host:true});
-  gotoLobby("방 코드 "+S.room+" — 참가자에게 알려주세요");
+/* 진행자 자동 입장 — 고정 방 JY96(또는 ?room=)의 대기실을 클릭 0회로 바로 연다.
+   이미 대기 중인 참가자는 절대 날리지 않고 그대로 유지하며, 이전 경기 상태(race/done/count)만 wait로 되돌린다. */
+async function hostAutoJoin(){
+  if(!FB.ok){toast("실시간 연결이 안 돼 대기실을 열 수 없어요. 잠시 후 새로고침해 주세요");return;}
+  const code=qRoom||FIXED_ROOM;
+  let nm="진행자";try{nm=localStorage.getItem("wc_name")||"진행자";}catch(e){}
+  S.name=nm||"진행자";
+  S.isHost=true;S.room=code;S.joined=false;S.seenInRoom=false;
+  bindRoom(code);
+  const roomRef=FB.db.ref("rooms/wingsuit-canyon/"+code);
+  let snap=null;try{snap=await roomRef.once("value");}catch(e){}
+  const room=(snap&&snap.val())||{};
+  const pm=room.meta||{};
+  const players=room.players||{};
+  const meta={
+    state:"wait",
+    round:pm.round||1,
+    speedLevel:pm.speedLevel||S.speedLevel,
+    timeLimit:pm.timeLimit||S.timeLimit,
+    seed:pm.seed||Math.floor(Math.random()*1e6),
+    hostUid:S.uid,
+    createdAt:pm.createdAt||Date.now(),
+    startAt:null
+  };
+  // 주의: update()에 객체를 넣으면 그 경로 전체가 교체되므로 반드시 uid별 경로 문자열로 써서 참가자 항목을 보존한다
+  const patch={meta:meta};
+  // 이전에 열려 있던 옛 진행자 항목만 정리하고, 참가자 항목은 하나도 건드리지 않는다
+  Object.keys(players).forEach(uid=>{if(uid!==S.uid&&players[uid]&&players[uid].host)patch["players/"+uid]=null;});
+  patch["players/"+S.uid]={name:S.name,score:0,dist:0,joinedAt:Date.now(),host:true};
+  try{await roomRef.update(patch);}catch(e){}
+  gotoLobby("진행자 대기실 연결 완료 — 참가자 QR을 띄우세요");
+}
+async function createRoom(){return hostAutoJoin();}
+async function clearLobby(){
+  if(!S.isHost||!FB.ok)return;
+  const players=S.players||{};
+  const n=Object.keys(players).filter(uid=>uid!==S.uid&&players[uid]&&!players[uid].host).length;
+  try{
+    await FB.players.set({[S.uid]:{name:S.name,score:0,dist:0,joinedAt:Date.now(),host:true}});
+    await FB.meta.update({state:"wait",round:((S.meta&&S.meta.round)||1)+1,seed:Math.floor(Math.random()*1e6),startAt:null});
+  }catch(e){}
+  toast("대기실을 비웠습니다 ("+n+"명) — 새 참가자를 기다립니다");
 }
 async function joinRoom(codeOverride){
   if(!getName())return;
   initAudio();startMusic();
-  const code=(codeOverride||$("codeIn").value).trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(code.length<4){toast("방 코드를 입력해 주세요");return;}
+  const code=(codeOverride||JOIN_ROOM).trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length<4){toast("대기실 주소를 확인해 주세요");return;}
   if(!FB.ok){toast("실시간 연결이 안 돼 입장할 수 없어요");return;}
-  const snap=await FB.db.ref("rooms/wingsuit-canyon/"+code).once("value");
-  const room=snap.val();
-  if(!room||!room.meta){toast("방을 찾을 수 없어요. 코드를 확인해 주세요");return;}
-  const count=room.players?Object.keys(room.players).length:0;
+  const roomRef=FB.db.ref("rooms/wingsuit-canyon/"+code);
+  const snap=await roomRef.once("value");
+  let room=snap.val();
+  if(!room||!room.meta){
+    // 진행자가 아직 화면을 열지 않았어도 참가자가 먼저 와서 대기할 수 있게 기본 대기실을 만들어 둔다
+    try{await roomRef.child("meta").update({state:"wait",round:1,speedLevel:S.speedLevel,timeLimit:S.timeLimit,seed:Math.floor(Math.random()*1e6),hostUid:null,createdAt:Date.now()});}catch(e){}
+    room=room||{};room.meta=room.meta||{state:"wait"};room.players=room.players||{};
+  }
+  const count=room.players?Object.keys(room.players).filter(uid=>room.players[uid]&&!room.players[uid].host).length:0;
   const already=room.players&&room.players[S.uid];
   if(count>=MAX_PLAYERS&&!already){toast("방이 가득 찼습니다. 한 방에는 최대 96명까지 들어갈 수 있어요");return;}
-  S.isHost=false;S.room=code;bindRoom(code);
+  S.isHost=false;S.room=code;S.joined=false;S.seenInRoom=false;bindRoom(code);
   await FB.players.child(S.uid).set({name:S.name,score:0,dist:0,joinedAt:Date.now()});
+  S.joined=true;
   gotoLobby("입장 완료 — 진행자가 시작하면 동시 출발합니다");
 }
 $("hostCreateBtn").addEventListener("click",createRoom);
-$("joinBtn").addEventListener("click",()=>joinRoom());
-$("joinMainBtn").addEventListener("click",()=>joinRoom(qRoom));
-$("practiceBtn").addEventListener("click",startPractice);
+$("joinMainBtn").addEventListener("click",()=>joinRoom(JOIN_ROOM));
+$("clearLobbyBtn").addEventListener("click",clearLobby);
 $("practiceLink").addEventListener("click",startPractice);
 $("pBackBtn").addEventListener("click",()=>{S.mode="entry";show("v-entry");});
 $("pStartBtn").addEventListener("click",()=>{
@@ -1186,7 +1240,7 @@ $("startBtn").addEventListener("click",async()=>{
 });
 $("leaveBtn").addEventListener("click",async()=>{
   if(FB.ok&&FB.players){try{await FB.players.child(S.uid).remove();}catch(e){}}
-  S.room="";S.isHost=false;S.mode="entry";show("v-entry");
+  S.joined=false;S.seenInRoom=false;S.room="";S.isHost=false;S.mode="entry";show("v-entry");
 });
 $("againBtn").addEventListener("click",async()=>{
   $("awardBox").classList.remove("on");
@@ -1198,7 +1252,10 @@ $("againBtn").addEventListener("click",async()=>{
     startCountdown(Date.now()+3000);
   }
 });
-$("homeBtn").addEventListener("click",()=>{S.mode="entry";show("v-entry");});
+$("homeBtn").addEventListener("click",()=>{
+  if(S.isHost){if(FB.ok)FB.meta.update({state:"wait"});gotoLobby();return;}
+  S.mode="entry";show("v-entry");
+});
 function segWire(seg,fn){seg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{fn(Number(b.dataset.v));syncSeg(seg,b.dataset.v);}));}
 segWire($("speedSeg"),v=>{S.speedLevel=v;if(S.isHost&&FB.ok)FB.meta.update({speedLevel:v});renderLobby();});
 segWire($("timeSeg"),v=>{S.timeLimit=v;if(S.isHost&&FB.ok)FB.meta.update({timeLimit:v});renderLobby();});
@@ -1394,30 +1451,28 @@ function loop(now){
 /* ================= 시작 ================= */
 try{const n=localStorage.getItem("wc_name");if(n)$("nameIn").value=n;}catch(e){}
 initFB();initGL();
-if(qRoom)$("codeIn").value=qRoom;
-/* 입장 화면 모드 — ?room=XXXX(QR 자동 연결) / ?host=1(진행자 전용) / 기본(방 코드 입력) */
+/* 입장 화면 모드 — ?host=1(진행자: 클릭 0회 자동 대기실) / 그 외 참가자: 기본 고정 방 JY96(또는 ?room=) 자동 연결, 방 코드 입력칸 없음 */
 (function entryMode(){
   if(qHost){
     document.body.classList.add("host-mode");
     $("heroKicker").textContent="WINGSUIT CANYON · 진행자 화면";
-    $("heroTitle").innerHTML="진행자로<br><span class=\"hl\">방을 만드세요</span>";
-    $("heroSub").innerHTML="방을 만들면 참가자용 <b>QR</b>과 <b>4자리 방 코드</b>가 바로 표시됩니다.<br>참가자는 QR을 찍으면 방 코드 입력 없이 바로 입장합니다.";
-    $("tiltBlock").hidden=true;$("codeBlock").hidden=true;$("practiceRow").hidden=true;
-    $("hostBlock").hidden=false;
-    $("entryNote").textContent="방을 만들면 대기실에 참가자용 QR·방 코드·참가자 목록이 표시됩니다.";
-  }else if(qRoom){
-    document.body.classList.add("qr-mode");
-    $("roomBadgeCode").textContent=qRoom;
-    $("roomBadge").hidden=false;
-    $("joinMainBtn").hidden=false;
-    $("practiceLink").hidden=false;
-    $("codeBlock").hidden=true;$("practiceRow").hidden=true;$("hostBlock").hidden=true;
-    $("entryNote").textContent="진행자가 시작하면 3·2·1 후 전원 동시 출발합니다.";
-  }else{
-    $("codeBlock").hidden=false;$("practiceRow").hidden=false;$("hostBlock").hidden=true;
+    $("heroTitle").innerHTML="진행자 대기실<br><span class=\"hl\">여는 중…</span>";
+    $("heroSub").innerHTML="고정 대기실 <b>"+FIXED_ROOM+"</b>에 자동으로 연결합니다.";
+    $("tiltBlock").hidden=true;$("hostBlock").hidden=true;
     $("joinMainBtn").hidden=true;$("practiceLink").hidden=true;$("roomBadge").hidden=true;
-    $("entryNote").textContent="방 코드 4자리는 진행자 화면에 표시됩니다. 코드와 닉네임을 넣고 입장하세요.";
+    $("entryNote").textContent="잠시만 기다리면 진행자 대기실이 바로 열립니다.";
+    hostAutoJoin();
+  }else{
+    // 참가자 모드 — 방 코드 입력칸·방 코드 노출 완전 제거
+    document.body.classList.add("qr-mode");
+    $("heroSub").innerHTML="링 통과 <b>+0.5점</b> · 절벽 금화 <b>+1점</b> · 충돌 <b>-0.5점</b><br>폰을 기울여 조종하세요. 진행자가 시작하면 3·2·1 후 최대 96명이 동시 출발합니다.";
+    $("roomBadgeText").textContent="출발 대기실 연결 가능";
+    $("roomBadge").hidden=false;
+    $("joinMainBtn").hidden=false;$("joinMainBtn").textContent="대기실 입장!";
+    $("practiceLink").hidden=false;
+    $("hostBlock").hidden=true;
+    $("entryNote").textContent="닉네임을 넣고 대기실 입장! 을 누르면 바로 대기실로 들어갑니다.";
   }
 })();
-window.__WC={S,FB,createRoom,joinRoom,startCountdown,sortedPlayers,hostJoinUrl,renderLobby};
+window.__WC={S,FB,createRoom,hostAutoJoin,clearLobby,joinRoom,startCountdown,sortedPlayers,hostJoinUrl,renderLobby,FIXED_ROOM,JOIN_ROOM};
 })();

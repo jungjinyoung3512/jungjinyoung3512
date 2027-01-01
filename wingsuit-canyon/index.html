@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#071626">
 <title>윙슈트 캐니언 96인 개인전 | 소진예방 컨설턴트 정진영</title>
-<meta name="description" content="눈 협곡을 윙슈트로 날아 1,000m 완주! 링 +0.5점, 금화 +1점, 충돌 -0.5점. 방 코드로 최대 96명 개인전, 실시간 순위와 1~3등 발표까지. 소진예방 컨설턴트 정진영.">
+<meta name="description" content="눈 협곡을 윙슈트로 날아 1,000m 완주! 링 +0.5점, 금화 +1점, 충돌 -0.5점. 최대 96명 개인전, 실시간 순위와 1~3등 발표까지. 소진예방 컨설턴트 정진영.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,6 +58,11 @@ input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:900;text-ali
 .roombadge{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:99px;background:linear-gradient(135deg,rgba(14,120,170,.55),rgba(8,64,104,.55));border:1px solid rgba(125,211,252,.6);color:#EAF7FF;font-size:13px;font-weight:800;letter-spacing:-.01em}
 .roombadge .rdot{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 10px #4ADE80;flex:none}
 .roombadge b{color:#fff;font-size:15px;letter-spacing:.12em;font-weight:900}
+.waitbanner{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:14px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(14,120,170,.60),rgba(8,64,104,.60));border:1.5px solid rgba(125,211,252,.78);color:#fff;box-shadow:0 12px 30px -18px rgba(56,189,248,.9)}
+.waitbanner .wdot{width:12px;height:12px;border-radius:50%;background:#4ADE80;box-shadow:0 0 12px #4ADE80;flex:none;animation:wpulse 1.4s infinite}
+.waitbanner b{display:block;font-size:18px;font-weight:900;letter-spacing:-.02em}
+.waitbanner small{display:block;font-size:13px;color:#D6EEFF;font-weight:700;line-height:1.5;margin-top:2px}
+@keyframes wpulse{0%,100%{opacity:1}50%{opacity:.45}}
 body.qr-mode .tiltind{display:none}
 body.qr-mode #tiltBtn{margin-bottom:2px}
 body.qr-mode #joinMainBtn{margin-top:14px}
@@ -137,32 +142,22 @@ table.rank tr.me td{color:var(--amber);font-weight:900}
     <div class="hero">
       <div class="kicker" id="heroKicker">WINGSUIT CANYON · 96인 개인전</div>
       <h1 id="heroTitle">눈 협곡을 날아<br><span class="hl">1,000m 완주!</span></h1>
-      <p class="sub" id="heroSub">링 통과 <b>+0.5점</b> · 절벽 금화 <b>+1점</b> · 충돌 <b>-0.5점</b><br>폰을 기울여 조종하세요. 방 코드로 최대 96명이 동시 출발합니다.</p>
+      <p class="sub" id="heroSub">링 통과 <b>+0.5점</b> · 절벽 금화 <b>+1점</b> · 충돌 <b>-0.5점</b><br>폰을 기울여 조종하세요. 진행자가 시작하면 3·2·1 후 최대 96명이 동시 출발합니다.</p>
     </div>
     <div class="sheet">
-      <div class="roombadge" id="roomBadge" hidden><span class="rdot"></span>방 <b id="roomBadgeCode">ABCD</b> 연결됨</div>
+      <div class="roombadge" id="roomBadge" hidden><span class="rdot"></span><span id="roomBadgeText">출발 대기실 연결 가능</span></div>
       <div id="tiltBlock">
         <button class="tiltbtn" id="tiltBtn" type="button"><span class="ph">📱</span><span><b id="tiltTitle">기울기 조종 켜기</b><small id="tiltSub">먼저 눌러서 허용해 주세요 — 폰을 기울여 날 수 있어요</small></span></button>
         <div class="tiltind"><div class="tiltbox"><div class="tiltdot" id="tiltDot"></div></div><span id="tiltState">기울기 신호 대기 중 · 안 켜도 드래그·버튼으로 조종할 수 있어요</span></div>
       </div>
       <label class="fl" for="nameIn">닉네임</label>
       <input type="text" id="nameIn" maxlength="12" placeholder="예: 정진영" autocomplete="off">
-      <button class="btn primary big" id="joinMainBtn" type="button" hidden>바로 입장!</button>
+      <button class="btn primary big" id="joinMainBtn" type="button" hidden>대기실 입장!</button>
       <button class="linkbtn" id="practiceLink" type="button" hidden>혼자 연습</button>
-      <div id="codeBlock">
-        <label class="fl" for="codeIn" id="codeLabel">방 코드 (4자리)</label>
-        <div class="row" id="codeRow">
-          <input type="text" id="codeIn" class="code" maxlength="4" placeholder="ABCD" autocomplete="off">
-          <button class="btn primary" id="joinBtn" type="button">방 입장</button>
-        </div>
-      </div>
-      <div id="practiceRow" style="margin-top:10px">
-        <button class="btn ghost" id="practiceBtn" type="button" style="width:100%">혼자 연습</button>
-      </div>
       <div id="hostBlock" hidden>
         <button class="btn primary big" id="hostCreateBtn" type="button">🎙️ 진행자로 방 만들기</button>
       </div>
-      <p class="note" id="entryNote">진행자가 방을 만들면 방 코드가 나옵니다. 참가자는 코드와 닉네임만 넣으면 바로 입장합니다.</p>
+      <p class="note" id="entryNote">닉네임을 넣고 대기실 입장! 을 누르면 바로 대기실로 들어갑니다.</p>
     </div>
   </section>
 
@@ -170,8 +165,11 @@ table.rank tr.me td{color:var(--amber);font-weight:900}
   <section class="view" id="v-lobby">
     <div class="hero"><div class="kicker" id="lobbyKicker">대기실</div><h1 id="lobbyTitle">출발 준비</h1><p class="sub" id="lobbySub"></p></div>
     <div class="sheet">
-      <div style="text-align:center;font-size:12px;font-weight:900;color:var(--muted)">방 코드</div>
-      <div class="bigcode" id="roomCode">----</div>
+      <div id="roomCodeBox">
+        <div style="text-align:center;font-size:12px;font-weight:900;color:var(--muted)">방 코드</div>
+        <div class="bigcode" id="roomCode">----</div>
+      </div>
+      <div class="waitbanner" id="waitBanner" hidden><span class="wdot"></span><div><b>출발 대기 중…</b><small>진행자가 시작하면 3·2·1 후 바로 출발해요!</small></div></div>
       <div class="qrbox" id="hostQrBox" hidden>
         <canvas id="hostQr" width="480" height="480" aria-label="참가자 입장 QR"></canvas>
         <div class="qrurl" id="hostQrUrl"></div>
@@ -196,9 +194,10 @@ table.rank tr.me td{color:var(--amber);font-weight:900}
       </div>
       <p class="note" id="settingNote"></p>
       <div class="row" style="margin-top:12px">
-        <button class="btn primary" id="startBtn" type="button">전원 동시 출발</button>
+        <button class="btn primary" id="startBtn" type="button">🚀 3·2·1 출발!</button>
         <button class="btn second" id="leaveBtn" type="button">나가기</button>
       </div>
+      <button class="btn ghost" id="clearLobbyBtn" type="button" style="width:100%;margin-top:10px">🧹 대기실 비우기(새 경기)</button>
     </div>
   </section>
 
@@ -250,6 +249,6 @@ table.rank tr.me td{color:var(--amber);font-weight:900}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="three.min.js"></script>
-<script src="game.js?v=20270102hq2"></script>
+<script src="game.js?v=20270102hq3"></script>
 </body>
 </html>
