@@ -214,15 +214,20 @@ function makeWallSegment(z0){
     g.setIndex(idx);g.computeVertexNormals();
     group.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,flatShading:true})));
   });
-  // 바닥 눈길
+  // 바닥 눈길 (수평면: y=-6 고정, z를 앞뒤로 — 노멀이 위(+Y)를 향한다)
   const fg=new THREE.PlaneGeometry(90,SEG_LEN,8,4);
   const fp=fg.attributes.position;
+  const fcol=[];
+  const snowFloor=new THREE.Color(0xcfe4f5);
   for(let i=0;i<fp.count;i++){
     const lx=fp.getX(i),ly=fp.getY(i),z=z0+SEG_LEN/2-ly;
-    fp.setX(i,canyonCenter(z)+lx);fp.setZ(i,0);fp.setY(i,z);
+    fp.setX(i,canyonCenter(z)+lx);fp.setY(i,-6);fp.setZ(i,z);
+    const fv=0.99-clamp((Math.abs(lx)/canyonHalf(z)-0.42)/0.9,0,1)*0.30-((Math.sin(z*0.26+lx*0.17)*0.5+0.5)*0.10);
+    fcol.push(snowFloor.r*fv,snowFloor.g*fv,snowFloor.b*fv);
   }
+  fg.setAttribute("color",new THREE.Float32BufferAttribute(fcol,3));
   fg.computeVertexNormals();
-  const floor=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:0xdcecf8,roughness:0.9}));
+  const floor=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,side:THREE.DoubleSide}));
   floor.rotation.x=0;group.add(floor);
   group.userData.z0=z0;
   return group;
@@ -265,7 +270,16 @@ function initGL(){
   const sun=new THREE.DirectionalLight(0xfff2d8,2.6);sun.position.set(60,90,-40);scene.add(sun);
   scene.add(new THREE.HemisphereLight(0xbfe3ff,0x5b7a99,1.15));
   // 태양 스프라이트
-  const sunSpr=new THREE.Mesh(new THREE.CircleGeometry(16,32),new THREE.MeshBasicMaterial({color:0xfff7d6,fog:false}));
+  const sunSpr=new THREE.Group();
+  const sc=document.createElement("canvas");sc.width=sc.height=128;
+  const sx=sc.getContext("2d"),gr=sx.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,"rgba(255,250,226,0.95)");gr.addColorStop(0.32,"rgba(255,238,190,0.46)");gr.addColorStop(0.64,"rgba(255,230,165,0.13)");gr.addColorStop(1,"rgba(255,230,165,0)");
+  sx.fillStyle=gr;sx.fillRect(0,0,128,128);
+  const sunTex=new THREE.CanvasTexture(sc);sunTex.colorSpace=THREE.SRGBColorSpace;
+  const sunHalo=new THREE.Mesh(new THREE.PlaneGeometry(130,130),new THREE.MeshBasicMaterial({map:sunTex,transparent:true,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide}));
+  sunHalo.position.z=2;sunSpr.add(sunHalo);
+  const sunCore=new THREE.Mesh(new THREE.CircleGeometry(13,32),new THREE.MeshBasicMaterial({color:0xfffdf0,fog:false,side:THREE.DoubleSide,toneMapped:false}));
+  sunSpr.add(sunCore);
   sunSpr.position.set(90,95,420);sunSpr.name="sun";scene.add(sunSpr);
   wallGroup=new THREE.Group();scene.add(wallGroup);
   for(let i=0;i<SEG;i++)wallGroup.add(makeWallSegment(i*SEG_LEN-SEG_LEN));
@@ -339,6 +353,7 @@ function buildCourse(seed){
 /* ================= 게임 진행 ================= */
 function show(view){
   ["v-entry","v-lobby","v-practice","v-result"].forEach(id=>$(id).classList.toggle("on",id===view));
+  document.body.classList.toggle("playing",!view);
 }
 function pop(txt,color){
   const p=$("pop");p.textContent=txt;p.style.color=color||"#fff";p.classList.add("on");

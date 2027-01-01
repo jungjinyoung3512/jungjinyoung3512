@@ -13,20 +13,27 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);word-break:keep-all;-webkit-user-select:none;user-select:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,10,20,.55) 100%);z-index:2}
+/* 상단 가독성 스크림 — 밝은 설산·하늘 위에서도 흰 글씨가 또렷하게 */
+.topscrim{position:fixed;left:0;right:0;top:0;height:min(58vh,480px);z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(4,15,30,.80) 0%,rgba(4,16,32,.60) 28%,rgba(4,18,34,.34) 58%,rgba(4,18,34,.12) 84%,rgba(4,18,34,0) 100%);transition:height .35s ease,opacity .35s ease}
+@media(min-width:640px){
+  .topscrim{height:min(64vh,560px);background:linear-gradient(180deg,rgba(4,15,30,.62) 0px,rgba(4,15,30,.34) 72px,rgba(4,15,30,0) 160px) top/100% 160px no-repeat,radial-gradient(ellipse 430px 400px at 50% 0px,rgba(4,16,32,.82) 0%,rgba(4,16,32,.66) 44%,rgba(4,16,32,.30) 74%,rgba(4,16,32,0) 100%) top/100% 560px no-repeat}
+}
+body.playing .topscrim{height:112px;background:linear-gradient(180deg,rgba(3,12,24,.66) 0%,rgba(3,14,28,.28) 55%,rgba(3,14,28,0) 100%)}
 .app{position:relative;z-index:3;max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
 .app button,.app input,.app a{pointer-events:auto}
-.top{display:flex;align-items:center;gap:8px;font-size:11px;color:#B4C9DE}
-.top .dot{width:7px;height:7px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice)}
-.top b{color:#fff}
-.top .net{margin-left:auto;font-weight:800;color:#8AA3B8}
-.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(10,32,52,.8);color:#fff;font-size:17px;cursor:pointer}
+.top{display:flex;align-items:center;gap:8px;font-size:11px;color:#CFE2F3;padding:5px 6px 5px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(4,16,30,.82),rgba(4,16,30,.46));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);text-shadow:0 1px 6px rgba(0,8,16,.9)}
+.top .dot{width:7px;height:7px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice);flex:none}
+.top b{color:#fff;text-shadow:0 1px 8px rgba(0,10,20,.9)}
+.top .net{margin-left:auto;font-weight:800;color:#C3DAEC;white-space:nowrap}
+.iconbtn{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(4,16,30,.72);color:#fff;font-size:17px;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .view{display:none;flex:1;min-height:0;flex-direction:column}
 .view.on{display:flex}
-.hero{padding:18px 2px 10px;text-shadow:0 3px 22px rgba(0,12,24,.9)}
-.kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--ice)}
-h1{margin:6px 0 8px;font-size:38px;line-height:1.08;letter-spacing:-.04em}
+.hero{padding:18px 2px 10px;text-shadow:0 2px 6px rgba(2,10,20,.95),0 6px 26px rgba(0,14,28,.85)}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:#A8E6FF;text-shadow:0 1px 8px rgba(0,12,24,.95),0 0 18px rgba(0,12,24,.7)}
+h1{margin:6px 0 8px;font-size:38px;line-height:1.08;letter-spacing:-.04em;text-shadow:0 2px 4px rgba(2,10,20,.75),0 6px 24px rgba(0,14,28,.75)}
 h1 .hl{color:var(--orange)}
-.sub{margin:0;font-size:13px;line-height:1.65;color:#D6E6F4}
+.sub{margin:0;font-size:13px;line-height:1.65;color:#EAF3FB;text-shadow:0 1px 5px rgba(2,10,20,.95),0 3px 16px rgba(0,14,28,.85)}
+.sub b{color:#fff}
 .sheet{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:16px;backdrop-filter:blur(14px);box-shadow:0 -18px 50px -24px #000;overflow-y:auto}
 .tiltbtn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:2px solid rgba(125,211,252,.65);border-radius:18px;padding:16px;background:linear-gradient(135deg,rgba(14,80,120,.95),rgba(8,44,74,.95));color:#fff;cursor:pointer;box-shadow:0 14px 34px -16px rgba(56,189,248,.8)}
 .tiltbtn .ph{font-size:34px;transform:rotate(-18deg)}
@@ -83,11 +90,18 @@ table.rank tr.me td{color:var(--amber);font-weight:900}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:9;background:rgba(6,24,42,.95);border:1px solid var(--line);color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .resultbig{font-size:30px;font-weight:900;margin:4px 0}
+@media(min-width:900px){
+  .hero{padding:22px 2px 12px}
+  .kicker{font-size:12px}
+  h1{font-size:52px}
+  .sub{font-size:14px;line-height:1.7}
+}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div class="vig"></div>
+<div class="topscrim"></div>
 <div class="hud" id="hud">
   <div class="cell"><small>거리</small><b id="hDist">0m</b></div>
   <div class="cell"><small>남은 시간</small><b id="hTime">60</b></div>
