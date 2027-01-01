@@ -130,15 +130,18 @@
     padding-left:12px;border-left:3px solid rgba(255,178,122,.5);
   }
   .exp{
-    margin-top:auto;padding-top:12px;
+    margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:7px;
   }
   .exp .eb{
-    border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.07);
+    border:1px solid rgba(255,178,122,.3);background:rgba(255,178,122,.06);
     border-radius:13px;padding:10px 12px;display:none;
   }
   .exp.on .eb{display:block;animation:fade .3s ease both}
-  .exp .eb .eh{font-size:9.5px;letter-spacing:.08em;font-weight:900;color:var(--gold);margin-bottom:4px}
-  .exp .eb p{margin:0;font-size:11.5px;line-height:1.6;color:#E7D9C6}
+  .exp .eb .eh{display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.06em;font-weight:900;color:var(--peach);margin-bottom:4px}
+  .exp .eb p{margin:0;font-size:12px;line-height:1.62;color:#EAE0D3}
+  .exp .eb.say{border-color:rgba(255,209,102,.42);background:rgba(255,209,102,.085)}
+  .exp .eb.say .eh{color:var(--gold)}
+  .exp .eb.say p{color:#FFF1D2;font-weight:700}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   .acol{display:flex;flex-direction:column;gap:clamp(7px,.9vw,12px);min-height:0}
@@ -159,13 +162,20 @@
   .obody{min-width:0;display:flex;flex-direction:column;gap:4px}
   .otx{font-size:clamp(12px,1.18vw,16.5px);font-weight:800;line-height:1.44;color:#F0E7DF}
   .why{
-    display:none;font-size:clamp(10px,1vw,13.5px);line-height:1.5;font-weight:700;
-    padding-top:4px;border-top:1px dashed rgba(255,255,255,.10);color:#AFA39A;
+    display:none;font-size:clamp(10.5px,.95vw,14px);line-height:1.55;font-weight:700;
+    padding-top:5px;border-top:1px dashed rgba(255,255,255,.10);color:#B7ABA2;
   }
   .why .wt{
     display:inline-block;font-size:9.5px;letter-spacing:.04em;font-weight:900;
-    padding:2px 6px;border-radius:6px;margin-right:5px;
+    padding:2px 6px;border-radius:6px;margin-right:4px;
   }
+  .why .tag{
+    display:inline-block;font-size:9.5px;letter-spacing:-.01em;font-weight:900;
+    padding:2px 7px;border-radius:6px;margin-right:5px;
+    background:rgba(255,209,102,.15);color:#FFD982;border:1px solid rgba(255,209,102,.32);
+  }
+  .opt.ok .why .tag{background:rgba(52,245,168,.16);color:#8BFFD2;border-color:rgba(52,245,168,.4)}
+  .opt.no .why .tag{background:rgba(255,107,129,.16);color:#FFC0CA;border-color:rgba(255,107,129,.42)}
   .ostat{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
   .ocnt{display:flex;align-items:baseline;gap:2px;font-weight:900;line-height:1}
   .ocnt b{font-size:clamp(17px,1.9vw,27px);letter-spacing:-1px;font-variant-numeric:tabular-nums}
@@ -354,8 +364,12 @@
       <p class="qtext" id="qText">—</p>
       <div class="exp" id="expWrap">
         <div class="eb">
-          <div class="eh">💡 한 줄 정리</div>
+          <div class="eh">📐 정답 해설 · 4요소 기준</div>
           <p id="expTxt">—</p>
+        </div>
+        <div class="eb say" id="sayBox">
+          <div class="eh">🗣 이렇게 말하면 좋아요</div>
+          <p id="sayTxt">—</p>
         </div>
       </div>
     </section>
@@ -381,7 +395,7 @@
       <span class="mc" id="editCount">상황 4개 / 최대 10개</span>
       <span class="sp"></span>
       <button class="b ghost" id="btnAddSit" type="button">＋ 상황 추가</button>
-      <button class="b ghost" id="btnRestore" type="button">🔄 기본값(사회복지 3사례·12문항) 복원</button>
+      <button class="b ghost" id="btnRestore" type="button">🔄 기본값(사회복지 4사례·16문항) 복원</button>
       <button class="b ok" id="btnSaveEdit" type="button">💾 저장하고 청중에게 반영</button>
       <button class="b ghost" id="btnCloseEdit" type="button">닫기 ✕</button>
     </div>
@@ -413,7 +427,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="defaults.js?v=1124c"></script>
+<script src="defaults.js?v=20270102v2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
@@ -785,6 +799,8 @@
     }
     $("qText").textContent = st.q || "";
     $("expTxt").textContent = st.exp || "";
+    $("sayTxt").textContent = st.say || "";
+    $("sayBox").style.display = st.say ? "" : "none";
 
     const t = tally();
     const opts = st.opts || [];
@@ -803,7 +819,9 @@
         '<div class="onum">' + NUM.charAt(i) + '</div>'
         + '<div class="obody">'
         +   '<div class="otx">' + esc(o.t || "") + '</div>'
-        +   '<div class="why"><span class="wt">' + (n === correct ? "왜 맞나" : "왜 아닌가") + '</span>' + esc(o.why || "") + '</div>'
+        +   '<div class="why"><span class="wt">' + (n === correct ? "왜 맞나" : "왜 아닌가") + '</span>'
+        +     (o.tag ? '<span class="tag">' + esc(String(o.tag).replace(/^정답\s*·\s*/, '')) + '</span>' : '')
+        +     esc(o.why || "") + '</div>'
         + '</div>'
         + '<div class="ostat">'
         +   '<div class="ocnt"><b>' + cnt + '</b><span>표</span></div>'
@@ -944,11 +962,12 @@
     return {
       q: (STEPS[i] ? STEPS[i].key : "") + " 단계 — 상대에게 어떤 말을 건넬까요?",
       opts: [
-        { t:"", why:"", ok:true },
-        { t:"", why:"", ok:false },
-        { t:"", why:"", ok:false }
+        { t:"", tag:"", why:"", ok:true },
+        { t:"", tag:"", why:"", ok:false },
+        { t:"", tag:"", why:"", ok:false }
       ],
-      exp: ""
+      exp: "",
+      say: ""
     };
   }
   function newSituation(){
@@ -998,8 +1017,10 @@
               + '<input type="radio" name="ans_' + si + '_' + ti + '" data-si="' + si + '" data-st="' + ti + '" data-ans="' + oi + '"' + (o.ok ? " checked" : "") + '>' + NUM.charAt(oi) + '</label>'
             ).join("")
           + '</div></div>'
-          + '<div class="field"><label>한 줄 해설 (정답 공개 때 아래에 표시)</label>'
+          + '<div class="field"><label>정답 해설 · 4요소 기준 (정답 공개 때 아래에 표시)</label>'
           + '<textarea data-si="' + si + '" data-st="' + ti + '" data-f="exp" style="min-height:38px">' + esc(stg.exp || "") + '</textarea></div>'
+          + '<div class="field"><label>한 줄 개선 예시 (정답 공개 때 “이렇게 말하면 좋아요”)</label>'
+          + '<textarea data-si="' + si + '" data-st="' + ti + '" data-f="say" style="min-height:38px">' + esc(stg.say || "") + '</textarea></div>'
           + '</div>';
       });
       html += '</div>';
@@ -1022,6 +1043,7 @@
       const stage = draft[si].stages[Number(st)];
       if(f === "q") stage.q = el.value;
       else if(f === "exp") stage.exp = el.value;
+      else if(f === "say") stage.say = el.value;
       else if(j != null && stage.opts[Number(j)]){
         if(f === "opt") stage.opts[Number(j)].t = el.value;
         else if(f === "why") stage.opts[Number(j)].why = el.value;
@@ -1072,7 +1094,7 @@
     body.scrollTop = body.scrollHeight;
   });
   $("btnRestore").addEventListener("click", () => {
-    if(!confirm("기본값(사회복지 종사자 3사례 · 12문항)으로 되돌릴까요?\n지금 편집 중인 내용은 사라집니다.")) return;
+    if(!confirm("기본값(사회복지 4사례 · 16문항)으로 되돌릴까요?\n지금 편집 중인 내용은 사라집니다.")) return;
     draft = clone(DEFAULTS);
     renderEditor();
     toast("기본값을 불러왔습니다 · 저장을 눌러 반영하세요");

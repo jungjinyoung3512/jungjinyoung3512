@@ -121,7 +121,7 @@
   .sitbox h3{margin:3px 0 0;font-size:15.5px;font-weight:900;letter-spacing:-.4px}
   .sitbox p{margin:6px 0 0;font-size:11.5px;line-height:1.62;color:var(--muted)}
 
-  .qzone{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .qzone{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:18px;scroll-padding-top:8px}
   .qtext{margin:0 0 4px;font-size:clamp(16px,4.6vw,18.5px);font-weight:900;line-height:1.45;letter-spacing:-.5px}
   .qhint{margin:0 0 14px;font-size:11px;color:var(--dim);line-height:1.5}
   .opts{display:flex;flex-direction:column;gap:9px}
@@ -146,16 +146,36 @@
   .opt.wrongsel .num{background:rgba(255,107,129,.9);border-color:rgba(255,107,129,.9);color:#2A060C}
   .opt.dim{opacity:.55}
 
-  .fb{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-  .fbox{border-radius:14px;padding:12px 14px;border:1px solid rgba(255,178,122,.16);background:rgba(255,178,122,.05)}
-  .fbox .fh{font-size:10.5px;letter-spacing:.06em;font-weight:900;margin-bottom:4px}
-  .fbox p{margin:0;font-size:12px;line-height:1.6;color:#DCD1C8}
-  .fbox.ok{border-color:rgba(52,245,168,.42);background:rgba(52,245,168,.09)}
+  .fb{margin-top:16px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:8px}
+  .fbox{border-radius:16px;padding:13px 15px 14px;border:1px solid rgba(255,178,122,.16);background:rgba(255,178,122,.05)}
+  .fbox .fh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;letter-spacing:.01em;font-weight:900;margin-bottom:7px;line-height:1.35;color:var(--peach)}
+  .fbox p{margin:0;font-size:13px;line-height:1.74;color:#E4DAD2;letter-spacing:-.005em}
+  .fbox p.tline{font-weight:800;color:#F4EAE2;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin:0 0 8px;font-size:12.8px;line-height:1.6}
+  .fbox.ok{border-color:rgba(52,245,168,.45);background:linear-gradient(180deg,rgba(52,245,168,.13),rgba(52,245,168,.05))}
   .fbox.ok .fh{color:var(--ok)}
-  .fbox.no{border-color:rgba(255,107,129,.42);background:rgba(255,107,129,.08)}
-  .fbox.no .fh{color:var(--bad)}
-  .fbox.tip{border-color:rgba(255,209,102,.35);background:rgba(255,209,102,.07)}
-  .fbox.tip .fh{color:var(--gold)}
+  .fbox.crit{border-color:rgba(255,178,122,.32);background:rgba(255,178,122,.06)}
+  .fbox.crit .fh{color:var(--peach)}
+  .fbox.crit p{color:#EFE4DA}
+  .fbox.say{border-color:rgba(255,209,102,.42);background:linear-gradient(180deg,rgba(255,209,102,.12),rgba(255,209,102,.04))}
+  .fbox.say .fh{color:var(--gold)}
+  .fbox.say p{color:#FFF3D6;font-weight:700;line-height:1.7}
+  .fbox.no{border-color:rgba(255,107,129,.36);background:rgba(255,107,129,.065)}
+  .fbox.no .fh{color:#FFB3BF}
+  .fbox.no.picked{border-color:rgba(255,107,129,.7);background:linear-gradient(180deg,rgba(255,107,129,.15),rgba(255,107,129,.06));box-shadow:0 0 0 2px rgba(255,107,129,.12)}
+  .fbox .fnum{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:7px;font-size:10.5px;font-weight:900;letter-spacing:.01em;background:rgba(255,255,255,.07);color:#F2E7DE}
+  .fbox.ok .fnum{background:rgba(52,245,168,.22);color:#9BFFD8}
+  .fbox.no .fnum{background:rgba(255,107,129,.2);color:#FFC5CE}
+  .tagchip{display:inline-flex;align-items:center;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;letter-spacing:-.01em;background:rgba(255,209,102,.14);color:#FFD982;border:1px solid rgba(255,209,102,.3);line-height:1.25}
+  .fbox.ok .tagchip{background:rgba(52,245,168,.15);color:#8BFFD2;border-color:rgba(52,245,168,.38)}
+  .fbox.no .tagchip{background:rgba(255,107,129,.16);color:#FFC0CA;border-color:rgba(255,107,129,.42)}
+  .pickchip{display:inline-flex;align-items:center;font-size:9.5px;font-weight:900;padding:3px 7px;border-radius:999px;background:rgba(255,107,129,.92);color:#2A060C;line-height:1.2}
+  .traps{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .traps .trh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--peach);letter-spacing:.01em;padding:4px 4px 0}
+  .traps .trh small{font-size:10px;font-weight:800;color:var(--dim);letter-spacing:0}
+  .myres{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;line-height:1.5;padding:10px 13px;border-radius:13px;border:1px solid rgba(255,178,122,.2);background:rgba(255,178,122,.06);color:#E0D3C8}
+  .myres b{font-weight:900}
+  .myres.ok{border-color:rgba(52,245,168,.4);background:rgba(52,245,168,.09);color:#B6FFE2}
+  .myres.no{border-color:rgba(255,107,129,.4);background:rgba(255,107,129,.08);color:#FFC7D0}
   .revealbadge{
     display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
     font-size:11px;font-weight:900;color:#04231A;background:linear-gradient(180deg,#6CFFC4,#34F5A8);
@@ -227,6 +247,12 @@
   .ctaHub a:active{transform:scale(.97);filter:brightness(1.12)}
   .ctaHub a .ci{font-size:14px;line-height:1}
   .ctaHub a.hot{color:#2A0B03;background:linear-gradient(180deg,#FFB27A,#FF7A59);border-color:transparent;font-weight:900}
+
+  @media (max-width:380px){
+    .fbox p{font-size:12.3px;line-height:1.72}
+    .fbox{padding:12px 13px 13px}
+    .fbox p.tline{font-size:12.2px}
+  }
 
 </style>
 <!-- ══════════════════════════════════════════════════════════════
@@ -316,7 +342,7 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="defaults.js?v=1124c"></script>
+<script src="defaults.js?v=20270102v2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
@@ -360,6 +386,7 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
   let state = { open:false, sidx:0, step:0, reveal:false };
   let myVotes = {};
   let db = null, live = false, started = false, shown = "";
+  let lastRevealKey = "";   /* 해설 자동 스크롤을 문제당 한 번만 */
 
   function normSituations(raw){
     if(!raw) return null;
@@ -456,44 +483,95 @@ if (!LECTURE_CLOSED) document.documentElement.classList.add("lecture-open");
       opts.appendChild(b);
     });
 
-    /* 정답 공개 후 해설 */
+    /* ── 정답 공개 후 해설 ──
+       ① 정답이 왜 NVC인지(보기별 why + 4요소 기준 exp)
+       ② 헷갈리는 오답별 함정 태그·상세 해설(내가 고른 보기 표시)
+       ③ 한 줄 개선 예시(say) */
     const fb = $("fb");
     fb.innerHTML = "";
     if(rev){
+      const numC = "①②③".charAt(correct - 1);
+      const okOpt = st.opts[correct - 1] || {};
       const badge = document.createElement("div");
       badge.className = "revealbadge";
-      badge.textContent = "💡 정답 공개";
+      badge.textContent = (mine === correct) ? "🎯 정답을 골랐어요!" : "💡 정답 공개";
       fb.appendChild(badge);
 
-      const okOpt = st.opts[correct - 1] || {};
+      if(mine){
+        const me = document.createElement("div");
+        me.className = "myres " + (mine === correct ? "ok" : "no");
+        me.innerHTML = (mine === correct)
+          ? '✅ <span><b>내가 고른 '+"①②③".charAt(mine - 1)+'</b> — 정답이에요. 이대로 현장에서 말해 보세요.</span>'
+          : '✏️ <span><b>내가 고른 '+"①②③".charAt(mine - 1)+'</b> — 아쉽게 함정에 빠졌어요. 아래에서 어디가 함정이었는지 확인해 보세요.</span>';
+        fb.appendChild(me);
+      }
+
+      /* ① 정답이 왜 NVC인지 */
       const boxOk = document.createElement("div");
       boxOk.className = "fbox ok";
-      boxOk.innerHTML = '<div class="fh">정답 '+"①②③".charAt(correct - 1)+' · 왜 맞나</div><p>'+escapeHtml(okOpt.why || okOpt.t || "")+'</p>';
+      const okTag = String(okOpt.tag || "").replace(/^정답\s*·\s*/, "");
+      boxOk.innerHTML = '<div class="fh"><span class="fnum">정답 '+numC+'</span> 왜 NVC일까'
+        + (okTag ? ' <span class="tagchip">'+escapeHtml(okTag)+'</span>' : '')
+        + '</div><p>'+escapeHtml(okOpt.why || okOpt.t || "")+'</p>';
       fb.appendChild(boxOk);
 
-      if(mine && mine !== correct){
-        const noOpt = st.opts[mine - 1] || {};
-        const boxNo = document.createElement("div");
-        boxNo.className = "fbox no";
-        boxNo.innerHTML = '<div class="fh">내가 고른 '+"①②③".charAt(mine - 1)+' · 왜 아닌가</div><p>'+escapeHtml(noOpt.why || "")+'</p>';
-        fb.appendChild(boxNo);
-      } else if(mine === correct){
-        const boxMe = document.createElement("div");
-        boxMe.className = "fbox tip";
-        boxMe.innerHTML = '<div class="fh">내 선택</div><p>정답을 골랐어요 👏 이대로 현장에서 말해 보세요.</p>';
-        fb.appendChild(boxMe);
-      }
+      /* 4요소 기준으로 보면 */
       if(st.exp){
-        const boxTip = document.createElement("div");
-        boxTip.className = "fbox tip";
-        boxTip.innerHTML = '<div class="fh">💡 한 줄 정리</div><p>'+escapeHtml(st.exp)+'</p>';
-        fb.appendChild(boxTip);
+        const boxCrit = document.createElement("div");
+        boxCrit.className = "fbox crit";
+        boxCrit.innerHTML = '<div class="fh"><span class="fnum">📐</span> 4요소 기준으로 보면</div><p>'+escapeHtml(st.exp)+'</p>';
+        fb.appendChild(boxCrit);
+      }
+
+      /* ② 헷갈리는 오답 — 어디가 함정일까 */
+      const wrongs = [];
+      (st.opts || []).forEach((o, i) => { if(i + 1 !== correct) wrongs.push({ o:o, n:i + 1 }); });
+      if(wrongs.length){
+        const wrap = document.createElement("div");
+        wrap.className = "traps";
+        const th = document.createElement("div");
+        th.className = "trh";
+        th.innerHTML = '🪤 헷갈리는 오답, 어디가 함정일까? <small>'+wrongs.length+'개</small>';
+        wrap.appendChild(th);
+        wrongs.forEach(function(w){
+          const o = w.o || {};
+          const picked = (mine === w.n);
+          const box = document.createElement("div");
+          box.className = "fbox no" + (picked ? " picked" : "");
+          box.innerHTML = '<div class="fh"><span class="fnum">'+"①②③".charAt(w.n - 1)+'</span>'
+            + (o.tag ? '<span class="tagchip">'+escapeHtml(o.tag)+'</span>' : '')
+            + (picked ? '<span class="pickchip">내가 고른 보기</span>' : '') + '</div>'
+            + '<p class="tline">“'+escapeHtml(o.t || "")+'”</p>'
+            + '<p>'+escapeHtml(o.why || "")+'</p>';
+          wrap.appendChild(box);
+        });
+        fb.appendChild(wrap);
+      }
+
+      /* ③ 한 줄 개선 예시 */
+      if(st.say){
+        const boxSay = document.createElement("div");
+        boxSay.className = "fbox say";
+        boxSay.innerHTML = '<div class="fh"><span class="fnum">🗣</span> 이렇게 말하면 좋아요</div><p>“'+escapeHtml(st.say)+'”</p>';
+        fb.appendChild(boxSay);
+      }
+
+      /* 정답이 공개되면 해설 위치로 부드럽게 이동(문제당 한 번) */
+      if(lastRevealKey !== k){
+        lastRevealKey = k;
+        setTimeout(function(){
+          try{ fb.scrollIntoView({ behavior:"smooth", block:"start" }); }
+          catch(e){ try{ fb.scrollIntoView(); }catch(e2){} }
+        }, 120);
       }
     } else if(mine){
+      lastRevealKey = "";
       const b = document.createElement("div");
-      b.className = "fbox tip";
-      b.innerHTML = '<div class="fh">내 선택</div><p>'+"①②③".charAt(mine - 1)+'번으로 보냈어요. 마음이 바뀌면 다른 보기를 눌러 바꿀 수 있어요.</p>';
+      b.className = "myres";
+      b.innerHTML = '✏️ <span><b>내가 고른 '+"①②③".charAt(mine - 1)+'</b> — 보냈어요. 진행자가 정답을 공개하면 자세한 해설이 열려요.</span>';
       fb.appendChild(b);
+    } else {
+      lastRevealKey = "";
     }
   }
 
