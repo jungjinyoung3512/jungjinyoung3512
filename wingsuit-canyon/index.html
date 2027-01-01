@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#071626">
+<title>윙슈트 캐니언 96인 개인전 | 소진예방 컨설턴트 정진영</title>
+<meta name="description" content="눈 협곡을 윙슈트로 날아 1,000m 완주! 링 +0.5점, 금화 +1점, 충돌 -0.5점. 방 코드로 최대 96명 개인전, 실시간 순위와 1~3등 발표까지. 소진예방 컨설턴트 정진영.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#071626;--panel:rgba(10,32,52,.92);--line:rgba(255,255,255,.14);--ice:#7DD3FC;--amber:#FBBF24;--orange:#FF7A1A;--text:#F1F7FD;--muted:#A9BED2;--sans:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);word-break:keep-all;-webkit-user-select:none;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,10,20,.55) 100%);z-index:2}
+.app{position:relative;z-index:3;max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+.app button,.app input,.app a{pointer-events:auto}
+.top{display:flex;align-items:center;gap:8px;font-size:11px;color:#B4C9DE}
+.top .dot{width:7px;height:7px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice)}
+.top b{color:#fff}
+.top .net{margin-left:auto;font-weight:800;color:#8AA3B8}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(10,32,52,.8);color:#fff;font-size:17px;cursor:pointer}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.hero{padding:18px 2px 10px;text-shadow:0 3px 22px rgba(0,12,24,.9)}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--ice)}
+h1{margin:6px 0 8px;font-size:38px;line-height:1.08;letter-spacing:-.04em}
+h1 .hl{color:var(--orange)}
+.sub{margin:0;font-size:13px;line-height:1.65;color:#D6E6F4}
+.sheet{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:16px;backdrop-filter:blur(14px);box-shadow:0 -18px 50px -24px #000;overflow-y:auto}
+.tiltbtn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:2px solid rgba(125,211,252,.65);border-radius:18px;padding:16px;background:linear-gradient(135deg,rgba(14,80,120,.95),rgba(8,44,74,.95));color:#fff;cursor:pointer;box-shadow:0 14px 34px -16px rgba(56,189,248,.8)}
+.tiltbtn .ph{font-size:34px;transform:rotate(-18deg)}
+.tiltbtn b{font-size:19px;display:block}
+.tiltbtn small{color:#BFE3FA;font-size:12px}
+.tiltbtn.on{border-color:#4ADE80;background:linear-gradient(135deg,rgba(20,90,55,.95),rgba(10,55,40,.95))}
+.tiltind{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+.tiltbox{width:64px;height:40px;border:1px solid var(--line);border-radius:10px;position:relative;background:rgba(255,255,255,.05);flex:none}
+.tiltdot{width:10px;height:10px;border-radius:50%;background:var(--amber);position:absolute;left:27px;top:15px;box-shadow:0 0 10px var(--amber)}
+label.fl{display:block;font-size:12px;font-weight:900;margin:14px 0 6px;color:#D9E8F5}
+input[type=text]{width:100%;border:1px solid var(--line);background:rgba(4,18,32,.85);color:#fff;border-radius:14px;padding:13px 14px;font-size:16px;font-family:var(--sans)}
+input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:900;text-align:center}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{border:0;border-radius:16px;padding:15px 12px;font-size:15px;font-weight:900;cursor:pointer;font-family:var(--sans)}
+.btn.primary{background:linear-gradient(135deg,#FFB020,#FF7A1A);color:#231100;box-shadow:0 14px 30px -14px rgba(255,122,26,.9)}
+.btn.second{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--ice);border:1px solid rgba(125,211,252,.5)}
+.btn:disabled{opacity:.45}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#D6E6F4;border-radius:14px;padding:10px 4px;font-weight:900;font-size:13px;cursor:pointer;font-family:var(--sans)}
+.seg button small{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:2px}
+.seg button.on{background:linear-gradient(135deg,#0EA5E9,#0369A1);color:#fff;border-color:#38BDF8}
+.seg button.on small{color:#BAE6FD}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.bigcode{font-size:44px;font-weight:900;letter-spacing:.24em;text-align:center;color:var(--amber);margin:6px 0}
+.players{max-height:180px;overflow-y:auto;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}
+.players span{background:rgba(255,255,255,.09);border:1px solid var(--line);padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.hud{position:fixed;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;display:none;gap:8px;pointer-events:none}
+.hud.on{display:flex}
+.hud .cell{background:rgba(6,24,42,.82);border:1px solid var(--line);border-radius:14px;padding:7px 12px;text-align:center;min-width:74px;backdrop-filter:blur(8px)}
+.hud .cell small{display:block;font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.hud .cell b{font-size:19px}
+.rankbar{position:fixed;left:12px;top:calc(126px + env(safe-area-inset-top));z-index:4;display:none;background:rgba(6,24,42,.78);border:1px solid var(--line);border-radius:14px;padding:9px 11px;font-size:12px;max-width:170px;backdrop-filter:blur(8px)}
+.rankbar.on{display:block}
+.rankbar div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.7}
+.rankbar .me{color:var(--amber);font-weight:900}
+.pop{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:5;font-size:34px;font-weight:900;text-shadow:0 4px 24px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .25s}
+.pop.on{opacity:1}
+.cd{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;font-size:110px;font-weight:900;text-shadow:0 10px 50px rgba(0,0,0,.8);pointer-events:none}
+.cd.on{display:flex}
+.touchbtns{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;z-index:4;display:none;justify-content:space-between;padding:0 18px;pointer-events:none}
+.touchbtns.on{display:flex}
+.touchbtns button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(6,24,42,.55);color:#fff;font-size:24px;backdrop-filter:blur(6px)}
+.touchbtns .grp{display:flex;gap:10px}
+table.rank{width:100%;border-collapse:collapse;font-size:13px}
+table.rank td,table.rank th{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+table.rank tr.me td{color:var(--amber);font-weight:900}
+.scrollbox{max-height:38vh;overflow-y:auto;margin:10px 0}
+.award{display:none;margin-top:12px;background:linear-gradient(160deg,rgba(120,72,0,.55),rgba(10,32,52,.95));border:1px solid rgba(251,191,36,.55);border-radius:18px;padding:16px;text-align:center}
+.award.on{display:block}
+.award h3{margin:0 0 10px;font-size:18px}
+.award .line{font-size:17px;font-weight:800;line-height:1.9}
+.award .line b{color:var(--amber);font-size:20px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:9;background:rgba(6,24,42,.95);border:1px solid var(--line);color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.resultbig{font-size:30px;font-weight:900;margin:4px 0}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="vig"></div>
+<div class="hud" id="hud">
+  <div class="cell"><small>거리</small><b id="hDist">0m</b></div>
+  <div class="cell"><small>남은 시간</small><b id="hTime">60</b></div>
+  <div class="cell"><small>점수</small><b id="hScore">0</b></div>
+  <div class="cell"><small>속도</small><b id="hSpeed">0</b></div>
+</div>
+<div class="rankbar" id="rankbar"></div>
+<div class="pop" id="pop"></div>
+<div class="cd" id="cd">3</div>
+<div class="touchbtns" id="touchbtns">
+  <div class="grp"><button id="tL" aria-label="왼쪽">◀</button><button id="tR" aria-label="오른쪽">▶</button></div>
+  <div class="grp"><button id="tU" aria-label="상승">▲</button><button id="tD" aria-label="하강">▼</button></div>
+</div>
+
+<div class="app">
+  <div class="top"><span class="dot"></span><span><b>윙슈트 캐니언</b> · 소진예방 컨설턴트 정진영</span><span class="net" id="netTag">연결 중…</span><button class="iconbtn" id="muteBtn" aria-label="음소거">🔊</button></div>
+
+  <!-- 입장 -->
+  <section class="view on" id="v-entry">
+    <div class="hero">
+      <div class="kicker">WINGSUIT CANYON · 96인 개인전</div>
+      <h1>눈 협곡을 날아<br><span class="hl">1,000m 완주!</span></h1>
+      <p class="sub">링 통과 <b>+0.5점</b> · 절벽 금화 <b>+1점</b> · 충돌 <b>-0.5점</b><br>폰을 기울여 조종하세요. 방 코드로 최대 96명이 동시 출발합니다.</p>
+    </div>
+    <div class="sheet">
+      <button class="tiltbtn" id="tiltBtn" type="button"><span class="ph">📱</span><span><b id="tiltTitle">기울기 조종 켜기</b><small id="tiltSub">먼저 눌러서 허용해 주세요 — 폰을 기울여 날 수 있어요</small></span></button>
+      <div class="tiltind"><div class="tiltbox"><div class="tiltdot" id="tiltDot"></div></div><span id="tiltState">기울기 신호 대기 중 · 안 켜도 드래그·버튼으로 조종할 수 있어요</span></div>
+      <label class="fl" for="nameIn">닉네임</label>
+      <input type="text" id="nameIn" maxlength="12" placeholder="예: 정진영" autocomplete="off">
+      <label class="fl" for="codeIn">방 코드 (참가자)</label>
+      <div class="row">
+        <input type="text" id="codeIn" class="code" maxlength="6" placeholder="ABCD" autocomplete="off">
+        <button class="btn primary" id="joinBtn" type="button">방 입장</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn second" id="hostBtn" type="button">🎙️ 진행자로 방 만들기</button>
+        <button class="btn ghost" id="practiceBtn" type="button">혼자 연습</button>
+      </div>
+      <p class="note">진행자가 방을 만들면 방 코드가 나옵니다. 참가자는 코드와 닉네임만 넣으면 바로 입장합니다.</p>
+    </div>
+  </section>
+
+  <!-- 로비 -->
+  <section class="view" id="v-lobby">
+    <div class="hero"><div class="kicker" id="lobbyKicker">대기실</div><h1 id="lobbyTitle">출발 준비</h1><p class="sub" id="lobbySub"></p></div>
+    <div class="sheet">
+      <div style="text-align:center;font-size:12px;font-weight:900;color:var(--muted)">방 코드</div>
+      <div class="bigcode" id="roomCode">----</div>
+      <div style="text-align:center;font-size:13px" id="playerCount">참가자 1명 / 최대 96명</div>
+      <div class="players" id="playerList"></div>
+      <div id="hostSettings">
+        <label class="fl">속도 단계 (진행자)</label>
+        <div class="seg" id="speedSeg">
+          <button type="button" data-v="1">1단계<small>최고 176km/h</small></button>
+          <button type="button" data-v="2" class="on">2단계<small>최고 209km/h</small></button>
+          <button type="button" data-v="3">3단계<small>최고 245km/h</small></button>
+        </div>
+        <label class="fl">제한시간 (진행자)</label>
+        <div class="seg" id="timeSeg">
+          <button type="button" data-v="90">1분 30초</button>
+          <button type="button" data-v="60" class="on">1분</button>
+          <button type="button" data-v="45">45초</button>
+          <button type="button" data-v="30">30초</button>
+        </div>
+      </div>
+      <p class="note" id="settingNote"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="startBtn" type="button">전원 동시 출발</button>
+        <button class="btn second" id="leaveBtn" type="button">나가기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 연습 설정 -->
+  <section class="view" id="v-practice">
+    <div class="hero"><div class="kicker">혼자 연습</div><h1>속도와 시간을<br>골라보세요</h1></div>
+    <div class="sheet">
+      <label class="fl">속도 단계</label>
+      <div class="seg" id="pSpeedSeg">
+        <button type="button" data-v="1">1단계<small>최고 176km/h</small></button>
+        <button type="button" data-v="2" class="on">2단계<small>최고 209km/h</small></button>
+        <button type="button" data-v="3">3단계<small>최고 245km/h</small></button>
+      </div>
+      <label class="fl">제한시간</label>
+      <div class="seg" id="pTimeSeg">
+        <button type="button" data-v="90">1분 30초</button>
+        <button type="button" data-v="60" class="on">1분</button>
+        <button type="button" data-v="45">45초</button>
+        <button type="button" data-v="30">30초</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="pStartBtn" type="button">출발</button>
+        <button class="btn second" id="pBackBtn" type="button">뒤로</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="view" id="v-result">
+    <div class="sheet" style="margin-top:auto">
+      <div class="kicker" id="resultKicker">경기 종료</div>
+      <div class="resultbig" id="resultTitle">결과</div>
+      <p class="sub" id="resultSub" style="color:var(--muted)"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="topBtn" type="button">🏆 1~3등 보기</button>
+        <button class="btn second" id="bottomBtn" type="button">뒤에서 1~3등 보기</button>
+      </div>
+      <div class="award" id="awardBox"></div>
+      <div class="scrollbox"><table class="rank"><thead><tr><th>순위</th><th>닉네임</th><th>점수</th><th>거리</th><th>내역</th></tr></thead><tbody id="rankBody"></tbody></table></div>
+      <div class="row">
+        <button class="btn primary" id="againBtn" type="button">다시 하기</button>
+        <button class="btn second" id="homeBtn" type="button">처음으로</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
