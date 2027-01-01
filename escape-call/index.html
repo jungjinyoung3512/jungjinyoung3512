@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
-<title>합법적 자리 탈출기 · 소진예방 강사 정진영</title>
-<meta name="theme-color" content="#f8faf8" />
+<title>합법적 자리 탈출기 · 소진예방 컨설턴트 정진영</title>
+<meta name="theme-color" content="#0a1019" id="metaThemeColor" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<meta name="apple-mobile-web-app-title" content="자리 탈출기" />
+<meta name="apple-mobile-web-app-title" content="전화" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="description" content="회식·야근 자리에서 3초 만에 도망가는 가짜 긴급전화. 소진예방 컨설턴트 정진영, 웃음으로 열고 데이터로 남기는 소통·번아웃 예방 강연." />
 <style>
@@ -30,7 +33,7 @@
     --safe-b:env(safe-area-inset-bottom,0px);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0}
+  html,body{height:100%;min-height:100dvh;margin:0}
   body{
     background:var(--bg);
     color:var(--ink);
@@ -41,7 +44,8 @@
     touch-action:manipulation;
     letter-spacing:-.01em;
   }
-  .screen{position:fixed;inset:0;display:none;flex-direction:column}
+  .screen{position:fixed;inset:0;height:100dvh;min-height:100dvh;display:none;flex-direction:column}
+  body.call-on{background:#0a1019}
   .screen.on{display:flex}
 
   /* ───────────────────────── 설정 화면 */
@@ -153,46 +157,72 @@
   .cancel:active{transform:scale(.97)}
   .wake{margin-top:16px;font-size:11.5px;color:#63758a;font-weight:700}
 
-  /* ───────────────────────── 수신 / 통화 화면 공통 */
-  #call{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden}
+  /* ───────────────────────── 수신 / 통화 화면 공통 — 실제 iOS 통화 화면 */
+  #call{position:fixed;inset:0;height:100dvh;min-height:100dvh;display:none;flex-direction:column;overflow:hidden}
   #call.on{display:flex}
-  #call .bgA,#call .bgB{position:absolute;border-radius:50%;filter:blur(60px);opacity:.85;pointer-events:none}
-  #call.theme-iphone{background:linear-gradient(165deg,#2b3748 0%,#141b26 42%,#080b10 100%);color:#fff}
-  #call.theme-iphone .bgA{width:420px;height:420px;left:-120px;top:-90px;background:rgba(86,124,180,.42)}
-  #call.theme-iphone .bgB{width:460px;height:460px;right:-160px;bottom:-140px;background:rgba(255,196,120,.20)}
-  #call.theme-galaxy{background:linear-gradient(170deg,#0d3a37 0%,#0a2321 40%,#050d0c 100%);color:#fff}
-  #call.theme-galaxy .bgA{width:440px;height:440px;right:-130px;top:-120px;background:rgba(31,190,170,.44)}
-  #call.theme-galaxy .bgB{width:420px;height:420px;left:-150px;bottom:-130px;background:rgba(56,120,220,.30)}
+  #call .bgA,#call .bgB{position:absolute;border-radius:50%;filter:blur(72px);pointer-events:none;opacity:1}
+  /* 아이폰 — 딥 네이비/차콜 다층 그라데이션 + 은은한 블러 */
+  #call.theme-iphone{color:#fff;background:#141c28}
+  #call.theme-iphone::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 52% at 50% -8%, rgba(96,134,190,.42) 0%, rgba(96,134,190,0) 62%),
+      radial-gradient(86% 46% at 100% 98%, rgba(214,152,98,.15) 0%, rgba(214,152,98,0) 66%),
+      radial-gradient(70% 42% at 0% 70%, rgba(44,78,132,.18) 0%, rgba(44,78,132,0) 70%),
+      linear-gradient(180deg, rgba(20,28,40,0) 0%, #0e141e 46%, #04060a 100%)}
+  #call.theme-iphone .bgA{width:440px;height:440px;left:-130px;top:-120px;background:rgba(82,122,180,.30)}
+  #call.theme-iphone .bgB{width:480px;height:480px;right:-170px;bottom:-160px;background:rgba(255,186,120,.12)}
+  /* 갤럭시 — 딥 틸 그린 */
+  #call.theme-galaxy{color:#fff;background:#0d3a37}
+  #call.theme-galaxy::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 52% at 50% -8%, rgba(56,198,178,.30) 0%, rgba(56,198,178,0) 62%),
+      linear-gradient(180deg, rgba(13,58,55,0) 0%, #0a2321 46%, #050d0c 100%)}
+  #call.theme-galaxy .bgA{width:440px;height:440px;right:-130px;top:-120px;background:rgba(31,190,170,.42)}
+  #call.theme-galaxy .bgB{width:420px;height:420px;left:-150px;bottom:-130px;background:rgba(56,120,220,.28)}
 
   .call-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;
-    padding:calc(30px + var(--safe-t)) 24px calc(34px + var(--safe-b));min-height:0}
+    padding:calc(14px + var(--safe-t)) 20px calc(18px + var(--safe-b));min-height:0}
 
   /* 수신 */
   #incoming{flex:1;display:flex;flex-direction:column;min-height:0}
-  #incoming .top{text-align:center;padding-top:6vh}
-  .who{font-size:clamp(30px,9vw,38px);font-weight:900;letter-spacing:-.03em;line-height:1.2;word-break:keep-all}
-  .who-num{margin-top:8px;font-size:14px;font-weight:700;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
-  .status-line{margin-top:14px;display:inline-flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;
-    color:rgba(255,255,255,.86)}
-  .status-line .pulse{width:7px;height:7px;border-radius:50%;background:#5ee07f;animation:pulseDot 1.4s ease-in-out infinite}
-  @keyframes pulseDot{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
-  .status-line span{animation:blink 2.2s ease-in-out infinite}
-  @keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
+  #incoming .top{text-align:center;padding-top:4.6vh}
+  /* 연락처 사진이 없을 때 iOS가 보여주는 모노그램(이니셜) 원 */
+  #incoming .avatar{width:96px;height:96px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 28%, rgba(255,255,255,.24), rgba(255,255,255,.10) 58%, rgba(255,255,255,.05));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 10px 30px rgba(0,0,0,.22);
+    color:rgba(255,255,255,.92);font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .who{font-size:clamp(32px,9.4vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.15;word-break:keep-all;
+    text-shadow:0 1px 14px rgba(0,0,0,.28)}
+  .who-num{margin-top:7px;font-size:15px;font-weight:600;letter-spacing:.005em;color:rgba(255,255,255,.66);font-variant-numeric:tabular-nums}
+  .status-line{margin-top:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;
+    letter-spacing:.02em;color:rgba(255,255,255,.46)}
 
   .call-fill{flex:1}
-  .btns{display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px}
+  /* 아이폰 보조 버튼 · 나중에 다시 알림 / 메시지 */
+  .quick-row{display:flex;justify-content:center;gap:11px;padding:0 4px;margin-bottom:26px}
+  .qbtn{flex:1;max-width:170px;height:48px;border:0;border-radius:99px;padding:0 10px;
+    display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+    background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.01em;
+    -webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.26), 0 6px 16px rgba(0,0,0,.18);
+    transition:transform .12s,background .15s}
+  .qbtn svg{width:18px;height:18px;flex:none}
+  .qbtn:active{transform:scale(.96);background:rgba(255,255,255,.24)}
+
+  .btns{display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;gap:16px}
   .btns.solo{justify-content:center}
-  .abtn{display:flex;flex-direction:column;align-items:center;gap:11px;border:0;background:none;padding:0;
+  .abtn{display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:none;padding:0;
     font-family:inherit;color:inherit;cursor:pointer}
-  .abtn .circ{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    transition:transform .12s}
+  .abtn .circ{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    transition:transform .12s;position:relative}
   .abtn:active .circ{transform:scale(.93)}
-  .abtn .circ svg{width:30px;height:30px}
-  .abtn .cap{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.78);letter-spacing:.02em}
-  .decline .circ{background:linear-gradient(180deg,#ff5a4f,#e5221a);box-shadow:0 10px 24px rgba(229,34,26,.38)}
+  .abtn .circ svg{width:32px;height:32px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
+  .abtn .cap{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.86);letter-spacing:.005em}
+  .decline .circ{background:radial-gradient(circle at 50% 26%,#ff7568 0%,#ff453a 42%,#e0261b 100%);
+    box-shadow:0 12px 26px rgba(227,38,27,.34), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -2px 6px rgba(150,10,0,.28)}
   .decline .circ svg{transform:rotate(133deg)}
-  .accept .circ{background:linear-gradient(180deg,#4ce06f,#1fb54a);box-shadow:0 10px 26px rgba(31,181,74,.36)}
-  #call.theme-galaxy .accept .circ{position:relative}
+  .accept .circ{background:radial-gradient(circle at 50% 26%,#61e883 0%,#34c759 42%,#1eab45 100%);
+    box-shadow:0 12px 26px rgba(30,171,69,.34), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -2px 6px rgba(0,100,30,.26)}
   #call.theme-galaxy .accept .circ::after{content:"";position:absolute;inset:-9px;border-radius:50%;
     border:2px solid rgba(76,224,111,.55);animation:ripple 1.8s ease-out infinite}
   @keyframes ripple{0%{transform:scale(.94);opacity:.85}70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
@@ -200,6 +230,8 @@
   #call.theme-galaxy .who{font-size:clamp(28px,8.4vw,34px)}
   #call.theme-galaxy .top{text-align:left;padding:2vh 8px 0}
   #call.theme-galaxy .status-line{justify-content:flex-start}
+  #call.theme-galaxy .quick-row{display:none}
+  #call.theme-galaxy .avatar{display:none}
   .galaxy-tag{font-size:12px;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.55);margin-bottom:12px}
 
   /* 통화 중 */
@@ -207,21 +239,42 @@
   #call.state-incall #incoming{display:none}
   #call.state-incall #incall{display:flex}
   #incall .top{text-align:center;padding-top:7vh}
-  #incall .who{font-size:clamp(26px,7.6vw,32px)}
-  .timer{margin-top:12px;font-size:17px;font-weight:800;letter-spacing:.06em;color:rgba(255,255,255,.9);
+  #incall .who{font-size:clamp(27px,7.8vw,33px);font-weight:700}
+  .timer{margin-top:10px;font-size:17px;font-weight:500;letter-spacing:.02em;color:rgba(255,255,255,.78);
     font-variant-numeric:tabular-nums}
-  .toggles{display:flex;justify-content:center;gap:26px;margin-bottom:26px}
+  .toggles{display:flex;justify-content:center;gap:30px;margin-bottom:28px}
   .tg{display:flex;flex-direction:column;align-items:center;gap:9px;border:0;background:none;padding:0;
     font-family:inherit;color:inherit;cursor:pointer}
-  .tg .c{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;
-    justify-content:center;transition:background .15s,color .15s,transform .12s}
+  .tg .c{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.15);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.24), 0 6px 16px rgba(0,0,0,.16);
+    transition:background .15s,color .15s,transform .12s}
   .tg .c svg{width:26px;height:26px;color:#fff}
-  .tg .t{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.7)}
-  .tg.on .c{background:#fff}
+  .tg .t{font-size:12px;font-weight:600;color:rgba(255,255,255,.72)}
+  .tg.on .c{background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.22)}
   .tg.on .c svg{color:#111}
   .tg.on .t{color:#fff}
   .tg:active .c{transform:scale(.94)}
-  .endbtns{display:flex;justify-content:center;padding-bottom:6px}
+  .endbtns{display:flex;justify-content:center;padding-bottom:4px}
+
+  /* 메시지로 거절 — iOS풍 바텀 시트 */
+  .msg-sheet{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end}
+  .msg-sheet[hidden]{display:none}
+  .msg-back{position:absolute;inset:0;background:rgba(0,0,0,.46)}
+  .msg-panel{position:relative;padding:14px 14px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:10px;
+    animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+  @keyframes sheetUp{0%{transform:translateY(40px);opacity:.4}100%{transform:none;opacity:1}}
+  .msg-title{margin:0 6px 4px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.62);letter-spacing:.02em}
+  .msg-opts{display:flex;flex-direction:column;background:rgba(44,46,52,.88);border-radius:16px;overflow:hidden;
+    -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+  .msg-opts button{border:0;background:none;color:#73b6ff;font-family:inherit;font-size:16px;font-weight:600;
+    padding:16px 14px;text-align:center;cursor:pointer}
+  .msg-opts button + button{box-shadow:inset 0 .5px 0 rgba(255,255,255,.16)}
+  .msg-opts button:active{background:rgba(255,255,255,.08)}
+  .msg-cancel{border:0;border-radius:16px;background:#fff;color:#111;font-family:inherit;font-size:16px;font-weight:700;
+    padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);cursor:pointer}
+  .msg-cancel:active{background:#e9e9ea}
 
   /* ───────────────────────── 탈출 완료 */
   #done{background:radial-gradient(760px 480px at 50% 0%,#1a2333,#05070c 72%);align-items:center;justify-content:center;padding:24px;
@@ -252,6 +305,7 @@
 
   @media (max-height:700px){
     #incoming .top{padding-top:3vh}
+    #incoming .avatar{width:78px;height:78px;margin-bottom:12px;font-size:33px}
     #incall .top{padding-top:4vh}
     .abtn .circ{width:68px;height:68px}
     .ring{width:160px;height:160px}
@@ -372,6 +426,39 @@
   .again:active{transform:translateY(2px)}
   .done-brand{margin-top:20px;font-size:12px;font-weight:900;letter-spacing:.02em;color:#4d5b52}
   .done-brand::before{content:"● ";color:var(--green)}
+  /* ── 홈 화면에 추가(standalone) — 상태표시줄 영역을 어두운 스트립으로 덮어 가독성 확보 ── */
+  #setup::before,#wait::before,#done::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);
+    background:#0a1019;z-index:8;pointer-events:none}
+
+  /* ── 위아래 주소창 없이 진짜 전화처럼 — 1줄 가이드 카드 (standalone 이면 자동 숨김) ── */
+  .homehint{margin-top:12px;width:100%;display:flex;align-items:center;gap:9px;text-align:left;
+    border:1.5px dashed var(--green);background:var(--green-l);color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:800;line-height:1.4;padding:10px 12px;border-radius:12px;cursor:pointer}
+  .homehint[hidden]{display:none}
+  .homehint .hh-ico{flex:none;width:26px;height:26px;border-radius:8px;background:var(--green);color:#fff;
+    display:flex;align-items:center;justify-content:center}
+  .homehint .hh-ico svg{width:15px;height:15px}
+  .homehint .hh-t{flex:1;min-width:0;word-break:keep-all}
+  .homehint .hh-t b{color:var(--green-d)}
+  .homehint .hh-go{flex:none;font-size:19px;line-height:1;color:var(--green);font-weight:900}
+  .homehint:active{transform:translateY(1px)}
+
+  /* 홈 화면에 추가 안내 모달 */
+  .hint-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .hint-modal[hidden]{display:none}
+  .hint-modal .hm-back{position:absolute;inset:0;background:rgba(5,8,12,.55)}
+  .hint-modal .hm-panel{position:relative;width:100%;max-width:480px;margin:0 auto;background:#fff;color:var(--ink);
+    border:2px solid var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + var(--safe-b));
+    box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:sheetUp .28s cubic-bezier(.2,.9,.3,1)}
+  .hm-title{margin:0 0 4px;font-size:18px;font-weight:900;letter-spacing:-.02em}
+  .hm-sub{margin:0 0 14px;font-size:13px;font-weight:700;color:#4d5b52;line-height:1.5}
+  .hm-step{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid rgba(17,26,20,.1)}
+  .hm-step .os{flex:none;font-size:11.5px;font-weight:900;color:#fff;background:var(--ink);border-radius:6px;padding:3px 7px;margin-top:1px}
+  .hm-step p{margin:0;font-size:13.5px;line-height:1.55;font-weight:600;color:#26332a}
+  .hm-step p b{color:var(--ink);font-weight:900}
+  .hm-close{margin-top:14px;width:100%;border:2px solid var(--ink);background:var(--green);color:#fff;font-family:inherit;
+    font-size:15.5px;font-weight:900;padding:15px;border-radius:13px;box-shadow:0 5px 0 var(--green-d);cursor:pointer}
+  .hm-close:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
 </style>
 <!-- ══════════════════════════════════════════════════════════════
      강연 실시간 잠금 스위치 · 진행자 허브(비번 4016) ON/OFF 를 따릅니다
@@ -393,7 +480,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 <section class="screen on" id="setup">
   <div class="wrap">
     <div class="signrow">
-      <div class="brand">소진예방 강사 정진영</div>
+      <div class="brand">소진예방 컨설턴트 정진영</div>
       <div class="exitplate" aria-hidden="true">EXIT</div>
     </div>
     <h1><span class="fire">🚨</span>합법적 자리<br /><em>탈출기</em></h1>
@@ -437,16 +524,21 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     <button class="cta" id="reserve">📞 긴급전화 예약하기</button>
     <p class="note">무음 모드를 해제하면 실제 벨소리가 울립니다</p>
 
+    <button class="homehint" id="homehintBtn" type="button">
+      <span class="hh-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+      <span class="hh-t">위아래 주소창 없이 <b>진짜 전화처럼</b> 쓰기 → 공유(□↑) → 홈 화면에 추가</span>
+      <span class="hh-go" aria-hidden="true">›</span>
+    </button>
+
     <div class="micro">
       <div class="minirow">
         <button id="previewRing">🔔 벨소리 미리 듣기</button>
         <button id="fullscreenBtn">⛶ 전체화면으로 열기</button>
       </div>
-      <p class="tips"><b>홈 화면에 추가</b>하면 진짜 전화처럼 뜹니다<br />iPhone 공유 → <b>홈 화면에 추가</b> · Android Chrome 메뉴 → <b>홈 화면에 추가</b></p>
     </div>
 
     <footer class="foot">
-      <span class="fb">소진예방 강사 정진영</span>
+      <span class="fb">소진예방 컨설턴트 정진영</span>
       <div class="socials">
         <a class="fbtn ig" href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.6.23 1 .5 1.4.9.4.4.7.8.9 1.4.17.4.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.23.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42-.6-.23-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.17-.4-.36-1-.42-2.2C2.21 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.23-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.17 1-.36 2.2-.42C8.4 2.21 8.8 2.2 12 2.2zm0 3.3a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 10.7a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm6.8-11a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
@@ -498,12 +590,23 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     <div id="incoming">
       <div class="top">
         <div class="galaxy-tag" id="galaxyTag" hidden>수신 전화</div>
+        <div class="avatar" id="callAvatar" aria-hidden="true"><span id="callAvatarTxt">엄</span></div>
         <div class="who" id="callName">엄마 ❤️</div>
         <div class="who-num" id="callNum">010-2274-5831</div>
-        <div class="status-line"><span class="pulse"></span><span>수신 전화…</span></div>
+        <div class="status-line" id="iphoneStatus"><span>수신 전화</span></div>
         <div class="galaxy-tag" id="galaxyTag2" hidden style="margin-top:14px">밀어서 받기</div>
       </div>
       <div class="call-fill"></div>
+      <div class="quick-row" id="quickRow">
+        <button class="qbtn" id="remindBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.4 1.6"/><path d="M5 3.5 2.5 6"/><path d="M19 3.5 21.5 6"/></svg>
+          <span>나중에 다시 알림</span>
+        </button>
+        <button class="qbtn" id="msgBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.6c-5 0-8.8 3.3-8.8 7.6 0 2.4 1.3 4.5 3.4 5.9-.2 1.2-.9 2.5-2.2 3.6 2.1-.1 3.9-.8 5.2-1.9.8.2 1.6.3 2.4.3 5 0 8.8-3.3 8.8-7.6S17 3.6 12 3.6z"/></svg>
+          <span>메시지</span>
+        </button>
+      </div>
       <div class="btns">
         <button class="abtn decline" id="declineBtn">
           <span class="circ"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></span>
@@ -545,6 +648,19 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       </div>
     </div>
   </div>
+  <!-- 메시지로 거절 (iOS풍 바텀 시트) -->
+  <div class="msg-sheet" id="msgSheet" hidden>
+    <div class="msg-back" id="msgBack"></div>
+    <div class="msg-panel" role="dialog" aria-label="메시지로 거절">
+      <p class="msg-title">메시지로 거절</p>
+      <div class="msg-opts">
+        <button type="button" data-msg="지금 바빠요. 나중에 전화할게요.">지금 바빠요. 나중에 전화할게요.</button>
+        <button type="button" data-msg="회의 중이에요. 이따 연락드릴게요.">회의 중이에요. 이따 연락드릴게요.</button>
+        <button type="button" data-msg="무슨 일이세요?">무슨 일이세요?</button>
+      </div>
+      <button class="msg-cancel" id="msgCancel" type="button">취소</button>
+    </div>
+  </div>
 </section>
 
 <!-- ══════════════════════════ 탈출 완료 -->
@@ -577,9 +693,22 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
       </a>
     </div>
     <button class="again" id="againBtn">📞 다시 예약하기</button>
-    <p class="done-brand">소진예방 강사 정진영</p>
+    <p class="done-brand">소진예방 컨설턴트 정진영</p>
   </div>
 </section>
+
+<!-- 홈 화면에 추가 안내 모달 -->
+<div class="hint-modal" id="hintModal" hidden role="dialog" aria-modal="true" aria-label="홈 화면에 추가 방법">
+  <div class="hm-back" id="hmBack"></div>
+  <div class="hm-panel">
+    <p class="hm-title">위아래 주소창 없이 진짜 전화처럼</p>
+    <p class="hm-sub">홈 화면에 추가하면 위아래 바 0px, 전체화면 전화 화면으로 열립니다.</p>
+    <div class="hm-step"><span class="os">iPhone</span><p>사파리 하단 <b>공유(□↑)</b> → <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></p></div>
+    <div class="hm-step"><span class="os">Android</span><p>Chrome 오른쪽 위 <b>점 3개 메뉴</b> → <b>홈 화면에 추가</b>(또는 앱 설치) → <b>추가</b></p></div>
+    <div class="hm-step"><span class="os">팁</span><p>홈 화면 아이콘 이름은 <b>전화</b>로 보입니다. 아이콘을 누르면 바로 전화 화면으로 떠요.</p></div>
+    <button class="hm-close" id="hmClose" type="button">확인</button>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -599,8 +728,18 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   var $ = function(id){ return document.getElementById(id); };
   var screens = { setup:$("setup"), wait:$("wait"), call:$("call"), done:$("done") };
 
+  /* ── 위아래 바 색(theme-color) — 수신·통화 화면에선 전화 배경에 녹아들게 ── */
+  var metaTheme = document.getElementById("metaThemeColor");
+  var THEME_PAGE = "#0a1019";
+  var THEME_CALL = { iphone:"#141c28", galaxy:"#0d3a37" };
+  function tintTheme(color){
+    if(metaTheme){ metaTheme.setAttribute("content", color); }
+  }
+
   function show(which){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("on", k===which); });
+    document.body.classList.toggle("call-on", which==="call");
+    tintTheme(which==="call" ? (THEME_CALL[state.theme] || THEME_CALL.iphone) : THEME_PAGE);
     if(which!=="setup"){ window.scrollTo(0,0); }
   }
 
@@ -656,8 +795,60 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     });
   });
 
-  /* ── 오디오: 벨소리 엔진 (Web Audio) ───────────── */
-  var ac=null, master=null, ringGain=null, ringTimer=null, ringing=false;
+  /* ── 오디오: 벨소리 엔진 (Web Audio) ─────────────
+     모든 소리를 코드로 합성한 오리지널 톤(외부 음원/샘플 0) —
+     말렛/글라스(FM) + 어쿠스틱 EP + 합성 IR 컨볼루션 리버브 + 스테레오 팬 + 리미터 */
+  var ac=null, master=null, comp=null, rev=null, ringGain=null, ringWet=null, ringTimer=null, ringing=false, noiseBuf=null, previewId=null;
+
+  var CYCLE_IPHONE = 2500, CYCLE_GALAXY = 2650;
+  // 아이폰 스타일 — 오리지널 마림바/글라스 아르페지오 (D 장조 펜타토닉 풍) [주파수, 시작(초), 세기]
+  var SEQ_IPHONE = [
+    [587.33, 0.00, 0.86], [739.99, 0.20, 0.60], [880.00, 0.40, 0.72], [987.77, 0.60, 0.64],
+    [1174.66, 0.80, 0.90], [880.00, 1.04, 0.56], [739.99, 1.24, 0.64], [987.77, 1.44, 0.70],
+    [1174.66, 1.64, 0.82], [1479.98, 1.84, 0.74], [1174.66, 2.06, 0.46]
+  ];
+  // 갤럭시 스타일 — 오리지널 일렉트릭 피아노/벨 화음 아르페지오 (F 장조 계열)
+  var SEQ_GALAXY = [
+    [174.61, 0.00, 0.42], [349.23, 0.00, 0.60], [440.00, 0.22, 0.56], [523.25, 0.44, 0.62], [659.25, 0.66, 0.70],
+    [392.00, 0.98, 0.60], [466.16, 1.20, 0.56], [587.33, 1.42, 0.62], [698.46, 1.64, 0.68],
+    [523.25, 1.96, 0.50]
+  ];
+  function cycleMs(){ return state.theme === "galaxy" ? CYCLE_GALAXY : CYCLE_IPHONE; }
+
+  /* 합성 리버브 IR — 지수 감쇠 노이즈 + 1차 저역 감쇠 (2채널 스테레오) */
+  function makeImpulse(rate, seconds, decay, damp){
+    var len = Math.max(1, Math.floor(rate * seconds));
+    var buf = ac.createBuffer(2, len, rate);
+    for(var ch = 0; ch < 2; ch++){
+      var d = buf.getChannelData(ch);
+      var seed = ch === 0 ? 0x2F6E2B1 : 0x7A5B223;
+      var lp = 0, riseN = Math.max(1, Math.floor(rate * 0.012));
+      for(var i = 0; i < len; i++){
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        var rnd = (seed / 4294967296) * 2 - 1;
+        lp += damp * (rnd - lp);
+        var t = i / len;
+        var env = Math.pow(1 - t, decay);
+        d[i] = lp * env * (i < riseN ? i / riseN : 1) * 0.62;
+      }
+    }
+    return buf;
+  }
+
+  function buildReverb(){
+    if(rev || !ac) return rev;
+    try{
+      if(!ac.createConvolver) return null;
+      var conv = ac.createConvolver();
+      conv.buffer = makeImpulse(ac.sampleRate || 44100, 2.1, 2.7, 0.36);
+      var tone = ac.createBiquadFilter();
+      tone.type = "lowpass"; tone.frequency.value = 4600; tone.Q.value = 0.4;
+      var out = ac.createGain(); out.gain.value = 0.9;
+      conv.connect(tone); tone.connect(out); out.connect(comp || master);
+      rev = { conv: conv, tone: tone, out: out };
+    }catch(e){ rev = null; }
+    return rev;
+  }
 
   function initAudio(){
     try{
@@ -665,9 +856,18 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
         var AC = window.AudioContext || window.webkitAudioContext;
         if(!AC) return null;
         ac = new AC();
+        try{
+          if(ac.createDynamicsCompressor){
+            comp = ac.createDynamicsCompressor();
+            comp.threshold.value = -14; comp.knee.value = 22; comp.ratio.value = 5;
+            comp.attack.value = 0.003; comp.release.value = 0.22;
+            comp.connect(ac.destination);
+          }
+        }catch(e){ comp = null; }
         master = ac.createGain();
-        master.gain.value = 0.75;
-        master.connect(ac.destination);
+        master.gain.value = 0.85;
+        master.connect(comp || ac.destination);
+        buildReverb();
       }
       if(ac.state === "suspended"){ ac.resume(); }
       // iOS: 무음 버퍼로 컨텍스트 잠금 해제
@@ -680,62 +880,189 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     }catch(e){ return null; }
   }
 
-  function tone(t, freq, dur, vol, type){
-    if(!ac) return;
-    var o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || "triangle";
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0002, t + dur);
-    o.connect(g); g.connect(ringGain);
-    o.start(t); o.stop(t + dur + 0.03);
-    // 금속성 배음
-    var o2 = ac.createOscillator(), g2 = ac.createGain();
-    o2.type = "sine";
-    o2.frequency.setValueAtTime(freq * 2.01, t);
-    g2.gain.setValueAtTime(0.0001, t);
-    g2.gain.linearRampToValueAtTime(vol * 0.28, t + 0.006);
-    g2.gain.exponentialRampToValueAtTime(0.0002, t + dur * 0.55);
-    o2.connect(g2); g2.connect(ringGain);
-    o2.start(t); o2.stop(t + dur + 0.03);
+  /* 말렛/해머 어택용 짧은 노이즈 버퍼 (한 번만 생성) */
+  function getNoiseBuf(){
+    if(!noiseBuf){
+      var rate = ac.sampleRate || 44100;
+      var len = Math.floor(rate * 0.03);
+      noiseBuf = ac.createBuffer(1, len, rate);
+      var d = noiseBuf.getChannelData(0), s = 0x1B873593;
+      for(var i = 0; i < len; i++){
+        s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+        d[i] = ((s / 4294967296) * 2 - 1) * (1 - i / len);
+      }
+    }
+    return noiseBuf;
   }
 
-  // 아이폰 느낌: 밝은 벨 아르페지오
-  var SEQ_IPHONE = [
-    [523.25, 0.00], [659.25, 0.14], [783.99, 0.28], [1046.50, 0.42],
-    [783.99, 0.60], [1046.50, 0.74], [1318.51, 0.88], [1046.50, 1.02]
-  ];
-  // 갤럭시 느낌: 부드러운 플럭 아르페지오
-  var SEQ_GALAXY = [
-    [392.00, 0.00], [493.88, 0.16], [587.33, 0.32], [783.99, 0.48],
-    [587.33, 0.70], [493.88, 0.88], [392.00, 1.06]
-  ];
+  function panned(node, pan){
+    if(ac.createStereoPanner){
+      try{
+        var p = ac.createStereoPanner();
+        p.pan.value = Math.max(-1, Math.min(1, pan || 0));
+        node.connect(p); p.connect(ringGain);
+        return p;
+      }catch(e){}
+    }
+    node.connect(ringGain);
+    return null;
+  }
+
+  /* 아이폰 톤 — 말렛 어택 + FM 글라스/마림바 + 비화성(글록) 배음 */
+  function iphoneNote(t, f, vel, pan){
+    if(!ac || !ringGain) return;
+    var mix = ac.createGain(); mix.gain.value = 1;
+
+    // 1) 말렛 어택 노이즈 (짧은 우드 클릭)
+    try{
+      var ns = ac.createBufferSource(); ns.buffer = getNoiseBuf();
+      var nf = ac.createBiquadFilter(); nf.type = "bandpass";
+      nf.frequency.setValueAtTime(Math.min(f * 2.6, 4800), t); nf.Q.value = 1.2;
+      var ng = ac.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.085 * vel, t + 0.004);
+      ng.gain.exponentialRampToValueAtTime(0.0002, t + 0.05);
+      ns.connect(nf); nf.connect(ng); ng.connect(mix);
+      ns.start(t); ns.stop(t + 0.08);
+    }catch(e){}
+
+    // 2) 바디 — FM 플럭 (캐리어 + 4배율 모듈레이터, 어택에서만 밝게)
+    var car = ac.createOscillator(); car.type = "sine";
+    car.frequency.setValueAtTime(f, t);
+    var mod = ac.createOscillator(); mod.type = "sine";
+    mod.frequency.setValueAtTime(f * 4, t);
+    var mg = ac.createGain();
+    mg.gain.setValueAtTime(f * 1.25 * vel, t);
+    mg.gain.exponentialRampToValueAtTime(f * 0.02, t + 0.085);
+    mod.connect(mg); mg.connect(car.frequency);
+    var bg = ac.createGain();
+    var bodyDur = 1.5 - Math.min(0.5, f / 3600);
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.34 * vel, t + 0.005);
+    bg.gain.exponentialRampToValueAtTime(0.11 * vel, t + 0.24);
+    bg.gain.exponentialRampToValueAtTime(0.0002, t + bodyDur);
+    car.connect(bg); bg.connect(mix);
+    car.start(t); mod.start(t); car.stop(t + bodyDur + 0.05); mod.stop(t + 0.3);
+
+    // 3) 비화성 배음 — 글록/마림바의 반짝임
+    var parts = [[2.756, 0.075, 0.42], [4.0, 0.055, 0.11]];
+    for(var i = 0; i < parts.length; i++){
+      var pf = f * parts[i][0];
+      if(pf > 9500) continue;
+      var o = ac.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(pf, t);
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(parts[i][1] * vel, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0002, t + parts[i][2]);
+      o.connect(g); g.connect(mix);
+      o.start(t); o.stop(t + parts[i][2] + 0.05);
+    }
+    panned(mix, pan);
+  }
+
+  /* 갤럭시 톤 — 어쿠스틱 벨/일렉트릭 피아노 (FM 바디 + 살짝 디튠 + 틴 어택) */
+  function galaxyNote(t, f, vel, pan){
+    if(!ac || !ringGain) return;
+    var mix = ac.createGain(); mix.gain.value = 1;
+    var lp = ac.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.setValueAtTime(Math.min(4200, f * 7 + 900), t); lp.Q.value = 0.5;
+    mix.connect(lp);
+    // 부드러운 해머 노이즈
+    try{
+      var ns = ac.createBufferSource(); ns.buffer = getNoiseBuf();
+      var nf = ac.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.setValueAtTime(2400, t);
+      var ng = ac.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.05 * vel, t + 0.006);
+      ng.gain.exponentialRampToValueAtTime(0.0002, t + 0.06);
+      ns.connect(nf); nf.connect(ng); ng.connect(mix);
+      ns.start(t); ns.stop(t + 0.09);
+    }catch(e){}
+    // 바디 — 1:1 FM (따뜻한 EP)
+    var car = ac.createOscillator(); car.type = "sine"; car.frequency.setValueAtTime(f, t);
+    var mod = ac.createOscillator(); mod.type = "sine"; mod.frequency.setValueAtTime(f, t);
+    var mg = ac.createGain();
+    mg.gain.setValueAtTime(f * 1.05 * vel, t);
+    mg.gain.exponentialRampToValueAtTime(f * 0.16, t + 0.55);
+    mod.connect(mg); mg.connect(car.frequency);
+    var bg = ac.createGain();
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.22 * vel, t + 0.008);
+    bg.gain.exponentialRampToValueAtTime(0.075 * vel, t + 0.45);
+    bg.gain.exponentialRampToValueAtTime(0.0002, t + 2.3);
+    car.connect(bg); bg.connect(mix);
+    car.start(t); mod.start(t); car.stop(t + 2.4); mod.stop(t + 2.4);
+    // 살짝 디튠된 쌍둥이 — 코러스 같은 두께
+    var car2 = ac.createOscillator(); car2.type = "sine";
+    car2.frequency.setValueAtTime(f * 1.0035, t); car2.detune.setValueAtTime(4, t);
+    var bg2 = ac.createGain();
+    bg2.gain.setValueAtTime(0.0001, t);
+    bg2.gain.linearRampToValueAtTime(0.07 * vel, t + 0.02);
+    bg2.gain.exponentialRampToValueAtTime(0.02 * vel, t + 0.6);
+    bg2.gain.exponentialRampToValueAtTime(0.0002, t + 1.8);
+    car2.connect(bg2); bg2.connect(mix);
+    car2.start(t); car2.stop(t + 1.9);
+    // 틴 — 높은 배음의 짧은 '딩'
+    var tf = f * 7;
+    if(tf < 10000){
+      var tine = ac.createOscillator(); tine.type = "sine"; tine.frequency.setValueAtTime(tf, t);
+      var tg = ac.createGain();
+      tg.gain.setValueAtTime(0.0001, t);
+      tg.gain.linearRampToValueAtTime(0.05 * vel, t + 0.003);
+      tg.gain.exponentialRampToValueAtTime(0.0002, t + 0.16);
+      tine.connect(tg); tg.connect(mix);
+      tine.start(t); tine.stop(t + 0.2);
+    }
+    panned(lp, pan);
+  }
 
   function ringCycle(){
-    if(!ac || !ringing) return;
-    var t0 = ac.currentTime + 0.03;
-    var seq = state.theme === "galaxy" ? SEQ_GALAXY : SEQ_IPHONE;
-    var vol = state.theme === "galaxy" ? 0.30 : 0.26;
-    for(var i=0;i<seq.length;i++){
-      tone(t0 + seq[i][1], seq[i][0], 0.55, vol, state.theme === "galaxy" ? "sine" : "triangle");
+    if(!ac || !ringing || !ringGain) return;
+    var t0 = ac.currentTime + 0.06;
+    var gal = state.theme === "galaxy";
+    if(rev){
+      try{
+        rev.tone.frequency.setTargetAtTime(gal ? 3400 : 4800, ac.currentTime, 0.05);
+        if(ringWet) ringWet.gain.setTargetAtTime(gal ? 0.52 : 0.34, ac.currentTime, 0.05);
+      }catch(e){}
     }
-    // 저음 베이스로 두께
-    tone(t0, state.theme === "galaxy" ? 196 : 261.63, 1.1, vol * 0.55, "sine");
-    try{ if(navigator.vibrate) navigator.vibrate(state.theme === "galaxy" ? [520,260,520] : [420,300,420]); }catch(e){}
+    var seq = gal ? SEQ_GALAXY : SEQ_IPHONE;
+    var n = seq.length;
+    for(var i = 0; i < n; i++){
+      var f = seq[i][0], dt = seq[i][1], vel = seq[i][2] || 0.7;
+      // 스테레오: 아이폰은 좌우 교차 살짝, 갤럭시는 왼→오 넓게
+      var pan = gal ? (((n > 1 ? i / (n - 1) : 0.5) * 2 - 1) * 0.34) : ((i % 2 ? 1 : -1) * 0.14);
+      if(gal) galaxyNote(t0 + dt, f, vel, pan);
+      else    iphoneNote(t0 + dt, f, vel, pan);
+    }
+    // 진동 — 멜로디 시작과 중반 엑센트에 맞춘 패턴 (사이클 길이와 동일)
+    try{
+      if(navigator.vibrate){
+        navigator.vibrate(gal
+          ? [230, 170, 230, 620, 230, 170, 230, 720]
+          : [150, 170, 150, 540, 150, 170, 150, 980]);
+      }
+    }catch(e){}
   }
 
   function startRing(){
     if(ringing) return;
     if(!initAudio()) return;
+    try{ if(ac && ac.state === "suspended") ac.resume(); }catch(e){}
     ringing = true;
     ringGain = ac.createGain();
     ringGain.gain.value = 0;
     ringGain.connect(master);
-    ringGain.gain.linearRampToValueAtTime(1, ac.currentTime + 0.06);
+    if(rev){
+      // 리버브 웻 샌드 (ringGain 페이드아웃에 함께 묶임)
+      ringWet = ac.createGain();
+      ringWet.gain.value = state.theme === "galaxy" ? 0.52 : 0.34;
+      ringGain.connect(ringWet);
+      ringWet.connect(rev.conv);
+    }
+    ringGain.gain.linearRampToValueAtTime(1, ac.currentTime + 0.05);
     ringCycle();
-    var period = state.theme === "galaxy" ? 2600 : 2300;
-    ringTimer = setInterval(ringCycle, period);
+    ringTimer = setInterval(ringCycle, cycleMs());
   }
 
   function stopRing(){
@@ -744,13 +1071,17 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
     if(ac && ringGain){
       try{
-        var g = ringGain;
+        var g = ringGain, w = ringWet;
         g.gain.cancelScheduledValues(ac.currentTime);
-        g.gain.setValueAtTime(g.gain.value || 1, ac.currentTime);
-        g.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.12);
-        setTimeout(function(){ try{ g.disconnect(); }catch(e){} }, 400);
+        g.gain.setValueAtTime(Math.max(g.gain.value || 0.0001, 0.0001), ac.currentTime);
+        g.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.16);
+        setTimeout(function(){
+          try{ g.disconnect(); }catch(e){}
+          if(w){ try{ w.disconnect(); }catch(e){} }
+        }, 520);
       }catch(e){}
       ringGain = null;
+      ringWet = null;
     }
   }
 
@@ -781,11 +1112,18 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   var RING_LEN = 339.29;
 
   function reserve(){
+    if(previewId){ clearTimeout(previewId); previewId = null; }
+    if(ringing && state.phase === "preview"){ stopRing(); }
     state.phase = "waiting";
     state.called = false;
     callStart = 0;
     $("callName").textContent = state.name;
     $("callName2").textContent = state.name;
+    try{
+      var nm = (state.name || "?").trim() || "?";
+      var ch = Array.from ? Array.from(nm)[0] : nm.charAt(0);
+      $("callAvatarTxt").textContent = /[0-9]/.test(ch) ? "#" : ch;
+    }catch(e){ $("callAvatarTxt").textContent = "?"; }
     $("callNum").textContent = state.num;
     $("callNum").style.display = state.num ? "" : "none";
     $("doneName").textContent = state.name;
@@ -814,6 +1152,7 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
     var call = screens.call;
     call.className = "theme-" + state.theme + " on";
     call.classList.remove("state-incall");
+    $("msgSheet").hidden = true;
     var gal = state.theme === "galaxy";
     $("galaxyTag").hidden = !gal;
     $("galaxyTag2").hidden = !gal;
@@ -849,14 +1188,15 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
 
   function pad(n){ return (n<10?"0":"") + n; }
 
-  function finish(){
+  function finish(mode){
     state.phase = "done";
+    $("msgSheet").hidden = true;
     if(tickId){ clearInterval(tickId); tickId = null; }
     if(callTick){ clearInterval(callTick); callTick = null; }
     stopRing();
     keepAwake(false);
     var s = callStart ? Math.floor((Date.now() - callStart)/1000) : 0;
-    $("doneLabel").textContent = state.called ? "통화 시간" : "안 받고 탈출";
+    $("doneLabel").textContent = state.called ? "통화 시간" : (mode === "remind" ? "나중에 다시 알림 · 거절" : mode === "message" ? "메시지로 거절" : "안 받고 탈출");
     $("doneTime").style.display = state.called ? "" : "none";
     $("doneTime").textContent = pad(Math.floor(s/60)) + ":" + pad(s%60);
     show("done");
@@ -870,26 +1210,44 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   });
   $("cancelBtn").addEventListener("click", cancel);
   $("acceptBtn").addEventListener("click", accept);
-  $("declineBtn").addEventListener("click", finish);
-  $("hangupBtn").addEventListener("click", finish);
+  $("declineBtn").addEventListener("click", function(){ finish(); });
+  $("hangupBtn").addEventListener("click", function(){ finish(); });
   $("againBtn").addEventListener("click", function(){ state.phase="idle"; show("setup"); });
   $("previewRing").addEventListener("click", function(){
-    if(ringing){ stopRing(); return; }
-    if(!initAudio()){ return; }
-    var was = state.phase;
+    initAudio();
+    if(ac && ac.state === "suspended"){ try{ ac.resume(); }catch(e){} }
+    if(ringing){
+      if(previewId){ clearTimeout(previewId); previewId = null; }
+      if(state.phase === "preview") state.phase = "idle";
+      stopRing();
+      return;
+    }
     state.phase = "preview";
-    ringing = true;
-    ringGain = ac.createGain();
-    ringGain.gain.value = 1;
-    ringGain.connect(master);
-    ringCycle();
-    setTimeout(function(){
-      ringGain && (ringGain.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.3));
-      ringing = false;
-      setTimeout(function(){ if(ringGain){ try{ ringGain.disconnect(); }catch(e){} ringGain = null; } }, 500);
-      state.phase = was;
-    }, 2300);
+    startRing();
+    previewId = setTimeout(function(){
+      previewId = null;
+      if(state.phase === "preview"){ state.phase = "idle"; stopRing(); }
+    }, cycleMs() + 260);
   });
+
+  /* ── 수신 보조 버튼: 나중에 다시 알림 / 메시지로 거절 ── */
+  $("remindBtn").addEventListener("click", function(){ finish("remind"); });
+  $("msgBtn").addEventListener("click", function(){ $("msgSheet").hidden = false; });
+  $("msgBack").addEventListener("click", function(){ $("msgSheet").hidden = true; });
+  $("msgCancel").addEventListener("click", function(){ $("msgSheet").hidden = true; });
+  [].slice.call(document.querySelectorAll("#msgSheet .msg-opts button")).forEach(function(b){
+    b.addEventListener("click", function(){ finish("message"); });
+  });
+
+  /* ── 홈 화면에 추가 가이드 (standalone 이면 자동 숨김) ── */
+  var isStandalone = false;
+  try{
+    isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }catch(e){}
+  if(isStandalone){ $("homehintBtn").hidden = true; }
+  $("homehintBtn").addEventListener("click", function(){ $("hintModal").hidden = false; });
+  $("hmBack").addEventListener("click", function(){ $("hintModal").hidden = true; });
+  $("hmClose").addEventListener("click", function(){ $("hintModal").hidden = true; });
   $("fullscreenBtn").addEventListener("click", function(){
     var el = document.documentElement;
     var fn = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -900,10 +1258,19 @@ const LECTURE_CLOSED = (__hubBoot && typeof __hubBoot.closed === "boolean" && Da
   });
   window.addEventListener("keydown", function(e){
     if(e.key === "Escape"){
+      if(!$("msgSheet").hidden){ $("msgSheet").hidden = true; return; }
+      if(!$("hintModal").hidden){ $("hintModal").hidden = true; return; }
       if(state.phase === "waiting" || state.phase === "ringing"){ cancel(); }
       else if(state.phase === "incall"){ finish(); }
     }
   });
+  window.__escapeCallDebug = function(){
+    return {
+      phase: state.phase, ringing: ringing, ctx: ac ? ac.state : null,
+      reverb: !!rev, ringGain: !!ringGain, ringWet: !!ringWet, theme: state.theme,
+      metaTheme: metaTheme ? metaTheme.getAttribute("content") : null
+    };
+  };
   state.phase = "idle";
   paintPreview();
 })();
