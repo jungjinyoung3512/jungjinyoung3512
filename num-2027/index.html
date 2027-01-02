@@ -211,6 +211,36 @@ ul{list-style:none}
 .ghost-btn:active{background:var(--ink);color:var(--paper)}
 .disc{margin-top:14px;font-size:10px;font-weight:500;line-height:1.6;color:var(--mute)}
 
+/* ── channels · 더 만나보기 ───────────────────────────── */
+.ch{margin-top:36px}
+.ch-head{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ink);padding-top:10px}
+.ch-sq{display:inline-block;width:12px;height:12px;flex:none;background:var(--acc)}
+.ch-title{font-size:12.5px;font-weight:850;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.ch-title b{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-size:11.5px;letter-spacing:.06em;vertical-align:1px}
+.ch-title .mid{color:var(--mute);font-weight:700;margin:0 3px}
+.ch-en{margin-left:auto;font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-size:8.5px;letter-spacing:.13em;color:var(--mute);white-space:nowrap;padding-top:1px}
+.ch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:10px;background:var(--ink);border:1px solid var(--ink)}
+@media (min-width:380px){.ch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ch-cell{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:17px;min-height:72px;padding:9px 9px 10px;background:var(--paper);color:var(--ink);text-decoration:none;border-radius:0;-webkit-tap-highlight-color:transparent}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1}
+.ch-no{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-size:9.5px;letter-spacing:.03em;line-height:1}
+.ch-arr{font-style:normal;font-size:12px;font-weight:800;line-height:1}
+.ch-name{display:block;font-size:14px;font-weight:850;letter-spacing:-.035em;line-height:1.15;white-space:nowrap;text-align:left}
+@media (min-width:380px){.ch-name{font-size:clamp(12px,3.28vw,13.5px)}}
+.ch-cell.hot{background:var(--c3);color:#FFFFFF}
+.ch-cell.hot:active{background:#B81A10}
+.ch-cell:active{background:var(--ink);color:var(--paper)}
+.ch-saju{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:0 15px 0 14px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:0;-webkit-tap-highlight-color:transparent}
+.ch-saju:active{background:#2A2A2A}
+.ch-saju-l{display:flex;align-items:center;gap:10px;min-width:0}
+.ch-saju .dot{display:inline-block;width:10px;height:10px;flex:none;background:var(--c1)}
+.ch-saju-t{font-size:17px;font-weight:850;letter-spacing:-.025em;line-height:1.2;white-space:nowrap}
+.ch-saju-r{display:flex;align-items:center;gap:9px;flex:none;line-height:1}
+.ch-saju-en{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-size:8.5px;letter-spacing:.13em;color:var(--c1);padding-top:1px}
+.ch-saju-a{font-size:20px;font-weight:800;line-height:1;color:var(--c1)}
+.ch-cell:focus-visible,.ch-saju:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ch + .foot{margin-top:18px}
+
 .intro h1,.intro-sub,.hero-title,.hero-spo,.flow-text,.pair-k,.pair-name,.repeat p,.chem-line,.sec-note,.lk p,.lk .qtext,.disc,.calc-sub{word-break:keep-all;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:120;max-width:calc(100vw - 36px);background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:700;letter-spacing:-.01em;padding:12px 15px;opacity:0;pointer-events:none;transition:opacity .18s linear,transform .18s linear;border-radius:1px;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -334,6 +364,25 @@ ul{list-style:none}
       <button type="button" class="ghost-btn" id="againBtn">
         <span>다른 번호로 다시 보기</span><span aria-hidden="true">↺</span>
       </button>
+    </section>
+
+    <!-- ══════════ 채널 · 더 만나보기 ══════════ -->
+    <section class="ch" aria-labelledby="chTitle">
+      <header class="ch-head">
+        <i class="ch-sq" aria-hidden="true"></i>
+        <h2 class="ch-title" id="chTitle" aria-label="CHANNELS · 더 만나보기"><b>CHANNELS</b><span class="mid" aria-hidden="true">·</span>더 만나보기</h2>
+        <span class="ch-en" aria-hidden="true">05 LINKS</span>
+      </header>
+      <nav class="ch-grid" aria-label="정진영 채널 바로가기">
+        <a class="ch-cell" href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer"><span class="ch-top"><b class="ch-no">01</b><i class="ch-arr" aria-hidden="true">↗</i></span><span class="ch-name">인스타</span></a>
+        <a class="ch-cell" href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span class="ch-top"><b class="ch-no">02</b><i class="ch-arr" aria-hidden="true">↗</i></span><span class="ch-name">스레드</span></a>
+        <a class="ch-cell hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span class="ch-top"><b class="ch-no">03</b><i class="ch-arr" aria-hidden="true">↗</i></span><span class="ch-name">매월 리셋밤</span></a>
+        <a class="ch-cell" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span class="ch-top"><b class="ch-no">04</b><i class="ch-arr" aria-hidden="true">↗</i></span><span class="ch-name">책 보러가기</span></a>
+        <a class="ch-saju" href="https://jungjinyoung3512.github.io/jungjinyoung3512/saju/" target="_blank" rel="noopener noreferrer">
+          <span class="ch-saju-l"><i class="dot" aria-hidden="true"></i><span class="ch-saju-t">천기누설 사주팔자</span></span>
+          <span class="ch-saju-r" aria-hidden="true"><span class="ch-saju-en">SAJU</span><span class="ch-saju-a">→</span></span>
+        </a>
+      </nav>
     </section>
 
     <footer class="foot">
