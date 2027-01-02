@@ -57,12 +57,13 @@
     + '#lectureClosedView .lcLinks a:active{transform:scale(.97);}'
     + '#lectureClosedView .lcLinks a.hot{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.36);color:#FCD34D !important;}'
     + '#lectureClosedView .lcLinks a.book{background:rgba(99,179,237,.12);border-color:rgba(99,179,237,.34);color:#BFDBFE !important;}'
+    + '#lectureClosedView .lcLinks a.saju{grid-column:1/-1;background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.40);color:#DDD6FE !important;}'
     + '#lectureClosedView .lcFoot{margin:16px 0 0;font-size:11px;color:#7C8BA3;letter-spacing:-.01em;}';
 
   var HTML = ''
     + '<div class="lcCard">'
     + '<div class="lcIcon" aria-hidden="true">🔒</div>'
-    + '<p class="lcKicker">강연 크리에이터 · 정진영</p>'
+    + '<p class="lcKicker">소진예방 컨설턴트 · 정진영</p>'
     + '<h1 class="lcTitle">강연이 종료되었습니다</h1>'
     + '<p class="lcMsg">오늘의 강연 참여 체험은 종료되었습니다.<br>함께해 주셔서 감사합니다!</p>'
     + '<div class="lcDivider"></div>'
@@ -71,6 +72,7 @@
     + '<a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🧵</span>스레드</a>'
     + '<a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🌙</span>매월 리셋밤</a>'
     + '<a class="book" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📘</span>책 보러가기</a>'
+    + '<a class="saju" href="https://jylab.pages.dev/saju/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔮</span>천기누설 사주팔자</a>'
     + '</div>'
     + '<p class="lcFoot">다음 강연에서 다시 만나요 🎤</p>'
     + '</div>';
@@ -117,7 +119,7 @@
   function paint(closed) {
     if (MODE === 'inline') {
       document.documentElement.classList.toggle('lecture-open', !closed);
-      if (closed) { try { document.title = '오늘 강연이 종료되었습니다 | 강연 크리에이터 · 정진영'; } catch (e) {} }
+      if (closed) { try { document.title = '오늘 강연이 종료되었습니다 | 소진예방 컨설턴트 · 정진영'; } catch (e) {} }
     } else {
       if (closed) showOverlay(); else hideOverlay();
     }
