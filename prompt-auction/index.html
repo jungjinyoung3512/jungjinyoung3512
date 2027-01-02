@@ -225,6 +225,17 @@ body:not([data-view="join"]) .bgScrim{background:
 .memchips span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(229,190,103,.1);border:1px solid var(--line);color:#e9dfc6}
 .memchips span.me{background:rgba(229,190,103,.22);border-color:var(--gold);color:var(--gold2)}
 .pedit{text-align:left}
+/* ── 채널 5종 버튼 (인스타·스레드·매월 리셋밤·책 보러가기·천기누설 사주팔자) ── */
+.chBar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.chBar .chCap{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--gold)}
+.chBar .chCap:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(229,190,103,.4),rgba(229,190,103,0))}
+.chBar a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(24,27,38,.72);color:var(--ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.chBar a:active{transform:translateY(1px)}
+.chBar a.hot{background:linear-gradient(180deg,#f9e7b6,#e2b95d 55%,#c8912e);border-color:transparent;color:#17120a;font-weight:900}
+.chBar a.saju{grid-column:1/-1;font-family:var(--krserif);font-size:13.5px;font-weight:900;background:linear-gradient(135deg,rgba(229,190,103,.20),rgba(24,27,38,.82));border-color:var(--line2);color:var(--gold2)}
+.chBar a .ci{font-size:14px;line-height:1}
+
 </style>
 </head>
 <body data-view="join">
@@ -241,6 +252,14 @@ body:not([data-view="join"]) .bgScrim{background:
     <span class="net" id="pNet" title="연결 상태"></span>
   </header>
   <main id="app"></main>
+  <nav class="chBar" aria-label="정진영 채널 바로가기">
+    <span class="chCap">소진예방 컨설턴트 정진영 · 더 만나보기</span>
+    <a href="https://www.instagram.com/_j_jin0/" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">📸</span>인스타</a>
+    <a href="https://www.threads.com/@_j_jin0" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🧵</span>스레드</a>
+    <a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSfjzdgHSEgqiwC_E_or_w7x2GKX-bpf-qSbQH5oGeAdjBwnQA/viewform" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🌙</span>매월 리셋밤</a>
+    <a class="book" href="https://bookk.co.kr/bookStore/6b23ae9ee135cac48e7c26e2" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">📘</span>책 보러가기</a>
+    <a class="saju" href="https://jylab.pages.dev/saju/" target="_blank" rel="noopener noreferrer"><span class="ci" aria-hidden="true">🔮</span>천기누설 사주팔자</a>
+  </nav>
 </div>
 <div class="toast" id="toast"></div>
 
