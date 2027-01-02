@@ -785,7 +785,7 @@ function buildPlayer(){
   const darkMatte=new THREE.MeshLambertMaterial({color:0x0e0f14});
   const white=new THREE.MeshStandardMaterial({color:0xe9e4dc,roughness:0.42,metalness:0.05,emissive:0x262421,emissiveIntensity:0.22});
   const helmetMat=new THREE.MeshStandardMaterial({color:0x0b0e12,roughness:0.14,metalness:0.8});
-  const lensMat=new THREE.MeshStandardMaterial({color:0x1a1418,roughness:0.05,metalness:0.92,emissive:0x6b2c0c,emissiveIntensity:0.35});
+  const lensMat=new THREE.MeshStandardMaterial({color:0x120e12,roughness:0.05,metalness:0.92,emissive:0x5a2408,emissiveIntensity:0.28});
   const webMat=new THREE.MeshStandardMaterial({map:TEX.wing,color:0xf2e9e2,side:THREE.DoubleSide,roughness:0.56,metalness:0.03,emissive:0x4a1400,emissiveIntensity:0.24});
 
   // 몸통(가슴~골반) — 유선형 사람 몸통
@@ -807,8 +807,8 @@ function buildPlayer(){
   // 머리 그룹(헬멧+바이저) — 목 피벗
   const headG=new THREE.Group();headG.position.set(0,0.065,0.92);rig.add(headG);
   const helmet=mesh(new THREE.SphereGeometry(0.215,22,18),helmetMat);helmet.position.set(0,0.03,0.12);helmet.scale.set(1.0,1.04,1.10);headG.add(helmet);
-  const visor=mesh(new THREE.SphereGeometry(0.165,18,12),lensMat);visor.position.set(0,0.04,0.305);visor.scale.set(1.05,0.60,0.58);headG.add(visor);
-  const visorRim=mesh(new THREE.TorusGeometry(0.168,0.018,6,22),black);visorRim.position.set(0,0.04,0.305);visorRim.scale.set(1.06,0.63,1);headG.add(visorRim);
+  const visor=mesh(new THREE.SphereGeometry(0.165,18,12),lensMat);visor.position.set(0,0.045,0.33);visor.scale.set(0.80,0.60,0.62);headG.add(visor);
+  const visorRim=mesh(new THREE.TorusGeometry(0.168,0.017,6,22),black);visorRim.position.set(0,0.045,0.332);visorRim.scale.set(0.81,0.62,1);headG.add(visorRim);
   const glint=mesh(new THREE.PlaneGeometry(0.26,0.07),new THREE.MeshBasicMaterial({map:TEX.streak,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,color:0xffe2b8}));
   glint.position.set(0.02,0.075,0.345);glint.rotation.z=0.5;headG.add(glint);
 
