@@ -784,7 +784,7 @@ function buildPlayer(){
   const black=new THREE.MeshStandardMaterial({color:0x101116,roughness:0.56,metalness:0.16});
   const darkMatte=new THREE.MeshLambertMaterial({color:0x0e0f14});
   const white=new THREE.MeshStandardMaterial({color:0xe9e4dc,roughness:0.42,metalness:0.05,emissive:0x262421,emissiveIntensity:0.22});
-  const helmetMat=new THREE.MeshStandardMaterial({color:0x0b0e12,roughness:0.14,metalness:0.8});
+  const helmetMat=new THREE.MeshStandardMaterial({color:0x0d1015,roughness:0.24,metalness:0.55});
   const lensMat=new THREE.MeshStandardMaterial({color:0x120e12,roughness:0.05,metalness:0.92,emissive:0x5a2408,emissiveIntensity:0.28});
   const webMat=new THREE.MeshStandardMaterial({map:TEX.wing,color:0xf2e9e2,side:THREE.DoubleSide,roughness:0.56,metalness:0.03,emissive:0x4a1400,emissiveIntensity:0.24});
 
@@ -792,11 +792,11 @@ function buildPlayer(){
   const torsoGeo=new THREE.CapsuleGeometry(0.235,0.5,6,16);torsoGeo.rotateX(Math.PI/2);
   const torso=mesh(torsoGeo,suit);torso.position.set(0,0.01,0.30);torso.scale.set(1.26,0.86,1.0);rig.add(torso);
   // 등판(에어 인테이크 배낭) + 검은 흡기구
-  const packGeo=new THREE.CapsuleGeometry(0.13,0.30,4,10);packGeo.rotateX(Math.PI/2);
-  const pack=mesh(packGeo,suitD);pack.position.set(0,0.235,0.36);pack.scale.set(1.25,0.72,1.0);rig.add(pack);
-  [-1,1].forEach(s=>{const vent=mesh(new THREE.BoxGeometry(0.055,0.035,0.16),black);vent.position.set(s*0.085,0.345,0.40);rig.add(vent);});
+  const packGeo=new THREE.CapsuleGeometry(0.125,0.26,4,10);packGeo.rotateX(Math.PI/2);
+  const pack=mesh(packGeo,suitD);pack.position.set(0,0.175,0.30);pack.scale.set(1.15,0.58,0.92);rig.add(pack);
+  [-1,1].forEach(s=>{const vent=mesh(new THREE.BoxGeometry(0.05,0.028,0.14),black);vent.position.set(s*0.08,0.262,0.33);rig.add(vent);});
   // 하네스 스트랩(검정 X자 + 허리 벨트 + 가슴 흰 스트랩)
-  [-1,1].forEach(s=>{const st=mesh(new THREE.BoxGeometry(0.042,0.026,0.74),black);st.position.set(s*0.02,0.215,0.28);st.rotation.y=s*0.62;rig.add(st);});
+  [-1,1].forEach(s=>{const st=mesh(new THREE.BoxGeometry(0.042,0.026,0.70),black);st.position.set(s*0.02,0.19,0.27);st.rotation.y=s*0.62;rig.add(st);});
   const belt=mesh(new THREE.TorusGeometry(0.285,0.024,8,24),black);belt.position.set(0,-0.01,0.0);belt.scale.set(1.24,0.84,1);rig.add(belt);
   const chestStrap=mesh(new THREE.BoxGeometry(0.55,0.028,0.05),white);chestStrap.position.set(0,0.20,0.55);rig.add(chestStrap);
   // 어깨 + 목
@@ -808,8 +808,8 @@ function buildPlayer(){
   const headG=new THREE.Group();headG.position.set(0,0.065,0.92);rig.add(headG);
   const helmet=mesh(new THREE.SphereGeometry(0.215,22,18),helmetMat);helmet.position.set(0,0.03,0.12);helmet.scale.set(1.0,1.04,1.10);headG.add(helmet);
   // 검은 유광 바이저 — 헬멧 표면을 따라 붙는 구면 캡(앞쪽만). 뒤에서 볼 때 삐져나오는 조각 없음
-  const visor=mesh(new THREE.SphereGeometry(0.215,18,12,Math.PI/2-0.80,1.60,Math.PI/2-0.50,0.86),lensMat);
-  visor.position.copy(helmet.position);visor.scale.set(1.015,1.056,1.116);headG.add(visor);
+  const visor=mesh(new THREE.SphereGeometry(0.215,16,10,Math.PI/2-0.74,1.48,Math.PI/2-0.26,0.58),lensMat);
+  visor.position.copy(helmet.position);visor.scale.set(1.012,1.052,1.112);headG.add(visor);
 
   // 팔(어깨 피벗) + 손목 윙 멤브레인
   const arms={};
