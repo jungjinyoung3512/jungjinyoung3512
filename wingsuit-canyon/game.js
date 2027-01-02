@@ -807,10 +807,9 @@ function buildPlayer(){
   // 머리 그룹(헬멧+바이저) — 목 피벗
   const headG=new THREE.Group();headG.position.set(0,0.065,0.92);rig.add(headG);
   const helmet=mesh(new THREE.SphereGeometry(0.215,22,18),helmetMat);helmet.position.set(0,0.03,0.12);helmet.scale.set(1.0,1.04,1.10);headG.add(helmet);
-  const visor=mesh(new THREE.SphereGeometry(0.165,18,12),lensMat);visor.position.set(0,0.045,0.33);visor.scale.set(0.80,0.60,0.62);headG.add(visor);
-  const visorRim=mesh(new THREE.TorusGeometry(0.168,0.017,6,22),black);visorRim.position.set(0,0.045,0.332);visorRim.scale.set(0.81,0.62,1);headG.add(visorRim);
-  const glint=mesh(new THREE.PlaneGeometry(0.26,0.07),new THREE.MeshBasicMaterial({map:TEX.streak,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,color:0xffe2b8}));
-  glint.position.set(0.02,0.075,0.345);glint.rotation.z=0.5;headG.add(glint);
+  // 검은 유광 바이저 — 헬멧 표면을 따라 붙는 구면 캡(앞쪽만). 뒤에서 볼 때 삐져나오는 조각 없음
+  const visor=mesh(new THREE.SphereGeometry(0.215,18,12,Math.PI/2-0.80,1.60,Math.PI/2-0.50,0.86),lensMat);
+  visor.position.copy(helmet.position);visor.scale.set(1.015,1.056,1.116);headG.add(visor);
 
   // 팔(어깨 피벗) + 손목 윙 멤브레인
   const arms={};
