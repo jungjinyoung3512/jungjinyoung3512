@@ -506,7 +506,7 @@
    * PC 등 미지원 환경에서는 링크가 담긴 문구를 클립보드에 복사한 뒤 토스트로 알린다.
    * 공유 문구에는 이름·생년월일·점수 같은 개인 정보를 넣지 않는다(링크만 나간다).
    */
-  var SHARE_URL = 'https://jungjinyoung3512.github.io/jungjinyoung3512/saju/';
+  var SHARE_URL = 'https://jylab.pages.dev/saju/';
   var SHARE_TEXT = {
     saju: '내 사주 소름 돋게 잘 맞네… 너도 한번 봐봐! (무료로 6줄 요약부터)',
     compat: '우리 궁합 소름 돋게 잘 맞네… 너도 한번 봐봐! (무료로 궁합 맛보기부터)'
